@@ -130,6 +130,15 @@ return [
             'duration' => '+1 years',
             'url' => env('CACHE_CAKEMODEL_URL', null),
         ],
+
+        'shifts' => [
+            'className' => FileEngine::class,
+            'prefix' => 'shifts_',
+            'path' => CACHE . 'shifts' . DS,
+            'serialize' => true,
+            'duration' => '+1 day',
+            'url' => env('CACHE_CAKECORE_URL', null),
+        ],
     ],
 
     /*

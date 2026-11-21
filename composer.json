@@ -20,7 +20,6 @@
         "cakephp/cakephp-codesniffer": "5.*",
         "cakephp/debug_kit": "5.*",
         "dereuromark/cakephp-ide-helper": "2.*",
-        "josegonzalez/dotenv": "4.*",
         "phpstan/phpstan": "1.*",
         "phpunit/phpunit": "10.*",
         "rector/rector": "1.*"

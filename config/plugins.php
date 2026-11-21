@@ -3,7 +3,6 @@
 return [
     'DebugKit' => [
         'onlyDebug' => true,
-        'forceEnable' => true,
     ],
     'Bake' => [
         'onlyCli' => true,

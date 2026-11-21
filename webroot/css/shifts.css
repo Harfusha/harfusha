@@ -1,0 +1,24 @@
+.shifts-box >  thead > tr > th {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.shifts-day {
+    height: 4rem;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.shifts-day:not([data-weekend=""]) {
+    background-color: rgb(220, 255, 231);
+}
+
+.shifts-day:not([data-holiday=""]) {
+    background-color: rgb(255, 154, 154);
+    color: white !important;
+}
+
+.shifts-day:not([data-assigned=""]) {
+    font-weight: bold;
+}

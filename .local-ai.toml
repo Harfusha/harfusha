@@ -1,0 +1,29 @@
+# Portfolio v2 configuration
+project_type = "php"
+model_profile = "balanced"
+pinned_context = ["README.md", "composer.json"]
+entry_points = ["src", "webroot"]
+exclude_paths = [
+    "vendor/**",
+    "tmp/**",
+    "logs/**",
+    ".phpunit.cache/**",
+]
+
+[preprocess]
+exclude_paths = [
+    "vendor/**",
+    "tmp/**",
+    "logs/**",
+]
+
+[commands.test]
+argv = ["vendor/bin/phpunit"]
+description = "Run PHPUnit tests"
+
+[commands.lint]
+argv = ["vendor/bin/phpstan", "analyse"]
+description = "Run PHPStan analysis"
+
+[verification_rules]
+tests = ["test"]

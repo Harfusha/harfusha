@@ -4,8 +4,8 @@
  * @var \App\View\AppView $this
  */
 
- $controller = $this->getRequest()->getParam('controller');
- $action = $this->getRequest()->getParam('action');
+$controller = $this->getRequest()->getParam('controller');
+$action = $this->getRequest()->getParam('action');
 ?>
 <!DOCTYPE html>
 <html lang="cs">
@@ -23,6 +23,8 @@
         'custom.css',
     ]); ?>
 
+    <?= $controller === 'Shifts' ? $this->Html->css(['shifts.css']) : '' ?>
+
     <?= $this->fetch('meta') ?>
 </head>
 
@@ -35,17 +37,17 @@
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <ul class="navbar-nav me-auto mb-2 mb-md-0">
                     <li class="nav-item">
-                        <a class="nav-link<?= $controller === 'Pages' && $action === 'welcome' ? ' active' : '' ?>" href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'welcome']); ?>">Domů</a>
+                        <a class="nav-link<?= $controller === 'Pages' && $action === 'welcome' ? ' active' : '' ?>" href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'welcome']); ?>"><?= __('Home') ?></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link<?= $controller === 'Pages' && $action === 'shifts' ? ' active' : '' ?>" href="<?= $this->Url->build(['controller' => 'Pages', 'action' => 'shifts']); ?>">Rozdělení služeb</a>
+                        <a class="nav-link<?= $controller === 'Shifts' && $action === 'index' ? ' active' : '' ?>" href="<?= $this->Url->build(['controller' => 'Shifts', 'action' => 'index']); ?>"><?= __('Shifts scheduler') ?></a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <main class="container">
+    <main class="container-fluid">
         <div class="bg-light p-5 rounded">
             <div class="row">
                 <div class="col-12">
@@ -66,6 +68,18 @@
         '/plugins/bootstrap/js/bootstrap.min',
         'custom',
     ]); ?>
+
+    <?php
+    if ($controller === 'Shifts') {
+        $this->Html->scriptStart();
+        echo 'const shiftsStrings = ' . json_encode([
+            'workerDeletion' => __('Are you sure you want to delete this worker?'),
+        ]) . ';';
+        echo $this->Html->scriptEnd();
+
+        echo $this->Html->script(['shifts.js']);
+    }
+    ?>
 </body>
 
 </html>
