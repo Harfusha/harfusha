@@ -1,137 +1,52 @@
 <?php
 declare(strict_types=1);
 
-use App\Support\Html;
 use App\Support\Language;
 
 /** @var Language $lang */
 ?>
-<section class="shell lab-interactive-section" id="type-safety-lab" aria-labelledby="type-safety-lab-title">
+<section class="shell lab-interactive-section" id="type-safety-lab" aria-labelledby="type-safety-title">
     <div class="section-heading">
         <div>
-            <span class="eyebrow"><?= $lang->value('INTERAKTIVNÍ EXPERIMENT · STATICKÁ ANALÝZA', 'INTERACTIVE LAB · STATIC ANALYSIS') ?></span>
-            <h2 id="type-safety-lab-title"><?= $lang->value('Type Safety Lab', 'Type Safety Lab') ?></h2>
-            <p><?= $lang->value('Jak generické šablony a podmíněné návratové typy v PHP 8 eliminují zastarávající PHPDoc anotace a zajišťují nulovou chybovost v PHPStan max. Založeno na skutečném sloučeném příspěvku do jádra CakePHP (PR #18957).', 'How generics and conditional return types in PHP 8 eradicate drifting PHPDoc annotations and enforce zero errors under PHPStan max. Derived from a real merged contribution to the CakePHP core (PR #18957).') ?></p>
+            <span class="eyebrow"><?= $lang->value('PŘIJATÁ ZMĚNA · CAKEPHP #18957', 'MERGED CHANGE · CAKEPHP #18957') ?></span>
+            <h2 id="type-safety-title"><?= $lang->value('Jak předat konkrétní typ tabulky?', 'How can a table class keep its type?') ?></h2>
+            <p><?= $lang->value('Koncepční vysvětlení změny TableLocatoru v přijatém PR. Ukázka interpretuje PHPDoc; PHPStan ani aplikaci nespouští.', 'A conceptual explanation of the merged TableLocator change. The example interprets its PHPDoc; it does not run PHPStan or the application.') ?></p>
         </div>
     </div>
-
-    <div class="lab-shell type-safety-lab-shell" data-type-safety-lab data-lang="<?= Html::escape($lang->code) ?>">
-        <div class="lab-toolbar">
-            <div class="lab-tabs" role="tablist" aria-label="<?= $lang->value('Režim typové kontroly', 'Type checking mode') ?>">
-                <button type="button" role="tab" class="tab active" id="tab-ts-before" aria-selected="true" aria-controls="panel-ts-before" data-ts-tab="before">
-                    <span class="tab-badge badge-warning"><?= $lang->value('Před úpravou', 'Before') ?></span>
-                    <span><?= $lang->value('Obecný typ Table (bez generik)', 'General Table type (pre-generics)') ?></span>
-                </button>
-                <button type="button" role="tab" class="tab" id="tab-ts-after" aria-selected="false" aria-controls="panel-ts-after" data-ts-tab="after">
-                    <span class="tab-badge badge-success"><?= $lang->value('Po úpravě', 'After (PR #18957)') ?></span>
-                    <span><?= $lang->value('Generická šablona @template T', 'Generic template @template T') ?></span>
-                </button>
-            </div>
+    <div class="lab-shell" data-type-safety-lab>
+        <div class="lab-tabs" role="group" aria-label="<?= $lang->value('Porovnání signatury', 'Compare the signatures') ?>">
+            <button type="button" class="tab active" aria-pressed="true" data-ts-tab="before"><?= $lang->value('Původní signatura', 'Original signature') ?></button>
+            <button type="button" class="tab" aria-pressed="false" data-ts-tab="after"><?= $lang->value('Signatura v PR #18957', 'Signature in PR #18957') ?></button>
         </div>
-
         <div class="type-safety-panels">
-            <div role="tabpanel" id="panel-ts-before" aria-labelledby="tab-ts-before" class="type-safety-panel active" data-ts-panel="before">
-                <div class="ts-comparison-grid">
-                    <div class="ts-code-side">
-                        <div class="code-block">
-                            <div class="code-header">
-                                <span>src/Controller/UsersController.php (Legacy)</span>
-                                <span class="code-tag">PHP 8.5 / CakePHP 5.0</span>
-                            </div>
-                            <pre class="code-content" role="region" tabindex="0" aria-label="<?= $lang->value('Kód před zavedením generik', 'Code before generics') ?>"><code><span class="code-comment">// <?= $lang->value('Volání bez generického typu vrací bázovou třídu Cake\ORM\Table', 'Call without generic type returns base Cake\ORM\Table class') ?></span>
-$usersTable = $this->fetchTable(UsersTable::class);
-
-<span class="code-comment">// <?= $lang->value('Metoda findActive() existuje pouze na UsersTable, nikoli na Table', 'Method findActive() exists on UsersTable, not on base Table') ?></span>
-$activeUsers = $usersTable->findActive()->all();</code></pre>
-                        </div>
-                        <p class="ts-note">
-                            <strong><?= $lang->value('Běžné křehké řešení:', 'Common brittle workaround:') ?></strong>
-                            <?= $lang->value('Vývojáři byli nuceni vkládat ruční anotace <code>/** @var UsersTable $usersTable */</code>, které statický analyzátor nemohl ověřit proti skutečné továrně tabulek. Při refaktoringu názvu tabulky kód tiše zastarával.', 'Developers were forced to write manual docblocks <code>/** @var UsersTable $usersTable */</code>, which static analysis cannot verify against the table locator. During refactoring, these docblocks silently drifted.') ?>
-                        </p>
+            <div class="type-safety-panel active" data-ts-panel="before">
+                <div class="ts-code-side">
+                    <div class="code-block">
+                        <div class="code-header"><span><?= $lang->value('Zjednodušený původní typ', 'Simplified original type') ?></span><span class="code-tag">CakePHP</span></div>
+                        <pre class="code-content" tabindex="0" aria-label="<?= $lang->value('Původní zjednodušený podpis', 'Simplified original signature') ?>"><code>public function fetchTable(?string $alias = null): Table</code></pre>
                     </div>
-
-                    <div class="ts-diagnostic-side">
-                        <div class="diagnostic-box diagnostic-error">
-                            <div class="diag-header">
-                                <span class="diag-icon">✖</span>
-                                <strong>PHPStan Level MAX (Strict rules)</strong>
-                            </div>
-                            <pre class="diag-output" role="region" tabindex="0" aria-label="<?= $lang->value('Chybový výstup PHPStan před úpravou', 'PHPStan error output before fix') ?>"><code>------ -----------------------------------------------------------
-Line   src/Controller/UsersController.php
------- -----------------------------------------------------------
-18     Call to an undefined method Cake\ORM\Table::findActive().
-       💡 Method is defined on App\Model\Table\UsersTable,
-          but fetchTable() declares return type Cake\ORM\Table.
------- -----------------------------------------------------------
-[ERROR] Found 1 error</code></pre>
-                        </div>
-                    </div>
+                    <p class="ts-note"><?= $lang->value('Návratový typ říká jen Table. Z tohoto podpisu není patrný vztah k případné třídě předané jako alias.', 'The return type says only Table. This signature does not show a relationship to a class supplied as the alias.') ?></p>
                 </div>
+                <div class="ts-diagnostic-side"><div class="diagnostic-box"><div class="diag-header"><strong><?= $lang->value('Co chybí', 'What is missing') ?></strong></div><p><?= $lang->value('Signatura nepopisuje podmíněný typ návratu. Nejde o výstup analyzátoru.', 'The signature does not describe a conditional return type. This is not analyzer output.') ?></p></div></div>
             </div>
-
-            <div role="tabpanel" id="panel-ts-after" aria-labelledby="tab-ts-after" class="type-safety-panel" data-ts-panel="after" hidden>
-                <div class="ts-comparison-grid">
-                    <div class="ts-code-side">
-                        <div class="code-block">
-                            <div class="code-header">
-                                <span>src/ORM/Locator/LocatorAwareTrait.php (PR #18957)</span>
-                                <span class="code-tag">Generics & Type Inference</span>
-                            </div>
-                            <pre class="code-content" role="region" tabindex="0" aria-label="<?= $lang->value('Generická deklarace v jádře CakePHP', 'Generic declaration in CakePHP core') ?>"><code><span class="code-diff-add">/**
+            <div class="type-safety-panel" data-ts-panel="after" hidden>
+                <div class="ts-code-side">
+                    <div class="code-block">
+                        <div class="code-header"><span>src/ORM/Locator/LocatorAwareTrait.php · PR #18957</span><span class="code-tag">PHPDoc generics</span></div>
+                        <pre class="code-content" tabindex="0" aria-label="<?= $lang->value('Výřez signatury z PR #18957', 'Signature excerpt from PR #18957') ?>"><code>/**
  * @template T of \Cake\ORM\Table
- * @param class-string&lt;T&gt;|string|null $alias Table class or alias
+ * @param class-string&lt;T&gt;|string|null $alias
  * @return ($alias is class-string&lt;T&gt; ? T : \Cake\ORM\Table)
- */</span>
-public function fetchTable(?string $alias = null): Table
-{
-    <span class="code-comment">// <?= $lang->value('Jádro CakePHP dynamicky lokalizuje tabulku', 'CakePHP core dynamically resolves table instance') ?></span>
-    return $this->getTableLocator()->get($alias);
-}</code></pre>
-                        </div>
-                        <p class="ts-note">
-                            <strong><?= $lang->value('Přínos pro vývojáře:', 'Developer impact:') ?></strong>
-                            <?= $lang->value('Při předání <code>UsersTable::class</code> PHPStan automaticky vyvodí, že návratová hodnota je přesně <code>UsersTable</code>. Okamžité našeptávání v IDE, 0 chyb a žádné zbytečné docblocky.', 'When passing <code>UsersTable::class</code>, PHPStan infers the return type as <code>UsersTable</code>. Instant IDE autocomplete, 0 errors, and zero docblock maintenance.') ?>
-                        </p>
+ */
+public function fetchTable(?string $alias = null): Table</code></pre>
                     </div>
-
-                    <div class="ts-diagnostic-side">
-                        <div class="diagnostic-box diagnostic-success">
-                            <div class="diag-header">
-                                <span class="diag-icon">✔</span>
-                                <strong>PHPStan Level MAX (Strict rules)</strong>
-                            </div>
-                            <pre class="diag-output" role="region" tabindex="0" aria-label="<?= $lang->value('Úspěšný výstup PHPStan po zavedení generik', 'Successful PHPStan output after generics') ?>"><code>[OK] No errors found!
-Target type accurately inferred as:
-\App\Model\Table\UsersTable
-
-Method findActive() verified:
-Cake\ORM\Query\SelectQuery&lt;App\Model\Entity\User&gt;
-0 manual @var annotations required.</code></pre>
-                        </div>
-                    </div>
+                    <p class="ts-note"><?= $lang->value('PR rozlišuje plně kvalifikovaný název třídy od běžného aliasu tabulky.', 'The PR distinguishes a fully qualified table class name from a regular table alias.') ?></p>
                 </div>
+                <div class="ts-diagnostic-side"><div class="diagnostic-box"><div class="diag-header"><strong><?= $lang->value('Výklad signatury', 'Reading the signature') ?></strong></div><p><?= $lang->value('Pro class-string je typem T. Pro řetězcový alias nebo null zůstává návratovým typem obecná Cake ORM Table.', 'For a class-string, the return type is T. For a string alias or null, the return type remains the general Cake ORM Table.') ?></p></div></div>
             </div>
         </div>
-
-        <div class="ts-meta-footer">
-            <div class="ts-upstream-link">
-                <span><?= $lang->value('Upstream Pull Request:', 'Upstream Pull Request:') ?></span>
-                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">
-                    cakephp/cakephp #18957 ↗
-                </a>
-            </div>
-            <p class="ts-caveat">
-                <strong><?= $lang->value('Hranice typové bezpečnosti:', 'Type safety boundary:') ?></strong>
-                <?= $lang->value('Typová kontrola ověřuje strukturální integritu a shodu metod při překladu. Negarantuje však správnost databázového schématu, síťovou dostupnost ani sémantiku doménových dat.', 'Static type analysis proves structural contracts and signature compatibility at build time. It does not guarantee database schema validity, network availability, or runtime domain correctness.') ?>
-            </p>
-        </div>
-
-        <noscript>
-            <div class="lab-fallback">
-                <h3><?= $lang->value('Textové srovnání typové kontroly', 'Text-only type safety comparison') ?></h3>
-                <p><?= $lang->value('Před úpravou: fetchTable() vracel bázovou třídu Table, což způsobovalo chybu PHPStan při volání specifických metod tabulky.', 'Before: fetchTable() returned generic Table, causing PHPStan errors on custom table methods.') ?></p>
-                <p><?= $lang->value('Po úpravě (PR #18957): díky generické šabloně @template T vrací metoda přímo typ specifikované tabulky.', 'After (PR #18957): with generic @template T, the method resolves directly to the requested table class.') ?></p>
-            </div>
-        </noscript>
+        <p class="ts-caveat"><?= $lang->value('Přesná ukázka přijaté změny. Nezobrazuje běh PHPStan ani slib bezchybnosti aplikace.', 'An excerpt of the merged change. It does not show a PHPStan run or promise an error-free application.') ?></p>
+        <p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít přijatý PR #18957', 'Open merged PR #18957') ?> ↗</a></p>
+        <noscript><p><?= $lang->value('PR #18957 doplnil podmíněný návratový typ: class-string<T> vede na T, běžný alias na Cake ORM Table.', 'PR #18957 added a conditional return type: class-string<T> resolves to T, while a regular alias resolves to Cake ORM Table.') ?></p></noscript>
     </div>
 </section>

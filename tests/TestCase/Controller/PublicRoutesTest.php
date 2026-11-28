@@ -86,7 +86,7 @@ final class PublicRoutesTest extends HttpIntegrationTestCase
         foreach (['cs', 'en'] as $locale) {
             $this->get('/' . $locale . '/feed.xml');
             $this->assertResponseOk();
-            $this->assertResponseContains('/' . $locale . '/journal#' . $id);
+                $this->assertResponseContains('/' . $locale . '/journal/' . $id);
 
             $this->get('/' . $locale . '/journal');
             $this->assertResponseOk();

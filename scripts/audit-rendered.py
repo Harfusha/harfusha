@@ -133,7 +133,7 @@ for html in htmls:
         h1_match = re.search(r'<h1[^>]*>(.*?)</h1>', content, re.DOTALL | re.IGNORECASE)
         if not h1_match or len(re.sub(r'<[^>]+>', '', h1_match.group(1)).strip()) < 10:
             errors.append(f'{rel}: missing substantive homepage H1')
-        if 'mailto:' not in content or 'provenance-notice' not in content:
+        if 'mailto:' not in content or not any(marker in content for marker in ('provenance-notice', 'portfolio-activity')):
             errors.append(f'{rel}: missing direct contact or provenance indicator on homepage')
     if rel in (Path('cs/projects/scan2cad/index.html'), Path('en/projects/scan2cad/index.html')) and 'data-project-source-image' in content:
         errors.append(f'{rel}: unverified Scan2CAD interface mockup remains presented as project evidence')
@@ -182,14 +182,10 @@ for html, parser in rendered_pages:
         target=routes.get(route)
         if target and unquote(parsed.fragment) not in target.ids:
             errors.append(f'{html.relative_to(PAGES)}: broken fragment {href}')
-# Validate that RSS item permalinks actually resolve to visible journal IDs.
+# Validate that RSS item permalinks actually resolve to journal detail pages.
 # Static previews are generated for both locales, so no external HTTP is needed.
 for locale in ('cs', 'en'):
-    journal = PAGES / locale / 'journal' / 'index.html'
     feed_path = PAGES / locale / 'feed.xml'
-    page = Parse()
-    page.feed(journal.read_text(encoding='utf-8'))
-    anchors = set(page.ids)
     try:
         entries = ElementTree.parse(feed_path).findall('./channel/item')
     except (OSError, ElementTree.ParseError) as exc:
@@ -201,8 +197,9 @@ for locale in ('cs', 'en'):
         link = entry.findtext('link') or ''
         guid = entry.find('guid')
         url = urlparse(link)
-        if url.path != f'/{locale}/journal' or not url.fragment or url.fragment not in anchors:
-            errors.append(f'{locale}: RSS permalink lacks a matching journal anchor')
+        detail = PAGES / unquote(url.path).lstrip('/') / 'index.html'
+        if url.path.rsplit('/', 1)[0] != f'/{locale}/journal' or not detail.is_file():
+            errors.append(f'{locale}: RSS permalink lacks a matching journal detail page')
         if guid is None or guid.get('isPermaLink') != 'true' or guid.text != link:
             errors.append(f'{locale}: RSS GUID does not match its permanent article URL')
 

@@ -77,13 +77,6 @@ final class PagesController extends AppController
             $projects,
             static fn(Project $p): bool => $p->featured,
         ));
-        $snapshot = $content->githubSnapshot();
-        $mergedPrCount = count(array_filter(
-            $snapshot->activity,
-            static fn(array $entry): bool => ($entry['kind'] ?? null) === 'pr'
-                && ($entry['state'] ?? null) === 'merged',
-        ));
-
         return $this->show(
             'home',
             'Adam Halfar | PHP backend a vývojářské nástroje',
@@ -94,12 +87,8 @@ final class PagesController extends AppController
             'open-source contributions, and operations automation.',
             '/',
             [
-                'projects' => array_slice($featured, 0, 4),
-                'projectCount' => count($projects),
-                'mergedPrCount' => $mergedPrCount,
+                'projects' => array_slice($featured, 0, 3),
                 'journal' => array_slice($content->journal(), 0, 3),
-                'recentRepos' => $snapshot->recentRepos,
-                'provenance' => $snapshot->provenance->toArray(),
                 'evidenceRegistry' => $content->evidence(),
             ],
         );
@@ -212,7 +201,10 @@ final class PagesController extends AppController
             'Důvody, kompromisy a ověřitelné limity návrhu skutečných projektů.',
             'Rationale, trade-offs and stated limitations behind real projects.',
             '/decisions',
-            ['decisions' => $content->decisions()],
+            [
+                'decisions' => $content->decisions(),
+                'projects' => $content->projects(),
+            ],
         );
     }
 
@@ -235,10 +227,8 @@ final class PagesController extends AppController
     /**
      * Show public upstream contributions.
      */
-    public function openSource(ContentRepository $content): Response
+    public function openSource(): Response
     {
-        $snapshot = $content->githubSnapshot();
-
         return $this->show(
             'open_source',
             'Open-source příspěvky | Harfusha Lab',
@@ -246,10 +236,7 @@ final class PagesController extends AppController
             'Vybrané pull requesty a hlášení chyb do open-source projektů.',
             'Selected pull requests and bug reports in open-source projects.',
             '/open-source',
-            [
-                'activity' => $snapshot->activity,
-                'provenance' => $snapshot->provenance->toArray(),
-            ],
+            [],
         );
     }
 
@@ -262,8 +249,8 @@ final class PagesController extends AppController
 
         return $this->show(
             'now',
-            'Co se změnilo | Harfusha',
-            'What’s Changed | Harfusha',
+            'Poslední změny | Harfusha',
+            'Recent changes | Harfusha',
             'Přehled posledních zaznamenaných změn veřejných repozitářů.',
             'A view of the latest recorded changes in public repositories.',
             '/now',
@@ -357,7 +344,6 @@ final class PagesController extends AppController
         if (!is_string($entryId)) {
             throw new NotFoundException();
         }
-        $lang = $this->lang();
         foreach ($content->journal() as $entry) {
             $primaryId = JournalFeed::entryId($entry);
             $isLegacyMatch = false;
@@ -369,15 +355,13 @@ final class PagesController extends AppController
                 $titleEn = is_string($entry['title_en'] ?? null) ? $entry['title_en'] : '';
                 $bodyCs = is_string($entry['body_cs'] ?? null) ? $entry['body_cs'] : '';
                 $bodyEn = is_string($entry['body_en'] ?? null) ? $entry['body_en'] : '';
-                $entryTitle = $lang->value($titleCs, $titleEn);
-                $entryBody = $lang->value($bodyCs, $bodyEn);
 
                 return $this->show(
                     'journal_entry',
-                    $entryTitle . ' | Vývojový deník',
-                    $entryTitle . ' | Development Journal',
-                    mb_substr($entryBody, 0, 160, 'UTF-8'),
-                    mb_substr($entryBody, 0, 160, 'UTF-8'),
+                    $titleCs . ' | Vývojový deník',
+                    $titleEn . ' | Development Journal',
+                    mb_substr($bodyCs, 0, 160, 'UTF-8'),
+                    mb_substr($bodyEn, 0, 160, 'UTF-8'),
                     '/journal/' . $primaryId,
                     ['entry' => $entry, 'entryId' => $primaryId],
                 );

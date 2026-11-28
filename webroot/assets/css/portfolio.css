@@ -828,8 +828,7 @@ body[data-language] .profile-work-list article { border-top: 2px solid #576eab; 
 
 @media (max-width: 860px) {
   body[data-language] .header-inner { gap: .45rem; }
-  body[data-language] .header-actions { display: flex; margin-left: auto; }
-  body[data-language] .header-actions .github-chip { display: none; }
+  body[data-language] .header-actions { display: none; }
   body[data-language] .mobile-menu { margin-left: 0; }
 }
 
@@ -2064,8 +2063,7 @@ body[data-language] .anchor-copy-btn.is-copied {
   }
 
 body[data-language] .portfolio-home-hero {
-  grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr);
-  gap: clamp(2rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 body[data-language] .portfolio-home-hero .workbench-cover img {
@@ -2541,7 +2539,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
   font-size: 1.4rem;
   font-weight: 800;
   line-height: 1.1;
-  font-family: var(--font-mono);
+  font-family: var(--mono);
 }
 
 .status-text {
@@ -2568,7 +2566,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 }
 
 .pipeline-step .step-num {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--sub);
   font-weight: 700;
@@ -2658,7 +2656,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 
 .header-list dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--mono);
 }
 
 .tab-method {
@@ -2707,7 +2705,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 }
 
 .actor-card .actor-state {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -2748,7 +2746,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 }
 
 .step-sql-snippet .sql-status {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-weight: 700;
   color: var(--blue);
 }
@@ -2768,7 +2766,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
   border: 1px solid var(--stroke);
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
@@ -2806,7 +2804,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 
 .concurrency-result-preview .result-val {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: 1rem;
   color: var(--blue);
   margin-top: 0.25rem;
@@ -2859,7 +2857,7 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 }
 
 .diag-output {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: 0.8rem;
   line-height: 1.4;
   white-space: pre-wrap;
@@ -2993,7 +2991,7 @@ body[data-language] .provenance-header .eyebrow {
 }
 
 body[data-language] .provenance-path {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: 0.8rem;
   color: #38bdf8;
 }
@@ -3003,7 +3001,7 @@ body[data-language] .context-provenance-box .code-content {
   color: #e2e8f0;
   margin: 0;
   padding: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-size: 0.82rem;
   overflow-x: auto;
 }

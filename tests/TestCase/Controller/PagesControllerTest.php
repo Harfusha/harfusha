@@ -52,16 +52,16 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $id = JournalFeed::entryId($entries[0]);
         $this->get('/en/');
         $this->assertResponseOk();
-        $this->assertResponseContains('/en/journal#' . $id);
+        $this->assertResponseContains('/en/journal/' . $id);
         $this->get('/en/now');
         $this->assertResponseOk();
-        $this->assertResponseContains('/en/journal#' . $id);
+        $this->assertResponseContains('/en/journal/' . $id);
         $this->get('/en/journal');
         $this->assertResponseOk();
         $this->assertResponseContains('id="' . $id . '"');
         $this->get('/cs/now');
         $this->assertResponseOk();
-        $this->assertResponseContains('/cs/journal#' . $id);
+        $this->assertResponseContains('/cs/journal/' . $id);
         $this->get('/cs/journal');
         $this->assertResponseOk();
         $this->assertResponseContains('id="' . $id . '"');
@@ -120,6 +120,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains('Craftcloud');
         $this->assertResponseContains('Spotify Jam');
         $this->assertResponseContains('Neprokazuje, že Jam tuto potřebu nepokrývá');
+        $this->assertResponseContains('Scan2CAD Studio');
     }
 
     public function testProjectMapIsAnIndexInsteadOfGuessingRelationships(): void
@@ -130,6 +131,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains('data-map-category');
         $this->assertResponseContains('data-map-state');
         $this->assertResponseContains('data-map-project');
+        $this->assertResponseContains('data-filter-reset');
         $this->assertResponseContains('Tiskov');
         $this->assertResponseContains('Discord bot');
         $this->assertResponseNotContains('spolupracují');
@@ -251,6 +253,37 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains('Server-side rendering');
         $this->assertResponseContains('data-claim-id="lab.cakephp-ssr.v1"');
         $this->assertResponseContains('Harfusha Lab Architecture and Layers');
+    }
+
+    public function testJournalEntryMetadataHasNoLanguageBleed(): void
+    {
+        $entries = (new ProjectCatalog(ROOT . '/data'))->journal();
+        self::assertNotEmpty($entries);
+        $entry = $entries[0];
+        $id = JournalFeed::entryId($entry);
+        $titleCs = is_string($entry['title_cs'] ?? null) ? $entry['title_cs'] : '';
+        $titleEn = is_string($entry['title_en'] ?? null) ? $entry['title_en'] : '';
+        self::assertNotSame('', $titleCs);
+        self::assertNotSame('', $titleEn);
+
+        $this->get('/cs/journal/' . $id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('<title>' . Html::escape($titleCs . ' | Vývojový deník') . '</title>');
+
+        $this->get('/en/journal/' . $id);
+        $this->assertResponseOk();
+        $this->assertResponseContains('<title>' . Html::escape($titleEn . ' | Development Journal') . '</title>');
+    }
+
+    public function testNowPageTitleMatchesNavigation(): void
+    {
+        $this->get('/cs/now');
+        $this->assertResponseOk();
+        $this->assertResponseContains('<title>Poslední změny | Harfusha</title>');
+
+        $this->get('/en/now');
+        $this->assertResponseOk();
+        $this->assertResponseContains('<title>Recent changes | Harfusha</title>');
     }
 
     public function testCronRequiresHeader(): void

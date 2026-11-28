@@ -60,7 +60,6 @@ $stackHeading = match ($project->slug) {
                 <a class="inline-link" href="#mesh-to-cad-explorer"><?= $lang->value('Mesh to CAD Explorer', 'Mesh to CAD Explorer') ?> <span aria-hidden="true">↓</span></a>
             <?php endif; ?>
             <?php if ($project->slug === 'harfusha-lab'): ?>
-                <a class="inline-link" href="#harfusha-lab-preview-title"><?= $lang->value('Diagram architektury', 'Architecture diagram') ?> <span aria-hidden="true">↓</span></a>
                 <a class="inline-link" href="#request-lifecycle-lab"><?= $lang->value('Request Lifecycle Lab', 'Request Lifecycle Lab') ?> <span aria-hidden="true">↓</span></a>
                 <a class="inline-link" href="#database-concurrency-lab"><?= $lang->value('Database Concurrency Lab', 'Database Concurrency Lab') ?> <span aria-hidden="true">↓</span></a>
             <?php endif; ?>
@@ -87,7 +86,7 @@ $stackHeading = match ($project->slug) {
                         <li class="evidence-item status-<?= Html::escape($item->verificationStatus) ?> kind-<?= Html::escape($item->kind) ?>">
                             <div class="evidence-item-header">
                                 <span class="badge badge-kind"><?= Html::escape(strtoupper($item->kind)) ?></span>
-                                <span class="badge badge-status"><?= $item->verificationStatus === 'verified' ? $lang->value('Ověřeno', 'Verified') : $lang->value('Neověřeno', 'Unverified') ?></span>
+                                <span class="badge badge-status"><?= $item->verificationStatus === 'verified' ? $lang->value('Podklad ověřen', 'Evidence checked') : $lang->value('Podklad neověřen', 'Evidence unverified') ?></span>
                                 <?php if ($item->revision !== null): ?>
                                 <code class="evidence-revision"><?= Html::escape($item->revision) ?></code>
                                 <?php endif; ?>
@@ -138,31 +137,19 @@ $stackHeading = match ($project->slug) {
 <?php if ($project->slug === 'local-ai-hub'): ?>
 <section class="shell project-preview" aria-labelledby="hub-preview-title">
  <div class="project-preview-copy">
-  <span class="eyebrow"><?= $lang->value('ARCHITEKTURA SYSTÉMU', 'SYSTEM ARCHITECTURE') ?></span>
-  <h2 id="hub-preview-title"><?= $lang->value('Architektura a pipeline Local AI Hubu', 'Local AI Hub Architecture & Pipeline') ?></h2>
-  <p><?= $lang->value('Deterministický pipeline pro kódovací agenty: od indexace AST symbolů přes správu tokenového rozpočtu až po koordinaci úloh v SQLite WAL a volitelnou lokální inferenci.', 'A deterministic pipeline for coding agents: from AST symbol indexing to token budget management, SQLite WAL task coordination, and optional local inference.') ?></p>
+  <span class="eyebrow"><?= $lang->value('JAK NÁSTROJ PRACUJE', 'HOW THE TOOL WORKS') ?></span>
+  <h2 id="hub-preview-title"><?= $lang->value('Od dotazu k části zdrojového kódu', 'From a question to relevant source code') ?></h2>
+  <ol>
+   <li><?= $lang->value('Index projektu zpřístupní symboly a jejich umístění.', 'The project index makes symbols and their locations searchable.') ?></li>
+   <li><?= $lang->value('Dotaz vybere relevantní soubory nebo přesné úseky.', 'A query selects relevant files or exact source slices.') ?></li>
+   <li><?= $lang->value('Výstup odkáže zpět na nalezený kód; další syntéza je volitelná.', 'The result links back to the source; further synthesis is optional.') ?></li>
+  </ol>
   <a class="inline-link" href="https://github.com/Harfusha/local-ai-hub" target="_blank" rel="noopener noreferrer"><?= $lang->value('Repozitář a dokumentace na GitHubu', 'Repository and documentation on GitHub') ?> ↗</a>
  </div>
- <figure><picture>
-  <source type="image/webp" srcset="/assets/img/local-ai-hub-architecture.webp">
-  <img src="/assets/img/local-ai-hub-architecture.png" width="1380" height="900" loading="lazy" alt="<?= $lang->value('Architektonický diagram Local AI Hubu: agenti, MCP protokol, jádro a repozitář', 'Local AI Hub architectural blueprint: agents, MCP protocol, core engine, and repository') ?>">
- </picture><figcaption><?= $lang->value('Local AI Hub / architektura pipeline / MCP server', 'Local AI Hub / pipeline architecture / MCP server') ?></figcaption></figure>
 </section>
 <?php require dirname(__DIR__) . '/element/lab_context.php'; ?>
 <?php endif; ?>
 <?php if ($project->slug === 'harfusha-lab'): ?>
-<section class="shell project-preview" aria-labelledby="harfusha-lab-preview-title">
- <div class="project-preview-copy">
-  <span class="eyebrow"><?= $lang->value('ARCHITEKTURA SYSTÉMU', 'SYSTEM ARCHITECTURE') ?></span>
-  <h2 id="harfusha-lab-preview-title"><?= $lang->value('Architektura a vrstvy Harfusha Lab', 'Harfusha Lab Architecture and Layers') ?></h2>
-  <p><?= $lang->value('Server-side rendering v CakePHP 5: od reverzní proxy ochrany přes striktně typované doménové DTO a modelové vrstvy až po offline SSR náhled s nulovou chybovostí v PHPStan max.', 'Server-side rendering in CakePHP 5: from reverse proxy boundary defense to strictly typed domain DTOs, model layers, and offline SSR preview with zero errors under PHPStan max.') ?></p>
-  <a class="inline-link" href="https://github.com/Harfusha/harfusha" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový repozitář na GitHubu', 'Source repository on GitHub') ?> ↗</a>
- </div>
- <figure><picture>
-  <source type="image/webp" srcset="/assets/img/developer-workbench.webp">
-  <img src="/assets/img/developer-workbench.png" width="1380" height="900" loading="lazy" alt="<?= $lang->value('Architektura platformy Harfusha Lab: CakePHP 5 SSR, typové DTO a ověřitelná evidence', 'Harfusha Lab platform architecture: CakePHP 5 SSR, typed DTOs, and verifiable evidence') ?>">
- </picture><figcaption><?= $lang->value('Harfusha Lab / architektura platformy / CakePHP 5 SSR', 'Harfusha Lab / platform architecture / CakePHP 5 SSR') ?></figcaption></figure>
-</section>
 <?php require dirname(__DIR__) . '/element/lab_lifecycle.php'; ?>
 <?php require dirname(__DIR__) . '/element/lab_concurrency.php'; ?>
 <?php endif; ?>

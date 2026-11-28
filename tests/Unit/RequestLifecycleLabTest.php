@@ -23,17 +23,21 @@ final class RequestLifecycleLabTest extends TestCase
         self::assertSame($expectedIds, $actualIds);
 
         foreach ($scenarios as $scenario) {
+            self::assertTrue($scenario['is_illustrative']);
             self::assertNotEmpty($scenario['method']);
             self::assertNotEmpty($scenario['url']);
             self::assertGreaterThanOrEqual(200, $scenario['status']);
             self::assertLessThan(600, $scenario['status']);
-            self::assertNotEmpty($scenario['code_ref']);
+            self::assertArrayNotHasKey('code_ref', $scenario);
+            self::assertNotSame($scenario['title']['cs'], $scenario['title']['en']);
+            self::assertNotSame($scenario['description']['cs'], $scenario['description']['en']);
             self::assertNotEmpty($scenario['pipeline']);
 
             foreach ($scenario['pipeline'] as $step) {
-                self::assertNotEmpty($step['stage']);
-                self::assertNotEmpty($step['component']);
-                self::assertNotEmpty($step['outcome']);
+                self::assertNotSame($step['title']['cs'], $step['title']['en']);
+                self::assertNotSame($step['detail']['cs'], $step['detail']['en']);
+                self::assertNotSame($step['outcome']['cs'], $step['outcome']['en']);
+                self::assertDoesNotMatchRegularExpression('/HostGuard|TrustedProxy|EvidenceRegistry|ContentRepository|App\\\\|src\\//', implode(' ', array_merge(array_values($step['title']), array_values($step['detail']), array_values($step['layer']), array_values($step['outcome']))));
             }
         }
     }

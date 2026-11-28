@@ -85,9 +85,25 @@ def main() -> None:
                         text = page.locator('body').inner_text()
                         assert not re.search(r'[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]', text), (site, 'Czech text leaked into the English page')
                     if site in ('cs', 'en'):
-                        hero_image = page.locator('.portfolio-home-hero img').get_attribute('src')
-                        featured_image = page.locator('#selected-work .showcase-desktop img').get_attribute('src')
-                        assert hero_image != featured_image, (site, 'the MutaUI screenshot is duplicated on the homepage')
+                        assert page.locator('.portfolio-home-hero img').count() == 0, (site, 'stale technical hero image remains')
+                        activity = page.locator('.portfolio-activity')
+                        selected_work = page.locator('#selected-work')
+                        assert activity.evaluate('(node, next) => Boolean(node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)', selected_work.element_handle()), (site, 'upstream contributions must precede project cards')
+                        assert page.locator('.desktop-nav a').count() == 3, (site, 'primary navigation should contain three destinations')
+                        assert page.locator('.contact-link').get_attribute('href') == 'mailto:portfolio@adam-halfar.cz'
+                        if width == 390:
+                            menu = page.locator('details.mobile-menu')
+                            summary = menu.locator('summary')
+                            summary.click()
+                            assert menu.get_attribute('open') is not None
+                            page.keyboard.press('Escape')
+                            assert menu.get_attribute('open') is None
+                            assert page.evaluate('document.activeElement === document.querySelector("details.mobile-menu summary")')
+                            summary.click()
+                            page.set_viewport_size({'width': 1000, 'height': height})
+                            assert menu.get_attribute('open') is None
+                            assert page.evaluate('document.activeElement.matches(".desktop-nav a")')
+                            page.set_viewport_size({'width': width, 'height': height})
                     dimensions = page.evaluate('({width: innerWidth, scroll: document.documentElement.scrollWidth})')
                     assert dimensions['scroll'] <= dimensions['width'], (width, site, 'horizontal overflow', dimensions)
                     assert page.locator('img:not([alt])').count() == 0, (width, site, 'image without alt text')
@@ -108,6 +124,58 @@ def main() -> None:
                     if site.startswith(('cs/projects/', 'en/projects/')):
                         assert page.locator('.case-evidence').count() == 1, (site, 'missing evidence and limits')
                         assert page.locator('.case-followup').count() == 0, (site, 'obsolete generic follow-up remains')
+
+                    if site.endswith('/projects/harfusha-lab'):
+                        labels = page.locator('[data-lifecycle-tab] .tab-slug').all_text_contents()
+                        expected_labels = (['Successful request', 'Unknown address', 'Invalid CSRF', 'Unavailable data']
+                                           if site.startswith('en/') else
+                                           ['Úspěšný požadavek', 'Neznámá adresa', 'Neplatný CSRF', 'Nedostupná data'])
+                        assert labels == expected_labels, (site, 'request scenarios are ambiguous or not localized', labels)
+                        for button, code in zip(page.locator('[data-lifecycle-tab]').all(), ('200', '404', '403', '503')):
+                            button.click()
+                            assert page.locator('[data-lifecycle-panel]:visible .status-code').inner_text() == code
+                        expected_actor = 'Client B:' if site.startswith('en/') else 'Klient B:'
+                        page.locator('[data-concurrency-step-next]').click()
+                        actual_actor = page.locator('[data-concurrency-panel]:visible [data-action-text] strong').inner_text().strip()
+                        assert actual_actor == expected_actor, (site, expected_actor, actual_actor)
+                        buttons = page.locator('[data-concurrency-tab]')
+                        buttons.first.focus()
+                        buttons.first.press('Tab')
+                        assert page.evaluate('document.activeElement.dataset.concurrencyTab') == 'optimistic-locking'
+                        buttons.nth(1).press('Shift+Tab')
+                        assert page.evaluate('document.activeElement.dataset.concurrencyTab') == 'lost-update'
+                        buttons.nth(1).press('Enter')
+                        assert buttons.nth(1).get_attribute('aria-pressed') == 'true'
+                        buttons.nth(2).press('Space')
+                        assert buttons.nth(2).get_attribute('aria-pressed') == 'true'
+                        page.locator('[data-concurrency-step-next]').click()
+                        page.locator('[data-concurrency-reset]').click()
+                        assert page.locator('[data-concurrency-panel="atomic-increment"] [data-current-step-num]').text_content() == '1'
+                        assert not page.locator('[data-concurrency-panel="lost-update"]').is_visible()
+
+                    if site.endswith('/projects/local-ai-hub'):
+                        page.locator('[data-context-scenario="multi-ref"]').click()
+                        snippet = page.locator('[data-provenance-code]').inner_text()
+                        expected = '// Find the declaration and call sites' if site.startswith('en/') else '// Hledej deklaraci a místa volání'
+                        assert snippet == expected, (site, 'context scenario did not update in the selected language', snippet)
+                        page.locator('[data-context-scenario="ambiguous"]').click()
+                        assert page.locator('[data-provenance-code]').inner_text() == ('// Symbol not found' if site.startswith('en/') else '// Symbol nebyl nalezen')
+
+                    if site.endswith('/projects/scan2cad'):
+                        page.locator('[data-cad-stage="segmented"]').click()
+                        expected = 'Segmented Mesh (RANSAC)' if site.startswith('en/') else 'Segmentovaná síť (RANSAC)'
+                        assert page.locator('[data-cad-format]').inner_text() == expected
+                        assert page.locator('[data-cad-accuracy]').inner_text() == ('Not measured' if site.startswith('en/') else 'Neměřeno')
+                        page.locator('[data-cad-stage="analytical-cad"]').click()
+                        expected = 'Conceptual illustration' if site.startswith('en/') else 'Koncepční ilustrace'
+                        assert page.locator('[data-cad-editability]').inner_text() == expected
+
+                    if site.endswith('/open-source'):
+                        page.locator('[data-ts-tab="after"]').click()
+                        assert page.locator('[data-ts-panel="after"]').is_visible()
+                        copy = page.locator('[data-ts-panel="after"]').inner_text()
+                        expected = 'class-string'
+                        assert expected in copy.lower(), (site, 'type safety explanation did not switch')
 
                     if site.endswith('/homelab'):
                         nodes = page.locator('[data-lab-node-id]')

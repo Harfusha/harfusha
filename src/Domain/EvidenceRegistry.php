@@ -6,7 +6,7 @@ namespace App\Domain;
 use InvalidArgumentException;
 
 /**
- * Central registry of verified engineering claims and evidence items (N-EVD-01, PUB01).
+ * Central registry of engineering claims, evidence items and publication status (N-EVD-01, PUB01).
  */
 final class EvidenceRegistry
 {

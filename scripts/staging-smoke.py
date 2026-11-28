@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import ssl
 from collections.abc import Callable
 from urllib.error import HTTPError
@@ -143,14 +144,17 @@ def verify(
         for entry in entries:
             link = entry.findtext('link')
             guid = entry.find('guid')
-            expected_prefix = base + f'/{locale}/journal#'
+            expected_prefix = base + f'/{locale}/journal/'
             if not isinstance(link, str) or not link.startswith(expected_prefix):
                 errors.append(f'{locale}: RSS article link is not a same-origin permalink')
                 continue
-            fragment = link[len(expected_prefix):]
-            if (not fragment or not fragment.startswith('entry-')
-                    or ('id="' + fragment + '"').encode('utf-8') not in journal):
-                errors.append(f'{locale}: RSS permalink has no visible article anchor')
+            entry_id = link[len(expected_prefix):]
+            if not re.fullmatch(r'entry-[a-z0-9-]{6,64}', entry_id):
+                errors.append(f'{locale}: RSS permalink has an invalid article id')
+            else:
+                detail_status, detail, _ = get(base, f'/{locale}/journal/{entry_id}')
+                if detail_status != 200 or ('id="' + entry_id + '"').encode('utf-8') not in detail:
+                    errors.append(f'{locale}: RSS permalink has no matching article page')
             if guid is None or guid.get('isPermaLink') != 'true' or guid.text != link:
                 errors.append(f'{locale}: RSS GUID does not match the article permalink')
 

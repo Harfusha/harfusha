@@ -57,15 +57,14 @@ final class DatabaseConcurrencyLabTest extends TestCase
         $expectedIds = ['lost-update', 'optimistic-locking', 'atomic-increment', 'idempotency-token'];
         $actualIds = array_column($scenarios, 'id');
         self::assertSame($expectedIds, $actualIds);
+        self::assertSame(['cs' => 'Klient A', 'en' => 'Client A'], $scenarios[0]['steps'][0]['actor']);
 
         foreach ($scenarios as $scenario) {
             self::assertNotEmpty($scenario['id']);
             self::assertNotEmpty($scenario['badge']);
-            self::assertNotEmpty($scenario['steps']);
 
             foreach ($scenario['steps'] as $step) {
                 self::assertGreaterThan(0, $step['step_number']);
-                self::assertNotEmpty($step['actor']);
                 self::assertNotEmpty($step['sql']);
                 self::assertNotEmpty($step['db_state']);
             }

@@ -1,9 +1,60 @@
 # Realizační matice auditu portfolia Harfusha
 
+> Historický stav z auditu 24. 11. 2026. Audit z 28. 11. 2026 znovu otevřel několik položek kvůli nedoloženým akceptačním důkazům; souhrn 148/148 OVĚŘENO proto není aktuálním potvrzením dokončení.
+
 - **Referenční revize auditu:** `3b70ce7eaa7f1884a1542280934c981c697ea0ef`
 - **Audit soubor:** `docs/AUDIT-PORTFOLIA-KOMPLETNI-2026-11-24.md` (SHA256: `07c776e3d653aee70f436702d689746acd553dcb2dd835b2bee4c80bffdc40ec`)
 - **Celkem položek:** 148 (21 P1, 108 P2, 19 P3)
 - **Stavy:** OTEVŘENO, ROZPRACOVÁNO, OVĚŘENO, ČEKÁ
+
+
+## Pokračování auditu 28. 11. 2026
+
+Tato část se vztahuje k pracovnímu stromu `C:\Ostatní\harfusha` v této revizi práce. Změny byly ověřeny lokálně, ale nebyly nasazeny. „Opraveno“ zde znamená změněný kód a ověřené lokální kontroly; není to důkaz produkčního nasazení ani uživatelské akceptace.
+
+- **Lokální Git:** větev `master`, HEAD `d188c0c` před těmito úpravami.
+
+### Konkrétní nálezy
+
+| Nález | Stav a změna |
+|---|---|
+| F01–F02 | Čísla Context Playground jsou označena jako ilustrační a textové výřezy jako pseudokód bez falešné provenience. |
+| F03 | CAD ukázka je koncepční; geometrická přesnost je výslovně „neměřeno“. |
+| F04 | Request Lifecycle zobrazuje obecné vzdělávací příklady, ne vymyšlený běh této aplikace. |
+| F05 | Textový Homelab a tabulka používají stejný model uzlů jako mapa; odstraněna nedoložená tvrzení o redundanci. |
+| F06 | DebugKit odkazuje na skutečný zdroj komprese panelu a přijatý PR; odstraněny smyšlené úspory. |
+| F07–F08 | Sjednoceny technologie a verze; Local AI Hub veřejně uvádí `v5.1.4`; MutaUI má aktuální vydání `v9.4.0` (28. 11.) s balíčky pro Windows/Linux. Vydané balíčky nejsou testem běhu. |
+| F09–F10 | Z karet zmizely globální štítky „ověřeno“; nepotvrzené testy a benchmarky jsou vedené jako neověřené. Starý auditní ledger je označen jako historický. |
+| F11–F14 | Doplněny české/anglické štítky scénářů; ovládací prvky jsou nativní tlačítka s dostupnými názvy a skupinami, opraveny chybné CSS proměnné a fallbacky. |
+| F15–F16 | Deník používá serverové GET filtry a stránkování; zápisek i RSS mají trvalou URL podle stabilního ID a samostatnou stránku. |
+| F17 | Z úvodní/open-source stránky odstraněna zastaralá importovaná GitHub aktivita; zobrazují se kurátorované přijaté změny. |
+| F18 | Ověření HTML, přístupnosti a browser chování pokrývá aktuální vykreslené stránky; audit přístupnosti skončí chybou i při selhání nástroje. |
+| UX03 | Doplněno zavření menu při desktop breakpointu a přesun fokusu do viditelné navigace; Chromium ověřuje Escape, návrat fokusu i přechod 390→1000 px. Reálný dotykový přístroj zůstává neověřen. |
+| E01–E03 | Úvod a výběr práce jsou stručnější; profil neobsahuje domyšlená soukromá pracovní fakta. |
+| E04–E06 | Z úvodu a detailů odstraněny těžké duplicitní diagramy; hierarchie a hlavní navigace zjednodušeny, kontakt zůstává dostupný. |
+| E07–E08 | Zavádějící deníkové „release/audit“ zápisy nahrazeny konkrétními technickými poučeními; zjemněny přehnané nebo pejorativní formulace. |
+
+### Lokální ověření tohoto pracovního stromu
+
+- `composer stan`: 101 souborů, 0 chyb.
+- Cílený PHPUnit bez databázového bootstrapu: 24 testů, 230 tvrzení, vše prošlo.
+- `tests/standalone.php`: 174 PASS, 0 FAIL; POSIX oprávnění souborů se na Windows přeskočila.
+- Python: 52 testů, vše prošlo; 3 testy přeskočeny dle podmínek prostředí.
+- Browser smoke v Chromium: 306 kontrol tras a rozměrů, filtrování a interakcí prošlo.
+- Přístupnost: 144 tras × 2 motivy, 0 nálezů axe-core.
+- `audit-public.py`, `audit-rendered.py` (144 stránek), JavaScript syntax a `git diff --check` prošly.
+- `JournalFeedTest`: 4 testy, 20 tvrzení; stabilní ID všech 52 deníkových záznamů jsou unikátní.
+
+### Zůstává otevřené
+
+- UX01: dle pokynu autora proběhla vlastní kontrola bez náboru lidí. V Chromium offline náhledu byly nalezeny čtyři cíle: profil/kontakt, studie MutaUI s limity, upstream PR #18957 a technický deník. Nejde o studii s pěti nezávislými lidmi ani měření času/chyb.
+- ABOUT01: autor schválil veřejnou adresu; doručení e-mailu nebylo možné ověřit z tohoto prostředí.
+- ABOUT03: doplněna role a pracovní zkušenost podle dodaného LinkedIn profilu; soukromé výsledky ani zákaznická data se nedovozují.
+- UX03: Chromium ověřil návrat fokusu a breakpoint 390→1000 px; zůstává fyzické dotykové zařízení.
+- N-REL-01: celý historický ledger 247 položek nebyl řádek po řádku znovu akceptován; souhrn není důkazem uzavření všech kritérií.
+- N-REL-04: místní Git potvrzuje checkout `master` na `d188c0c`; ochranu hostované GitHub větve z lokálního Gitu nelze ověřit.
+- Úplný PHPUnit/integration běh s lokální databází, produkční HTTP/staging a nasazení nebyly provedeny. Tato sada proto neprokazuje databázové chování ani aktuální produkční stav.
+
 
 ## Přehled stavu dle etap
 

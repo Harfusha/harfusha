@@ -189,9 +189,9 @@ final class DatabaseConcurrencyLab
      *     initial_state: array{val: int, version?: int},
      *     final_state: array{val: int, version?: int, result: string},
      *     isolation_note: array{cs: string, en: string},
-     *     steps: list<array{
+     *     steps: non-empty-list<array{
      *         step_number: int,
-     *         actor: string,
+     *         actor: array{cs:string,en:string},
      *         action: array{cs: string, en: string},
      *         sql: string,
      *         db_state: string,
@@ -224,7 +224,7 @@ final class DatabaseConcurrencyLab
                 'steps' => [
                     [
                         'step_number' => 1,
-                        'actor' => 'Klient A',
+                        'actor' => ['cs' => 'Klient A', 'en' => 'Client A'],
                         'action' => [
                             'cs' => 'Klient A načte aktuální stav z databáze.',
                             'en' => 'Client A reads the current row from the database.',
@@ -237,7 +237,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 2,
-                        'actor' => 'Klient B',
+                        'actor' => ['cs' => 'Klient B', 'en' => 'Client B'],
                         'action' => [
                             'cs' => 'Klient B souběžně načte tentýž řádek předtím, než Klient A stihne zapsat.',
                             'en' => 'Client B concurrently reads the exact same row before Client A commits.',
@@ -250,7 +250,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 3,
-                        'actor' => 'Klient A',
+                        'actor' => ['cs' => 'Klient A', 'en' => 'Client A'],
                         'action' => [
                             'cs' => 'Klient A spočítá 100 + 10 = 110 a provede zápis.',
                             'en' => 'Client A computes 100 + 10 = 110 and updates the row.',
@@ -263,13 +263,13 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 4,
-                        'actor' => 'Klient B',
+                        'actor' => ['cs' => 'Klient B', 'en' => 'Client B'],
                         'action' => [
                             'cs' => 'Klient B spočítá 100 + 10 = 110 a zapíše svou hodnotu. Změna klienta A je nenávratně přepsána!',
                             'en' => 'Client B computes 100 + 10 = 110 and writes. Client A\'s update is silently overwritten!',
                         ],
                         'sql' => 'UPDATE counters SET val = 110 WHERE id = 1;',
-                        'db_state' => 'val: 110 (Chyba!)',
+                        'db_state' => 'val: 110 (lost update)',
                         'client_a_state' => 'lost!',
                         'client_b_state' => 'committed: 110',
                         'status' => 'data_loss',
@@ -296,7 +296,7 @@ final class DatabaseConcurrencyLab
                 'steps' => [
                     [
                         'step_number' => 1,
-                        'actor' => 'Klient A & B',
+                        'actor' => ['cs' => 'Klienti A a B', 'en' => 'Clients A & B'],
                         'action' => [
                             'cs' => 'Oba klienti načtou hodnotu 100 a verzi v1.',
                             'en' => 'Both clients read value 100 and version token v1.',
@@ -309,7 +309,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 2,
-                        'actor' => 'Klient A',
+                        'actor' => ['cs' => 'Klient A', 'en' => 'Client A'],
                         'action' => [
                             'cs' => 'Klient A odešle update s podmínkou version = 1. Podmínka sedí, verze se zvýší na 2.',
                             'en' => 'Client A submits update conditioned on version = 1. Condition matches, version advances to 2.',
@@ -322,7 +322,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 3,
-                        'actor' => 'Klient B',
+                        'actor' => ['cs' => 'Klient B', 'en' => 'Client B'],
                         'action' => [
                             'cs' => 'Klient B odešle update s version = 1. Databáze vrátí 0 ovlivněných řádků (konflikt!). Aplikace vrací HTTP 409 Conflict.',
                             'en' => 'Client B submits update with version = 1. DB reports 0 rows affected (conflict!). App returns HTTP 409 Conflict.',
@@ -335,7 +335,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 4,
-                        'actor' => 'Klient B',
+                        'actor' => ['cs' => 'Klient B', 'en' => 'Client B'],
                         'action' => [
                             'cs' => 'Klient B načte aktuální stav (110, ver: 2), přičte 10 a zapíše s podmínkou version = 2. Uspěje!',
                             'en' => 'Client B refetches current state (110, ver: 2), adds 10, and updates with version = 2. Success!',
@@ -368,7 +368,7 @@ final class DatabaseConcurrencyLab
                 'steps' => [
                     [
                         'step_number' => 1,
-                        'actor' => 'Klient A & B',
+                        'actor' => ['cs' => 'Klienti A a B', 'en' => 'Clients A & B'],
                         'action' => [
                             'cs' => 'Oba klienti současně odešlou atomický SQL příkaz UPDATE counters SET val = val + 10.',
                             'en' => 'Both clients concurrently issue atomic SQL statement UPDATE counters SET val = val + 10.',
@@ -381,7 +381,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 2,
-                        'actor' => 'Klient A',
+                        'actor' => ['cs' => 'Klient A', 'en' => 'Client A'],
                         'action' => [
                             'cs' => 'InnoDB lock manager přidělí zámek řádku Klientu A. Hodnota se zvýší na 110. Klient A commituje a zámek uvolní.',
                             'en' => 'InnoDB lock manager grants row lock to Client A. Value increments to 110. Client A commits and releases lock.',
@@ -394,7 +394,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 3,
-                        'actor' => 'Klient B',
+                        'actor' => ['cs' => 'Klient B', 'en' => 'Client B'],
                         'action' => [
                             'cs' => 'Klient B získává uvolněný zámek, přečte aktuálních 110 a přičte 10. Výsledek je 120 bez jediné ztráty.',
                             'en' => 'Client B acquires the released lock, reads committed 110, and adds 10. Result is 120 with zero data loss.',
@@ -427,7 +427,7 @@ final class DatabaseConcurrencyLab
                 'steps' => [
                     [
                         'step_number' => 1,
-                        'actor' => 'Klient',
+                        'actor' => ['cs' => 'Klient', 'en' => 'Client'],
                         'action' => [
                             'cs' => 'Klient odešle požadavek s hlavičkou Idempotency-Key: req_9f3a1.',
                             'en' => 'Client sends request with header Idempotency-Key: req_9f3a1.',
@@ -440,7 +440,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 2,
-                        'actor' => 'Server & DB',
+                        'actor' => ['cs' => 'Server a DB', 'en' => 'Server & DB'],
                         'action' => [
                             'cs' => 'V rámci jedné transakce server zvýší hodnotu na 110 a uloží potvrzení s klíčem req_9f3a1.',
                             'en' => 'Within a single transaction, server increments value to 110 and inserts receipt for req_9f3a1.',
@@ -453,7 +453,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 3,
-                        'actor' => 'Klient',
+                        'actor' => ['cs' => 'Klient', 'en' => 'Client'],
                         'action' => [
                             'cs' => 'Klient se domnívá, že požadavek selhal, a pošle ho znovu se STEJNÝM Idempotency-Key: req_9f3a1.',
                             'en' => 'Client suspects failure and retries with the IDENTICAL Idempotency-Key: req_9f3a1.',
@@ -466,7 +466,7 @@ final class DatabaseConcurrencyLab
                     ],
                     [
                         'step_number' => 4,
-                        'actor' => 'Server',
+                        'actor' => ['cs' => 'Server', 'en' => 'Server'],
                         'action' => [
                             'cs' => 'Server nalezne existující záznam a okamžitě vrátí uložené potvrzení. Hodnota v DB zůstává 110 (žádný dvojitý zásek!).',
                             'en' => 'Server finds existing record and immediately returns stored receipt. DB value remains 110 (zero double charge!).',

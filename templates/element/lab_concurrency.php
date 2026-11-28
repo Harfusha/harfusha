@@ -13,15 +13,15 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
         <div>
             <span class="eyebrow"><?= $lang->value('INTERAKTIVNÍ EXPERIMENT · INTEGRITA DAT', 'INTERACTIVE LAB · DATA INTEGRITY') ?></span>
             <h2 id="concurrency-lab-title"><?= $lang->value('Database Concurrency Lab', 'Database Concurrency Lab') ?></h2>
-            <p><?= $lang->value('Prozkoumej chování souběžných transakcí v relační databázi. Simulátor krok za krokem vysvětluje ztracenou aktualizaci (lost update), optimistické zamykání přes revizní tokeny, atomické řádkové zámky v InnoDB a garance idempotence požadavků.', 'Explore concurrent transaction behavior in a relational database. This step-by-step simulator demonstrates lost updates, optimistic locking with version tokens, InnoDB atomic row locks, and request idempotency guarantees.') ?></p>
+            <p><?= $lang->value('Dva požadavky mohou změnit stejný údaj téměř současně. Projdi si ztracenou aktualizaci a porovnej ji s kontrolou verze, atomickou změnou a idempotentním opakováním.', 'Two requests can change the same value at nearly the same time. Step through a lost update, then compare version checks, an atomic update, and an idempotent retry.') ?></p>
         </div>
     </div>
 
     <div class="lab-shell concurrency-lab-shell" data-concurrency-lab data-lang="<?= Html::escape($lang->code) ?>">
         <div class="lab-toolbar">
-            <div class="lab-tabs" role="tablist" aria-label="<?= $lang->value('Výběr scénáře souběhu', 'Concurrency scenario selection') ?>">
+            <div class="lab-tabs" role="group" aria-label="<?= $lang->value('Výběr scénáře souběhu', 'Concurrency scenario selection') ?>">
                 <?php foreach ($concurrencyScenarios as $i => $sc): ?>
-                <button type="button" role="tab" class="tab<?= $i === 0 ? ' active' : '' ?>" id="tab-concurrency-<?= Html::escape($sc['id']) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" aria-controls="panel-concurrency-<?= Html::escape($sc['id']) ?>" data-concurrency-tab="<?= Html::escape($sc['id']) ?>">
+                <button type="button" class="tab<?= $i === 0 ? ' active' : '' ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>" aria-controls="panel-concurrency-<?= Html::escape($sc['id']) ?>" data-concurrency-tab="<?= Html::escape($sc['id']) ?>">
                     <span class="tab-badge badge-<?= strtolower(str_replace(['-', ' '], '_', $sc['badge'])) ?>"><?= Html::escape($sc['badge']) ?></span>
                     <span class="tab-name"><?= Html::escape(explode(':', $sc['title'][$lang->code])[0]) ?></span>
                 </button>
@@ -36,7 +36,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
 
         <div class="concurrency-panels">
             <?php foreach ($concurrencyScenarios as $i => $sc): ?>
-            <div role="tabpanel" id="panel-concurrency-<?= Html::escape($sc['id']) ?>" aria-labelledby="tab-concurrency-<?= Html::escape($sc['id']) ?>" class="concurrency-panel<?= $i === 0 ? ' active' : '' ?>" data-concurrency-panel="<?= Html::escape($sc['id']) ?>"<?= $i !== 0 ? ' hidden' : '' ?>>
+            <div id="panel-concurrency-<?= Html::escape($sc['id']) ?>" class="concurrency-panel<?= $i === 0 ? ' active' : '' ?>" data-concurrency-panel="<?= Html::escape($sc['id']) ?>"<?= $i !== 0 ? ' hidden' : '' ?>>
                 <div class="concurrency-intro">
                     <div>
                         <h3><?= Html::escape($sc['title'][$lang->code]) ?></h3>
@@ -55,7 +55,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
 
                     <div class="step-actors-grid">
                         <div class="actor-card client-a">
-                            <span class="actor-badge">Klient A</span>
+                            <span class="actor-badge"><?= $lang->value('Klient A', 'Client A') ?></span>
                             <div class="actor-state" data-actor-a-state><?= Html::escape($sc['steps'][0]['client_a_state']) ?></div>
                         </div>
                         <div class="actor-card db-engine">
@@ -63,14 +63,14 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                             <div class="actor-state db-state-box" data-db-state><?= Html::escape($sc['steps'][0]['db_state']) ?></div>
                         </div>
                         <div class="actor-card client-b">
-                            <span class="actor-badge">Klient B</span>
+                            <span class="actor-badge"><?= $lang->value('Klient B', 'Client B') ?></span>
                             <div class="actor-state" data-actor-b-state><?= Html::escape($sc['steps'][0]['client_b_state']) ?></div>
                         </div>
                     </div>
 
                     <div class="step-action-display">
                         <div class="step-action-text" data-action-text>
-                            <strong><?= Html::escape($sc['steps'][0]['actor']) ?>:</strong>
+                            <strong><?= Html::escape($sc['steps'][0]['actor'][$lang->code]) ?>:</strong>
                             <span><?= Html::escape($sc['steps'][0]['action'][$lang->code]) ?></span>
                         </div>
                         <div class="step-sql-snippet">
@@ -85,7 +85,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                     <ol class="step-timeline-markers" role="list" aria-label="<?= $lang->value('Časová osa kroků', 'Steps timeline') ?>">
                         <?php foreach ($sc['steps'] as $sIdx => $step): ?>
                         <li class="marker-item<?= $sIdx === 0 ? ' current' : '' ?>" data-marker-index="<?= $sIdx ?>">
-                            <button type="button" class="marker-btn" data-step-jump="<?= $sIdx ?>" aria-label="<?= sprintf($lang->value('Skočit na krok %d: %s', 'Jump to step %d: %s'), $step['step_number'], $step['actor']) ?>">
+                            <button type="button" class="marker-btn" data-step-jump="<?= $sIdx ?>" aria-label="<?= sprintf($lang->value('Skočit na krok %d: %s', 'Jump to step %d: %s'), $step['step_number'], $step['actor'][$lang->code]) ?>">
                                 <?= $step['step_number'] ?>
                             </button>
                         </li>
@@ -113,7 +113,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                     <thead>
                         <tr>
                             <th><?= $lang->value('Krok', 'Step') ?></th>
-                            <th><?= $lang->value('Akter', 'Actor') ?></th>
+                            <th><?= $lang->value('Aktér', 'Actor') ?></th>
                             <th><?= $lang->value('Akce a SQL', 'Action & SQL') ?></th>
                             <th><?= $lang->value('Stav DB', 'DB State') ?></th>
                         </tr>
@@ -122,7 +122,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                         <?php foreach ($sc['steps'] as $step): ?>
                         <tr>
                             <td><?= $step['step_number'] ?></td>
-                            <td><?= Html::escape($step['actor']) ?></td>
+                            <td><?= Html::escape($step['actor'][$lang->code]) ?></td>
                             <td><?= Html::escape($step['action'][$lang->code]) ?><br><code><?= Html::escape($step['sql']) ?></code></td>
                             <td><?= Html::escape($step['db_state']) ?></td>
                         </tr>

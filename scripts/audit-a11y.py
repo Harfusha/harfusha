@@ -65,6 +65,8 @@ def main() -> None:
                     })
                 """)
 
+                if 'error' in result:
+                    raise RuntimeError(f"axe failed for {theme}:{site}: {result['error']}")
                 violations = result.get('violations', [])
                 actionable = [v for v in violations if v.get('impact') in ('critical', 'serious', 'moderate')]
                 key = f'{theme}:{site}'

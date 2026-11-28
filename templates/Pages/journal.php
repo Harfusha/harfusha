@@ -65,14 +65,29 @@ ksort($journalProjects);
             <?php if ($selectedYear !== 'all'): ?>
             <input type="hidden" name="year" value="<?= Html::escape($selectedYear) ?>">
             <?php endif; ?>
-            <noscript>
-                <button class="btn btn-ghost btn-sm" type="submit"><?= $lang->value('Filtrovat', 'Filter') ?></button>
-            </noscript>
+            <button class="btn btn-ghost btn-sm" type="submit"><?= $lang->value('Filtrovat', 'Filter') ?></button>
         </form>
+        <?php
+        $journalYearUrl = static function (string $year) use ($lang, $selectedProject, $searchQuery): string {
+            $params = [];
+            if ($year !== 'all') {
+                $params['year'] = $year;
+            }
+            if ($selectedProject !== 'all') {
+                $params['project'] = $selectedProject;
+            }
+            if ($searchQuery !== '') {
+                $params['q'] = $searchQuery;
+            }
+            $query = http_build_query($params);
+
+            return $lang->path('/journal') . ($query !== '' ? '?' . $query : '');
+        };
+        ?>
         <div class="lab-tabs journal-year-filter" role="group" aria-label="<?= $lang->value('Filtrovat deník podle roku', 'Filter journal by year') ?>">
-            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($lang->path('/journal')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?> <span><?= count($sourceForCounts) ?></span></a>
+            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?> <span><?= count($sourceForCounts) ?></span></a>
             <?php foreach ($journalYears as $year => $count): ?>
-            <a class="tab<?= $selectedYear === $year ? ' active' : '' ?>" href="<?= Html::escape($lang->path('/journal') . '?year=' . $year) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === $year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
+            <a class="tab<?= $selectedYear === $year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === $year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
             <?php endforeach; ?>
         </div>
         <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= $journalTotalCount ?> <?= $lang->value('zápisků', 'entries') ?></p>
@@ -110,8 +125,8 @@ ksort($journalProjects);
                 <span class="category"><?= Html::escape($category) ?></span>
             </header>
             <div class="journal-title-row">
-                <h3><a href="#<?= Html::escape($entryId) ?>"><?= Html::escape((string)$entry['title_' . $lang->code]) ?></a></h3>
-                <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
+                <h3><a href="<?= $lang->path('/journal/' . $entryId) ?>"><?= Html::escape((string)$entry['title_' . $lang->code]) ?></a></h3>
+                <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
             </div>
             <p><?= Html::escape((string)$entry['body_' . $lang->code]) ?></p>
             <?php if ($source !== '#'): ?>
@@ -125,13 +140,33 @@ ksort($journalProjects);
         <?php endforeach; ?>
 
         <?php if ($journalTotalPages > 1): ?>
+        <?php
+        $journalPageUrl = static function (int $target) use ($lang, $selectedYear, $selectedProject, $searchQuery): string {
+            $params = [];
+            if ($selectedYear !== 'all') {
+                $params['year'] = $selectedYear;
+            }
+            if ($selectedProject !== 'all') {
+                $params['project'] = $selectedProject;
+            }
+            if ($searchQuery !== '') {
+                $params['q'] = $searchQuery;
+            }
+            if ($target > 1) {
+                $params['page'] = (string)$target;
+            }
+            $query = http_build_query($params);
+
+            return $lang->path('/journal') . ($query !== '' ? '?' . $query : '');
+        };
+        ?>
         <nav class="journal-pagination" aria-label="<?= $lang->value('Stránkování deníku', 'Journal pagination') ?>">
             <?php if ($journalPage > 1): ?>
-                <a class="btn btn-ghost btn-sm" href="<?= Html::escape($lang->path('/journal') . '?page=' . ($journalPage - 1)) ?>"><?= $lang->value('← Novější', '← Newer') ?></a>
+                <a class="btn btn-ghost btn-sm" href="<?= Html::escape($journalPageUrl($journalPage - 1)) ?>"><?= $lang->value('← Novější', '← Newer') ?></a>
             <?php endif; ?>
             <span><?= $lang->value('Strana ' . $journalPage . ' z ' . $journalTotalPages, 'Page ' . $journalPage . ' of ' . $journalTotalPages) ?></span>
             <?php if ($journalPage < $journalTotalPages): ?>
-                <a class="btn btn-ghost btn-sm" href="<?= Html::escape($lang->path('/journal') . '?page=' . ($journalPage + 1)) ?>"><?= $lang->value('Starší →', 'Older →') ?></a>
+                <a class="btn btn-ghost btn-sm" href="<?= Html::escape($journalPageUrl($journalPage + 1)) ?>"><?= $lang->value('Starší →', 'Older →') ?></a>
             <?php endif; ?>
         </nav>
         <?php endif; ?>

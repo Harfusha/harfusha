@@ -31,6 +31,7 @@ $states = [
     <label><span><?= $lang->value('Hledat projekt nebo problém', 'Search projects or problems') ?></span><input type="search" data-map-search placeholder="<?= $lang->value('Např. index, fronta, zálohy…', 'For example: index, queue, backups…') ?>"></label>
     <label><span><?= $lang->value('Tematický okruh', 'Thematic group') ?><select data-map-category><option value="all"><?= $lang->value('Všechny okruhy', 'All themes') ?></option><?php foreach ($themes as $value => $theme): ?><option value="<?= Html::escape($value) ?>"><?= Html::escape($theme['title']) ?></option><?php endforeach; ?></select></span></label>
     <label><span><?= $lang->value('Fáze projektu', 'Project stage') ?><select data-map-state><option value="all"><?= $lang->value('Všechny fáze', 'All stages') ?></option><?php foreach ($states as $value => $label): ?><option value="<?= Html::escape($value) ?>"><?= Html::escape($label) ?></option><?php endforeach; ?></select></span></label>
+    <button class="btn btn-ghost btn-sm" type="button" data-filter-reset hidden><?= $lang->value('Vymazat filtry', 'Clear filters') ?></button>
   </div>
   <p class="project-map-status" data-map-status data-label="<?= $lang->value('Zobrazené projekty:','Projects shown:') ?>" role="status" aria-live="polite" aria-atomic="true"><?= count($projects) ?> <?= $lang->value('zobrazených projektů','projects shown') ?></p>
   <div class="project-map-domains">

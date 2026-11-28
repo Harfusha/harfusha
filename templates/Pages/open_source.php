@@ -5,20 +5,6 @@ use App\Support\Html;
 use App\Support\Language;
 
 /** @var Language $lang */
-/** @var list<array<string,mixed>> $activity */
-/** @var array{source:string,last_sync:?string,age_hours?:?int,is_stale?:bool,snapshot_date?:?string,is_expired?:bool} $provenance */
-
-$mergedVisible = count(array_filter(
-    $activity,
-    static fn(array $entry): bool => ($entry['kind'] ?? null) === 'pr' && ($entry['state'] ?? null) === 'merged',
-));
-
-$stateLabels = [
-    'merged' => $lang->value('Sloučeno', 'Merged'),
-    'completed' => $lang->value('Dokončeno', 'Completed'),
-    'open' => $lang->value('Otevřeno', 'Open'),
-    'closed' => $lang->value('Uzavřeno', 'Closed'),
-];
 ?>
 <section class="page-hero shell">
     <span class="eyebrow"><?= $lang->value('PŘÍSPĚVKY DO OPEN-SOURCE PROJEKTŮ', 'OPEN-SOURCE CONTRIBUTIONS') ?></span>
@@ -59,7 +45,7 @@ class BelongsTo extends Association</code></pre>
                 </div>
             </div>
             <div class="fc-meta">
-                <span>CakePHP 5.x ORM</span>
+                <span>CakePHP 4.x ORM</span>
                 <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #17827', 'GitHub PR #17827') ?> <span aria-hidden="true">↗</span></a>
             </div>
         </article>
@@ -71,20 +57,23 @@ class BelongsTo extends Association</code></pre>
                     <span class="fc-badge"><?= $lang->value('Sloučeno do jádra', 'Merged in core') ?></span>
                 </div>
                 <h3><?= $lang->value('DebugKit: komprese dat panelů', 'DebugKit: Compressing panel data') ?></h3>
-                <p class="fc-desc"><?= $lang->value('Optimalizace ukládání stavu panelů DebugKitu do SQLite. Pull request zavádí kompresi serializovaných dat pomocí gzdeflate před zápisem, což výrazně šetří diskové I/O u objemných stavů požadavků, a konfiguruje automatizovanou údržbu přes INCREMENTAL VACUUM.', 'Optimizing DebugKit panel state persistence in SQLite. The pull request introduces gzdeflate compression on serialized panel payloads before write, minimizing disk I/O overhead on large request state dumps, and configures incremental SQLite autovacuum routines.') ?></p>
+                <p class="fc-desc"><?= $lang->value('Příspěvek komprimuje obsah panelu pomocí gzdeflate při zápisu a při čtení jej rozbalí. Běžné promazání záznamů a pomalejší SQLite VACUUM mají oddělené pravděpodobnosti spuštění; příspěvek nedokládá konkrétní úsporu času ani I/O.', 'The contribution deflates panel content on write and inflates it on read. Routine row cleanup and the slower SQLite VACUUM have separate trigger probabilities; the change does not establish a specific time or I/O saving.') ?></p>
                 <div class="code-block">
                     <div class="code-header">
-                        <span>src/Model/Table/RequestsTable.php</span>
-                        <span class="code-tag">SQLite & Compression</span>
+                        <span>src/Model/Entity/Panel.php · commit 10f3628</span>
+                        <span class="code-tag">gzdeflate · level 9</span>
                     </div>
-                    <pre class="code-content" role="region" tabindex="0" aria-label="<?= sprintf($lang->value('Rozdíl v kódu: %s', 'Code diff: %s'), 'DebugKit #1022') ?>"><code><span class="code-diff-del">- $content = serialize($panel->data());</span>
-<span class="code-diff-del">- $statement->bindValue(':content', $content, PDO::PARAM_STR);</span>
-<span class="code-diff-add">+ $content = gzdeflate(serialize($panel->data()), 6);</span>
-<span class="code-diff-add">+ $statement->bindValue(':content', $content, PDO::PARAM_LOB);</span></code></pre>
+                    <pre class="code-content" role="region" tabindex="0" aria-label="<?= sprintf($lang->value('Výřez skutečné změny: %s', 'Excerpt from the actual change: %s'), 'DebugKit #1022') ?>"><code><span class="code-diff-add">+ if (is_string($content) &amp;&amp; function_exists('gzdeflate')) {</span>
+<span class="code-diff-add">+     $contentDeflated = gzdeflate($content, 9);</span>
+<span class="code-diff-add">+     if ($contentDeflated !== false) {</span>
+<span class="code-diff-add">+         $content = $contentDeflated;</span>
+<span class="code-diff-add">+     }</span>
+<span class="code-diff-add">+ }</span></code></pre>
                 </div>
             </div>
             <div class="fc-meta">
                 <span>DebugKit Diagnostics</span>
+                <a class="inline-link" href="https://github.com/cakephp/debug_kit/blob/10f3628/src/Model/Entity/Panel.php" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový soubor v přijatém commitu', 'Source at merged commit') ?> <span aria-hidden="true">↗</span></a>
                 <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #1022', 'GitHub PR #1022') ?> <span aria-hidden="true">↗</span></a>
             </div>
         </article>
@@ -190,95 +179,6 @@ class BelongsTo extends Association</code></pre>
 <?php require dirname(__DIR__) . '/element/lab_typesafety.php'; ?>
 
 <section class="shell section" aria-labelledby="activity-history-title">
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow"><?= $lang->value('PŘEHLED PŘÍSPĚVKŮ', 'CONTRIBUTION SNAPSHOT') ?></span>
-            <h2 id="activity-history-title"><?= $lang->value('Přehled open-source aktivit', 'Open-source activity snapshot') ?></h2>
-            <p><?= $lang->value('Přehled veřejných pull requestů a issue. Původní záznam obsahuje diskusi, komentáře i úplný kontext.', 'An index of public pull requests and issues. The upstream record contains the discussion, comments and full context.') ?></p>
-        </div>
-    </div>
-
-    <div class="contribution-intro">
-        <div>
-            <strong><?= $mergedVisible ?></strong>
-            <span><?= $lang->value('sloučených PR v zobrazeném výběru', 'merged PRs in displayed selection') ?></span>
-        </div>
-        <div>
-            <?php require dirname(__DIR__) . '/element/github_provenance_notice.php'; ?>
-            <p class="muted"><?= $lang->value('Výběrový přehled veřejných příspěvků, nikoli úplná celoživotní statistika účtu.', 'A selected view of public contributions, not a complete lifetime account total.') ?></p>
-        </div>
-    </div>
-
-    <details class="activity-reading">
-        <summary><?= $lang->value('Jak číst stav a datum příspěvku', 'How to read contribution status and dates') ?></summary>
-        <dl>
-            <div><dt><?= $lang->value('Založeno', 'Created') ?></dt><dd><?= $lang->value('Den, kdy vznikl pull request nebo hlášení.', 'The date the pull request or issue was opened.') ?></dd></div>
-            <div><dt><?= $lang->value('Sloučeno', 'Merged') ?></dt><dd><?= $lang->value('Den, kdy správci přijali změnu do projektu.', 'The date maintainers accepted the change into the project.') ?></dd></div>
-            <div><dt><?= $lang->value('Dokončeno', 'Completed') ?></dt><dd><?= $lang->value('Hlášení nebo požadavek s doloženým dokončením.', 'An issue or task confirmed as completed.') ?></dd></div>
-            <div><dt><?= $lang->value('Uzavřeno', 'Closed') ?></dt><dd><?= $lang->value('Příspěvek uzavřený v upstreamu (vyřešeno navazujícím PR nebo začleněno v jádře).', 'Contribution closed in upstream (resolved via follow-up PR or integrated into core).') ?></dd></div>
-        </dl>
-    </details>
-
-    <div data-activity-browser>
-        <div class="filter-bar">
-            <label class="search-field">
-                <span class="visually-hidden"><?= $lang->value('Hledat příspěvky', 'Search contributions') ?></span>
-                <span aria-hidden="true">⌕</span>
-                <input type="search" data-search placeholder="<?= $lang->value('Hledat repozitář nebo změnu…', 'Search repository or change…') ?>">
-            </label>
-            <select data-state aria-label="<?= $lang->value('Stav', 'Status') ?>">
-                <option value="all"><?= $lang->value('Všechny stavy', 'All statuses') ?></option>
-                <option value="merged"><?= $stateLabels['merged'] ?></option>
-                <option value="completed"><?= $stateLabels['completed'] ?></option>
-                <option value="open"><?= $stateLabels['open'] ?></option>
-                <option value="closed"><?= $stateLabels['closed'] ?></option>
-            </select>
-            <select data-kind aria-label="<?= $lang->value('Typ příspěvku', 'Contribution type') ?>">
-                <option value="all">PR + Issues</option>
-                <option value="pr">Pull Requests</option>
-                <option value="issue">Issues</option>
-            </select>
-            <button class="btn btn-ghost btn-sm" type="button" data-filter-reset hidden><?= $lang->value('Vymazat filtry', 'Clear filters') ?></button>
-            <span class="filter-count" data-count role="status" aria-live="polite" aria-atomic="true"><?= count($activity) ?> <?= $lang->value(count($activity) === 1 ? 'záznam' : (count($activity) >= 2 && count($activity) <= 4 ? 'záznamy' : 'záznamů'), count($activity) === 1 ? 'result' : 'results') ?></span>
-        </div>
-
-        <div class="activity-list">
-        <?php foreach ($activity as $item):
-            $url = Html::safeUrl((string)($item['source_url'] ?? ''));
-            $state = (string)($item['state'] ?? '');
-            $isIssue = ($item['kind'] ?? '') === 'issue';
-            $stateLabel = match ($state) {
-                'completed' => $lang->value('Dokončeno', 'Completed'),
-                'merged' => $lang->value('Sloučeno', 'Merged'),
-                'open' => $lang->value('Otevřeno', 'Open'),
-                'closed' => $lang->value('Uzavřeno', 'Closed'),
-                default => $stateLabels[$state] ?? $state,
-            };
-            $statusClass = $state;
-        ?>
-            <article class="activity-item" data-activity data-state="<?= Html::escape($state) ?>" data-kind="<?= Html::escape((string)($item['kind'] ?? '')) ?>" data-search-text="<?= Html::escape(strtolower((string)$item['repository'] . ' ' . (string)$item['title'])) ?>">
-                <span class="activity-icon"><?= ($item['kind'] ?? '') === 'issue' ? '#' : '↳' ?></span>
-                <div class="activity-body">
-                    <div class="activity-repo"><?= Html::escape((string)$item['repository']) ?> <span>· <?= Html::escape((string)$item['kind']) ?></span></div>
-                    <strong><?= Html::escape((string)$item['title']) ?></strong>
-                </div>
-                <div class="activity-side">
-                    <span class="status <?= Html::escape($statusClass) ?>"><?= Html::escape($stateLabel) ?></span>
-                    <span class="activity-dates">
-                        <span><?= $lang->value('Založeno', 'Created') ?> <time><?= Html::escape(substr((string)$item['published_at'], 0, 10)) ?></time></span>
-                        <?php if (!empty($item['merged_at'])): ?>
-                            <span><?= $lang->value('Sloučeno', 'Merged') ?> <time><?= Html::escape(substr((string)$item['merged_at'], 0, 10)) ?></time></span>
-                        <?php elseif (!empty($item['closed_at'])): ?>
-                            <span><?= $state === 'completed' ? $lang->value('Dokončeno', 'Completed') : $lang->value('Uzavřeno', 'Closed') ?> <time><?= Html::escape(substr((string)$item['closed_at'], 0, 10)) ?></time></span>
-                        <?php endif; ?>
-                    </span>
-                </div>
-                <div class="activity-actions">
-                    <a class="inline-link" href="<?= Html::escape($url) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít záznam', 'Open upstream') ?></a>
-                </div>
-            </article>
-        <?php endforeach; ?>
-        </div>
-        <p class="empty-state hidden" data-empty><?= $lang->value('Nic nebylo nalezeno.', 'No matching activity.') ?></p>
-    </div>
+    <h2 id="activity-history-title"><?= $lang->value('Další změny najdeš v upstream repozitářích.', 'Browse additional changes in the upstream repositories.') ?></h2>
+    <a class="inline-link" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít profil Harfusha na GitHubu', 'Open Harfusha on GitHub') ?> ↗</a>
 </section>

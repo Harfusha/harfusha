@@ -25,7 +25,7 @@ final class JournalFeedTest extends TestCase
         self::assertSame('entry-db-42', JournalFeed::entryId([...$entry, 'id' => 42]));
 
         foreach (['cs', 'en'] as $code) {
-            $link = 'https://portfolio.example/' . $code . '/journal#' . $id;
+            $link = 'https://portfolio.example/' . $code . '/journal/' . $id;
             $xml = JournalFeed::render('https://portfolio.example', new Language($code), [$entry]);
             self::assertStringContainsString('<link>' . $link . '</link>', $xml);
             self::assertStringContainsString('<guid isPermaLink="true">' . $link . '</guid>', $xml);

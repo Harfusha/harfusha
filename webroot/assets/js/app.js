@@ -87,6 +87,7 @@
     const state = $('[data-map-state]', root);
     const status = $('[data-map-status]', root);
     const empty = $('[data-map-empty]', root);
+    const reset = $('[data-filter-reset]', root);
     const filter = () => {
       const query = normalizeSearch(search?.value || '').trim();
       let visible = 0;
@@ -101,6 +102,16 @@
       if (status) status.textContent = `${status.dataset.label || ''} ${visible}`.trim();
       if (empty) empty.hidden = visible !== 0;
     };
+    if (reset) {
+      reset.hidden = false;
+      reset.addEventListener('click', () => {
+        if (search) search.value = '';
+        if (theme) theme.value = 'all';
+        if (state) state.value = 'all';
+        filter();
+        search?.focus();
+      });
+    }
     search?.addEventListener('input', filter);
     theme?.addEventListener('change', filter);
     state?.addEventListener('change', filter);
@@ -110,61 +121,14 @@
   function initJournalFilter() {
     const root = $('[data-journal-filter]');
     if (!root) return;
-    const entries = $$('[data-journal-entry]', root).map(entry => ({
-      entry,
-      id: entry.id || '',
-      legacyId: entry.dataset.legacyId || '',
-      text: normalizeSearch(entry.textContent || '').replace(/\s+/g, ' '),
-    }));
-    const buttons = $$('[data-journal-year]', root);
-    const count = $('[data-journal-count]', root);
-    const search = $('[data-journal-search]', root);
     const searchControl = $('[data-journal-search-control]', root);
     const projectControl = $('[data-journal-project-control]', root);
-    const projectSelect = $('[data-journal-project]', root);
-    const serverForm = $('.journal-server-filter', root);
-    const empty = $('[data-journal-empty]', root);
-    let year = buttons.find(b => b.classList.contains('active'))?.dataset.journalYear || 'all';
     if (searchControl) searchControl.hidden = false;
     if (projectControl) projectControl.hidden = false;
-    serverForm?.addEventListener('submit', e => e.preventDefault());
-    const activeDeepLinkId = () => window.location.hash.slice(1);
-    const render = () => {
-      const query = normalizeSearch(search?.value || '').trim().replace(/\s+/g, ' ');
-      const proj = projectSelect?.value || 'all';
-      const targetId = activeDeepLinkId();
-      let visible = 0;
-      entries.forEach(({entry, id, legacyId, text}) => {
-        const isDeepLinked = targetId !== '' && (id === targetId || legacyId === targetId);
-        const matches = isDeepLinked || (
-          (year === 'all' || entry.dataset.year === year) &&
-          (proj === 'all' || entry.dataset.project === proj) &&
-          text.includes(query)
-        );
-        entry.hidden = !matches;
-        if (matches) visible++;
-      });
-      buttons.forEach(button => {
-        const active = button.dataset.journalYear === year;
-        button.classList.toggle('active', active);
-        if (active) {
-          button.setAttribute('aria-current', 'page');
-        } else {
-          button.removeAttribute('aria-current');
-        }
-      });
-      if (empty) empty.hidden = visible !== 0;
-      if (count) count.textContent = `${local('Počet zápisů:', 'Entries:')} ${visible}`;
-    };
-    buttons.forEach(button => button.addEventListener('click', e => {
-      e.preventDefault();
-      year = button.dataset.journalYear || 'all';
-      render();
-    }));
-    search?.addEventListener('input', render);
-    projectSelect?.addEventListener('change', render);
-    window.addEventListener('hashchange', render);
-    render();
+    const legacyId = window.location.hash.slice(1);
+    if (/^entry-[a-z0-9-]+$/i.test(legacyId) && !$(`[data-journal-entry][id="${CSS.escape(legacyId)}"]`, root)) {
+      window.location.replace(`${window.location.pathname}/${encodeURIComponent(legacyId)}`);
+    }
   }
   initJournalFilter();
 
@@ -533,13 +497,13 @@
       e.stopPropagation();
       const targetId = button.dataset.copyAnchor;
       if (!targetId) return;
-      const url = new URL(window.location.href);
-      url.hash = targetId;
+      const url = new URL(button.dataset.copyUrl || window.location.href, window.location.origin);
+      if (!button.dataset.copyUrl) url.hash = targetId;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(url.toString());
         } else {
-          window.location.hash = targetId;
+          window.location.assign(url.toString());
         }
         button.classList.add('is-copied');
         const originalTitle = button.getAttribute('title') || '';
@@ -549,7 +513,7 @@
           button.setAttribute('title', originalTitle);
         }, 1500);
       } catch (_) {
-        window.location.hash = targetId;
+        window.location.assign(url.toString());
       }
     });
   });
@@ -565,7 +529,7 @@
         tabs.forEach(t => {
           const active = t.dataset.lifecycleTab === targetId;
           t.classList.toggle('active', active);
-          t.setAttribute('aria-selected', String(active));
+          t.setAttribute('aria-pressed', String(active));
         });
         panels.forEach(p => {
           const active = p.dataset.lifecyclePanel === targetId;
@@ -621,7 +585,7 @@
       if (actionText) {
         const strong = $('strong', actionText);
         const span = $('span', actionText);
-        if (strong) strong.textContent = step.actor + ': ';
+        if (strong) strong.textContent = (step.actor[language] || step.actor.cs) + ': ';
         if (span) span.textContent = step.action[language] || step.action['cs'];
       }
       if (sqlStatus) sqlStatus.textContent = step.status;
@@ -643,7 +607,7 @@
         tabs.forEach(t => {
           const active = t.dataset.concurrencyTab === activeScenarioId;
           t.classList.toggle('active', active);
-          t.setAttribute('aria-selected', String(active));
+          t.setAttribute('aria-pressed', String(active));
         });
         panels.forEach(p => {
           const active = p.dataset.concurrencyPanel === activeScenarioId;
@@ -701,7 +665,7 @@
         tabs.forEach(t => {
           const active = t.dataset.tsTab === mode;
           t.classList.toggle('active', active);
-          t.setAttribute('aria-selected', String(active));
+          t.setAttribute('aria-pressed', String(active));
         });
         panels.forEach(p => {
           const active = p.dataset.tsPanel === mode;
@@ -728,6 +692,15 @@
         menu.removeAttribute('open');
       }
     });
+    window.matchMedia('(min-width: 861px)').addEventListener('change', event => {
+      if (!event.matches || !menu.open) return;
+      const restoreFocus = menu.contains(document.activeElement);
+      menu.open = false;
+      if (restoreFocus) {
+        (document.querySelector('.desktop-nav a[aria-current="page"]')
+          || document.querySelector('.desktop-nav a'))?.focus();
+      }
+    });
   }
   initMobileMenu();
 
@@ -751,25 +724,25 @@
     if (!root) return;
     const scenarios = {
       'symbol-def': {
-        whole: { tokens: '45,200', latency: '1,850 ms', accuracy: '45% (Noise hallucinations)' },
-        lexical: { tokens: '3,400', latency: '42 ms', accuracy: '72% (Includes comments & strings)' },
-        ast: { tokens: '340', latency: '8 ms', accuracy: '99% (Exact AST slice)' },
-        path: 'src/Security/LoginLimiter.php:13-340',
-        code: 'final readonly class LoginLimiter\n{\n    public function consume(string $address): bool { ... }\n    public function clear(string $address): bool { ... }\n}',
+        whole: { tokens: '45,200', latency: '1,850 ms' },
+        lexical: { tokens: '3,400', latency: '42 ms' },
+        ast: { tokens: '340', latency: '8 ms' },
+        path: local('Modelový příklad · bez zdrojové provenience', 'Illustrative example · no source provenance'),
+        code: local('// Předání všech souborů projektu', '// Pass every repository file'),
       },
       'multi-ref': {
-        whole: { tokens: '45,200', latency: '1,850 ms', accuracy: '40% (Loss of caller context)' },
-        lexical: { tokens: '1,850', latency: '35 ms', accuracy: '68% (Unresolved string tokens)' },
-        ast: { tokens: '420', latency: '11 ms', accuracy: '98% (Callsites in HostGuard & Admin)' },
-        path: 'src/Security/TrustedProxy.php:21-78',
-        code: 'public function clientIp(ServerRequestInterface $request): string\n{\n    // Resolves through configured CIDR proxy boundary\n    return $this->resolveDirectOrForwarded($request);\n}',
+        whole: { tokens: '45,200', latency: '1,850 ms' },
+        lexical: { tokens: '1,850', latency: '35 ms' },
+        ast: { tokens: '420', latency: '11 ms' },
+        path: local('Modelový příklad · bez zdrojové provenience', 'Illustrative example · no source provenance'),
+        code: local('// Hledej deklaraci a místa volání', '// Find the declaration and call sites'),
       },
       'ambiguous': {
-        whole: { tokens: '45,200', latency: '1,900 ms', accuracy: '15% (Fabricates missing classes)' },
-        lexical: { tokens: '0', latency: '18 ms', accuracy: '0% (No substring matches)' },
-        ast: { tokens: '95', latency: '4 ms', accuracy: '100% (Suggests ConnectionManager)' },
-        path: 'src/Domain/EvidenceRegistry.php:Fallback',
-        code: '// Symbol not found in AST index\n// Suggested close symbol:\nuse Cake\\Datasource\\ConnectionManager;',
+        whole: { tokens: '45,200', latency: '1,900 ms' },
+        lexical: { tokens: '0', latency: '18 ms' },
+        ast: { tokens: '95', latency: '4 ms' },
+        path: local('Modelový příklad · bez zdrojové provenience', 'Illustrative example · no source provenance'),
+        code: local('// Symbol nebyl nalezen', '// Symbol not found'),
       },
     };
 
@@ -793,26 +766,20 @@
         if (wholeCard) {
           const t = $('[data-metric-tokens]', wholeCard);
           const l = $('[data-metric-latency]', wholeCard);
-          const a = $('[data-metric-accuracy]', wholeCard);
           if (t) t.textContent = data.whole.tokens;
           if (l) l.textContent = data.whole.latency;
-          if (a) a.textContent = data.whole.accuracy;
         }
         if (lexicalCard) {
           const t = $('[data-metric-tokens]', lexicalCard);
           const l = $('[data-metric-latency]', lexicalCard);
-          const a = $('[data-metric-accuracy]', lexicalCard);
           if (t) t.textContent = data.lexical.tokens;
           if (l) l.textContent = data.lexical.latency;
-          if (a) a.textContent = data.lexical.accuracy;
         }
         if (astCard) {
           const t = $('[data-metric-tokens]', astCard);
           const l = $('[data-metric-latency]', astCard);
-          const a = $('[data-metric-accuracy]', astCard);
           if (t) t.textContent = data.ast.tokens;
           if (l) l.textContent = data.ast.latency;
-          if (a) a.textContent = data.ast.accuracy;
         }
 
         const pathEl = $('[data-provenance-path]', root);
@@ -830,24 +797,24 @@
     const stages = {
       'raw-scan': {
         format: 'STL / OBJ (Mesh)',
-        entities: '42,800 triangles',
-        accuracy: '±0.42 mm (Optical scan noise)',
-        editability: 'Non-editable (raw triangles only)',
-        desc: 'Raw scanner output consists of thousands of triangulated facets. Wall thicknesses, hole diameters, and chamfers cannot be parametrically edited or exported as manufacturing STEP solids.',
+        entities: local('42 800 trojúhelníků', '42,800 triangles'),
+        accuracy: local('Neměřeno', 'Not measured'),
+        editability: local('Needitovatelné (pouze polygonální síť)', 'Non-editable (raw triangles only)'),
+        desc: local('Surový výstup ze skeneru obsahuje tisíce aproximačních plošek. Nelze v něm měnit průměry otvorů, tloušťky stěn ani exportovat do výrobního formátu STEP.', 'Raw scanner output consists of thousands of triangulated facets. Wall thicknesses, hole diameters, and chamfers cannot be parametrically edited or exported as manufacturing STEP solids.'),
       },
       'segmented': {
-        format: 'Segmented Mesh (RANSAC)',
-        entities: '14 planar + 4 cylindrical regions',
-        accuracy: '±0.15 mm (Filtered point cloud)',
-        editability: 'Region-tagged (feature boundary detection)',
-        desc: 'Algorithms detect geometric primitives (planes, cylinders, cones) by segmenting surface normals and clustering point cloud clusters.',
+        format: local('Segmentovaná síť (RANSAC)', 'Segmented Mesh (RANSAC)'),
+        entities: local('14 rovinných + 4 válcové oblasti', '14 planar + 4 cylindrical regions'),
+        accuracy: local('Neměřeno', 'Not measured'),
+        editability: local('Označené oblasti (detekce hranic prvků)', 'Region-tagged (feature boundary detection)'),
+        desc: local('Algoritmy detekují geometrická primitiva (roviny, válce, kužely) segmentací normál povrchu a shlukováním bodů.', 'Algorithms detect geometric primitives (planes, cylinders, cones) by segmenting surface normals and clustering point cloud clusters.'),
       },
       'analytical-cad': {
         format: 'STEP / IGES B-Rep (CAD Solid)',
-        entities: '6 analytical faces, 2 hole features',
-        accuracy: '≤ 0.04 mm (Analytical B-Rep deviation)',
-        editability: 'Fully parametric (SolidWorks/FreeCAD ready)',
-        desc: 'Fitted parametric solids with exact mathematical definitions. Directly exportable to CNC toolpaths and parametric 3D CAD modeling.',
+        entities: local('6 analytických ploch, 2 otvory', '6 analytical faces, 2 hole features'),
+        accuracy: local('Neměřeno', 'Not measured'),
+        editability: local('Koncepční ilustrace', 'Conceptual illustration'),
+        desc: local('Ilustrační fáze převodu. Skutečný STEP export ani jeho editovatelnost nejsou doloženy.', 'Illustrative conversion stage. No real STEP export or editability has been verified.'),
       },
     };
 

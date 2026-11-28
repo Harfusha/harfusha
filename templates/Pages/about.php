@@ -13,10 +13,10 @@ use App\Support\Language;
 
 <section class="section shell about-grid">
     <div>
-        <h2><?= $lang->value('Inženýrský přístup a priority', 'Engineering focus and principles') ?></h2>
+        <h2><?= $lang->value('Jak pracuji', 'How I work') ?></h2>
         <p><?= $lang->value('V backendovém vývoji stavím na přísných datových kontraktech, izolovaných aplikačních vrstvách a předvídatelném chování při selhání. Nenechávám architekturu náhodě: každá služba má jasné hranice a definované způsoby obnovy.', 'In backend engineering, I prioritize strict data contracts, decoupled application layers, and predictable failure behavior. Architecture is never accidental: every service features explicit boundaries and defined recovery paths.') ?></p>
         <p><?= $lang->value('V nástrojích jako Local AI Hub prosazuju determinismus: nejdřív rychlý AST index a přesné výřezy kódu, modely až na syntézu. V infrastruktuře spoléhám na verzované Ansible playbooky a minimální práva služeb.', 'In developer tools like Local AI Hub, I emphasize determinism: fast AST indexing and exact code slicing come first, models only for synthesis. In infrastructure, I rely on versioned Ansible playbooks and least-privilege service design.') ?></p>
-        <p><?= $lang->value('Do open-source knihoven přispívám opravami a vylepšeními, která sám potřebuji v produkčním nasazení. Změny a jejich upstream původ mapuje přehled open-source.', 'I contribute bug fixes and performance enhancements directly to the upstream libraries I rely on in production. All contributions and their pull request records are tracked in the open-source feed.') ?></p>
+        <p><?= $lang->value('Přehled uvádí několik vybraných změn v CakePHP a DebugKitu s odkazy na původní pull requesty.', 'The overview lists selected changes in CakePHP and DebugKit with links to their original pull requests.') ?></p>
         <a class="btn btn-ghost" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Vybrané upstream změny', 'Selected upstream changes') ?></a>
     </div>
     <aside class="portfolio-profile" aria-labelledby="profile-links-title">
@@ -24,16 +24,34 @@ use App\Support\Language;
         <a href="mailto:portfolio@adam-halfar.cz">
             <strong><?= $lang->value('E-mail', 'Email') ?></strong><span>portfolio@adam-halfar.cz</span>
         </a>
+        <a href="https://cz.linkedin.com/in/adam-halfar-7b301a1a2" target="_blank" rel="noopener noreferrer">
+            <strong>LinkedIn</strong><span><?= $lang->value('Profesní profil', 'Professional profile') ?> ↗</span>
+        </a>
         <a href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer">
             <strong><?= $lang->value('GitHub', 'GitHub') ?></strong><span>@Harfusha ↗</span>
         </a>
         <a href="<?= $lang->path('/projects') ?>">
-            <strong><?= $lang->value('Projekty', 'Projects') ?></strong><span aria-hidden="true">↗</span>
+            <strong><?= $lang->value('Projekty', 'Projects') ?></strong><span><?= $lang->value('10 zdokumentovaných projektů', '10 documented projects') ?> ↗</span>
         </a>
         <a href="<?= $lang->path('/journal') ?>">
-            <strong><?= $lang->value('Vývojový deník', 'Development journal') ?></strong><span aria-hidden="true">↗</span>
+            <strong><?= $lang->value('Vývojový deník', 'Development journal') ?></strong><span><?= $lang->value('Zápisky a technická rozhodnutí', 'Notes and technical decisions') ?> ↗</span>
         </a>
     </aside>
+</section>
+
+<section class="section shell profile-work" aria-labelledby="profile-experience-title">
+    <h2 id="profile-experience-title"><?= $lang->value('Profesní zkušenost', 'Professional experience') ?></h2>
+    <div class="profile-work-list">
+        <article>
+            <h3><?= $lang->value('PHP vývojář · Seonet Multimedia s.r.o.', 'PHP Developer · Seonet Multimedia s.r.o.') ?></h3>
+            <p><?= $lang->value('Profil LinkedIn uvádí tuto pozici od srpna 2021.', 'My LinkedIn profile lists this role from August 2021.') ?></p>
+        </article>
+        <article>
+            <h3><?= $lang->value('Python vývojář · Slezská nemocnice', 'Python Developer · Silesian Hospital') ?></h3>
+            <p><?= $lang->value('V březnu až květnu 2019 jsem vytvořil program pro rozdělení služeb hematologického oddělení.', 'From March to May 2019, I built a shift scheduling program for the hematology department.') ?></p>
+        </article>
+    </div>
+    <a class="inline-link" href="https://cz.linkedin.com/in/adam-halfar-7b301a1a2" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdroj: profil na LinkedIn', 'Source: LinkedIn profile') ?> <span aria-hidden="true">↗</span></a>
 </section>
 
 <section class="section shell profile-work" aria-labelledby="profile-work-title">

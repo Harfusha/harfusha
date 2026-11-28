@@ -14,6 +14,7 @@ $localizedNodes = array_map(static function (array $node) use ($lang): array {
     }
     return $node;
 }, $nodes);
+$nodeNames = array_column($localizedNodes, 'name', 'id');
 ?>
 <section class="page-hero shell">
     <span class="eyebrow"><?= $lang->value('DOMÁCÍ SÍŤ · VEŘEJNÝ MODEL', 'HOME NETWORK · PUBLIC MODEL') ?></span>
@@ -52,58 +53,28 @@ $localizedNodes = array_map(static function (array $node) use ($lang): array {
 <section class="section shell" aria-labelledby="homelab-impact-title">
     <div class="section-heading">
         <div>
-            <span class="eyebrow"><?= $lang->value('ANALÝZA SPOLEHLIVOSTI', 'RELIABILITY ANALYSIS') ?></span>
-            <h2 id="homelab-impact-title"><?= $lang->value('Matice dopadů výpadků a redundance', 'Outage Impact & Redundancy Matrix') ?></h2>
-            <p><?= $lang->value('Přehled závislostí upstreamu, dopadů na klientské služby a dostupných záložních mechanismů při výpadku jednotlivých zařízení.', 'Summary of upstream dependencies, downstream service impacts, and redundancy fallbacks during node outages.') ?></p>
+            <span class="eyebrow"><?= $lang->value('UZLY VEŘEJNÉHO MODELU', 'PUBLIC MODEL NODES') ?></span>
+            <h2 id="homelab-impact-title"><?= $lang->value('Služby a závislosti podle uzlů', 'Services and dependencies by node') ?></h2>
+            <p><?= $lang->value('Přehled se generuje ze stejného modelu jako interaktivní mapa. Nezobrazuje záložní mechanismy ani aktuální stav zařízení.', 'This overview uses the same model as the interactive map. It does not describe fallback mechanisms or current device health.') ?></p>
         </div>
     </div>
     <div class="table-responsive">
         <table class="table-fallback impact-matrix-table">
             <thead>
                 <tr>
-                    <th><?= $lang->value('Zařízení / Uzel', 'Device / Node') ?></th>
-                    <th><?= $lang->value('Primární role', 'Primary Role') ?></th>
-                    <th><?= $lang->value('Dopad při výpadku', 'Outage Impact') ?></th>
-                    <th><?= $lang->value('Redundance / Záloha', 'Redundancy / Fallback') ?></th>
-                    <th><?= $lang->value('Priorita obnovy', 'Recovery Priority') ?></th>
+                    <th><?= $lang->value('Zařízení / uzel', 'Device / node') ?></th>
+                    <th><?= $lang->value('Služby', 'Services') ?></th>
+                    <th><?= $lang->value('Závisí na', 'Depends on') ?></th>
                 </tr>
             </thead>
             <tbody>
+                <?php foreach ($localizedNodes as $node): ?>
                 <tr>
-                    <td><strong>Router (MikroTik)</strong></td>
-                    <td><?= $lang->value('L3 routing, firewall, WireGuard VPN', 'L3 routing, firewall, WireGuard VPN') ?></td>
-                    <td><?= $lang->value('Celá síť ztratí spojení s internetem i mezi VLANy.', 'All network traffic to internet and inter-VLAN halts.') ?></td>
-                    <td><?= $lang->value('Konfigurace zálohována v Gitu, lokální LTE záloha při selhání WAN.', 'Git-backed config, local LTE fallback on WAN failure.') ?></td>
-                    <td><span class="badge badge-error">P1 (<?= $lang->value('Kritická', 'Critical') ?>)</span></td>
+                    <td><strong><?= Html::escape($node['name']) ?></strong></td>
+                    <td><?= Html::escape(implode(', ', $node['services'])) ?: '—' ?></td>
+                    <td><?= Html::escape(implode(', ', array_map(static fn (string $id): string => $nodeNames[$id] ?? $id, $node['depends']))) ?: '—' ?></td>
                 </tr>
-                <tr>
-                    <td><strong>Switch (CRS326)</strong></td>
-                    <td><?= $lang->value('L2 distribuce, 10GbE SFP+ páteř', 'L2 distribution, 10GbE SFP+ backbone') ?></td>
-                    <td><?= $lang->value('Ztráta kabelového spojení mezi servery a NASem.', 'Loss of wired connectivity between hosts and NAS.') ?></td>
-                    <td><?= $lang->value('Agregované linky (LACP) na páteři.', 'LACP bonded links on core backbone.') ?></td>
-                    <td><span class="badge badge-error">P1 (<?= $lang->value('Kritická', 'Critical') ?>)</span></td>
-                </tr>
-                <tr>
-                    <td><strong>Raspberry Pi (Core)</strong></td>
-                    <td><?= $lang->value('DNS filtr (Pi-hole), Unbound, Discord bot', 'DNS filter (Pi-hole), Unbound, Discord bot') ?></td>
-                    <td><?= $lang->value('Lokální DNS filtrace vypadne; interní jména nedostupná.', 'Local DNS filtering down; local hostnames unreachable.') ?></td>
-                    <td><?= $lang->value('Router automaticky přepíná na záložní veřejný DNS resolver.', 'Router automatically falls back to secondary public DNS resolver.') ?></td>
-                    <td><span class="badge badge-warning">P2 (<?= $lang->value('Vysoká', 'High') ?>)</span></td>
-                </tr>
-                <tr>
-                    <td><strong>NAS (Synology)</strong></td>
-                    <td><?= $lang->value('NFS/SMB úložiště, BookStack DB, mediální archiv', 'NFS/SMB storage, BookStack DB, media archive') ?></td>
-                    <td><?= $lang->value('Jellyfin ztratí mediální data; BookStack je v režimu offline.', 'Jellyfin loses media pool; BookStack drops offline.') ?></td>
-                    <td><?= $lang->value('SHR (RAID-1/5) redundance disků; denní šifrovaná C2 záloha.', 'SHR (RAID-1/5) disk tolerance; daily encrypted C2 backup.') ?></td>
-                    <td><span class="badge badge-warning">P2 (<?= $lang->value('Vysoká', 'High') ?>)</span></td>
-                </tr>
-                <tr>
-                    <td><strong>Print Node (OctoPrint)</strong></td>
-                    <td><?= $lang->value('3D tiskový uzel, OctoPrint daemon', '3D printing node, OctoPrint daemon') ?></td>
-                    <td><?= $lang->value('Není možný vzdálený tisk ani monitoring.', 'Remote print dispatch and camera feed unavailable.') ?></td>
-                    <td><?= $lang->value('Tiskárna podporuje autonomní tisk z lokální SD karty.', 'Printer supports standalone printing from local SD card.') ?></td>
-                    <td><span class="badge badge-info">P3 (<?= $lang->value('Střední', 'Medium') ?>)</span></td>
-                </tr>
+                <?php endforeach; ?>
             </tbody>
         </table>
     </div>

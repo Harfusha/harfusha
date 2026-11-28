@@ -14,7 +14,7 @@ $projectSlug = (string)($entry['project'] ?? '');
 $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
 ?>
 <section class="page-hero shell" aria-labelledby="journal-entry-title">
-    <a class="back-link" href="<?= $lang->path('/journal#' . Html::escape($entryId)) ?>"><?= $lang->value('← Zpět do deníku', '← Back to journal') ?></a>
+    <a class="back-link" href="<?= $lang->path('/journal') ?>"><?= $lang->value('← Zpět do deníku', '← Back to journal') ?></a>
     <div class="detail-kicker">
         <time datetime="<?= Html::escape($date) ?>"><?= Html::escape($date) ?></time>
         <span class="category"><?= Html::escape($category) ?></span>

@@ -10,19 +10,14 @@ use App\Support\Language;
 $route = $route ?? '/';
 $nav = [
     ['projects', $lang->value('Projekty', 'Projects')],
-    ['homelab', $lang->value('Domácí síť', 'Homelab')],
     ['open-source', $lang->value('Open-source příspěvky', 'Open source contributions')],
-    ['journal', $lang->value('Vývojový deník', 'Development journal')],
     ['about', $lang->value('O mně', 'About me')],
 ];
 $fullUrl = rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . $lang->path($route);
 $ogImage = $ogImage ?? null;
 
 if ($route === '/') {
-    $ogImage = '/assets/img/developer-workbench.png';
-    $ogImageWidth = 1380;
-    $ogImageHeight = 900;
-    $ogImageAlt = $lang->value('Adam Halfar – inženýrský workbench, backendové systémy a nástroje', 'Adam Halfar – engineering workbench, backend systems and tools');
+    $ogImage = null;
 } elseif ($route === '/homelab') {
     $ogImage = '/assets/img/home-network-model.png';
     $ogImageWidth = 1280;
@@ -37,10 +32,7 @@ if ($route === '/') {
 
 if (isset($project) && $project instanceof App\Domain\Project) {
     if ($project->slug === 'local-ai-hub') {
-        $ogImage = '/assets/img/local-ai-hub-architecture.png';
-        $ogImageWidth = 1380;
-        $ogImageHeight = 900;
-        $ogImageAlt = $lang->value('Local AI Hub – architektura MCP serveru a AST indexu', 'Local AI Hub – MCP server architecture and AST indexing');
+        $ogImage = null;
     } elseif ($project->slug === 'mutaui') {
         $ogImage = $lang->code === 'cs' ? '/assets/img/mutaui-overview-cs-light.png' : '/assets/img/mutaui-overview-en-dark.png';
         $ogImageWidth = 1380;
@@ -74,7 +66,7 @@ if (isset($project) && $project instanceof App\Domain\Project) {
     }
 }
 
-$suppressOgImage = isset($project) && $project instanceof App\Domain\Project && $project->slug === 'tiskov';
+$suppressOgImage = $route === '/' || (isset($project) && $project instanceof App\Domain\Project && in_array($project->slug, ['tiskov', 'harfusha-lab', 'local-ai-hub'], true));
 
 if ($ogImage === null && !$suppressOgImage) {
     $ogImage = '/assets/img/developer-workbench.png';
@@ -206,6 +198,7 @@ $jsonLd = json_encode([
       <?php endforeach; ?>
     </nav>
     <div class="header-actions">
+      <a class="contact-link" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Kontakt', 'Contact') ?></a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="<?= $lang->value('Přepnout barevný motiv', 'Toggle color theme') ?>" title="<?= $lang->value('Přepnout světlý / tmavý režim', 'Toggle light / dark mode') ?>"><span class="theme-toggle-icon" aria-hidden="true">◐</span></button>
       <a class="lang-toggle" href="<?= Html::path($lang->code === 'en' ? 'cs' : 'en', $route) ?>" hreflang="<?= $lang->code === 'en' ? 'cs' : 'en' ?>" aria-label="<?= $lang->value('EN – přepnout do angličtiny', 'CZ – switch to Czech') ?>"><?= $lang->code === 'en' ? 'CZ' : 'EN' ?></a>
       <a class="github-chip" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer" aria-label="<?= $lang->value('GitHub – profil', 'GitHub profile') ?>">GitHub <span aria-hidden="true">↗</span></a>
@@ -213,7 +206,8 @@ $jsonLd = json_encode([
     <details class="mobile-menu"><summary aria-label="<?= $lang->value('Otevřít navigaci','Open navigation') ?>"><span></span><span></span><span></span></summary>
       <nav aria-label="<?= $lang->value('Mobilní navigace', 'Mobile navigation') ?>">
         <?php foreach ($nav as [$slug,$text]): ?><a href="<?= $lang->path('/'.$slug) ?>" <?= str_starts_with($route, '/'.$slug) ? 'aria-current="page"' : '' ?>><?= Html::escape($text) ?></a><?php endforeach; ?>
-        <a href="<?= $lang->path('/now') ?>" <?= $route === '/now' ? 'aria-current="page"' : '' ?>><?= $lang->value('Časová osa','Work timeline') ?></a>
+        <a href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Kontakt', 'Contact') ?></a>
+        <a href="<?= $lang->path('/now') ?>" <?= $route === '/now' ? 'aria-current="page"' : '' ?>><?= $lang->value('Poslední změny', 'Recent changes') ?></a>
       </nav>
     </details>
   </div>

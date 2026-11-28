@@ -38,9 +38,11 @@ def good_response(base: str, path: str):
         }
     if path in ('/cs/journal', '/en/journal'):
         return 200, b'<article id="entry-sample123">Workshop note</article>', MUTABLE
+    if path in ('/cs/journal/entry-sample123', '/en/journal/entry-sample123'):
+        return 200, b'<article id="entry-sample123">Workshop note</article>', MUTABLE
     if path in ('/cs/feed.xml', '/en/feed.xml'):
         lang = path.split('/')[1]
-        link = f'https://stage.example.test/{lang}/journal#entry-sample123'
+        link = f'https://stage.example.test/{lang}/journal/entry-sample123'
         xml = ('<rss><channel><item><link>' + link + '</link>'
                '<guid isPermaLink="true">' + link + '</guid></item></channel></rss>')
         return 200, xml.encode(), MUTABLE
@@ -69,13 +71,13 @@ class StagingSmokeTests(unittest.TestCase):
                 return (200, b'<rss><channel><item><link>https://evil.example/feed</link>'
                         b'<guid isPermaLink="true">https://evil.example/feed</guid>'
                         b'</item></channel></rss>', COMMON)
-            if path == '/en/journal':
+            if path == '/en/journal/entry-sample123':
                 return 200, b'<article id="entry-unrelated">Workshop</article>', COMMON
             return good_response(base, path)
 
         failures = STAGING.verify('https://stage.example.test', broken)
         self.assertTrue(any('same-origin' in message for message in failures))
-        self.assertTrue(any('article anchor' in message for message in failures))
+        self.assertTrue(any('article page' in message for message in failures))
 
     def test_incorrect_document_root_exposes_application_files(self) -> None:
         def exposed(base: str, path: str):

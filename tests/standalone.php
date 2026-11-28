@@ -85,7 +85,7 @@ set_error_handler(static function (int $severity, string $message): void {
     }
     throw new ErrorException($message, 0, $severity);
 });
-foreach (['projects','topology','connections','contributions','journal','maker','decisions','flows'] as $dataset) {
+foreach (['projects','topology','connections','contributions','journal','maker','decisions','flows','evidence'] as $dataset) {
     $raw = file_get_contents($root . '/data/' . $dataset . '.json');
     $items = json_decode((string)$raw, true, 512, JSON_THROW_ON_ERROR);
     PublicContentValidator::validate($dataset . '.json', $items);
@@ -553,7 +553,7 @@ $renderedOpenSource = $renderer->render($root . '/templates/Pages/open_source.ph
     ],
     'provenance' => ['source' => 'reviewed-snapshot', 'last_sync' => null],
 ]);
-verify(str_contains($renderedOpenSource, 'Dokončeno') && str_contains($renderedOpenSource, 'Uzavřeno'), 'open_source template renders Dokončeno and Uzavřeno');
+verify(str_contains($renderedOpenSource, 'Sloučeno do jádra') && !str_contains($renderedOpenSource, 'Rejected proposal'), 'open_source template keeps curated merged contributions');
 $renderedNow = $renderer->render($root . '/templates/Pages/now.php', [
     'lang' => new Language('cs'),
     'recentRepos' => [],
@@ -565,6 +565,24 @@ $renderedNow = $renderer->render($root . '/templates/Pages/now.php', [
     'provenance' => ['source' => 'reviewed-snapshot', 'last_sync' => null],
 ]);
 verify(str_contains($renderedNow, 'Dokončeno') && str_contains($renderedNow, 'Uzavřeno'), 'now template renders Dokončeno and Uzavřeno');
+verify(str_contains($renderedNow, '<option value="2025">2025 · 2</option>'), 'now template renders populated year filter options');
+$renderedJournalPaged = $renderer->render($root . '/templates/Pages/journal.php', [
+    'lang' => new Language('cs'),
+    'journal' => array_slice($catalog->journal(), 0, 10),
+    'allJournal' => $catalog->journal(),
+    'journalPage' => 2,
+    'journalTotalPages' => 3,
+    'journalTotalCount' => count($catalog->journal()),
+    'selectedYear' => '2026',
+    'selectedProject' => 'local-ai-hub',
+    'searchQuery' => 'test',
+]);
+verify(
+    str_contains($renderedJournalPaged, 'year=2026')
+    && str_contains($renderedJournalPaged, 'project=local-ai-hub')
+    && str_contains($renderedJournalPaged, 'page=3'),
+    'journal pagination preserves filter query parameters',
+);
 $labRaw = file_get_contents($root . '/data/topology.json');
 verify(is_string($labRaw) && !str_contains($labRaw, '192.168.') && !str_contains($labRaw, '10.0.0.'), 'No internal IPs in published model');
 $homelabText = $renderer->render($root . '/templates/Pages/homelab.php', [
@@ -581,6 +599,17 @@ $middlewareSource = file_get_contents($root . '/src/Middleware/SecurityHeadersMi
 verify(is_string($middlewareSource) && str_contains($middlewareSource, "frame-ancestors 'none'"), 'Frame protection configured');
 $projectIndex = $renderer->render($root . '/templates/Pages/connections.php', ['lang' => new Language('cs'),'projects' => $projects]);
 verify(substr_count($projectIndex, 'data-map-project') === count($projects), 'Project index lists every project without invented relationships');
+verify(str_contains($projectIndex, 'data-filter-reset'), 'Connections template contains filter reset button');
+
+$decisionsWithProjects = $renderer->render($root . '/templates/Pages/decisions.php', [
+    'lang' => new Language('cs'),
+    'decisions' => $catalog->decisions(),
+    'projects' => $projects,
+]);
+verify(str_contains($decisionsWithProjects, 'Scan2CAD Studio'), 'Decisions template uses human-readable project names in filter');
+
+$aboutRendered = $renderer->render($root . '/templates/Pages/about.php', ['lang' => new Language('cs')]);
+verify(str_contains($aboutRendered, '10 zdokumentovaných projektů'), 'About profile renders descriptive project subtitle');
 // GitHub API pages must never partially overwrite a previously valid snapshot.
 $searchPage = static function (array $items, int $total): array {
     return ['items' => $items, 'total_count' => $total, 'incomplete_results' => false];

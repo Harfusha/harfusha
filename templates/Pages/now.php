@@ -76,7 +76,7 @@ krsort($activityYears, SORT_NUMERIC);
             <?php foreach ($notes as $entry):
                 $date = substr((string)($entry['published_at'] ?? ''), 0, 10);
                 $sourceUrl = Html::safeUrl((string)($entry['source_url'] ?? ''));
-                $entryUrl = $lang->path('/journal#' . JournalFeed::entryId($entry));
+                $entryUrl = $lang->path('/journal/' . JournalFeed::entryId($entry));
             ?>
                 <li class="now-build-entry">
                     <time datetime="<?= Html::escape($date) ?>"><?= Html::escape($date) ?></time>

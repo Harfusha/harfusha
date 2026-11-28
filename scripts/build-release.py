@@ -98,6 +98,7 @@ def main() -> None:
     # Human review receipt is mandatory; never fabricate this in automated CI.
     require([python,'scripts/review-public-content.py','--verify'])
     require([python,'scripts/audit-rendered.py'])
+    require([python,'scripts/audit-a11y.py'])
     require(['node','--check','webroot/assets/js/app.js'])
     require(['node','--check','webroot/assets/js/lab-core.js'])
     verify_client_tests(ROOT)

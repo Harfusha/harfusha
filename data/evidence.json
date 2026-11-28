@@ -16,22 +16,20 @@
         "revision": "v5.1.4",
         "source_url": "https://github.com/Harfusha/local-ai-hub/releases/tag/v5.1.4",
         "artifact_sha256": null,
-        "verified_at": "2026-11-07",
+        "verified_at": "2026-11-24",
         "method": "Public GitHub release v5.1.4 tag and assets",
-        "limitations": [
-          "v6.1.0 remains a development candidate (RC) awaiting source freeze"
-        ]
+        "limitations": ["A newer release may appear; the release page is the current source."]
       },
       {
         "id": "hub.ast-symbol.test",
         "kind": "integration_test",
         "visibility": "public",
-        "verification_status": "verified",
-        "revision": "v5.1.4",
-        "source_url": "https://github.com/Harfusha/local-ai-hub",
+        "verification_status": "unverified",
+        "revision": null,
+        "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-07",
-        "method": "AST symbol lookup test suite with ground truth resolution on PHP, Python, and TypeScript fixtures",
+        "verified_at": null,
+        "method": "No immutable public test report is linked for this claim.",
         "limitations": [
           "Lexical and AST index only; semantic embeddings are an optional local extension"
         ]
@@ -52,29 +50,27 @@
     },
     "evidence": [
       {
-        "id": "mutaui.release.v9-1-1",
+        "id": "mutaui.release.v9-4-0",
         "kind": "release",
         "visibility": "public",
         "verification_status": "verified",
-        "revision": "v9.1.1",
-        "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.1.1",
+        "revision": "v9.4.0",
+        "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.4.0",
         "artifact_sha256": null,
-        "verified_at": "2026-11-23",
-        "method": "Public GitHub release v9.1.1 with verified cross-platform desktop build assets",
-        "limitations": [
-          "Requires local Mutagen CLI binary installed on the host operating system"
-        ]
+        "verified_at": "2026-11-28",
+        "method": "Public GitHub release v9.4.0 and published Windows/Linux package assets",
+        "limitations": ["Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."]
       },
       {
         "id": "mutaui.state-machine.test",
         "kind": "unit_test",
         "visibility": "public",
-        "verification_status": "verified",
-        "revision": "v9.1.1",
-        "source_url": "https://github.com/Harfusha/MutaUI",
+        "verification_status": "unverified",
+        "revision": null,
+        "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-23",
-        "method": "Pure state machine transition tests verifying conflict resolution and reconnect recovery",
+        "verified_at": null,
+        "method": "No immutable public test report is linked for this claim.",
         "limitations": [
           "GUI orchestrates Mutagen sessions; underlying transport is executed by Mutagen core"
         ]
@@ -90,20 +86,20 @@
     "id": "infra.rehearsed-restore.v1",
     "project_id": "home-infrastructure",
     "claim": {
-      "cs": "Automatizovaná správa homelab infrastruktury přes Ansible a Proxmox s deterministickým pořadím obnovy.",
-      "en": "Automated homelab infrastructure management via Ansible and Proxmox with deterministic recovery ordering."
+      "cs": "Správa domácí infrastruktury pomocí Ansible a dokumentovaného modelu závislostí.",
+      "en": "Home infrastructure management with Ansible and a documented dependency model."
     },
     "evidence": [
       {
         "id": "infra.restore-test.rehearsal",
         "kind": "runtime",
         "visibility": "redacted",
-        "verification_status": "verified",
+        "verification_status": "unverified",
         "revision": "2026-11-20",
         "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-20",
-        "method": "Rehearsed cold restore test on isolated Proxmox node following designated dependency order",
+        "verified_at": null,
+        "method": "Private restore rehearsal is claimed; no public artifact or result is available",
         "limitations": [
           "Private IP addresses, internal hostnames, and credentials redacted from public documentation"
         ]
@@ -133,20 +129,20 @@
     "id": "lab.cakephp-ssr.v1",
     "project_id": "harfusha-lab",
     "claim": {
-      "cs": "Server-side rendering v CakePHP 5 s maximální statickou analýzou, zero-error PHPStan a reprodukovatelným offline náhledem.",
-      "en": "Server-side rendering in CakePHP 5 with maximum level static analysis, zero-error PHPStan, and reproducible offline preview."
+      "cs": "Veřejné stránky portfolio jsou vykreslené v CakePHP 5; interaktivní ukázky doplňuje JavaScript.",
+      "en": "Public portfolio pages are rendered in CakePHP 5, with JavaScript for interactive examples."
     },
     "evidence": [
       {
         "id": "lab.phpstan-max.strict",
         "kind": "unit_test",
         "visibility": "public",
-        "verification_status": "verified",
-        "revision": "portfolio-reaudit-2026-11-24",
-        "source_url": "https://github.com/Harfusha/harfusha",
+        "verification_status": "unverified",
+        "revision": null,
+        "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-24",
-        "method": "PHPStan max + CakeDC + phpstan-strict-rules + ShipMonk rules passing with 0 errors on PHP 8.5",
+        "verified_at": null,
+        "method": "No immutable analysis receipt is linked for this claim.",
         "limitations": [
           "Applies to src/, tests/, and config/ PHP source files"
         ]
@@ -155,12 +151,12 @@
         "id": "lab.ssr-suite.offline",
         "kind": "integration_test",
         "visibility": "public",
-        "verification_status": "verified",
-        "revision": "portfolio-reaudit-2026-11-24",
-        "source_url": "https://github.com/Harfusha/harfusha",
+        "verification_status": "unverified",
+        "revision": null,
+        "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-24",
-        "method": "184 PHPUnit tests and offline preview audit rendering 38 pages without broken links or duplicate IDs",
+        "verified_at": null,
+        "method": "Historical check summary has no immutable receipt attached to this record.",
         "limitations": [
           "Tested with MariaDB 11.8 on local loopback interface"
         ]
@@ -213,12 +209,12 @@
         "id": "woodbound.seed-connectivity.test",
         "kind": "unit_test",
         "visibility": "redacted",
-        "verification_status": "verified",
-        "revision": "dev-snapshot-2026",
+        "verification_status": "unverified",
+        "revision": null,
         "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-09-08",
-        "method": "Deterministic seed terrain generator with A* path connectivity gate across layers",
+        "verified_at": null,
+        "method": "No public immutable test receipt is linked for this claim.",
         "limitations": [
           "Standalone engine prototype; full gameplay mechanics not in scope"
         ]
@@ -242,12 +238,12 @@
         "id": "shpotify.conflict-rebase.test",
         "kind": "integration_test",
         "visibility": "public",
-        "verification_status": "verified",
-        "revision": "main",
-        "source_url": "https://github.com/Harfusha/shpotify",
+        "verification_status": "unverified",
+        "revision": null,
+        "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-15",
-        "method": "Concurrent queue push test simulating two clients: first commits version N+1, second detects conflict and performs rebase",
+        "verified_at": null,
+        "method": "No immutable public test report is linked for this claim.",
         "limitations": [
           "Synthetic queue test; live Spotify Web API credentials excluded from test runner"
         ]
@@ -271,12 +267,12 @@
         "id": "softwareinc.reconnect-resync.test",
         "kind": "integration_test",
         "visibility": "redacted",
-        "verification_status": "verified",
-        "revision": "main",
+        "verification_status": "unverified",
+        "revision": null,
         "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-10-12",
-        "method": "Simulated client reconnect test verifying authoritative state re-snapshot without entity duplication",
+        "verified_at": null,
+        "method": "No public immutable test report is linked for this claim.",
         "limitations": [
           "Tested in headless test harness; requires Software Inc runtime for game integration"
         ]
@@ -329,12 +325,12 @@
         "id": "discord.systemd-sandbox.runtime",
         "kind": "runtime",
         "visibility": "redacted",
-        "verification_status": "verified",
-        "revision": "2026-11",
+        "verification_status": "unverified",
+        "revision": null,
         "source_url": null,
         "artifact_sha256": null,
-        "verified_at": "2026-11-18",
-        "method": "Ansible role provisioning systemd service with NoNewPrivileges=true and PrivateTmp=true",
+        "verified_at": null,
+        "method": "Private runtime outcome has no public artifact attached.",
         "limitations": [
           "Bot token, guild IDs, and private server names redacted from public documentation"
         ]

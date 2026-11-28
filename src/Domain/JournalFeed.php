@@ -100,7 +100,7 @@ final class JournalFeed
             PublicText::assertRenderable($entryTitle);
             PublicText::assertRenderable($body);
             $date = self::rssDate($published);
-            $link = $base . '/journal#' . self::entryId($record);
+            $link = $base . '/journal/' . self::entryId($record);
             $xml .= '<item><title>' . self::escape($entryTitle) . '</title>';
             $xml .= '<link>' . self::escape($link) . '</link>';
             $xml .= '<guid isPermaLink="true">' . self::escape($link) . '</guid>';

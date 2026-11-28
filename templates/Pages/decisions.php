@@ -7,6 +7,12 @@ use App\Support\Language;
 
 /** @var Language $lang */
 /** @var list<EngineeringDecision> $decisions */
+/** @var list<App\Domain\Project>|null $projects */
+$projects = $projects ?? [];
+$projectNameBySlug = [];
+foreach ($projects as $project) {
+    $projectNameBySlug[$project->slug] = $project->name;
+}
 $alternatives = [
   'local-ai-routing' => ['name' => 'GitHub Copilot repository context', 'url' => 'https://docs.github.com/en/enterprise-cloud%40latest/copilot/concepts/prompting-and-context/repository-indexing', 'summary' => $lang->value('Umí indexovat repozitář a odpovídat nad jeho strukturou. To je plnohodnotná alternativa pro mnoho běžných codebase dotazů.', 'Indexes repositories and answers about their structure. A valid alternative for many everyday codebase questions.'), 'scope' => $lang->value('Local AI Hub zkoumá lokální MCP pracovní tok: preprocessing, deterministické podklady a koordinaci napříč klienty. Zdroje neobsahují srovnávací test dokazující převahu.', 'Local AI Hub explores a local MCP workflow: preprocessing, deterministic evidence and coordination across clients. The sources contain no benchmark proving it is better.')],
   'mutaui-native' => [
@@ -102,7 +108,7 @@ foreach ($decisions as $decision) {
     <select data-decision-project aria-label="<?= $lang->value('Projekt', 'Project') ?>">
       <option value="all"><?= $lang->value('Všechny projekty', 'All projects') ?></option>
       <?php foreach ($decisionProjects as $dProj): ?>
-      <option value="<?= Html::escape($dProj) ?>"><?= Html::escape($dProj) ?></option>
+      <option value="<?= Html::escape($dProj) ?>"><?= Html::escape($projectNameBySlug[$dProj] ?? $dProj) ?></option>
       <?php endforeach; ?>
     </select>
     <button class="btn btn-ghost btn-sm" type="button" data-filter-reset hidden><?= $lang->value('Vymazat filtry', 'Clear filters') ?></button>

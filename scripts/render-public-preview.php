@@ -167,6 +167,23 @@ namespace {
             $count++;
         }
         file_put_contents($out . '/' . $code . '/feed.xml', JournalFeed::render('https://portfolio.invalid', $language, $catalog->journal()));
+        foreach ($catalog->journal() as $entry) {
+            $entryId = JournalFeed::entryId($entry);
+            $dir = $out . '/' . $code . '/journal/' . $entryId;
+            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+                throw new \RuntimeException('Cannot create journal entry preview directory');
+            }
+            $html = (new OfflineView())->build($root . '/templates/Pages/journal_entry.php', [
+                'lang' => $language,
+                'route' => '/journal/' . $entryId,
+                'title' => (string)$entry['title_' . $code],
+                'description' => mb_substr((string)$entry['body_' . $code], 0, 160, 'UTF-8'),
+                'entry' => $entry,
+                'entryId' => $entryId,
+            ]);
+            file_put_contents($dir . '/index.html', $html);
+            $count++;
+        }
         foreach ($projects as $project) {
             $dir = $out . '/' . $code . '/projects/' . $project->slug;
             if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
