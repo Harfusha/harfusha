@@ -233,13 +233,13 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains('Harfusha Lab');
         $this->assertResponseContains('CakePHP 5');
         $this->assertResponseContains('data-claim-id="lab.cakephp-ssr.v1"');
-        $this->assertResponseContains('Architektura a veřejný kód');
+        $this->assertResponseContains('Struktura webu a jeho zdrojový kód');
 
         $this->get('/en/projects/harfusha-lab');
         $this->assertResponseOk();
         $this->assertResponseContains('Server-side rendering');
         $this->assertResponseContains('data-claim-id="lab.cakephp-ssr.v1"');
-        $this->assertResponseContains('Architecture and public source');
+        $this->assertResponseContains('Site structure and source code');
     }
 
     public function testJournalEntryMetadataHasNoLanguageBleed(): void

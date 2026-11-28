@@ -101,6 +101,8 @@ def main() -> None:
                             assert page.evaluate('document.activeElement === document.querySelector("details.mobile-menu summary")')
                             summary.click()
                             page.set_viewport_size({'width': 1000, 'height': height})
+                            page.wait_for_function('document.querySelector("details.mobile-menu").open === false')
+                            page.wait_for_function('document.activeElement.matches(".desktop-nav a")')
                             assert menu.get_attribute('open') is None
                             assert page.evaluate('document.activeElement.matches(".desktop-nav a")')
                             page.set_viewport_size({'width': width, 'height': height})
