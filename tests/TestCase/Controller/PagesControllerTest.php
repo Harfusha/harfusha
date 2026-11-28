@@ -237,7 +237,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
 
         $this->get('/en/projects/harfusha-lab');
         $this->assertResponseOk();
-        $this->assertResponseContains('Server-side rendering');
+        $this->assertResponseContains('CakePHP 5 renders the project catalog, journal, and case studies on the server.');
         $this->assertResponseContains('data-claim-id="lab.cakephp-ssr.v1"');
         $this->assertResponseContains('Site structure and source code');
     }
