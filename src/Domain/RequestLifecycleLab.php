@@ -7,7 +7,7 @@ namespace App\Domain;
  * Prepared, bilingual HTTP examples; none describes this application's runtime.
  *
  * @phpstan-type LocalizedText array{cs:string,en:string}
- * @phpstan-type RequestStep array{title:LocalizedText,detail:LocalizedText,layer:LocalizedText,outcome:LocalizedText}
+ * @phpstan-type RequestStep array{title:array{cs:string,en:string},detail:array{cs:string,en:string},layer:array{cs:string,en:string},outcome:array{cs:string,en:string}}
  */
 final class RequestLifecycleLab
 {

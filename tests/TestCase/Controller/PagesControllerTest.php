@@ -5,7 +5,6 @@ namespace App\Test\TestCase\Controller;
 
 use App\Domain\JournalFeed;
 use App\Domain\ProjectCatalog;
-use App\Service\ContentRepository;
 use App\Support\Html;
 use App\Test\Support\HttpIntegrationTestCase;
 
@@ -25,22 +24,13 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains($css);
     }
 
-    public function testHomeStatisticsReflectActualVisibleSources(): void
+    public function testHomeShowsSelectedWorkWithoutUnsupportedSitewideCounters(): void
     {
-        $content = new ContentRepository();
-        $allProjects = $content->projects();
-        $mergedPrCount = count(array_filter(
-            $content->activity(),
-            static fn(array $entry): bool => ($entry['kind'] ?? null) === 'pr'
-                && ($entry['state'] ?? null) === 'merged',
-        ));
-        $recentRepoCount = count($content->publicRepoUpdates());
-
         $this->get('/en/');
         $this->assertResponseOk();
-        $this->assertResponseContains('<strong>' . count($allProjects) . '</strong><span>documented projects in catalog');
-        $this->assertResponseContains('<strong>' . $mergedPrCount . '</strong><span>merged PRs in displayed selection');
-        $this->assertResponseContains('<strong>' . $recentRepoCount . '</strong><span>repositories in displayed selection');
+        $this->assertResponseContains('Contributions to open-source libraries');
+        $this->assertResponseContains('Selected work');
+        $this->assertResponseContains('GitHub PR #18957');
         $this->assertResponseNotContains('<strong>26</strong><span>repositories inventoried');
         $this->assertResponseNotContains('<strong>62</strong><span>merged external PRs');
     }
@@ -81,14 +71,11 @@ final class PagesControllerTest extends HttpIntegrationTestCase
     {
         $this->get('/cs/open-source');
         $this->assertResponseOk();
-        $this->assertResponseContains('Dokončeno');
-        $this->assertResponseContains('class="status merged"');
-        $this->assertResponseContains('Uzavřeno');
+        $this->assertResponseContains('Sloučeno do jádra');
 
         $this->get('/en/open-source');
         $this->assertResponseOk();
-        $this->assertResponseContains('Completed');
-        $this->assertResponseContains('Closed');
+        $this->assertResponseContains('Merged in core');
     }
 
     public function testNowPageIncludesAHistoryOfPublicWork(): void
@@ -154,7 +141,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
 
         $this->get('/cs/projects/scan2cad');
         $this->assertResponseOk();
-        $this->assertResponseContains('Inženýrský asistent, který vede od importované sítě skenu');
+        $this->assertResponseContains('Nástroj ve vývoji pro převod 3D skenů do upravitelných CAD modelů.');
         $this->assertResponseContains('Důkazy a omezení');
         $this->assertResponseNotContains('/playground');
         $this->assertResponseNotContains('data-scan-scale');
@@ -246,13 +233,13 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains('Harfusha Lab');
         $this->assertResponseContains('CakePHP 5');
         $this->assertResponseContains('data-claim-id="lab.cakephp-ssr.v1"');
-        $this->assertResponseContains('Architektura a vrstvy Harfusha Lab');
+        $this->assertResponseContains('Architektura a veřejný kód');
 
         $this->get('/en/projects/harfusha-lab');
         $this->assertResponseOk();
         $this->assertResponseContains('Server-side rendering');
         $this->assertResponseContains('data-claim-id="lab.cakephp-ssr.v1"');
-        $this->assertResponseContains('Harfusha Lab Architecture and Layers');
+        $this->assertResponseContains('Architecture and public source');
     }
 
     public function testJournalEntryMetadataHasNoLanguageBleed(): void

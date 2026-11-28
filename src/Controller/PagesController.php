@@ -77,6 +77,7 @@ final class PagesController extends AppController
             $projects,
             static fn(Project $p): bool => $p->featured,
         ));
+
         return $this->show(
             'home',
             'Adam Halfar | PHP backend a vývojářské nástroje',
