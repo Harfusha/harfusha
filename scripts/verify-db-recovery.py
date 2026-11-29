@@ -6,19 +6,26 @@ import subprocess
 import sys
 import time
 
-BACKUP_FILE = r'C:\Ostatní\harfusha-release\db-backup-20261120-151359.sql'
+BACKUP_FILE = ''
 CONTAINER_NAME = 'harfusha-mysql-ci'
 TEST_DB = 'harfusha_recovery_test'
-ROOT_PASSWORD = 'root-test-only'
+ROOT_PASSWORD = ''
 USER = 'lab_ci'
-PASSWORD = 'lab-test-only'
+PASSWORD = ''
+
+
+def docker_mysql_env(password: str) -> dict[str, str]:
+    env = os.environ.copy()
+    env['MYSQL_PWD'] = password
+    return env
 
 def run_admin_mysql(sql: str) -> str:
     cmd = [
         'docker', 'exec', '-i', CONTAINER_NAME,
-        'mysql', '-uroot', f'-p{ROOT_PASSWORD}', '-e', sql
+        '-e', 'MYSQL_PWD', 'mysql', '-uroot', '-e', sql
     ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         env=docker_mysql_env(ROOT_PASSWORD))
     if res.returncode != 0:
         raise RuntimeError(f"MySQL admin error: {res.stderr}")
     return res.stdout
@@ -26,9 +33,10 @@ def run_admin_mysql(sql: str) -> str:
 def run_mysql_cmd(sql: str) -> str:
     cmd = [
         'docker', 'exec', '-i', CONTAINER_NAME,
-        'mysql', f'-u{USER}', f'-p{PASSWORD}', '-e', sql
+        '-e', 'MYSQL_PWD', 'mysql', f'-u{USER}', '-e', sql
     ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         env=docker_mysql_env(PASSWORD))
     if res.returncode != 0:
         raise RuntimeError(f"MySQL error: {res.stderr}")
     return res.stdout
@@ -36,17 +44,32 @@ def run_mysql_cmd(sql: str) -> str:
 def restore_backup(sql_file: str, db_name: str) -> float:
     cmd = [
         'docker', 'exec', '-i', CONTAINER_NAME,
-        'mysql', f'-u{USER}', f'-p{PASSWORD}', db_name
+        '-e', 'MYSQL_PWD', 'mysql', f'-u{USER}', db_name
     ]
     with open(sql_file, 'rb') as f:
         start = time.perf_counter()
-        res = subprocess.run(cmd, stdin=f, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        res = subprocess.run(cmd, stdin=f, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             env=docker_mysql_env(PASSWORD))
         duration = time.perf_counter() - start
     if res.returncode != 0:
         raise RuntimeError(f"Restore error: {res.stderr}")
     return duration
 
 def main() -> int:
+    global BACKUP_FILE, ROOT_PASSWORD, PASSWORD
+    required = (
+        'HARFUSHA_RECOVERY_BACKUP_FILE',
+        'HARFUSHA_RECOVERY_ROOT_PASSWORD',
+        'HARFUSHA_RECOVERY_PASSWORD',
+    )
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        print('FAIL: Set required environment variables: ' + ', '.join(missing), file=sys.stderr)
+        return 2
+
+    BACKUP_FILE = os.environ['HARFUSHA_RECOVERY_BACKUP_FILE']
+    ROOT_PASSWORD = os.environ['HARFUSHA_RECOVERY_ROOT_PASSWORD']
+    PASSWORD = os.environ['HARFUSHA_RECOVERY_PASSWORD']
     if not os.path.exists(BACKUP_FILE):
         print(f"FAIL: Backup file not found: {BACKUP_FILE}", file=sys.stderr)
         return 1

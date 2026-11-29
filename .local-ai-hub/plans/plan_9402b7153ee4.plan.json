@@ -8,16 +8,15 @@
   "tasks": {
     "task_live_deploy": {
       "acceptance_criteria": [
-        "Veřejný obsah měl před buildem platný approval receipt.",
-        "Produkční ZIP prošel verify_archive.py; manifest a SHA-256 jsou platné.",
-        "Změněné a chybějící cílové soubory byly přes FTPS nahrány a jejich vzdálené SHA-256 odpovídá kandidátovi.",
-        "Rollback souborová záloha existuje a prošla lokální hash kontrolou; .env ani produkční databáze nebyly součástí nahrání.",
-        "Po nasazení prošel neinvazivní HTTPS smoke včetně citlivých cest."
+        "Ruční workflow 46300839682 proběhl úspěšně; produkční ZIP prošel verify_archive.py a manifest/SHA-256 sedí.",
+        "Před uploadem existuje ověřený rollback ZIP všech změněných produkčních souborů, původního manifestu a seznamu nových souborů; bez .env a DB.",
+        "Nahrané rozdílové soubory odpovídají ZIPu podle vzdáleného SHA-256; produkční .env je zachován a DB se nemigruje ani nemaže.",
+        "Po nasazení projde neinvazivní HTTPS smoke včetně citlivých cest; při chybě se obnoví rollback ZIP."
       ],
       "blocker": null,
       "clarifications": [],
       "depends_on": [],
-      "description": "Na adam-halfar.cz nasazeno přes FTPS/TLS; self-signed certifikát povolen dle pokynu uživatele. Nahráno 34 změněných a 7 chybějících souborů, každý ověřen SHA-256. Produkční .env zůstal beze změny; DB nebyla měněna. Rollback ZIP je uložen lokálně.",
+      "description": "Nasadit release cddd7b0 po úspěšném GitHub workflow 46300839682. Uživatel výslovně akceptuje produkční výpadek; staging sdílí produkční DB. Aktualizovat jen rozdílové soubory přes ověřené FTPS; zachovat .env a DB; lokální rollback ZIP všech přepsaných souborů + starého manifestu; smoke po nasazení.",
       "kind": "operation",
       "next_action": "",
       "title": "Nasadit a ověřit adam-halfar.cz",
@@ -25,18 +24,20 @@
     },
     "task_local_review": {
       "acceptance_criteria": [
-        "Současný worktree a všechny dirty změny jsou posouzeny.",
-        "Otevřené vady mají opravu nebo zdůvodněný limit.",
-        "Hub registrace a preprocessing mají ověřený stav."
+        "Každý R02–R17 a menší oprava je proti současnému zdroji a veřejnému webu buď jednotlivě ověřena, nebo opravena s konkrétním důkazem; překlady i tvrzení odpovídají podkladům.",
+        "Doporučení A–F jsou splněna v rozsahu doložitelném obsahem; bez vymyšlených výsledků, obrázků nebo runtime tvrzení.",
+        "Cílený offline browser smoke i skutečný serverový test pokrývají journal CS–EN–CS, Homelab uzel a URL, Context/CAD initial-vs-reset, validní krátká/dlouhá RSS ID; obě témata a viewporty jsou vizuálně ověřené.",
+        "Composer syntax, standalone, PHPStan, PHPCS, public-content audit, security audit a CI projdou; bezpečnostní scan nemá otevřené release-blocking nálezy.",
+        "Ověřený produkční archiv a rollback odpovídají zdrojům; commit je pushnutý, nahrané soubory ověřené kontrolními součty a live HTTPS smoke projde bez DB migrace."
       ],
       "blocker": null,
       "clarifications": [],
       "depends_on": [],
-      "description": "Lokální aplikace a hub integrace prošly kontrolou. Hosting PHP-FPM zakazoval putenv; environment lookup se opravil přes App\\\\Support\\\\Environment a preflight fallback. Live preflight, SELECT 1 a HTTP smoke prošly. Project registered; preprocessing aktivně čeká slot, bez force refresh. POSIX LoginLimiter testy zůstávají skip na Windows; produkční Linux runtime použije POSIX.",
+      "description": "Uzavřít všechny otevřené položky R02–R17, menší opravy i doporučení A–F z Kontrola-portfolia-2026-11-29.md; ověřit aktuální živé chování, odstranit bezpečnostní blokery zjištěné při release kontrole a dokončit nový push/deploy bez zásahu do produkční DB.",
       "kind": "analysis",
       "next_action": "",
       "title": "Prověřit aktuální aplikaci a dokončit opravy",
-      "work_status": "completed"
+      "work_status": "in_progress"
     },
     "task_release_gates": {
       "acceptance_criteria": [

@@ -8,15 +8,14 @@ use App\Support\Language;
 <section class="page-hero shell about-hero">
     <span class="eyebrow">PHP · CAKEPHP · DEVELOPER TOOLING</span>
     <h1>Adam Halfar</h1>
-    <p><?= $lang->value('Navrhuju, jak aplikace ukládá a ověřuje data. U vývojářských nástrojů dbám na to, aby se každý výsledek dal dohledat ve zdroji a podložit testy.', 'I design how applications store and validate data. For developer tools, I ensure every result is traceable to source code and backed by verifiable tests.') ?></p>
+    <p><?= $lang->value('Navrhuju, jak backendové aplikace ukládají a ověřují data. U ukázek rozlišuji skutečný zdrojový výřez od koncepční simulace.', 'I design how backend applications store and validate data. The examples here distinguish source-backed results from conceptual simulations.') ?></p>
 </section>
 
 <section class="section shell about-grid">
     <div>
         <h2><?= $lang->value('Jak pracuji', 'How I work') ?></h2>
-        <p><?= $lang->value('V backendovém vývoji stavím na přísných datových kontraktech, izolovaných aplikačních vrstvách a předvídatelném chování při selhání. Nenechávám architekturu náhodě: každá služba má jasné hranice a definované způsoby obnovy.', 'In backend engineering, I prioritize strict data contracts, decoupled application layers, and predictable failure behavior. Architecture is never accidental: every service features explicit boundaries and defined recovery paths.') ?></p>
-        <p><?= $lang->value('V nástrojích jako Local AI Hub prosazuju determinismus: nejdřív rychlý AST index a přesné výřezy kódu, modely až na syntézu. V infrastruktuře spoléhám na verzované Ansible playbooky a minimální práva služeb.', 'In developer tools like Local AI Hub, I emphasize determinism: fast AST indexing and exact code slicing come first, models only for synthesis. In infrastructure, I rely on versioned Ansible playbooks and least-privilege service design.') ?></p>
-        <p><?= $lang->value('Přehled uvádí několik vybraných změn v CakePHP a DebugKitu s odkazy na původní pull requesty.', 'The overview lists selected changes in CakePHP and DebugKit with links to their original pull requests.') ?></p>
+        <p><?= $lang->value('V přijatém CakePHP #18957 jsem zpřesnil PHPDoc tak, aby PHPStan dokázal odvodit konkrétní typ tabulky. V MutaUI jsem zvolil Mutagen CLI místo vlastní implementace přenosového protokolu.', 'In merged CakePHP PR #18957, I refined the PHPDoc so PHPStan can infer a concrete table type. In MutaUI, I chose Mutagen CLI instead of implementing the transfer protocol.') ?></p>
+        <p><?= $lang->value('Local AI Hub ukazuje výběr kódu z malého fixture repozitáře. Výsledek je deterministický a ukázka přiznává, když hledaný symbol nenajde.', 'Local AI Hub shows code selection from a small fixture repository. The result is deterministic, and the example says when a symbol is not found.') ?></p>
         <a class="btn btn-ghost" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Vybrané upstream změny', 'Selected upstream changes') ?></a>
     </div>
     <aside class="portfolio-profile" aria-labelledby="profile-links-title">

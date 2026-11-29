@@ -378,6 +378,7 @@
       if (window.location.hash !== hash) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
       }
+      syncLangToggleHash();
       render();
       devices.querySelector(`[data-lab-node-id="${id}"]`)?.focus();
     };
@@ -698,16 +699,19 @@
   }
   initMobileMenu();
 
+  function syncLangToggleHash() {
+    const toggle = document.querySelector('.lang-toggle');
+    if (!toggle) return;
+    const base = toggle.getAttribute('href')?.split('#')[0] || '';
+    toggle.setAttribute('href', base + window.location.hash);
+  }
+
   function initLangToggle() {
     const toggle = document.querySelector('.lang-toggle');
     if (!toggle) return;
-    const syncHash = () => {
-      const base = toggle.getAttribute('href')?.split('#')[0] || '';
-      toggle.setAttribute('href', base + window.location.hash);
-    };
-    syncHash();
-    window.addEventListener('hashchange', syncHash);
-    toggle.addEventListener('click', syncHash);
+    syncLangToggleHash();
+    window.addEventListener('hashchange', syncLangToggleHash);
+    toggle.addEventListener('click', syncLangToggleHash);
   }
   initLangToggle();
 

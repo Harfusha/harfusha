@@ -296,21 +296,21 @@
         "demo": "",
         "summary_cs": "Provozní záznam nasazení Discord bota; jeho příkazy a současný běh nejsou doložené.",
         "summary_en": "An operations record for a Discord bot deployment; its commands and current runtime are not documented.",
-        "problem_cs": "Aplikace třetí strany běžící na sdíleném hostitelském uzlu vyžaduje striktní izolaci procesů a minimální systémová oprávnění.",
-        "problem_en": "A third-party bot service running on a shared host requires strict process isolation and minimal system permissions.",
-        "solution_cs": "Ansible spravuje samostatný checkout pod vyhrazeným neprivilegovaným účtem; údržba používá omezené administrační wrappery. Chování příkazů bota není ověřené.",
-        "solution_en": "Ansible manages a separate checkout under a dedicated unprivileged account; maintenance uses restricted admin wrappers. Bot command behavior has not been verified.",
+        "problem_cs": "Provozní konfigurace bota na sdíleném hostitelském uzlu musí vynucovat izolaci procesů a minimální systémová oprávnění.",
+        "problem_en": "A bot deployment on a shared host must isolate processes and use minimal system privileges.",
+        "solution_cs": "Konfigurace Ansible definuje samostatný checkout pod vyhrazeným neprivilegovaným účtem; údržba používá omezené administrační wrappery. Chování příkazů ani současný běh bota nejsou ověřené.",
+        "solution_en": "The Ansible configuration defines a separate checkout under a dedicated unprivileged account; maintenance uses restricted admin wrappers. Bot commands and current runtime have not been verified.",
         "stack": [
             "Node.js",
             "Discord API"
         ],
         "features": [
-            "Ansible manages a separate checkout with a systemd service",
+            "Ansible configuration defines a separate checkout and systemd unit",
             "Dedicated unprivileged system account and restricted maintenance wrappers",
             "Operational configuration isolated from other services on the primary node"
         ],
         "features_cs": [
-            "Ansible spravuje samostatný checkout se systémovou službou v systemd",
+            "Konfigurace Ansible definuje samostatný checkout a jednotku systemd",
             "Vyhrazený neprivilegovaný systémový účet a omezené administrační wrappery",
             "Provozní konfigurace izolovaná od ostatních služeb primárního uzlu"
         ],

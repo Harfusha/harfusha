@@ -86,6 +86,9 @@ def main() -> None:
                     if site.startswith('en/'):
                         text = page.locator('body').inner_text()
                         assert not re.search(r'[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]', text), (site, 'Czech text leaked into the English page')
+                    if site in ('cs/about', 'en/about'):
+                        about_copy = page.locator('.about-grid').inner_text()
+                        assert 'CakePHP' in about_copy and '#18957' in about_copy and 'MutaUI' in about_copy and 'PHPStan' in about_copy, (site, 'about page should use concrete project examples', about_copy)
                     if site in ('cs', 'en'):
                         assert page.locator('.portfolio-home-hero img').count() == 0, (site, 'stale technical hero image remains')
                         activity = page.locator('.portfolio-activity')
@@ -161,6 +164,7 @@ def main() -> None:
                         for button, code in zip(page.locator('[data-lifecycle-tab]').all(), ('200', '404', '403', '503')):
                             button.click()
                             assert page.locator('[data-lifecycle-panel]:visible .status-code').inner_text() == code
+
                         expected_actor = 'Client B:' if site.startswith('en/') else 'Klient B:'
                         page.locator('[data-concurrency-step-next]').click()
                         actual_actor = page.locator('[data-concurrency-panel]:visible [data-action-text] strong').inner_text().strip()
@@ -179,6 +183,11 @@ def main() -> None:
                         page.locator('[data-concurrency-reset]').click()
                         assert page.locator('[data-concurrency-panel="atomic-increment"] [data-current-step-num]').text_content() == '1'
                         assert not page.locator('[data-concurrency-panel="lost-update"]').is_visible()
+
+                    if site.endswith('/projects/discord-bot'):
+                        deployment_copy = page.locator('.project-case').inner_text()
+                        expected = 'Ansible configuration defines' if site.startswith('en/') else 'Konfigurace Ansible definuje'
+                        assert expected in deployment_copy, (site, 'Discord deployment copy must describe configuration, not imply verified runtime', deployment_copy)
 
                     if site.endswith('/projects/local-ai-hub'):
                         initial = page.locator('[data-context-lab]').evaluate("root => ({query: root.querySelector('[data-context-query]').textContent, result: root.querySelector('[data-context-result]').textContent, path: root.querySelector('.provenance-path').textContent, code: root.querySelector('[data-provenance-code]').textContent})")
@@ -232,6 +241,7 @@ def main() -> None:
                             page.locator('[data-lab-node-id="pi"]').click()
                             page.locator('.inline-dep-btn').filter(has_text='MikroTik').click()
                             assert page.url.endswith('#node-router'), (site, 'dependency selection did not update the URL fragment', page.url)
+                            assert page.locator('.lang-toggle').get_attribute('href').endswith('#node-router'), (site, 'language switch does not follow the selected node', page.locator('.lang-toggle').get_attribute('href'))
                             assert page.locator('[data-lab-node-id="router"]').get_attribute('aria-pressed') == 'true'
                             page.locator('[data-lab-node-id="nas"]').click()
                             nas_label = 'QNAP NAS' if site.startswith('en/') else 'NAS QNAP'
@@ -241,6 +251,7 @@ def main() -> None:
                             assert unavailable in page.locator('[data-lab-node-id="nas"]').inner_text()
                             page.locator('[data-lab-reset]').click()
                             assert available in page.locator('[data-lab-node-id="nas"]').inner_text()
+                            assert page.locator('.lang-toggle').get_attribute('href').endswith(page.evaluate('location.hash')), (site, 'language switch has a stale fragment after reset', page.locator('.lang-toggle').get_attribute('href'), page.evaluate('location.hash'))
                             page.locator('[data-lab-view="flows"]').click()
                             page.locator('[data-flow-select]').select_option('media')
                             page.locator('[data-lab-scenario="media"]').first.click()
