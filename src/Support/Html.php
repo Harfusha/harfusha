@@ -34,8 +34,7 @@ final class Html
     }
 
     /**
-     * Cache-bust first-party assets using a content digest, not a manual date.
-     * A new deployment gets new URLs even when ZIP extraction keeps timestamps.
+     * Put first-party asset digests in the path so shared caches cannot mix hosts.
      */
     public static function versionedAsset(string $asset): string
     {
@@ -61,7 +60,10 @@ final class Html
         if (!is_string($digest)) {
             throw new RuntimeException('Cannot fingerprint required public asset');
         }
-        $versioned = '/' . $asset . '?v=' . substr($digest, 0, 12);
+        $directory = pathinfo($asset, PATHINFO_DIRNAME);
+        $filename = pathinfo($asset, PATHINFO_FILENAME);
+        $extension = pathinfo($asset, PATHINFO_EXTENSION);
+        $versioned = '/' . $directory . '/' . $filename . '.' . substr($digest, 0, 12) . '.' . $extension;
         self::$assetVersionCache[$cacheKey] = $versioned;
 
         return $versioned;

@@ -14,6 +14,17 @@ if (PHP_SAPI === 'cli-server') {
                 break;
             }
         }
+        if (!$hidden && preg_match('#^/assets/(css|js)/([A-Za-z0-9_-]+)\.([a-f0-9]{12})\.(css|js)$#D', $path, $assetMatch) === 1
+            && $assetMatch[1] === $assetMatch[4]
+        ) {
+            $assetPath = __DIR__ . '/assets/' . $assetMatch[1] . '/' . $assetMatch[2] . '.' . $assetMatch[4];
+            if (is_file($assetPath)) {
+                header('Content-Type: ' . ($assetMatch[4] === 'css' ? 'text/css' : 'application/javascript') . '; charset=utf-8');
+                header('Cache-Control: public, max-age=31536000, immutable');
+                readfile($assetPath);
+                exit;
+            }
+        }
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $publicTypes = [
             'css', 'js', 'map', 'svg', 'png', 'jpg', 'jpeg', 'webp',

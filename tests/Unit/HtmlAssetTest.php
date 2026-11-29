@@ -11,11 +11,19 @@ final class HtmlAssetTest extends TestCase
 {
     public function testAssetUrlsTrackTheExactCurrentFileContents(): void
     {
-        foreach (['assets/css/app.css', 'assets/js/app.js', 'assets/js/lab-core.js'] as $asset) {
+        foreach (
+            [
+                'assets/css/app.css', 'assets/css/portfolio.css', 'assets/js/app.js',
+                'assets/js/lab-core.js', 'assets/js/theme-init.js',
+            ] as $asset
+        ) {
             $root = defined('WWW_ROOT') ? WWW_ROOT : dirname(__DIR__, 2) . '/webroot/';
             $hash = hash_file('sha256', $root . $asset);
             self::assertIsString($hash);
-            self::assertSame('/' . $asset . '?v=' . substr($hash, 0, 12), Html::versionedAsset($asset));
+            $path = pathinfo($asset, PATHINFO_DIRNAME) . '/'
+                . pathinfo($asset, PATHINFO_FILENAME) . '.' . substr($hash, 0, 12)
+                . '.' . pathinfo($asset, PATHINFO_EXTENSION);
+            self::assertSame('/' . $path, Html::versionedAsset($asset));
         }
     }
 
