@@ -34,6 +34,7 @@ final class JournalFeed
         return $count . ' ' . $noun;
     }
 
+    /** Translate known journal categories; preserve unknown labels as authored. */
     public static function categoryLabel(string $category, Language $language): string
     {
         if ($language->code === 'en') {

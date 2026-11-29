@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 namespace Demo\Tests\Auth;
 
 use Demo\Auth\LoginLimiter;

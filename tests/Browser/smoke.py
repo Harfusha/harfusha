@@ -185,6 +185,7 @@ def main() -> None:
                         page.locator('[data-context-scenario="symbol-def"]').click()
                         after_first = page.locator('[data-context-lab]').evaluate("root => ({query: root.querySelector('[data-context-query]').textContent, result: root.querySelector('[data-context-result]').textContent, path: root.querySelector('.provenance-path').textContent, code: root.querySelector('[data-provenance-code]').textContent})")
                         assert after_first == initial, (site, 'initial Context state differs from selecting its active scenario')
+                        assert after_first['path'].endswith('LoginLimiter.php:6-12'), (site, 'Context fixture source range is stale', after_first['path'])
                         page.locator('[data-context-scenario="multi-ref"]').click()
                         assert 'RateLimitMiddleware.php' in page.locator('[data-context-results]').inner_text()
                         assert 'LoginLimiterTest.php' in page.locator('[data-context-results]').inner_text()

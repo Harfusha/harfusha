@@ -719,7 +719,7 @@
         query: local('Najdi definici LoginLimiter', 'Find the LoginLimiter definition'),
         result: local('1 přesná definice', '1 exact definition'),
         files: [{
-          path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:4-10',
+          path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12',
           code: `final class LoginLimiter
 {
     public function allows(string $address): bool
@@ -734,7 +734,7 @@
         result: local('3 související místa', '3 related locations'),
         files: [
           {
-            path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:4-10',
+            path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12',
             code: `final class LoginLimiter
 {
     public function allows(string $address): bool
@@ -744,19 +744,33 @@
 }`,
           },
           {
-            path: 'tests/fixtures/context-demo/src/Http/RateLimitMiddleware.php:4,8-9',
+            path: 'tests/fixtures/context-demo/src/Http/RateLimitMiddleware.php:6-18',
             code: `use Demo\\Auth\\LoginLimiter;
-    public function __construct(private LoginLimiter $limiter) {}
-    public function allows(string $address): bool { return $this->limiter->allows($address); }`,
+
+final class RateLimitMiddleware
+{
+    public function __construct(private LoginLimiter $limiter)
+    {
+    }
+
+    public function allows(string $address): bool
+    {
+        return $this->limiter->allows($address);
+    }
+}`,
           },
           {
-            path: 'tests/fixtures/context-demo/tests/Auth/LoginLimiterTest.php:4,7-11',
+            path: 'tests/fixtures/context-demo/tests/Auth/LoginLimiterTest.php:6-15',
             code: `use Demo\\Auth\\LoginLimiter;
+use PHPUnit\\Framework\\TestCase;
+
 final class LoginLimiterTest extends TestCase
 {
     public function testAllowsNonEmptyAddress(): void
     {
-        self::assertTrue((new LoginLimiter())->allows('127.0.0.1'));`,
+        self::assertTrue((new LoginLimiter())->allows('127.0.0.1'));
+    }
+}`,
           },
         ],
       },

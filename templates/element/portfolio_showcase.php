@@ -13,7 +13,7 @@ use App\Support\Language;
     <figure class="showcase-visual showcase-context">
         <span class="eyebrow"><?= $lang->value('DOTAZ', 'QUERY') ?></span>
         <code>LoginLimiter</code>
-        <pre><code>code_index → src/Auth/LoginLimiter.php:4-10</code></pre>
+        <pre><code>code_index → src/Auth/LoginLimiter.php:6-12</code></pre>
         <figcaption><?= $lang->value('Deterministická ukázka z fixture repozitáře', 'Deterministic fixture repository example') ?></figcaption>
     </figure>
     <?php elseif ($project->slug === 'mutaui'): ?>

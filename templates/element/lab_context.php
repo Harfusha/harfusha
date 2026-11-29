@@ -39,7 +39,7 @@ use App\Support\Language;
             <p><strong><?= $lang->value('Výsledek:', 'Result:') ?></strong> <span data-context-result><?= $lang->value('1 přesná definice', '1 exact definition') ?></span></p>
             <div class="context-fixture-results" data-context-results>
                 <article class="context-fixture-result">
-                    <p class="provenance-path">tests/fixtures/context-demo/src/Auth/LoginLimiter.php:4-10</p>
+                    <p class="provenance-path">tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12</p>
                     <pre class="code-content" role="region" tabindex="0" aria-label="<?= $lang->value('Výřez fixture souboru', 'Fixture file excerpt') ?>"><code data-provenance-code>final class LoginLimiter
 {
     public function allows(string $address): bool
