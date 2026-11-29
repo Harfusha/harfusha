@@ -23,7 +23,7 @@ final class HtmlAssetTest extends TestCase
             $path = pathinfo($asset, PATHINFO_DIRNAME) . '/'
                 . pathinfo($asset, PATHINFO_FILENAME) . '.' . substr($hash, 0, 12)
                 . '.' . pathinfo($asset, PATHINFO_EXTENSION);
-            self::assertSame('/' . $path, Html::versionedAsset($asset));
+            self::assertSame('/webroot/' . $path, Html::versionedAsset($asset));
         }
     }
 

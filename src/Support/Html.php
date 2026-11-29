@@ -63,7 +63,7 @@ final class Html
         $directory = pathinfo($asset, PATHINFO_DIRNAME);
         $filename = pathinfo($asset, PATHINFO_FILENAME);
         $extension = pathinfo($asset, PATHINFO_EXTENSION);
-        $versioned = '/' . $directory . '/' . $filename . '.' . substr($digest, 0, 12) . '.' . $extension;
+        $versioned = '/webroot/' . $directory . '/' . $filename . '.' . substr($digest, 0, 12) . '.' . $extension;
         self::$assetVersionCache[$cacheKey] = $versioned;
 
         return $versioned;
