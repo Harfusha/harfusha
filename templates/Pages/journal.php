@@ -87,10 +87,10 @@ ksort($journalProjects);
         <div class="lab-tabs journal-year-filter" role="group" aria-label="<?= $lang->value('Filtrovat deník podle roku', 'Filter journal by year') ?>">
             <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?> <span><?= count($sourceForCounts) ?></span></a>
             <?php foreach ($journalYears as $year => $count): ?>
-            <a class="tab<?= $selectedYear === $year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === $year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
+            <a class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
             <?php endforeach; ?>
         </div>
-        <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= $journalTotalCount ?> <?= $lang->value('zápisků', 'entries') ?></p>
+        <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= Html::escape(JournalFeed::entryCountLabel($journalTotalCount, $lang)) ?></p>
         <a class="inline-link" href="<?= $lang->path('/feed.xml') ?>"><?= $lang->value('Odebírat přes RSS', 'Follow via RSS') ?> <span aria-hidden="true">↗</span></a>
     </div>
 
@@ -105,13 +105,7 @@ ksort($journalProjects);
             $date = substr((string)($entry['published_at'] ?? ''), 0, 10);
             $category = (string)($entry['category'] ?? '');
             $projectSlug = (string)($entry['project'] ?? '');
-            $category = $lang->code === 'cs' ? match ($category) {
-                'Desktop' => 'Desktopové nástroje',
-                'Games' => 'Hry',
-                'Music' => 'Hudba',
-                'Infrastructure' => 'Infrastruktura',
-                default => $category,
-            } : $category;
+            $category = JournalFeed::categoryLabel($category, $lang);
         ?>
         <article class="timeline-item" id="<?= Html::escape($entryId) ?>" data-journal-entry data-year="<?= Html::escape(substr($date, 0, 4)) ?>" data-project="<?= Html::escape($projectSlug) ?>"<?= $legacyId !== null && $legacyId !== $entryId ? ' data-legacy-id="' . Html::escape($legacyId) . '"' : '' ?>>
             <?php if ($legacyId !== null && $legacyId !== $entryId): ?>

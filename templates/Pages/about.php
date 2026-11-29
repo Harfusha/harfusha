@@ -44,7 +44,7 @@ use App\Support\Language;
     <div class="profile-work-list">
         <article>
             <h3><?= $lang->value('PHP vývojář · Seonet Multimedia s.r.o.', 'PHP Developer · Seonet Multimedia s.r.o.') ?></h3>
-            <p><?= $lang->value('Profil LinkedIn uvádí tuto pozici od srpna 2021.', 'My LinkedIn profile lists this role from August 2021.') ?></p>
+            <p><?= $lang->value('Od srpna 2021 pracuji jako PHP vývojář v Seonet Multimedia.', 'I have worked as a PHP developer at Seonet Multimedia since August 2021.') ?></p>
         </article>
         <article>
             <h3><?= $lang->value('Python vývojář · Slezská nemocnice', 'Python Developer · Silesian Hospital') ?></h3>

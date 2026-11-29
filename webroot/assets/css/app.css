@@ -409,8 +409,13 @@ body[data-language] .section-heading h2 { text-wrap: balance; }
 .showcase-card:has(a:is(:hover, :focus-visible)) { border-color: var(--portfolio-accent); }
 .showcase-visual { position: relative; display: grid; height: clamp(180px, 25vw, 280px); margin: 0; }
 .showcase-visual figcaption { color: #e6edf0; font-size: .76rem; }
-.showcase-desktop { background: #1c2a35; }
-.showcase-desktop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.showcase-desktop { grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; background: #1c2a35; }
+.showcase-desktop img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; }
+.showcase-context { grid-template-rows: auto auto 1fr auto; align-content: center; gap: .45rem; overflow: hidden; padding: 1.1rem; background: var(--surface2); color: var(--text); }
+.showcase-context > .eyebrow { color: var(--portfolio-accent); font-size: .68rem; }
+.showcase-context > code { font-size: 1.4rem; font-weight: 700; }
+.showcase-context pre { min-width: 0; margin: 0; padding: .55rem .7rem; overflow: hidden; border-radius: 6px; background: var(--surface); color: var(--text); font-size: .72rem; }
+.showcase-context figcaption { color: var(--sub); font-size: .7rem; }
 .showcase-desktop figcaption {
   position: absolute;
   inset: auto 0 0;

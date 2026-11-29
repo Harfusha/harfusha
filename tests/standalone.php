@@ -27,6 +27,7 @@ spl_autoload_register(static function (string $class) use ($root): void {
 });
 
 use App\Domain\EditorialInput;
+use App\Domain\DatabaseConcurrencyLab;
 use App\Domain\GithubRecord;
 use App\Domain\GithubRepositoryPageCollector;
 use App\Domain\GithubSearchPageCollector;
@@ -35,6 +36,7 @@ use App\Domain\JournalFeed;
 use App\Domain\NetworkFlow;
 use App\Domain\OperationsStatus;
 use App\Domain\ProjectCatalog;
+use App\Domain\Project;
 use App\Domain\ProjectConnections;
 use App\Domain\PublicContentValidator;
 use App\Domain\PublicProjectView;
@@ -503,6 +505,19 @@ try {
 }
 
 $feed = JournalFeed::render('https://example.org', new Language('cs'), $catalog->journal());
+$idempotencyScenario = array_values(array_filter(
+    DatabaseConcurrencyLab::scenarios(),
+    static fn(array $scenario): bool => $scenario['id'] === 'idempotency-token',
+))[0];
+$idempotencySql = implode(' ', array_column($idempotencyScenario['steps'], 'sql'));
+verify(str_contains($idempotencySql, 'idempotency_key') && preg_match('/\bkey\b/', $idempotencySql) === 0, 'MySQL teaching SQL avoids reserved key identifier');
+verify(JournalFeed::filteredUrl(new Language('en'), '2024', 'open-source', 'Chronos', 1) === '/en/journal?q=Chronos&project=open-source&year=2024', 'Journal language link retains validated filters');
+verify(JournalFeed::filteredUrl(new Language('cs'), '2024', 'open-source', 'Chronos', 2) === '/cs/journal?q=Chronos&project=open-source&year=2024&page=2', 'Journal language link retains pagination');
+verify(JournalFeed::entryCountLabel(1, new Language('cs')) === '1 zápisek', 'Czech journal count singular');
+verify(JournalFeed::entryCountLabel(3, new Language('cs')) === '3 zápisky', 'Czech journal count paucal');
+verify(JournalFeed::entryCountLabel(5, new Language('cs')) === '5 zápisků', 'Czech journal count plural');
+verify(JournalFeed::entryCountLabel(1, new Language('en')) === '1 entry' && JournalFeed::entryCountLabel(2, new Language('en')) === '2 entries', 'English journal count forms');
+verify(JournalFeed::categoryLabel('Desktop', new Language('cs')) === 'Desktopové nástroje', 'Journal category is shared across list and detail');
 verify(str_contains($feed, '<rss version="2.0">') && str_contains($feed, '<pubDate>') && str_contains($feed, '</channel></rss>'), 'Valid public RSS structure');
 try {
     JournalFeed::render('javascript:alert(1)', new Language('en'), $catalog->journal());
@@ -580,8 +595,13 @@ $renderedJournalPaged = $renderer->render($root . '/templates/Pages/journal.php'
 verify(
     str_contains($renderedJournalPaged, 'year=2026')
     && str_contains($renderedJournalPaged, 'project=local-ai-hub')
-    && str_contains($renderedJournalPaged, 'page=3'),
+    && str_contains($renderedJournalPaged, 'page=3')
+    && preg_match('/data-journal-year="2026" aria-current="page"/', $renderedJournalPaged) === 1,
     'journal pagination preserves filter query parameters',
+);
+verify(
+    Project::categoryLabel('Backend Architecture & Web', new Language('cs')) === 'Backendová architektura a webové aplikace',
+    'HarfushaLab category has a shared Czech label',
 );
 $labRaw = file_get_contents($root . '/data/topology.json');
 verify(is_string($labRaw) && !str_contains($labRaw, '192.168.') && !str_contains($labRaw, '10.0.0.'), 'No internal IPs in published model');

@@ -79,6 +79,19 @@ class StagingSmokeTests(unittest.TestCase):
         self.assertTrue(any('same-origin' in message for message in failures))
         self.assertTrue(any('article page' in message for message in failures))
 
+    def test_short_database_entry_ids_are_valid_rss_permalinks(self) -> None:
+        def short_database_entry(base: str, path: str):
+            if path == '/cs/feed.xml':
+                link = base + '/cs/journal/entry-db-1'
+                xml = ('<rss><channel><item><link>' + link + '</link>'
+                       '<guid isPermaLink="true">' + link + '</guid></item></channel></rss>')
+                return 200, xml.encode(), MUTABLE
+            if path == '/cs/journal/entry-db-1':
+                return 200, b'<article id="entry-db-1">Workshop</article>', MUTABLE
+            return good_response(base, path)
+
+        self.assertEqual([], STAGING.verify('https://stage.example.test', short_database_entry))
+
     def test_incorrect_document_root_exposes_application_files(self) -> None:
         def exposed(base: str, path: str):
             if path == '/config/app.php':

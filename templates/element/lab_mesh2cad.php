@@ -82,7 +82,7 @@ use App\Support\Language;
                 </div>
                 <div class="meta-row">
                     <span class="meta-label"><?= $lang->value('Počet elementů:', 'Entity count:') ?></span>
-                    <span class="meta-val" data-cad-entities>42,800 <?= $lang->value('trojúhelníků', 'triangles') ?></span>
+                    <span class="meta-val" data-cad-entities><?= $lang->value('42 800 trojúhelníků', '42,800 triangles') ?></span>
                 </div>
                 <div class="meta-row">
                     <span class="meta-label"><?= $lang->value('Ověřená odchylka:', 'Verified deviation:') ?></span>
@@ -90,7 +90,7 @@ use App\Support\Language;
                 </div>
                 <div class="meta-row">
                     <span class="meta-label"><?= $lang->value('Editovatelnost v CAD:', 'CAD Parametric Editability:') ?></span>
-                    <span class="meta-val" data-cad-editability><?= $lang->value('Koncepční ilustrace', 'Conceptual illustration') ?></span>
+                    <span class="meta-val" data-cad-editability><?= $lang->value('Needitovatelné (pouze polygonální síť)', 'Non-editable (raw triangles only)') ?></span>
                 </div>
                 <p class="cad-stage-desc" data-cad-desc>
                     <?= $lang->value('Surový výstup ze skeneru obsahuje tisíce aproximačních plošek. Nelze v něm měnit průměry otvorů, tloušťky stěn ani exportovat do výrobního formátu STEP.', 'Raw scanner output consists of thousands of triangulated facets. Wall thicknesses, hole diameters, and chamfers cannot be parametrically edited or exported as manufacturing STEP solids.') ?>

@@ -32,7 +32,7 @@ use App\Support\Language;
         <a class="inline-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Další příspěvky', 'More contributions') ?></a>
     </div>
     <div class="featured-contributions">
-        <article class="featured-contribution-card"><h3>CakePHP #18957</h3><p><?= $lang->value('TableLocator přijímá název třídy tabulky.', 'TableLocator accepts a table class name.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">GitHub PR #18957 ↗</a></article>
+        <article class="featured-contribution-card"><h3>CakePHP #18957</h3><p><?= $lang->value('PHPStan rozpozná konkrétní typ tabulky vrácené metodou TableLocator.', 'PHPStan can infer the concrete table type returned by TableLocator.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">GitHub PR #18957 ↗</a></article>
         <article class="featured-contribution-card"><h3>CakePHP #17827</h3><p><?= $lang->value('Typování asociací a PHPStan podpora pro CakePHP 4.x.', 'Association typing and PHPStan support for CakePHP 4.x.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer">GitHub PR #17827 ↗</a></article>
         <article class="featured-contribution-card"><h3>DebugKit #1022</h3><p><?= $lang->value('Komprese obsahu panelů a samostatná pravděpodobnost SQLite VACUUM.', 'Panel content compression and a separate SQLite VACUUM trigger probability.') ?></p><a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022 ↗</a></article>
     </div>
@@ -55,6 +55,13 @@ use App\Support\Language;
 </section>
 
 <?php if ($journal !== []): ?>
+<?php
+$homepageNoteDates = ['2026-11-16 17:14:53', '2026-11-17 04:23:18', '2025-10-10 12:00:00'];
+$homepageNotes = array_values(array_filter(
+    $journal,
+    static fn(array $entry): bool => in_array($entry['published_at'] ?? '', $homepageNoteDates, true),
+));
+?>
 <section class="section shell portfolio-section" aria-labelledby="portfolio-journal-title">
     <div class="section-heading">
         <div>
@@ -64,7 +71,7 @@ use App\Support\Language;
         <a class="inline-link" href="<?= $lang->path('/journal') ?>"><?= $lang->value('Celý deník', 'Full journal') ?></a>
     </div>
     <div class="journal-preview">
-        <?php foreach (array_slice($journal, 0, 3) as $entry): ?>
+        <?php foreach ($homepageNotes as $entry): ?>
         <article>
             <time class="journal-date" datetime="<?= Html::escape(substr((string)$entry['published_at'], 0, 10)) ?>"><?= Html::escape(substr((string)$entry['published_at'], 0, 10)) ?></time>
             <div>

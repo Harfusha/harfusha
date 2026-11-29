@@ -45,8 +45,8 @@ public function fetchTable(?string $alias = null): Table</code></pre>
                 <div class="ts-diagnostic-side"><div class="diagnostic-box"><div class="diag-header"><strong><?= $lang->value('Výklad signatury', 'Reading the signature') ?></strong></div><p><?= $lang->value('Pro class-string je typem T. Pro řetězcový alias nebo null zůstává návratovým typem obecná Cake ORM Table.', 'For a class-string, the return type is T. For a string alias or null, the return type remains the general Cake ORM Table.') ?></p></div></div>
             </div>
         </div>
-        <p class="ts-caveat"><?= $lang->value('Přesná ukázka přijaté změny. Nezobrazuje běh PHPStan ani slib bezchybnosti aplikace.', 'An excerpt of the merged change. It does not show a PHPStan run or promise an error-free application.') ?></p>
+        <p class="ts-caveat"><?= $lang->value('Zkrácený výřez přijaté změny v PHPDoc. Nezobrazuje běh PHPStan ani slib bezchybnosti aplikace.', 'A shortened PHPDoc excerpt from the merged change. It does not show a PHPStan run or promise an error-free application.') ?></p>
         <p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít přijatý PR #18957', 'Open merged PR #18957') ?> ↗</a></p>
-        <noscript><p><?= $lang->value('PR #18957 doplnil podmíněný návratový typ: class-string<T> vede na T, běžný alias na Cake ORM Table.', 'PR #18957 added a conditional return type: class-string<T> resolves to T, while a regular alias resolves to Cake ORM Table.') ?></p></noscript>
+        <noscript><p><?= $lang->value('PR #18957 doplnil podmíněný návratový typ: class-string&lt;T&gt; vede na T, běžný alias na Cake ORM Table.', 'PR #18957 added a conditional return type: class-string&lt;T&gt; resolves to T, while a regular alias resolves to Cake ORM Table.') ?></p></noscript>
     </div>
 </section>

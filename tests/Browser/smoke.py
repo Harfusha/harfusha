@@ -73,7 +73,9 @@ def main() -> None:
                     page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1)
                     errors: list[str] = []
                     page.on('pageerror', lambda error: errors.append(str(error)))
-                    page.set_content(raw, wait_until='domcontentloaded')
+                    page.route('http://portfolio.test/**', lambda route: route.fulfill(
+                        status=200, content_type='text/html; charset=utf-8', body=raw))
+                    page.goto(f'http://portfolio.test/{site}', wait_until='domcontentloaded')
                     page.add_style_tag(content=CSS)
                     page.add_script_tag(content=CORE)
                     page.add_script_tag(content=APP)
@@ -91,6 +93,23 @@ def main() -> None:
                         assert activity.evaluate('(node, next) => Boolean(node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)', selected_work.element_handle()), (site, 'upstream contributions must precede project cards')
                         assert page.locator('.desktop-nav a').count() == 3, (site, 'primary navigation should contain three destinations')
                         assert page.locator('.contact-link').get_attribute('href') == 'mailto:portfolio@adam-halfar.cz'
+                        notes = page.locator('.journal-preview').inner_text()
+                        build_note = 'exact Git commits' if site == 'en' else 'Git SHA'
+                        assert 'SQLite' in notes and 'TableLocator' in notes and build_note in notes, (site, 'homepage does not feature the selected engineering notes', notes)
+                        assert 'portfolio evidence' not in notes.lower(), (site, 'homepage still promotes an audit note as an engineering lesson')
+                        if width >= 1365:
+                            heading_before = page.locator('#workbench-title').evaluate("node => { const style = getComputedStyle(node); return [style.fontFamily, style.fontWeight, style.maxWidth, style.lineHeight]; }")
+                            page.locator('[data-theme-toggle]').click()
+                            heading_after = page.locator('#workbench-title').evaluate("node => { const style = getComputedStyle(node); return [style.fontFamily, style.fontWeight, style.maxWidth, style.lineHeight]; }")
+                            assert heading_after == heading_before, (site, 'home title typography changes with color theme', heading_before, heading_after)
+                        if width == 1365:
+                            figure = page.locator('.showcase-desktop')
+                            image = figure.locator('img')
+                            copy = page.locator('.showcase-copy').first
+                            image_box, figure_box, copy_box = image.bounding_box(), figure.bounding_box(), copy.bounding_box()
+                            assert image_box and figure_box and copy_box
+                            image_bottom = image_box['y'] + image_box['height']
+                            assert image_bottom <= figure_box['y'] + figure_box['height'] + 1 and image_bottom <= copy_box['y'] + 1, (site, 'MutaUI image overlaps card copy', image_box, figure_box, copy_box)
                         if width == 390:
                             menu = page.locator('details.mobile-menu')
                             summary = menu.locator('summary')
@@ -128,6 +147,12 @@ def main() -> None:
                         assert page.locator('.case-followup').count() == 0, (site, 'obsolete generic follow-up remains')
 
                     if site.endswith('/projects/harfusha-lab'):
+                        if site.startswith('cs/'):
+                            page.locator('.case-evidence-details > summary').click()
+                            evidence_text = page.locator('.case-evidence').inner_text()
+                            assert 'INTEGRATION_TEST' not in evidence_text
+                            assert 'No immutable analysis receipt' not in evidence_text
+                            assert 'Platí pro PHP soubory' in evidence_text
                         labels = page.locator('[data-lifecycle-tab] .tab-slug').all_text_contents()
                         expected_labels = (['Successful request', 'Unknown address', 'Invalid CSRF', 'Unavailable data']
                                            if site.startswith('en/') else
@@ -156,14 +181,24 @@ def main() -> None:
                         assert not page.locator('[data-concurrency-panel="lost-update"]').is_visible()
 
                     if site.endswith('/projects/local-ai-hub'):
+                        initial = page.locator('[data-context-lab]').evaluate("root => ({query: root.querySelector('[data-context-query]').textContent, result: root.querySelector('[data-context-result]').textContent, path: root.querySelector('.provenance-path').textContent, code: root.querySelector('[data-provenance-code]').textContent})")
+                        page.locator('[data-context-scenario="symbol-def"]').click()
+                        after_first = page.locator('[data-context-lab]').evaluate("root => ({query: root.querySelector('[data-context-query]').textContent, result: root.querySelector('[data-context-result]').textContent, path: root.querySelector('.provenance-path').textContent, code: root.querySelector('[data-provenance-code]').textContent})")
+                        assert after_first == initial, (site, 'initial Context state differs from selecting its active scenario')
                         page.locator('[data-context-scenario="multi-ref"]').click()
-                        snippet = page.locator('[data-provenance-code]').inner_text()
-                        expected = '// Find the declaration and call sites' if site.startswith('en/') else '// Hledej deklaraci a místa volání'
-                        assert snippet == expected, (site, 'context scenario did not update in the selected language', snippet)
+                        assert 'RateLimitMiddleware.php' in page.locator('[data-context-results]').inner_text()
+                        assert 'LoginLimiterTest.php' in page.locator('[data-context-results]').inner_text()
+                        assert page.locator('[data-context-result]').inner_text() == ('3 related locations' if site.startswith('en/') else '3 související místa')
                         page.locator('[data-context-scenario="ambiguous"]').click()
-                        assert page.locator('[data-provenance-code]').inner_text() == ('// Symbol not found' if site.startswith('en/') else '// Symbol nebyl nalezen')
+                        assert page.locator('[data-context-result]').inner_text() == ('No matches' if site.startswith('en/') else 'Žádná shoda')
+                        assert 'RequestBudget' not in page.locator('[data-context-results]').inner_text()
+                        assert page.locator('[data-context-results] .provenance-path').count() == 0
 
                     if site.endswith('/projects/scan2cad'):
+                        initial = [text.strip() for text in page.locator('[data-cad-format], [data-cad-entities], [data-cad-accuracy], [data-cad-editability], [data-cad-desc]').all_text_contents()]
+                        page.locator('[data-cad-stage="raw-scan"]').click()
+                        after_raw = [text.strip() for text in page.locator('[data-cad-format], [data-cad-entities], [data-cad-accuracy], [data-cad-editability], [data-cad-desc]').all_text_contents()]
+                        assert after_raw == initial, (site, 'initial CAD state differs from selecting raw scan', initial, after_raw)
                         page.locator('[data-cad-stage="segmented"]').click()
                         expected = 'Segmented Mesh (RANSAC)' if site.startswith('en/') else 'Segmentovaná síť (RANSAC)'
                         assert page.locator('[data-cad-format]').inner_text() == expected
@@ -173,6 +208,12 @@ def main() -> None:
                         assert page.locator('[data-cad-editability]').inner_text() == expected
 
                     if site.endswith('/open-source'):
+                        debugkit_link = page.locator('a[href*="cakephp/debug_kit/blob/"]')
+                        assert 'acfbc05db2b5ec3540f6a90d28452dd368754bb7' in debugkit_link.get_attribute('href')
+                        assert 'Chronos 2.x' in page.locator('body').inner_text()
+                        assert 'Chronos 3.x' not in page.locator('body').inner_text()
+                        padding = page.locator('[data-type-safety-lab]').evaluate("element => parseFloat(getComputedStyle(element).paddingLeft)")
+                        assert padding >= 16, (site, width, 'Type Safety panel lacks inner spacing', padding)
                         page.locator('[data-ts-tab="after"]').click()
                         assert page.locator('[data-ts-panel="after"]').is_visible()
                         copy = page.locator('[data-ts-panel="after"]').inner_text()
@@ -187,6 +228,10 @@ def main() -> None:
                             unavailable = 'Unavailable' if site.startswith('en/') else 'Nedostupné'
                             available = 'Available' if site.startswith('en/') else 'Dostupné'
                             page.locator('[data-lab-view="dependencies"]').click()
+                            page.locator('[data-lab-node-id="pi"]').click()
+                            page.locator('.inline-dep-btn').filter(has_text='MikroTik').click()
+                            assert page.url.endswith('#node-router'), (site, 'dependency selection did not update the URL fragment', page.url)
+                            assert page.locator('[data-lab-node-id="router"]').get_attribute('aria-pressed') == 'true'
                             page.locator('[data-lab-node-id="nas"]').click()
                             nas_label = 'QNAP NAS' if site.startswith('en/') else 'NAS QNAP'
                             assert page.locator('[data-lab-name]').inner_text() == nas_label

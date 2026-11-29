@@ -60,7 +60,7 @@ class BelongsTo extends Association</code></pre>
                 <p class="fc-desc"><?= $lang->value('Příspěvek komprimuje obsah panelu pomocí gzdeflate při zápisu a při čtení jej rozbalí. Běžné promazání záznamů a pomalejší SQLite VACUUM mají oddělené pravděpodobnosti spuštění; příspěvek nedokládá konkrétní úsporu času ani I/O.', 'The contribution deflates panel content on write and inflates it on read. Routine row cleanup and the slower SQLite VACUUM have separate trigger probabilities; the change does not establish a specific time or I/O saving.') ?></p>
                 <div class="code-block">
                     <div class="code-header">
-                        <span>src/Model/Entity/Panel.php · commit 10f3628</span>
+                        <span>src/Model/Entity/Panel.php · commit acfbc05db2b5ec3540f6a90d28452dd368754bb7</span>
                         <span class="code-tag">gzdeflate · level 9</span>
                     </div>
                     <pre class="code-content" role="region" tabindex="0" aria-label="<?= sprintf($lang->value('Výřez skutečné změny: %s', 'Excerpt from the actual change: %s'), 'DebugKit #1022') ?>"><code><span class="code-diff-add">+ if (is_string($content) &amp;&amp; function_exists('gzdeflate')) {</span>
@@ -73,7 +73,7 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>DebugKit Diagnostics</span>
-                <a class="inline-link" href="https://github.com/cakephp/debug_kit/blob/10f3628/src/Model/Entity/Panel.php" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový soubor v přijatém commitu', 'Source at merged commit') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/debug_kit/blob/acfbc05db2b5ec3540f6a90d28452dd368754bb7/src/Model/Entity/Panel.php" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový soubor v přijatém commitu', 'Source at merged commit') ?> <span aria-hidden="true">↗</span></a>
                 <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #1022', 'GitHub PR #1022') ?> <span aria-hidden="true">↗</span></a>
             </div>
         </article>
@@ -108,7 +108,7 @@ class BelongsTo extends Association</code></pre>
                     <span class="fc-badge"><?= $lang->value('Sloučeno do jádra', 'Merged in core') ?></span>
                 </div>
                 <h3><?= $lang->value('CakePHP ORM: typ tabulky podle FQCN', 'CakePHP ORM: Table type from an FQCN') ?></h3>
-                <p class="fc-desc"><?= $lang->value('Příspěvek zpřesnil PHPDoc metody fetchTable(): pro class-string vrací odpovídající typ tabulky, pro běžný alias obecný Table.', 'The contribution refined fetchTable() PHPDoc: a class-string resolves to its table type, while a regular alias returns the general Table type.') ?></p>
+                    <p class="fc-desc"><?= $lang->value('PHPStan rozpozná konkrétní typ vrácené tabulky podle předané class-string.', 'PHPStan can infer the returned table type from a class-string argument.') ?></p>
                 <div class="code-block">
                     <div class="code-header">
                         <span>src/ORM/Locator/LocatorAwareTrait.php</span>
@@ -144,7 +144,7 @@ class BelongsTo extends Association</code></pre>
                 </div>
             </div>
             <div class="fc-meta">
-                <span>Chronos 3.x Immutable Date</span>
+                <span>Chronos 2.x</span>
                 <a class="inline-link" href="https://github.com/cakephp/chronos/pull/460" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #460', 'GitHub PR #460') ?> <span aria-hidden="true">↗</span></a>
             </div>
         </article>

@@ -183,8 +183,7 @@
     window.addEventListener('hashchange', () => {
       const h = window.location.hash.replace(/^#node-/, '').replace(/^#/, '');
       if (h && nodeMap.has(h) && selected !== h) {
-        selected = h;
-        render();
+        selectNode(h);
       }
     });
     const edgeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -205,7 +204,7 @@
       edges.push({ line, parentId, nodeId: node.id });
     }));
     const countLabel = (count, cs, en) => language === 'en'
-      ? `${count} ${en}`
+      ? `${count} ${count === 1 ? en[0] : en[1]}`
       : `${count} ${count === 1 ? cs[0] : count < 5 && count > 1 ? cs[1] : cs[2]}`;
     const unavailable = () => new Set(core.affectedNodes(nodes, [...knockedOut]));
     const render = () => {
@@ -229,7 +228,7 @@
         const downstream = (node.depends || []).includes(selected);
         const related = view === 'dependencies' && (upstream || downstream);
         const detail = view === 'services'
-          ? countLabel((node.services || []).length, ['služba', 'služby', 'služeb'], 'services')
+          ? countLabel((node.services || []).length, ['služba', 'služby', 'služeb'], ['service', 'services'])
           : view === 'dependencies'
             ? active
               ? local('Vybraný uzel', 'Selected node')
@@ -237,7 +236,7 @@
                 ? local('Vyžadováno uzlem', 'Required by node')
                 : downstream
                   ? local('Závisí na uzlu', 'Depends on node')
-                  : countLabel((node.depends || []).length, ['závislost', 'závislosti', 'závislostí'], 'dependencies')
+                : countLabel((node.depends || []).length, ['závislost', 'závislosti', 'závislostí'], ['dependency', 'dependencies'])
             : inPath ? local('Na trase', 'On the route') : (node.tech || []).slice(0, 2).join(' · ') || node.kind;
 
         const button = document.createElement('button');
@@ -263,16 +262,11 @@
         button.append(name, sub, availability);
 
         button.addEventListener('click', () => {
-          selected = node.id;
           if (failureMode.checked && node.id !== 'internet') {
             if (knockedOut.has(node.id)) knockedOut.delete(node.id);
             else knockedOut.add(node.id);
           }
-          if (window.location.hash !== '#node-' + node.id) {
-            window.history.replaceState(null, '', '#node-' + node.id);
-          }
-          render();
-          [...devices.children].find(candidate => candidate.dataset.labNodeId === selected)?.focus();
+          selectNode(node.id);
         });
         return button;
       }));
@@ -306,9 +300,7 @@
             btn.textContent = `→ ${un.name}`;
             btn.title = local(`Přepnout na ${un.name}`, `Switch to ${un.name}`);
             btn.addEventListener('click', () => {
-              selected = un.id;
-              render();
-              devices.querySelector(`[data-lab-node-id="${un.id}"]`)?.focus();
+              selectNode(un.id);
             });
             li.append(btn);
             depItems.push(li);
@@ -335,9 +327,7 @@
             btn.textContent = `← ${dn.name}`;
             btn.title = local(`Přepnout na ${dn.name}`, `Switch to ${dn.name}`);
             btn.addEventListener('click', () => {
-              selected = dn.id;
-              render();
-              devices.querySelector(`[data-lab-node-id="${dn.id}"]`)?.focus();
+              selectNode(dn.id);
             });
             li.append(btn);
             depItems.push(li);
@@ -381,6 +371,16 @@
       }
       modeButtons.forEach(b=>{const active=b.dataset.labView===view;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     };
+    const selectNode = id => {
+      if (!nodeMap.has(id)) return;
+      selected = id;
+      const hash = '#node-' + id;
+      if (window.location.hash !== hash) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+      }
+      render();
+      devices.querySelector(`[data-lab-node-id="${id}"]`)?.focus();
+    };
     modeButtons.forEach(btn=>btn.addEventListener('click',()=>{view=btn.dataset.labView;render();}));
     flowSelect.addEventListener('change', () => {currentFlow=flows.find(flow=>flow.id===flowSelect.value) || flows[0];render();});
     const scenarioGroup = $('[data-lab-scenarios]', root);
@@ -393,23 +393,17 @@
         if (!flow || failedNodes.length === 0 || failedNodes.some(n => !nodeMap.has(n))) return;
         knockedOut.clear();
         failedNodes.forEach(n => knockedOut.add(n));
-        selected = failedNodes[0];
         currentFlow = flow;
         view = 'flows';
         flowSelect.value = flow.id;
         failureMode.checked = true;
-        render();
+        selectNode(failedNodes[0]);
         flowResult.focus();
       }));
     }
     $('[data-lab-reset]', root)?.addEventListener('click', () => {
       knockedOut.clear();
       failureMode.checked = false;
-      try {
-        if (window.location.hash) {
-          window.history.replaceState(null, '', '#');
-        }
-      } catch {}
       render();
     });
     failureMode.addEventListener('change',render);
@@ -708,10 +702,8 @@
     const toggle = document.querySelector('.lang-toggle');
     if (!toggle) return;
     const syncHash = () => {
-      if (window.location.hash) {
-        const base = toggle.getAttribute('href')?.split('#')[0] || '';
-        toggle.setAttribute('href', base + window.location.hash);
-      }
+      const base = toggle.getAttribute('href')?.split('#')[0] || '';
+      toggle.setAttribute('href', base + window.location.hash);
     };
     syncHash();
     window.addEventListener('hashchange', syncHash);
@@ -724,28 +716,86 @@
     if (!root) return;
     const scenarios = {
       'symbol-def': {
-        whole: { tokens: '45,200', latency: '1,850 ms' },
-        lexical: { tokens: '3,400', latency: '42 ms' },
-        ast: { tokens: '340', latency: '8 ms' },
-        path: local('Modelový příklad · bez zdrojové provenience', 'Illustrative example · no source provenance'),
-        code: local('// Předání všech souborů projektu', '// Pass every repository file'),
+        query: local('Najdi definici LoginLimiter', 'Find the LoginLimiter definition'),
+        result: local('1 přesná definice', '1 exact definition'),
+        files: [{
+          path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:4-10',
+          code: `final class LoginLimiter
+{
+    public function allows(string $address): bool
+    {
+        return $address !== '';
+    }
+}`,
+        }],
       },
       'multi-ref': {
-        whole: { tokens: '45,200', latency: '1,850 ms' },
-        lexical: { tokens: '1,850', latency: '35 ms' },
-        ast: { tokens: '420', latency: '11 ms' },
-        path: local('Modelový příklad · bez zdrojové provenience', 'Illustrative example · no source provenance'),
-        code: local('// Hledej deklaraci a místa volání', '// Find the declaration and call sites'),
+        query: local('Kde se LoginLimiter používá?', 'Where is LoginLimiter used?'),
+        result: local('3 související místa', '3 related locations'),
+        files: [
+          {
+            path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:4-10',
+            code: `final class LoginLimiter
+{
+    public function allows(string $address): bool
+    {
+        return $address !== '';
+    }
+}`,
+          },
+          {
+            path: 'tests/fixtures/context-demo/src/Http/RateLimitMiddleware.php:4,8-9',
+            code: `use Demo\\Auth\\LoginLimiter;
+    public function __construct(private LoginLimiter $limiter) {}
+    public function allows(string $address): bool { return $this->limiter->allows($address); }`,
+          },
+          {
+            path: 'tests/fixtures/context-demo/tests/Auth/LoginLimiterTest.php:4,7-11',
+            code: `use Demo\\Auth\\LoginLimiter;
+final class LoginLimiterTest extends TestCase
+{
+    public function testAllowsNonEmptyAddress(): void
+    {
+        self::assertTrue((new LoginLimiter())->allows('127.0.0.1'));`,
+          },
+        ],
       },
       'ambiguous': {
-        whole: { tokens: '45,200', latency: '1,900 ms' },
-        lexical: { tokens: '0', latency: '18 ms' },
-        ast: { tokens: '95', latency: '4 ms' },
-        path: local('Modelový příklad · bez zdrojové provenience', 'Illustrative example · no source provenance'),
-        code: local('// Symbol nebyl nalezen', '// Symbol not found'),
+        query: local('Najdi symbol RequestBudget', 'Find the RequestBudget symbol'),
+        result: local('Žádná shoda', 'No matches'),
+        files: [],
       },
     };
 
+    const query = $('[data-context-query]', root);
+    const result = $('[data-context-result]', root);
+    const results = $('[data-context-results]', root);
+    const render = data => {
+      query.textContent = data.query;
+      result.textContent = data.result;
+      results.replaceChildren(...data.files.map(file => {
+        const article = document.createElement('article');
+        article.className = 'context-fixture-result';
+        const path = document.createElement('p');
+        path.className = 'provenance-path';
+        path.textContent = file.path;
+        const pre = document.createElement('pre');
+        pre.className = 'code-content';
+        pre.setAttribute('role', 'region');
+        pre.setAttribute('tabindex', '0');
+        const code = document.createElement('code');
+        code.dataset.provenanceCode = '';
+        code.textContent = file.code;
+        pre.append(code);
+        article.append(path, pre);
+        return article;
+      }));
+      if (data.files.length === 0) {
+        const empty = document.createElement('p');
+        empty.textContent = local('Ve fixture repozitáři nebyl nalezen žádný odpovídající symbol.', 'No matching symbol was found in the fixture repository.');
+        results.append(empty);
+      }
+    };
     const tabs = $$('[data-context-scenario]', root);
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
@@ -758,34 +808,7 @@
           t.classList.toggle('active', active);
           t.setAttribute('aria-pressed', String(active));
         });
-
-        const wholeCard = $('[data-strategy="whole-repo"]', root);
-        const lexicalCard = $('[data-strategy="lexical"]', root);
-        const astCard = $('[data-strategy="ast-index"]', root);
-
-        if (wholeCard) {
-          const t = $('[data-metric-tokens]', wholeCard);
-          const l = $('[data-metric-latency]', wholeCard);
-          if (t) t.textContent = data.whole.tokens;
-          if (l) l.textContent = data.whole.latency;
-        }
-        if (lexicalCard) {
-          const t = $('[data-metric-tokens]', lexicalCard);
-          const l = $('[data-metric-latency]', lexicalCard);
-          if (t) t.textContent = data.lexical.tokens;
-          if (l) l.textContent = data.lexical.latency;
-        }
-        if (astCard) {
-          const t = $('[data-metric-tokens]', astCard);
-          const l = $('[data-metric-latency]', astCard);
-          if (t) t.textContent = data.ast.tokens;
-          if (l) l.textContent = data.ast.latency;
-        }
-
-        const pathEl = $('[data-provenance-path]', root);
-        const codeEl = $('[data-provenance-code]', root);
-        if (pathEl) pathEl.textContent = data.path;
-        if (codeEl) codeEl.textContent = data.code;
+        render(data);
       });
     });
   }

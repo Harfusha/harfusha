@@ -18,6 +18,57 @@ final class JournalFeed
     {
     }
 
+    /** @param int $count A validated, non-negative result count. */
+    public static function entryCountLabel(int $count, Language $language): string
+    {
+        if ($language->code === 'en') {
+            return $count . ' ' . ($count === 1 ? 'entry' : 'entries');
+        }
+
+        $lastTwo = $count % 100;
+        $last = $count % 10;
+        $noun = $last === 1 && $lastTwo !== 11
+            ? 'zápisek'
+            : ($last >= 2 && $last <= 4 && ($lastTwo < 12 || $lastTwo > 14) ? 'zápisky' : 'zápisků');
+
+        return $count . ' ' . $noun;
+    }
+
+    public static function categoryLabel(string $category, Language $language): string
+    {
+        if ($language->code === 'en') {
+            return $category;
+        }
+
+        return match ($category) {
+            'Desktop' => 'Desktopové nástroje',
+            'Games' => 'Hry',
+            'Music' => 'Hudba',
+            'Infrastructure' => 'Infrastruktura',
+            default => $category,
+        };
+    }
+
+    /** Build a locale link from journal filters already validated by the controller. */
+    public static function filteredUrl(Language $language, string $year, string $project, string $query, int $page): string
+    {
+        $filters = [];
+        if ($query !== '') {
+            $filters['q'] = $query;
+        }
+        if ($project !== 'all') {
+            $filters['project'] = $project;
+        }
+        if ($year !== 'all') {
+            $filters['year'] = $year;
+        }
+        if ($page > 1) {
+            $filters['page'] = $page;
+        }
+
+        return $language->path('/journal') . ($filters === [] ? '' : '?' . http_build_query($filters));
+    }
+
     /**
      * A language-independent, stable anchor for the visible journal entry.
      * Database ids survive title edits; curated entries prefer an immutable

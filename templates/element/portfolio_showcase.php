@@ -9,7 +9,14 @@ use App\Support\Language;
 /** @var Language $lang */
 ?>
 <article class="showcase-card">
-    <?php if ($project->slug === 'mutaui'): ?>
+    <?php if ($project->slug === 'local-ai-hub'): ?>
+    <figure class="showcase-visual showcase-context">
+        <span class="eyebrow"><?= $lang->value('DOTAZ', 'QUERY') ?></span>
+        <code>LoginLimiter</code>
+        <pre><code>code_index → src/Auth/LoginLimiter.php:4-10</code></pre>
+        <figcaption><?= $lang->value('Deterministická ukázka z fixture repozitáře', 'Deterministic fixture repository example') ?></figcaption>
+    </figure>
+    <?php elseif ($project->slug === 'mutaui'): ?>
     <figure class="showcase-visual showcase-desktop">
         <picture>
             <source type="image/webp" srcset="<?= $lang->value('/assets/img/mutaui-overview-cs-light.webp', '/assets/img/mutaui-sync-en-light.webp') ?>">

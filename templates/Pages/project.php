@@ -53,7 +53,7 @@ $stackHeading = match ($project->slug) {
                 <a class="btn btn-primary" href="<?= $lang->path('/connections#map-project-' . $project->slug) ?>"><?= $lang->value('Zobrazit v tematické skupině', 'View in project group') ?> <span aria-hidden="true">→</span></a>
             <?php endif; ?>
             <?php if ($project->slug === 'local-ai-hub'): ?>
-                <a class="inline-link" href="#hub-preview-title"><?= $lang->value('Diagram architektury', 'Architecture diagram') ?> <span aria-hidden="true">↓</span></a>
+                <a class="inline-link" href="#hub-preview-title"><?= $lang->value('Jak nástroj funguje', 'How the tool works') ?> <span aria-hidden="true">↓</span></a>
                 <a class="inline-link" href="#ai-context-playground"><?= $lang->value('Context Playground', 'Context Playground') ?> <span aria-hidden="true">↓</span></a>
             <?php endif; ?>
             <?php if ($project->slug === 'scan2cad'): ?>
@@ -71,6 +71,9 @@ $stackHeading = match ($project->slug) {
             <?php endif; ?>
         </div>
     </div>
+    <?php require dirname(__DIR__) . '/element/project_case_overview.php'; ?>
+    <details class="case-evidence-details">
+        <summary><?= Html::escape($caseEvidence) ?> · <?= $lang->value('Otevřít podrobné podklady a omezení', 'Open detailed evidence and limits') ?></summary>
     <section class="case-evidence" aria-labelledby="case-evidence-title">
         <h2 id="case-evidence-title"><?= Html::escape($caseEvidence) ?></h2>
         <p><?= Html::escape($caseEvidenceCopy) ?></p>
@@ -83,9 +86,38 @@ $stackHeading = match ($project->slug) {
                     <p class="evidence-claim-text"><strong><?= $lang->value('Tvrzení:', 'Claim:') ?></strong> <?= Html::escape($lang->value($claim->claim['cs'], $claim->claim['en'])) ?></p>
                     <ul class="evidence-list">
                         <?php foreach ($claim->evidence as $item): ?>
+                        <?php
+                        $kindLabel = match ($item->kind) {
+                            'source' => $lang->value('Zdrojový kód', 'Source code'),
+                            'unit_test' => $lang->value('Jednotkový test', 'Unit test'),
+                            'integration_test' => $lang->value('Integrační test', 'Integration test'),
+                            'benchmark' => $lang->value('Benchmark', 'Benchmark'),
+                            'release' => $lang->value('Vydání', 'Release'),
+                            'runtime' => $lang->value('Provozní ověření', 'Runtime check'),
+                            'external_merge' => $lang->value('Přijatý příspěvek', 'Merged contribution'),
+                            'simulation' => $lang->value('Simulace', 'Simulation'),
+                            'design' => $lang->value('Návrh', 'Design'),
+                            default => $lang->value('Neověřeno', 'Unverified'),
+                        };
+                        $method = $item->method;
+                        $limitations = $item->limitations;
+                        if ($lang->code === 'cs') {
+                            [$method, $limitations] = match ($item->id) {
+                                'lab.phpstan-max.strict' => [
+                                    'K tomuto tvrzení není připojen neměnný záznam analýzy.',
+                                    ['Platí pro PHP soubory v src/, tests/ a config/.'],
+                                ],
+                                'lab.ssr-suite.offline' => [
+                                    'Historický souhrn kontrol nemá k tomuto záznamu připojený neměnný doklad.',
+                                    ['Testováno s MariaDB 11.8 na místním loopback rozhraní.'],
+                                ],
+                                default => [$method, $limitations],
+                            };
+                        }
+                        ?>
                         <li class="evidence-item status-<?= Html::escape($item->verificationStatus) ?> kind-<?= Html::escape($item->kind) ?>">
                             <div class="evidence-item-header">
-                                <span class="badge badge-kind"><?= Html::escape(strtoupper($item->kind)) ?></span>
+                                <span class="badge badge-kind"><?= Html::escape($kindLabel) ?></span>
                                 <span class="badge badge-status"><?= $item->verificationStatus === 'verified' ? $lang->value('Podklad ověřen', 'Evidence checked') : $lang->value('Podklad neověřen', 'Evidence unverified') ?></span>
                                 <?php if ($item->revision !== null): ?>
                                 <code class="evidence-revision"><?= Html::escape($item->revision) ?></code>
@@ -94,12 +126,12 @@ $stackHeading = match ($project->slug) {
                                 <time class="evidence-date" datetime="<?= Html::escape($item->verifiedAt) ?>"><?= Html::escape($item->verifiedAt) ?></time>
                                 <?php endif; ?>
                             </div>
-                            <p class="evidence-method"><?= Html::escape($item->method) ?></p>
-                            <?php if ($item->limitations !== []): ?>
+                            <p class="evidence-method"><?= Html::escape($method) ?></p>
+                            <?php if ($limitations !== []): ?>
                             <div class="evidence-limitations">
                                 <span class="limitation-label"><?= $lang->value('Rozsah a omezení:', 'Scope & limitations:') ?></span>
                                 <ul>
-                                    <?php foreach ($item->limitations as $limitation): ?>
+                                    <?php foreach ($limitations as $limitation): ?>
                                     <li><?= Html::escape($limitation) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -119,6 +151,7 @@ $stackHeading = match ($project->slug) {
         </div>
         <?php endif; ?>
     </section>
+    </details>
 </section>
 <nav class="shell case-navigation" aria-label="<?= $project->status === 'record' ? $lang->value('Obsah záznamu', 'On this record') : $lang->value('Obsah případové studie', 'On this case study') ?>">
     <a href="#project-overview"><?= $lang->value('Přehled', 'Overview') ?></a>
@@ -199,26 +232,3 @@ if ($sourceVisual !== null):
 <?php if ($project->slug === 'scan2cad'): ?>
 <?php require dirname(__DIR__) . '/element/lab_mesh2cad.php'; ?>
 <?php endif; ?>
-<section class="section shell project-case" id="project-overview" aria-label="<?= $project->status === 'record' ? $lang->value('Přehled záznamu', 'Record overview') : $lang->value('Přehled studie', 'Case study overview') ?>"><div class="case-main"><div class="case-block"><h2><?= Html::escape($caseProblem) ?></h2><p><?= Html::escape($project->problem($lang)) ?></p></div><div class="case-block"><h2><?= Html::escape($caseApproach) ?></h2><p><?= Html::escape($project->solution($lang)) ?></p></div><?php if ($showFeatureList): ?><div class="case-block"><h2><?= Html::escape($featureHeading) ?></h2><ul class="feature-list"><?php foreach ($project->localizedFeatures($lang) as $feature): ?><li><?= Html::escape($feature) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-</div><div class="case-sidebar"><div class="sidebar-panel"><span class="eyebrow"><?= Html::escape($stackHeading) ?></span><div class="stack-list stack-large"><?php foreach ($project->stack as $tech): ?><span><?= Html::escape($tech) ?></span><?php endforeach; ?></div></div><?php if ($related !== []): ?><div class="sidebar-panel"><span class="eyebrow"><?= $lang->value('PROPOJENÉ PROJEKTY','RELATED PROJECTS') ?></span><ul class="service-list"><?php foreach ($related as $item): ?><li><a class="inline-link" href="<?= $lang->path('/projects/'.$item['slug']) ?>"><?= Html::escape($item['name']) ?></a><small> · <?= Html::escape(App\Domain\ProjectConnections::label($item['type'], $lang)) ?></small></li><?php endforeach; ?></ul><a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Prohlédnout skupiny projektů','Browse project groups') ?> ↗</a></div><?php endif; ?><?php if ($showDecisionSummary): ?><div class="sidebar-panel"><span class="eyebrow"><?= $lang->value('ARCHITEKTURA A KOMPROMISY','ARCHITECTURE & TRADE-OFFS') ?></span>
-<?php foreach ($decisions as $decision): ?><div class="decision-summary"><h3><?= Html::escape($decision->title($lang)) ?></h3><p><?= Html::escape($decision->choice($lang)) ?></p><p><strong><?= $lang->value("Kompromis: ", "Trade-off: ") ?></strong><?= Html::escape($decision->tradeoff($lang)) ?></p><small><?= Html::escape($decision->evidence($lang)) ?></small></div><?php endforeach; ?>
-<a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Všechna technická rozhodnutí','All engineering decisions') ?> ↗</a></div><?php endif; ?>
-<?php if (in_array($project->slug, ['scan2cad', 'tiskov'], true)): ?>
-<div class="sidebar-panel">
-    <span class="eyebrow"><?= $lang->value('KONTEXT PROJEKTU', 'PROJECT CONTEXT') ?></span>
-    <p><?= $lang->value('Projekt je součástí tematického okruhu digitálního modelování a přípravy 3D tisku.', 'This project is part of the digital modeling and 3D printing preparation theme.') ?></p>
-    <a class="inline-link" href="<?= $lang->path('/maker') ?>"><?= $lang->value('Přehled 3D projektů', '3D projects overview') ?> ↗</a>
-    <br>
-    <a class="inline-link" href="<?= $lang->path('/decisions#' . ($project->slug === 'scan2cad' ? 'scan-to-cad-boundary' : 'slicing-worker')) ?>"><?= $lang->value('Technické rozhodnutí', 'Engineering decision') ?> ↗</a>
-</div>
-<?php endif; ?>
-<?php if ($project->slug === 'discord-bot'): ?>
-<div class="sidebar-panel">
-    <span class="eyebrow"><?= $lang->value('HOSTITELSKÁ INFRASTRUKTURA', 'HOST INFRASTRUCTURE') ?></span>
-    <p><?= $lang->value('Služba běží jako izolovaná systemd jednotka na primárním uzlu sítě pod vyhrazeným systémovým účtem.', 'The service runs as an isolated systemd unit on the primary network node under a dedicated system user.') ?></p>
-    <a class="inline-link" href="<?= $lang->path('/projects/home-infrastructure') ?>"><?= $lang->value('Projekt Home Infrastructure', 'Home Infrastructure project') ?> ↗</a>
-    <br>
-    <a class="inline-link" href="<?= $lang->path('/homelab#node-pi') ?>"><?= $lang->value('Zobrazit Raspberry Pi v mapě sítě', 'View Raspberry Pi on network map') ?> ↗</a>
-</div>
-<?php endif; ?>
-</div></section>

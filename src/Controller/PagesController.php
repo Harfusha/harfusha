@@ -89,7 +89,7 @@ final class PagesController extends AppController
             '/',
             [
                 'projects' => array_slice($featured, 0, 3),
-                'journal' => array_slice($content->journal(), 0, 3),
+                'journal' => $content->journal(),
                 'evidenceRegistry' => $content->evidence(),
             ],
         );

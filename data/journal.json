@@ -475,8 +475,8 @@
   {
     "title_cs": "TableLocator vrací typ, který do něj pošleš",
     "title_en": "TableLocator returns the type you pass in",
-    "body_cs": "V CakePHP jsem doplnil práci s plně kvalifikovaným názvem třídy v TableLocatoru. Když se předá vlastní Table třída, volající už nemusí její typ znovu překládat na alias; PHPStan ho může dál sledovat i při řetězení volání. PR #18957 navázal na issue #18954.",
-    "body_en": "I added support for fully qualified class names in CakePHP’s TableLocator. When a custom Table class is passed in, callers no longer have to translate its type back to an alias, and PHPStan can keep tracking it through chained calls. PR #18957 followed issue #18954.",
+    "body_cs": "Příspěvek #18957 zpřesnil PHPDoc pro TableLocator: PHPStan může odvodit konkrétní typ vrácené tabulky z názvu třídy. Jde o informaci pro statickou analýzu, ne o nové chování při běhu aplikace.",
+    "body_en": "PR #18957 refined the TableLocator PHPDoc so PHPStan can infer the returned table type from a class name. This changes static-analysis information, not runtime behavior.",
     "category": "Open source",
     "published_at": "2025-10-10 12:00:00",
     "source_url": "https://github.com/cakephp/cakephp/pull/18957",

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Support\Html;
 use App\Support\Language;
+use App\Domain\JournalFeed;
 
 /** @var Language $lang */
 /** @var array<string,mixed> $entry */
@@ -10,6 +11,7 @@ use App\Support\Language;
 
 $date = substr((string)($entry['published_at'] ?? ''), 0, 10);
 $category = (string)($entry['category'] ?? '');
+$category = JournalFeed::categoryLabel($category, $lang);
 $projectSlug = (string)($entry['project'] ?? '');
 $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
 ?>

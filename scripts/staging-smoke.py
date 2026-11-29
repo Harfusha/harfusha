@@ -149,7 +149,7 @@ def verify(
                 errors.append(f'{locale}: RSS article link is not a same-origin permalink')
                 continue
             entry_id = link[len(expected_prefix):]
-            if not re.fullmatch(r'entry-[a-z0-9-]{6,64}', entry_id):
+            if not re.fullmatch(r'entry-(?:[a-z0-9-]{6,64}|db-[1-9][0-9]{0,18})', entry_id):
                 errors.append(f'{locale}: RSS permalink has an invalid article id')
             else:
                 detail_status, detail, _ = get(base, f'/{locale}/journal/{entry_id}')

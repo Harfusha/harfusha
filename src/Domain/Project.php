@@ -133,6 +133,7 @@ final readonly class Project
             'Games & Simulation' => 'Hry a simulace',
             '3D & Engineering' => '3D a konstrukce',
             'Web Applications' => 'Webové aplikace',
+            'Backend Architecture & Web' => 'Backendová architektura a webové aplikace',
             'Media & Apps' => 'Média a aplikace',
             'Bots & Automation' => 'Boti a automatizace',
             'Archive' => 'Archiv',

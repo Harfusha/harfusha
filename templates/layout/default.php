@@ -200,7 +200,10 @@ $jsonLd = json_encode([
     <div class="header-actions">
       <a class="contact-link" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Kontakt', 'Contact') ?></a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="<?= $lang->value('Přepnout barevný motiv', 'Toggle color theme') ?>" title="<?= $lang->value('Přepnout světlý / tmavý režim', 'Toggle light / dark mode') ?>"><span class="theme-toggle-icon" aria-hidden="true">◐</span></button>
-      <a class="lang-toggle" href="<?= Html::path($lang->code === 'en' ? 'cs' : 'en', $route) ?>" hreflang="<?= $lang->code === 'en' ? 'cs' : 'en' ?>" aria-label="<?= $lang->value('EN – přepnout do angličtiny', 'CZ – switch to Czech') ?>"><?= $lang->code === 'en' ? 'CZ' : 'EN' ?></a>
+      <?php $otherLanguage = new App\Support\Language($lang->code === 'en' ? 'cs' : 'en'); ?>
+      <a class="lang-toggle" href="<?= Html::escape($route === '/journal'
+          ? App\Domain\JournalFeed::filteredUrl($otherLanguage, $selectedYear ?? 'all', $selectedProject ?? 'all', $searchQuery ?? '', $journalPage ?? 1)
+          : Html::path($otherLanguage->code, $route)) ?>" hreflang="<?= $otherLanguage->code ?>" aria-label="<?= $lang->value('EN – přepnout do angličtiny', 'CZ – switch to Czech') ?>"><?= $lang->code === 'en' ? 'CZ' : 'EN' ?></a>
       <a class="github-chip" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer" aria-label="<?= $lang->value('GitHub – profil', 'GitHub profile') ?>">GitHub <span aria-hidden="true">↗</span></a>
     </div>
     <details class="mobile-menu"><summary aria-label="<?= $lang->value('Otevřít navigaci','Open navigation') ?>"><span></span><span></span><span></span></summary>
