@@ -165,8 +165,8 @@ for html in htmls:
         target=unquote(parsed.path)
         if '/..' in target or '\\' in target: errors.append(f'{rel}: unsafe internal URL {href}');continue
         f=PAGES/target.lstrip('/')
-        if not f.is_file() and re.fullmatch(r'/assets/(css|js)/[A-Za-z0-9_-]+\.[0-9a-f]{12}\.(css|js)', parsed.path):
-            asset_path = re.sub(r'\.[0-9a-f]{12}(?=\.(?:css|js)$)', '', target)
+        if not f.is_file() and re.fullmatch(r'/(?:webroot/)?assets/(css|js)/[A-Za-z0-9_-]+\.[0-9a-f]{12}\.(css|js)', parsed.path):
+            asset_path = re.sub(r'\.[0-9a-f]{12}(?=\.(?:css|js)$)', '', target.removeprefix('/webroot'))
             f=PAGES/asset_path.lstrip('/')
         if not (f.is_file() or (f/'index.html').is_file()):
             errors.append(f'{rel}: broken link or missing asset {href}')
