@@ -42,7 +42,9 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $id = JournalFeed::entryId($entries[0]);
         $this->get('/en/');
         $this->assertResponseOk();
-        $this->assertResponseContains('/en/journal/' . $id);
+        foreach (['entry-4569bbd19a4f841d4910', 'entry-a79815be5b76413719d8', 'entry-2b193e653bdea98e7a8f'] as $selectedId) {
+            $this->assertResponseContains('/en/journal/' . $selectedId);
+        }
         $this->get('/en/now');
         $this->assertResponseOk();
         $this->assertResponseContains('/en/journal/' . $id);
@@ -153,7 +155,9 @@ final class PagesControllerTest extends HttpIntegrationTestCase
 
         $this->get('/cs/projects/discord-bot');
         $this->assertResponseOk();
-        $this->assertResponseContains('Služba běží jako izolovaná systemd jednotka');
+        $this->assertResponseContains('Provozní konfigurace definuje samostatnou systemd jednotku');
+        $this->assertResponseContains('Dostupné veřejné podklady nepotvrzují její aktuální běh');
+        $this->assertResponseNotContains('Služba běží jako izolovaná systemd jednotka');
         $this->assertResponseContains('Spravovat službu přes Ansible a systemd');
         $this->assertResponseNotContains('data-discord-role');
     }
