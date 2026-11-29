@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 from pathlib import Path
+import re
 import shutil
 import stat
 import zipfile
@@ -93,13 +94,25 @@ def stage_application(source: Path, destination: Path) -> int:
         target = destination / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, target)
+    asset_count = 0
+    for asset in (destination / 'webroot/assets').rglob('*'):
+        if not asset.is_file() or asset.suffix.lower() not in ('.css', '.js'):
+            continue
+        if re.search(r'\.[0-9a-f]{12}$', asset.stem):
+            continue
+        digest = sha256(asset.read_bytes()).hexdigest()[:12]
+        fingerprinted = asset.with_name(f'{asset.stem}.{digest}{asset.suffix}')
+        if fingerprinted.exists():
+            raise ReleasePackagingError(f'Fingerprint asset path already exists: {fingerprinted.name}')
+        shutil.copyfile(asset, fingerprinted)
+        asset_count += 1
     for relative in ('tmp', 'tmp/cache', 'tmp/cache/models', 'tmp/cache/persistent',
                      'tmp/cache/views', 'logs'):
         (destination / relative).mkdir(parents=True, exist_ok=True)
     for required in ('composer.json', 'composer.lock', 'webroot/index.php', 'src/Application.php'):
         if not (destination / required).is_file():
             raise ReleasePackagingError(f'Release input missing: {required}')
-    return len(files)
+    return len(files) + asset_count
 
 
 def write_archive(stage: Path, output: Path) -> tuple[int, str]:

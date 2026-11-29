@@ -22,7 +22,7 @@ class ReleasePackageTests(unittest.TestCase):
         self.src.mkdir()
         for name, content in {
             'composer.json': '{}', 'composer.lock': '{}', 'webroot/index.php': '<?php',
-            'webroot/assets/app.js': 'alert(1)', 'src/Application.php': '<?php',
+            'webroot/assets/js/app.js': 'alert(1)', 'src/Application.php': '<?php',
             'scripts/preflight.php': '<?php', 'data/projects.json': '[]',
             'README.md': 'Hello', 'tests/secret.txt': 'not for production',
             '.env': 'DB_PASS=SECRET', 'config/app_local.php': '<?php // password',
@@ -53,6 +53,15 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertFalse((stage / 'webroot/.env.production').exists())
         self.assertFalse((stage / 'webroot/.ENV.production').exists())
         self.assertFalse((stage / 'logs/secret.log').exists())
+
+    def test_staging_creates_immutable_paths_for_public_assets(self) -> None:
+        stage = self._stage()
+        source = stage / 'webroot/assets/js/app.js'
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
+        fingerprinted = source.with_name(f'app.{digest}.js')
+
+        self.assertTrue(fingerprinted.is_file())
+        self.assertEqual(fingerprinted.read_bytes(), source.read_bytes())
 
     def test_zip_has_manifest_and_runtime_dependencies_without_secrets(self) -> None:
         stage = self._stage()
