@@ -58,6 +58,6 @@ final class HtmlAssetTest extends TestCase
         $documentRoot = is_string($documentRootValue) ? realpath($documentRootValue) : false;
         $webroot = realpath(defined('WWW_ROOT') ? WWW_ROOT : dirname(__DIR__, 2) . '/webroot/');
 
-        return $documentRoot === false || $documentRoot === $webroot ? '/assets/' : '/webroot/assets/';
+        return $documentRoot === false || $documentRoot === $webroot ? '/' : '/webroot/';
     }
 }
