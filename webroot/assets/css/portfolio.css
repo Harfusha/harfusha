@@ -2983,4 +2983,19 @@ body[data-language] .context-fixture-result .code-content { max-height: 16rem; o
   }
 }
 
+body[data-language] .featured-contribution-card .code-header {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+body[data-language] .featured-contribution-card .code-header > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body[data-language] .featured-contribution-card .code-header > .code-tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 
