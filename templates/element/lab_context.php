@@ -10,7 +10,7 @@ use App\Support\Language;
     <div class="lab-header">
         <div>
             <span class="eyebrow"><?= $lang->value('INTERAKTIVNÍ EXPERIMENT · LOCAL AI HUB', 'INTERACTIVE LAB · LOCAL AI HUB') ?></span>
-            <h2 id="context-lab-title"><?= $lang->value('AI Context Playground: Ukázka výběru relevantního kódu', 'AI Context Playground: Selecting relevant code') ?></h2>
+            <h2 id="context-lab-title"><?= $lang->value('Vyhledání kontextu v kódu', 'Finding code context') ?></h2>
             <p><?= $lang->value('Tři deterministické dotazy nad malým fixture repozitářem ukazují přesnou definici, související místa a nenalezený symbol.', 'Three deterministic queries against a small fixture repository show an exact definition, related locations, and a missing symbol.') ?></p>
         </div>
         <div class="lab-badge-group">

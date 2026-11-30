@@ -40,7 +40,7 @@ use App\Support\Language;
 
 <section class="section shell profile-work" aria-labelledby="profile-experience-title">
     <h2 id="profile-experience-title"><?= $lang->value('Profesní zkušenost', 'Professional experience') ?></h2>
-    <div class="profile-work-list">
+    <div class="profile-work-list profile-work-list--experience">
         <article>
             <h3><?= $lang->value('PHP vývojář · Seonet Multimedia s.r.o.', 'PHP Developer · Seonet Multimedia s.r.o.') ?></h3>
             <p><?= $lang->value('Od srpna 2021 pracuji jako PHP vývojář v Seonet Multimedia.', 'I have worked as a PHP developer at Seonet Multimedia since August 2021.') ?></p>

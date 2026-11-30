@@ -31,3 +31,32 @@ Close the open findings and regressions in the 2026-11-30 Harfusha portfolio rev
 - Add no runtime dependency.
 - Preserve the existing public route and content safety rules.
 - R15 is already verified; do not change its behavior.
+
+## Follow-up live review — 2026-11-30
+
+Fix the additional visual and editorial findings reproduced on the live site after the previous release.
+
+### Decisions
+
+- Let short homepage contribution cards and detailed open-source cards size to their content. Keep text, code, and links together; remove forced desktop height and auto-distributed gaps.
+- Give the text-only Local AI Hub preview one readable column. Keep MutaUI's text-and-image preview two-column.
+- Put Context Playground and CAD Explorer headings and controls across the available width. Use shorter bilingual headings and reduce nested padding/frames on mobile.
+- Keep one visible CAD stage number: the numbered badge. Preserve meaningful button names.
+- Replace public SQLite/Laya rebuttal wording and defensive decision-copy with concise descriptions of the implemented choice, scope, and remaining limits in both languages. Do not invent personal experience or claim unverified results.
+- Use two columns for the two experience records; leave the following three-card section unchanged.
+
+### Acceptance
+
+- `.featured-contribution-card` has no 785px minimum or `space-between` gaps; all six detailed cards and three homepage cards keep content grouped.
+- The Hub text preview has no empty second column; MutaUI retains image beside copy.
+- Both playgrounds use full-width layout on desktop, fit available width on mobile, and retain scenario controls, disclaimer, accessibility, and CAD visual behavior.
+- CAD stage numbers appear once visually.
+- Public Czech/English journal and decisions copy reads as portfolio authorship, with source-backed limits intact.
+- About experience renders two columns; the three-card work section remains three columns.
+
+### Scope boundaries
+
+- No new dependency or feature.
+- No unverified personal claims.
+- Public-content edits require fresh approval before release; old approval was bound to the previous snapshot.
+- Do not deploy or alter production data as part of local implementation.

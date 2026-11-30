@@ -99,10 +99,10 @@
     "stable_id": "entry-4569bbd19a4f841d4910"
   },
   {
-    "title_cs": "Local AI Hub: odolnost proti zámkům SQLite při paralelní indexaci",
-    "title_en": "Local AI Hub: resilient SQLite contention handling during repository indexing",
-    "body_cs": "Změna řeší situaci, kdy při preprocessingu vyprší čas zápisu do SQLite: GPU worker po timeoutu zápisu pokračuje v běhu. Citovaný commit nedokládá exponenciální čekání ani zachování rozpracovaných AST stromů.",
-    "body_en": "The change handles SQLite writer timeouts during preprocessing so the GPU worker can keep running. The cited commit does not establish exponential backoff or preservation of partial AST trees.",
+    "title_cs": "GPU worker pokračuje po timeoutu zápisu do SQLite",
+    "title_en": "GPU worker continues after a SQLite writer timeout",
+    "body_cs": "Při timeoutu zápisu do SQLite zůstane GPU worker v běhu. Po krátkém čekání pokračuje dalším průchodem a zkusí načíst práci znovu.",
+    "body_en": "A SQLite writer timeout no longer stops the GPU worker. After a short wait, it starts another loop and tries to load work again.",
     "category": "AI",
     "published_at": "2026-11-16 17:14:53",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/069240979778ddce69cfb6d8caee291222c14e4b",
@@ -121,10 +121,10 @@
     "stable_id": "entry-8a9c07dcf26ed83dbe68"
   },
   {
-    "title_cs": "Plánovač uvolní rezervaci GPU po pádu procesu Laya",
+    "title_cs": "Plánovač uklidí rezervaci GPU po ukončení procesu Laya",
     "title_en": "A GPU lease should end with the process that owns it",
-    "body_cs": "Citovaná změna při kontrole kapacity uklízí rezervaci pouze u procesu potvrzeného jako ukončený. Záznam nedokládá okamžité uvolnění rezervace po chybě CUDA.",
-    "body_en": "The cited change cleans up a reservation during capacity checks only when its process is confirmed dead. It does not establish immediate reservation release after a CUDA error.",
+    "body_cs": "Při kontrole kapacity plánovač sleduje proces, který rezervaci vlastní, a odstraní ji až po potvrzení jeho ukončení. Samotná chyba CUDA stav procesu nemění.",
+    "body_en": "During capacity checks, the scheduler tracks the process that owns each lease and removes it only after confirming that the process has ended. A CUDA error alone does not change process status.",
     "category": "AI",
     "published_at": "2026-11-16 16:12:25",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/670e08f51232503d3e032b4c969d52a4769e70d4",

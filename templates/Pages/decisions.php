@@ -14,7 +14,7 @@ foreach ($projects as $project) {
     $projectNameBySlug[$project->slug] = $project->name;
 }
 $alternatives = [
-  'local-ai-routing' => ['name' => 'GitHub Copilot repository context', 'url' => 'https://docs.github.com/en/enterprise-cloud%40latest/copilot/concepts/prompting-and-context/repository-indexing', 'summary' => $lang->value('Umí indexovat repozitář a odpovídat nad jeho strukturou. To je plnohodnotná alternativa pro mnoho běžných codebase dotazů.', 'Indexes repositories and answers about their structure. A valid alternative for many everyday codebase questions.'), 'scope' => $lang->value('Local AI Hub zkoumá lokální MCP pracovní tok: preprocessing, deterministické podklady a koordinaci napříč klienty. Zdroje neobsahují srovnávací test dokazující převahu.', 'Local AI Hub explores a local MCP workflow: preprocessing, deterministic evidence and coordination across clients. The sources contain no benchmark proving it is better.')],
+  'local-ai-routing' => ['name' => 'GitHub Copilot repository context', 'url' => 'https://docs.github.com/en/enterprise-cloud%40latest/copilot/concepts/prompting-and-context/repository-indexing', 'summary' => $lang->value('Umí indexovat repozitář a odpovídat nad jeho strukturou. To je plnohodnotná alternativa pro mnoho běžných codebase dotazů.', 'Indexes repositories and answers about their structure. A valid alternative for many everyday codebase questions.'), 'scope' => $lang->value('Local AI Hub se zaměřuje na lokální MCP workflow: předzpracování, deterministické podklady a koordinaci mezi klienty.', 'Local AI Hub focuses on a local MCP workflow: preprocessing, deterministic evidence, and coordination across clients.')],
   'mutaui-native' => [
     'name' => 'Mutagen CLI / Mutagen GUI',
     'url' => 'https://github.com/ryonwhyte/sitepact-mutagen-gui',
@@ -23,7 +23,7 @@ $alternatives = [
       ['name' => 'Mutagen GUI', 'url' => 'https://github.com/ryonwhyte/sitepact-mutagen-gui'],
     ],
     'summary' => $lang->value('Samotný Mutagen už nabízí sync i forwarding; existuje také samostatné desktopové GUI pro správu session.', 'Mutagen already provides sync and forwarding; a separate desktop GUI for session management also exists.'),
-    'scope' => $lang->value('MutaUI zkouší nativní Qt workflow nad Mutagen CLI. Není doloženo, že existující GUI nevyhovovalo konkrétní potřebě.', 'MutaUI explores a native Qt workflow over Mutagen CLI. The sources do not show that the existing GUI failed a specific need.'),
+    'scope' => $lang->value('MutaUI doplňuje Mutagen CLI o nativní Qt rozhraní pro synchronizaci a přesměrování portů.', 'MutaUI adds a native Qt interface for sync and port-forwarding sessions managed through Mutagen CLI.'),
   ],
   'home-infrastructure-as-code' => [
     'name' => 'Ansible CLI / AWX',
@@ -33,7 +33,7 @@ $alternatives = [
       ['name' => 'AWX', 'url' => 'https://docs.ansible.com/projects/awx/en/latest/index.html'],
     ],
     'summary' => $lang->value('Playbooky jdou spouštět přímo přes Ansible CLI; AWX přidává webové spouštění, přístupová práva a historii úloh.', 'Playbooks run directly through Ansible CLI; AWX adds web execution, permissions and job history.'),
-    'scope' => $lang->value('Podklady ukazují Ansible se Semaphore. Nepotřebuju proto vymýšlet vlastní automatizační platformu; otázka je bezpečné přizpůsobení konkrétním hostům.', 'Sources show Ansible with Semaphore. There is no reason to invent an automation platform; the work is adapting it safely to these hosts.'),
+    'scope' => $lang->value('Rozhodnutí se soustředí na Ansible se Semaphore a bezpečné přizpůsobení playbooků jednotlivým hostům.', 'The decision focuses on Ansible with Semaphore and safely adapting playbooks to each host.'),
   ],
   'scan-to-cad-boundary' => [
     'name' => 'Autodesk ReCap Pro / Geomagic Design X',
@@ -43,9 +43,9 @@ $alternatives = [
       ['name' => 'Geomagic Design X', 'url' => 'https://www.3dsystems.com/software/geomagic-design-x'],
     ],
     'summary' => $lang->value('ReCap pokrývá práci se skeny a fotogrammetrií; Geomagic Design X převádí data skenů na editovatelné CAD modely.', 'ReCap covers scan and photogrammetry workflows; Geomagic Design X converts scan data into editable CAD models.'),
-    'scope' => $lang->value('Scan2CAD připravuje pracovní CAD modely, ale výsledek nepovažuje za metrologicky certifikovaný. Tato volba neprokazuje, že komerční nástroje jsou nedostatečné.', 'Scan2CAD builds CAD candidates but does not treat the result as metrology-certified. This choice does not establish that commercial tools are inadequate.'),
+    'scope' => $lang->value('Scan2CAD připravuje pracovní CAD modely pro další použití; výsledek není metrologicky certifikovaný.', 'Scan2CAD prepares working CAD models for further use; the result is not metrology-certified.'),
   ],
-  'slicing-worker' => ['name' => 'Craftcloud', 'url' => 'https://support.craftcloud3d.com/en/articles/210-how-does-craftcloud-work-and-what-services-are-provided', 'summary' => $lang->value('Craftcloud už řeší nahrání 3D modelu, volbu technologie, srovnání nabídek i objednávku.', 'Craftcloud already handles 3D model upload, technology selection, quote comparison and ordering.'), 'scope' => $lang->value('Tiskov zatím navrhuje lokální frontu a samostatné zpracování modelu na Raspberry Pi. Není doloženo, že vlastní aplikace přináší zákazníkovi něco navíc.', 'Tiskov is still a proposal for a local queue and separate model processing on a Raspberry Pi. There is no evidence that a custom app adds value for a customer.')],
+  'slicing-worker' => ['name' => 'Craftcloud', 'url' => 'https://support.craftcloud3d.com/en/articles/210-how-does-craftcloud-work-and-what-services-are-provided', 'summary' => $lang->value('Craftcloud už řeší nahrání 3D modelu, volbu technologie, srovnání nabídek i objednávku.', 'Craftcloud already handles 3D model upload, technology selection, quote comparison and ordering.'), 'scope' => $lang->value('Tiskov je návrh lokální tiskové fronty a samostatného zpracování modelu na Raspberry Pi.', 'Tiskov is a proposal for a local print queue and separate model processing on a Raspberry Pi.')],
   'woodbound-world-first' => [
     'name' => 'Unity Terrain Tools / MapMagic 2',
     'url' => 'https://assetstore.unity.com/packages/tools/terrain/mapmagic-2-165180',
@@ -54,10 +54,10 @@ $alternatives = [
       ['name' => 'MapMagic 2', 'url' => 'https://assetstore.unity.com/packages/tools/terrain/mapmagic-2-165180'],
     ],
     'summary' => $lang->value('Unity rozšiřuje tvorbu terénu a MapMagic generuje procedurální mapy, terén i další prvky světa.', 'Unity extends terrain authoring and MapMagic generates procedural maps, terrain and world elements.'),
-    'scope' => $lang->value('Woodbound řeší i herní pravidla a použitelné trasy; zdroj ale zatím nedokládá přijatý hratelný svět. Nástroje pro terén jsou přirozená alternativa pro samotné tvoření krajiny.', 'Woodbound also deals with game rules and traversable routes; source does not yet prove an accepted playable world. Terrain tools are the natural alternative for landscape authoring itself.'),
+    'scope' => $lang->value('Woodbound spojuje procedurální krajinu s herními pravidly a průchodnými trasami. Hratelný svět ještě čeká na ověření.', 'Woodbound combines procedural terrain with game rules and traversable routes. The playable world still needs validation.'),
   ],
-  'spotify-multi-tenancy' => ['name' => 'Spotify Jam', 'url' => 'https://newsroom.spotify.com/2026-01-07/listening-activity-request-to-jam-messages-updates/', 'summary' => $lang->value('Jam už umožňuje více lidem přidávat skladby do sdílené fronty a poslouchat spolu.', 'Jam already lets multiple people add tracks to a shared queue and listen together.'), 'scope' => $lang->value('Zdroj Shpotify ukazuje verzování a idempotentní změny fronty. Neprokazuje, že Jam tuto potřebu nepokrývá; projekt je rozpracovaná technická varianta.', 'Shpotify source shows queue versioning and idempotent updates. It does not prove Jam fails this use case; this is an in-progress technical alternative.')],
-  'softwareinc-agreement-boundary' => ['name' => $lang->value('Vestavěný multiplayer ve hře Software Inc.', 'Software Inc. built-in multiplayer'), 'url' => 'https://store.steampowered.com/app/362620/Software_Inc/', 'summary' => $lang->value('Hra už nabízí online i LAN co-op a PvP. Pro samotnou společnou hru tedy mod není potřeba.', 'The game already offers online and LAN co-op and PvP. The mod is not needed just to play together.'), 'scope' => $lang->value('Mod přidává aplikační dohody, role a ochranu proti opakovanému zpracování. Kandidát ověřil pouze úzký běh a obnovu syntetických cílů; hraní s lidmi zůstává neověřené.', 'The mod adds application-level agreements, roles and replay-safe processing. A candidate only checked a narrow run and recovery of synthetic targets; playing with people remains unverified.')],
+  'spotify-multi-tenancy' => ['name' => 'Spotify Jam', 'url' => 'https://newsroom.spotify.com/2026-01-07/listening-activity-request-to-jam-messages-updates/', 'summary' => $lang->value('Jam už umožňuje více lidem přidávat skladby do sdílené fronty a poslouchat spolu.', 'Jam already lets multiple people add tracks to a shared queue and listen together.'), 'scope' => $lang->value('Shpotify pracuje s verzováním fronty a idempotentními změnami; jde o rozpracovanou technickou alternativu k Jam.', 'Shpotify explores queue versioning and idempotent updates as an in-progress technical alternative to Jam.')],
+  'softwareinc-agreement-boundary' => ['name' => $lang->value('Vestavěný multiplayer ve hře Software Inc.', 'Software Inc. built-in multiplayer'), 'url' => 'https://store.steampowered.com/app/362620/Software_Inc/', 'summary' => $lang->value('Hra už nabízí online i LAN co-op a PvP. Pro samotnou společnou hru tedy mod není potřeba.', 'The game already offers online and LAN co-op and PvP. The mod is not needed just to play together.'), 'scope' => $lang->value('Mod přidává aplikační dohody, role a ochranu proti opakovanému zpracování. Ověřený běh pokrývá úzký scénář a obnovu syntetických cílů; společné hraní s lidmi ještě čeká na ověření.', 'The mod adds application-level agreements, roles and replay-safe processing. Verified runs cover a narrow scenario and recovery of synthetic targets; multiplayer with people still needs validation.')],
 ];
 $decisionStatusLabels = [
   'documented' => $lang->value('Doloženo ve zdroji', 'Documented in source'),
@@ -67,15 +67,15 @@ $decisionStatusLabels = [
 $decisionChapters = [
   'documented' => [
     $lang->value('Volby popsané ve zdroji', 'Choices described in source'),
-    $lang->value('Repozitář popisuje zvolenou cestu i její cenu. Je to důkaz záměru a architektury, ne automatické potvrzení živého provozu.', 'The repository describes the chosen path and its cost. That documents intent and architecture; it does not automatically prove live operation.'),
+    $lang->value('Každé rozhodnutí shrnuje zvolený přístup, jeho důvod a doložené náklady.', 'Each decision summarizes the chosen approach, its rationale, and documented trade-offs.'),
   ],
   'prototype' => [
     $lang->value('Návrhy a prototypy v ověřování', 'Designs and prototypes under review'),
-    $lang->value('Tady zdroj ukazuje návrh nebo prototyp. Otevřená zůstává fyzická kontrola, přijatá herní smyčka nebo ověření v běhu.', 'Here the source shows a design or prototype. Physical review, an accepted gameplay loop or runtime verification remains open.'),
+    $lang->value('Sem patří návrhy a prototypy, které ještě čekají na ověření v cílovém prostředí, fyzickou kontrolu nebo uzavření herní smyčky.', 'This section covers designs and prototypes still awaiting target-environment checks, physical review, or a complete gameplay loop.'),
   ],
   'planned' => [
     $lang->value('Další plánované otázky', 'Questions planned for later'),
-    $lang->value('Nápady, u kterých zatím není hotová volba ani ověřovací důkaz.', 'Ideas without a settled choice or verification evidence yet.'),
+    $lang->value('Otázky, které jsou zatím ve fázi návrhu.', 'Questions that are still at the design stage.'),
   ],
 ];
 $decisionsByStatus = [];

@@ -10,7 +10,7 @@ use App\Support\Language;
     <div class="lab-header">
         <div>
             <span class="eyebrow"><?= $lang->value('INTERAKTIVNÍ EXPERIMENT · SCAN2CAD STUDIO', 'INTERACTIVE LAB · SCAN2CAD STUDIO') ?></span>
-            <h2 id="mesh2cad-lab-title"><?= $lang->value('Mesh to CAD Explorer: Fáze geometrické rekonstrukce', 'Mesh to CAD Explorer: Geometric Reconstruction Stages') ?></h2>
+            <h2 id="mesh2cad-lab-title"><?= $lang->value('Od 3D skenu k CAD modelu', 'From 3D Scan to a CAD Model') ?></h2>
             <p><?= $lang->value('Koncepční ilustrace rozdílu mezi polygonální sítí a CAD geometrií. Nezobrazuje skutečný sken, export ani ověřenou přesnost.', 'Conceptual illustration of the difference between a polygon mesh and CAD geometry. It shows no real scan, export, or verified accuracy.') ?></p>
         </div>
         <div class="lab-badge-group">
@@ -23,15 +23,15 @@ use App\Support\Language;
         <div class="lab-tabs lab-scenario-selector" role="group" aria-label="<?= $lang->value('Fáze rekonstrukce', 'Reconstruction stages') ?>">
             <button type="button" class="tab active" data-cad-stage="raw-scan" aria-pressed="true">
                 <span class="tab-badge badge-warning">01</span>
-                <span><?= $lang->value('1. Surový 3D sken (Mesh)', '1. Raw 3D Scan (Mesh)') ?></span>
+                <span><?= $lang->value('Surový 3D sken (Mesh)', 'Raw 3D Scan (Mesh)') ?></span>
             </button>
             <button type="button" class="tab" data-cad-stage="segmented" aria-pressed="false">
                 <span class="tab-badge badge-neutral">02</span>
-                <span><?= $lang->value('2. Segmentace a filtrace šumu', '2. Segmentation & Filtering') ?></span>
+                <span><?= $lang->value('Segmentace a filtrace šumu', 'Segmentation & Filtering') ?></span>
             </button>
             <button type="button" class="tab" data-cad-stage="analytical-cad" aria-pressed="false">
                 <span class="tab-badge badge-success">03</span>
-                <span><?= $lang->value('3. B-Rep CAD těleso (STEP)', '3. B-Rep CAD Solid (STEP)') ?></span>
+                <span><?= $lang->value('B-Rep CAD těleso (STEP)', 'B-Rep CAD Solid (STEP)') ?></span>
             </button>
         </div>
 

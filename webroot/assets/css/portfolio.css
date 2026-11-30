@@ -207,25 +207,13 @@ body[data-language] .featured-contribution-card {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
+  justify-content: flex-start;
+  gap: 1.25rem;
   min-width: 0;
   max-width: 100%;
   transition: border-color .2s ease, transform .2s ease;
 }
-@media (min-width: 1025px) {
-  body[data-language] .featured-contribution-card {
-    min-height: 785px;
-  }
-}
-body[data-language] .featured-contribution-card > div:first-child {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-body[data-language] .featured-contribution-card .code-block {
-  margin-top: auto;
-}
+body[data-language] .featured-contribution-card .code-block { margin-top: 1rem; }
 body[data-language] .featured-contribution-card:hover {
   border-color: var(--lime);
   transform: translateY(-2px);
@@ -2903,6 +2891,16 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
   .ts-comparison-grid {
     grid-template-columns: 1fr;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .project-preview.lab-shell { padding: 1rem; }
+  .project-preview.lab-shell .context-lab-shell,
+  .project-preview.lab-shell .mesh2cad-lab-shell {
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 }
 

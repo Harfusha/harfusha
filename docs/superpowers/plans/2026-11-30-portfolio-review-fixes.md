@@ -82,3 +82,36 @@ Files: `scripts/verify-db-recovery.py`, `tests/Python/test_verify_db_recovery.py
 - Asset URLs copied from live HTML under each document root; exact bytes and MIME type, not only path strings.
 - Recovery command argument order captured from calls; no real database operations.
 - Evidence citations and Czech claims remain paired after translation.
+
+## Follow-up tasks — live visual and editorial review
+
+### Task 7 — Content-sized contribution cards
+
+Files: `webroot/assets/css/portfolio.css`, `templates/Pages/home.php`, `templates/Pages/open_source.php`.
+
+- [ ] Remove forced card height, `min-height: 785px`, and `space-between`; remove nested flex spacers that separate the code and metadata.
+- [ ] Keep card content in normal reading order with natural gaps on desktop and mobile.
+
+### Task 8 — Preview and playground proportions
+
+Files: `templates/Pages/project.php`, `templates/element/lab_context.php`, `templates/element/lab_mesh2cad.php`, `webroot/assets/css/app.css`, `webroot/assets/css/portfolio.css`.
+
+- [ ] Give the text-only Hub preview one column without changing MutaUI's image preview.
+- [ ] Shorten both playground headings and put headers and controls across the available width.
+- [ ] Reduce nested mobile padding/frames while preserving controls, disclaimer, accessible names, and CAD visualization.
+- [ ] Remove duplicate visible numbers from CAD stage labels; retain the badges.
+
+### Task 9 — Public copy and About grid
+
+Files: `data/journal.json`, `templates/Pages/decisions.php`, `templates/Pages/about.php`, `webroot/assets/css/app.css`.
+
+- [ ] Rewrite SQLite/Laya journal entries in Czech and English as concise descriptions of actual behavior.
+- [ ] Rewrite defensive decision scopes in the same author voice; keep prototype, evidence, and metrology limits clear.
+- [ ] Use two columns only for the two experience records; preserve the next three-card grid.
+- [ ] Do not add personal history or outcomes absent from supplied sources.
+
+### Task 10 — Review and approval boundary
+
+- [ ] Review changed diff and current public strings in both languages.
+- [ ] Do not add or run tests unless explicitly requested; report skipped verification.
+- [ ] Request fresh approval for the exact new public-content snapshot before any release.

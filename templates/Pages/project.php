@@ -157,7 +157,7 @@ $stackHeading = match ($project->slug) {
     <?php endif; ?>
 </nav>
 <?php if ($project->slug === 'local-ai-hub'): ?>
-<section class="shell project-preview" aria-labelledby="hub-preview-title">
+<section class="shell project-preview project-preview--single" aria-labelledby="hub-preview-title">
  <div class="project-preview-copy">
   <span class="eyebrow"><?= $lang->value('JAK NÁSTROJ PRACUJE', 'HOW THE TOOL WORKS') ?></span>
   <h2 id="hub-preview-title"><?= $lang->value('Od dotazu k části zdrojového kódu', 'From a question to relevant source code') ?></h2>
