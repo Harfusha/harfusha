@@ -86,7 +86,7 @@ def main() -> None:
             cwd=ROOT, env=smoke_env, stdout=log, stderr=subprocess.STDOUT)
         try:
             subprocess.run([python, 'scripts/http-smoke.py'], cwd=ROOT, env=smoke_env, check=True)
-            subprocess.run([python, 'tests/Browser/server_smoke.py', '--base-url', 'http://127.0.0.1:8765'],
+            subprocess.run([python, 'tests/Browser/server_smoke.py', '--base-url', 'http://localhost:8765'],
                            cwd=ROOT, env=smoke_env, check=True)
         finally:
             server.terminate()

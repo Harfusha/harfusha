@@ -92,7 +92,7 @@ jobs:
             tail -n 120 /tmp/harfusha-http.log
             exit 1
           fi
-          if ! python3 tests/Browser/server_smoke.py --base-url http://127.0.0.1:8765; then
+          if ! python3 tests/Browser/server_smoke.py --base-url http://localhost:8765; then
             echo 'Rendered-server browser smoke failed; last server log lines:'
             tail -n 120 /tmp/harfusha-http.log
             exit 1
