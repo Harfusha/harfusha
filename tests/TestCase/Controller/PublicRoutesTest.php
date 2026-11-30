@@ -94,6 +94,16 @@ final class PublicRoutesTest extends HttpIntegrationTestCase
         }
     }
 
+    public function testMergedWoodboundJournalAliasRemainsResolvable(): void
+    {
+        foreach (['cs', 'en'] as $locale) {
+            $this->get('/' . $locale . '/journal/entry-51d69186b725db39e76d');
+            $this->assertResponseOk();
+            $this->assertResponseContains('CharcoalProgression');
+            $this->assertResponseContains('entry-2f8f16f83dea5cea4280');
+        }
+    }
+
     public function testHealthDoesNotLeakDependencies(): void
     {
         $this->get('/healthz');

@@ -127,7 +127,7 @@ ksort($journalProjects);
                 <?php if (str_starts_with($source, 'http')): ?>
                 <a class="inline-link" href="<?= Html::escape($source) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Původní podklad', 'Original source') ?> <span aria-hidden="true">↗</span></a>
                 <?php else: ?>
-                <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('Doloženo v případové studii', 'Documented in case study') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('O projektu', 'About the project') ?> <span aria-hidden="true">↗</span></a>
                 <?php endif; ?>
             <?php endif; ?>
         </article>

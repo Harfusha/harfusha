@@ -42,7 +42,12 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $id = JournalFeed::entryId($entries[0]);
         $this->get('/en/');
         $this->assertResponseOk();
-        foreach (['entry-4569bbd19a4f841d4910', 'entry-a79815be5b76413719d8', 'entry-2b193e653bdea98e7a8f'] as $selectedId) {
+        $selectedIds = [
+            'entry-mutaui-profile-migration-20261128',
+            'entry-local-ai-hub-git-memory-20261128',
+            'entry-2b193e653bdea98e7a8f',
+        ];
+        foreach ($selectedIds as $selectedId) {
             $this->assertResponseContains('/en/journal/' . $selectedId);
         }
         $this->get('/en/now');

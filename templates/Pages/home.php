@@ -56,10 +56,14 @@ use App\Support\Language;
 
 <?php if ($journal !== []): ?>
 <?php
-$homepageNoteDates = ['2026-11-16 17:14:53', '2026-11-17 04:23:18', '2025-10-10 12:00:00'];
+$homepageNoteIds = [
+    'entry-mutaui-profile-migration-20261128',
+    'entry-local-ai-hub-git-memory-20261128',
+    'entry-2b193e653bdea98e7a8f',
+];
 $homepageNotes = array_values(array_filter(
     $journal,
-    static fn(array $entry): bool => in_array($entry['published_at'] ?? '', $homepageNoteDates, true),
+    static fn(array $entry): bool => in_array(JournalFeed::entryId($entry), $homepageNoteIds, true),
 ));
 ?>
 <section class="section shell portfolio-section" aria-labelledby="portfolio-journal-title">

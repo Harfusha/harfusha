@@ -347,11 +347,12 @@ final class PagesController extends AppController
         }
         foreach ($content->journal() as $entry) {
             $primaryId = JournalFeed::entryId($entry);
+            $isMergedAlias = JournalFeed::canonicalEntryAlias($entryId) === $primaryId;
             $isLegacyMatch = false;
             if (!isset($entry['id']) && is_string($entry['published_at'] ?? null) && is_string($entry['title_en'] ?? null)) {
                 $isLegacyMatch = JournalFeed::legacyTitleHashId($entry) === $entryId;
             }
-            if ($primaryId === $entryId || $isLegacyMatch) {
+            if ($primaryId === $entryId || $isLegacyMatch || $isMergedAlias) {
                 $titleCs = is_string($entry['title_cs'] ?? null) ? $entry['title_cs'] : '';
                 $titleEn = is_string($entry['title_en'] ?? null) ? $entry['title_en'] : '';
                 $bodyCs = is_string($entry['body_cs'] ?? null) ? $entry['body_cs'] : '';

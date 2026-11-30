@@ -195,6 +195,19 @@ $stackHeading = match ($project->slug) {
   <img src="<?= $lang->value('/assets/img/mutaui-overview-cs-light.png', '/assets/img/mutaui-sync-en-light.png') ?>" width="1380" height="900" loading="lazy" alt="<?= $lang->value('Přehledové okno MutaUI s ukázkovými relacemi a grafy', 'MutaUI: sample synchronization session overview') ?>">
  </picture><figcaption><?= $lang->value('MutaUI / offline demo / ukázková data', 'MutaUI / offline demo / synthetic data') ?></figcaption></figure>
 </details>
+<section class="shell project-preview" aria-labelledby="mutaui-demo-title">
+ <div class="project-preview-copy">
+  <span class="eyebrow"><?= $lang->value('SKUTEČNÁ APLIKACE · OFFLINE DEMO', 'REAL APPLICATION · OFFLINE DEMO') ?></span>
+  <h2 id="mutaui-demo-title"><?= $lang->value('Od přehledu k diagnostice', 'From overview to diagnostics') ?></h2>
+  <p><?= $lang->value('Záznam MutaUI 9.6.0 ukazuje přehled relací a diagnostiku se dvěma nálezy a doporučeným bezpečným dalším krokem. Data jsou syntetická; demo běží offline a všechny operace jsou vypnuté.', 'This MutaUI 9.6.0 capture shows the session overview, then diagnostics with two findings and a recommended safe next step. Data is synthetic; the demo runs offline with all operations disabled.') ?></p>
+ </div>
+ <figure>
+  <video controls playsinline preload="none" width="1280" height="812" poster="/assets/img/mutaui-demo-diagnostics-poster.webp" aria-label="<?= $lang->value('Záznam skutečné MutaUI: přehled a diagnostika s ukázkovými daty', 'Actual MutaUI recording: overview and diagnostics with sample data') ?>">
+   <source src="/assets/video/mutaui-demo-v9.6.0.mp4" type="video/mp4">
+  </video>
+  <figcaption><?= $lang->value('MutaUI 9.6.0 · skutečný záznam aplikace · syntetická data · všechny akce vypnuté', 'MutaUI 9.6.0 · actual application capture · synthetic data · all actions disabled') ?></figcaption>
+ </figure>
+</section>
 <?php endif; ?>
 <?php
 $sourceVisual = match ($project->slug) {
