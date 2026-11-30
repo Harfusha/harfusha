@@ -454,13 +454,15 @@
   };
 
   // Manual theme switcher (Dark / Light toggle)
-  const themeToggle = $('[data-theme-toggle]');
-  if (themeToggle) {
+  const themeToggles = $$('[data-theme-toggle]');
+  if (themeToggles.length) {
     const updateToggleState = (theme) => {
       const isLight = theme === 'light';
-      themeToggle.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-      const icon = $('.theme-toggle-icon', themeToggle);
-      if (icon) icon.textContent = isLight ? '☼' : '◐';
+      themeToggles.forEach(themeToggle => {
+        themeToggle.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        const icon = $('.theme-toggle-icon', themeToggle);
+        if (icon) icon.textContent = isLight ? '☼' : '◐';
+      });
     };
     let currentTheme = document.documentElement.dataset.theme;
     if (currentTheme !== 'light' && currentTheme !== 'dark') {
@@ -474,7 +476,7 @@
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.setAttribute('content', currentTheme === 'light' ? '#f4f0e6' : '#0d1019');
 
-    themeToggle.addEventListener('click', () => {
+    themeToggles.forEach(themeToggle => themeToggle.addEventListener('click', () => {
       const current = document.documentElement.dataset.theme || 'light';
       const next = current === 'light' ? 'dark' : 'light';
       document.documentElement.dataset.theme = next;
@@ -482,7 +484,7 @@
       updateToggleState(next);
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', next === 'light' ? '#f4f0e6' : '#0d1019');
-    });
+    }));
   }
 
   // Anchor copy buttons
@@ -700,18 +702,17 @@
   initMobileMenu();
 
   function syncLangToggleHash() {
-    const toggle = document.querySelector('.lang-toggle');
-    if (!toggle) return;
-    const base = toggle.getAttribute('href')?.split('#')[0] || '';
-    toggle.setAttribute('href', base + window.location.hash);
+    $$('.lang-toggle').forEach(toggle => {
+      const base = toggle.getAttribute('href')?.split('#')[0] || '';
+      toggle.setAttribute('href', base + window.location.hash);
+    });
   }
 
   function initLangToggle() {
-    const toggle = document.querySelector('.lang-toggle');
-    if (!toggle) return;
+    if (!$('.lang-toggle')) return;
     syncLangToggleHash();
     window.addEventListener('hashchange', syncLangToggleHash);
-    toggle.addEventListener('click', syncLangToggleHash);
+    $$('.lang-toggle').forEach(toggle => toggle.addEventListener('click', syncLangToggleHash));
   }
   initLangToggle();
 
@@ -801,6 +802,7 @@ final class LoginLimiterTest extends TestCase
         pre.className = 'code-content';
         pre.setAttribute('role', 'region');
         pre.setAttribute('tabindex', '0');
+        pre.setAttribute('aria-label', file.path);
         const code = document.createElement('code');
         code.dataset.provenanceCode = '';
         code.textContent = file.code;

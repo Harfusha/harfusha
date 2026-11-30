@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 from urllib.parse import parse_qs, urlparse
 
@@ -13,7 +14,7 @@ FILTERED_JOURNAL = '/cs/journal?q=Chronos&project=open-source&year=2024'
 
 
 def assert_journal_filters(page, locale: str) -> None:
-    page.locator('.lang-toggle').click()
+    page.locator('.header-actions .lang-toggle').click()
     page.wait_for_url(re.compile(rf'/{locale}/journal\?'))
     query = parse_qs(urlparse(page.url).query)
     assert query == {'q': ['Chronos'], 'project': ['open-source'], 'year': ['2024']}, query
@@ -26,9 +27,9 @@ def assert_home_infrastructure_fragment(page, base_url: str) -> None:
     page.locator('[data-lab-view="dependencies"]').click()
     page.locator('.inline-dep-btn').filter(has_text='MikroTik').click()
     assert urlparse(page.url).fragment == 'node-router', page.url
-    language_link = page.locator('.lang-toggle').get_attribute('href') or ''
+    language_link = page.locator('.header-actions .lang-toggle').get_attribute('href') or ''
     assert urlparse(language_link).fragment == 'node-router', language_link
-    page.locator('.lang-toggle').click()
+    page.locator('.header-actions .lang-toggle').click()
     page.wait_for_url(re.compile(r'/en/homelab#node-router$'))
     assert page.locator('[data-lab-node-id="router"]').get_attribute('aria-pressed') == 'true'
 
@@ -36,7 +37,16 @@ def assert_home_infrastructure_fragment(page, base_url: str) -> None:
 def assert_initial_playgrounds(page, base_url: str) -> None:
     page.goto(base_url + '/cs/projects/local-ai-hub#ai-context-playground')
     initial = page.locator('[data-context-lab]').evaluate("root => ({query: root.querySelector('[data-context-query]').textContent, result: root.querySelector('[data-context-result]').textContent, path: root.querySelector('.provenance-path').textContent, code: root.querySelector('[data-provenance-code]').textContent})")
+    page.locator('[data-context-scenario="multi-ref"]').click()
+    labels_ok = page.locator('[data-context-results] pre[role="region"]').evaluate_all(
+        "nodes => nodes.every(node => node.getAttribute('aria-label') === node.closest('article').querySelector('.provenance-path').textContent)"
+    )
+    assert labels_ok, 'dynamic code regions need the visible source path as an accessible name'
     page.locator('[data-context-scenario="symbol-def"]').click()
+    labels_ok = page.locator('[data-context-results] pre[role="region"]').evaluate_all(
+        "nodes => nodes.every(node => node.getAttribute('aria-label') === node.closest('article').querySelector('.provenance-path').textContent)"
+    )
+    assert labels_ok, 'source-path names must remain after returning to the first scenario'
     after = page.locator('[data-context-lab]').evaluate("root => ({query: root.querySelector('[data-context-query]').textContent, result: root.querySelector('[data-context-result]').textContent, path: root.querySelector('.provenance-path').textContent, code: root.querySelector('[data-provenance-code]').textContent})")
     assert after == initial, (initial, after)
 
@@ -45,6 +55,25 @@ def assert_initial_playgrounds(page, base_url: str) -> None:
     page.locator('[data-cad-stage="raw-scan"]').click()
     after_cad = [value.strip() for value in page.locator('[data-cad-format], [data-cad-entities], [data-cad-accuracy], [data-cad-editability], [data-cad-desc]').all_text_contents()]
     assert after_cad == initial_cad, (initial_cad, after_cad)
+
+
+def assert_rendered_assets(page) -> None:
+    urls = page.locator('link[rel="stylesheet"], script[src]').evaluate_all(
+        "items => items.map(item => item.href || item.src)"
+    )
+    assert urls, 'page rendered no CSS or JavaScript assets'
+    for url in urls:
+        response = page.request.get(url)
+        assert response.status == 200, (url, response.status)
+        kind = url.rsplit('.', 1)[-1].split('?', 1)[0]
+        content_type = response.headers.get('content-type', '').lower()
+        expected_type = 'text/css' if kind == 'css' else ('text/javascript', 'application/javascript')
+        assert (content_type.startswith(expected_type) if isinstance(expected_type, str)
+                else any(content_type.startswith(value) for value in expected_type)), (url, content_type)
+        match = re.search(r'\.([0-9a-f]{12})\.' + re.escape(kind) + r'(?:\?|$)', url)
+        assert match, f'asset URL lacks its content fingerprint: {url}'
+        digest = hashlib.sha256(response.body()).hexdigest()
+        assert digest.startswith(match.group(1)), (url, digest)
 
 
 def main() -> None:
@@ -61,12 +90,13 @@ def main() -> None:
         assert_journal_filters(page, 'cs')
         assert_home_infrastructure_fragment(page, base_url)
         assert_initial_playgrounds(page, base_url)
+        assert_rendered_assets(page)
         browser.close()
 
     pattern = re.compile(r'^entry-(?:[a-z0-9-]{6,64}|db-[1-9][0-9]{0,18})$')
     for entry_id in ('entry-db-1', 'entry-db-42', 'entry-db-99', 'entry-db-100', 'entry-a1b2c3'):
         assert pattern.fullmatch(entry_id), entry_id
-    print('Server browser smoke: journal locale filters, Homelab fragment, Context/CAD initial state, RSS ids passed')
+    print('Server browser smoke: rendered assets, journal locale filters, Homelab fragment, Context/CAD state, RSS ids passed')
 
 
 if __name__ == '__main__':

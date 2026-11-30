@@ -101,8 +101,8 @@
   {
     "title_cs": "Local AI Hub: odolnost proti zámkům SQLite při paralelní indexaci",
     "title_en": "Local AI Hub: resilient SQLite contention handling during repository indexing",
-    "body_cs": "Při paralelním procházení velkých repozitářů dochází k souběhu více procesů nad SQLite databází. Místo pádu indexačního workeru při timeoutu zámku implementuje systém řízený odklad zápisu s exponenciálním čekáním a zachováním rozpracovaného stavu AST stromů.",
-    "body_en": "Heavy parallel repository indexing creates concurrent write contention on SQLite. Instead of letting writer lock timeouts terminate indexing workers, the orchestrator implements jittered exponential backoff and safe transaction resumption, preserving partial AST index state.",
+    "body_cs": "Změna řeší situaci, kdy při preprocessingu vyprší čas zápisu do SQLite: GPU worker po timeoutu zápisu pokračuje v běhu. Citovaný commit nedokládá exponenciální čekání ani zachování rozpracovaných AST stromů.",
+    "body_en": "The change handles SQLite writer timeouts during preprocessing so the GPU worker can keep running. The cited commit does not establish exponential backoff or preservation of partial AST trees.",
     "category": "AI",
     "published_at": "2026-11-16 17:14:53",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/069240979778ddce69cfb6d8caee291222c14e4b",
@@ -123,8 +123,8 @@
   {
     "title_cs": "Plánovač uvolní rezervaci GPU po pádu procesu Laya",
     "title_en": "A GPU lease should end with the process that owns it",
-    "body_cs": "Plánovač před uvolněním rezervace ověřuje existenci PID procesu modelu Laya přes OS signály. Pokud proces neočekávaně skončí nebo havaruje v CUDA alokaci, systém okamžitě uvolní VRAM rezervaci pro další úlohy ve frontě.",
-    "body_en": "The scheduler monitors the Laya model PID via OS-level process handles. If the inference worker crashes or hits a CUDA out-of-memory fault, the GPU reservation is reclaimed immediately so queued tasks can proceed without manual daemon restarts.",
+    "body_cs": "Citovaná změna při kontrole kapacity uklízí rezervaci pouze u procesu potvrzeného jako ukončený. Záznam nedokládá okamžité uvolnění rezervace po chybě CUDA.",
+    "body_en": "The cited change cleans up a reservation during capacity checks only when its process is confirmed dead. It does not establish immediate reservation release after a CUDA error.",
     "category": "AI",
     "published_at": "2026-11-16 16:12:25",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/670e08f51232503d3e032b4c969d52a4769e70d4",

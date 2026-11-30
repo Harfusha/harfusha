@@ -301,7 +301,7 @@
         "solution_cs": "Konfigurace Ansible definuje samostatný checkout pod vyhrazeným neprivilegovaným účtem; údržba používá omezené administrační wrappery. Chování příkazů ani současný běh bota nejsou ověřené.",
         "solution_en": "The Ansible configuration defines a separate checkout under a dedicated unprivileged account; maintenance uses restricted admin wrappers. Bot commands and current runtime have not been verified.",
         "stack": [
-            "Node.js",
+            "Python",
             "Discord API"
         ],
         "features": [

@@ -26,6 +26,7 @@ namespace {
         function mb_strlen(string $value, ?string $encoding = null): int { return strlen($value); }
     }
     $root = dirname(__DIR__);
+    $_SERVER['DOCUMENT_ROOT'] = realpath($root . '/webroot') ?: $root . '/webroot';
     $previewDir = getenv('HAFRUSHA_PREVIEW_DIR');
     $out = $previewDir === false || $previewDir === ''
         ? $root . '/tmp/public-preview'
@@ -225,6 +226,11 @@ namespace {
             mkdir(dirname($target), 0775, true);
         }
         copy($entry->getPathname(), $target);
+        if (in_array(strtolower($entry->getExtension()), ['css', 'js'], true)) {
+            $fingerprinted = dirname($target) . '/' . pathinfo($target, PATHINFO_FILENAME) . '.'
+                . substr(hash_file('sha256', $entry->getPathname()), 0, 12) . '.' . $entry->getExtension();
+            copy($entry->getPathname(), $fingerprinted);
+        }
     }
     foreach (['manifest.webmanifest', 'robots.txt'] as $topFile) {
         if (is_file($root . '/webroot/' . $topFile)) {

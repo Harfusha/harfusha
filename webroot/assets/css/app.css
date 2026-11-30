@@ -497,8 +497,8 @@ body[data-language] .section-heading h2 { text-wrap: balance; }
 body[data-language] [hidden] { display: none !important; }
 body[data-language] .project-detail-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(17rem, .8fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: clamp(1.5rem, 4vw, 4.4rem);
 }
 .case-intro, .case-evidence { position: relative; z-index: 1; min-width: 0; }

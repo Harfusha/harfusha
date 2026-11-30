@@ -38,6 +38,8 @@ final class EngineeringEvidence
 
     /**
      * @param list<string> $limitations
+     * @param list<string>|null $limitationsCs
+     * @param list<string>|null $limitationsEn
      */
     public function __construct(
         public readonly string $id,
@@ -50,6 +52,10 @@ final class EngineeringEvidence
         public readonly ?string $verifiedAt,
         public readonly string $method,
         public readonly array $limitations,
+        public readonly ?string $methodCs = null,
+        public readonly ?string $methodEn = null,
+        public readonly ?array $limitationsCs = null,
+        public readonly ?array $limitationsEn = null,
     ) {
         if (!in_array($this->kind, self::ALLOWED_KINDS, true)) {
             throw new InvalidArgumentException('Invalid evidence kind: ' . $this->kind);
@@ -86,6 +92,13 @@ final class EngineeringEvidence
                 $typedLimitations[] = $item;
             }
         }
+        $localizedLimitations = static function (mixed $items): ?array {
+            if (!is_array($items)) {
+                return null;
+            }
+
+            return array_values(array_filter($items, static fn(mixed $item): bool => is_string($item) && $item !== ''));
+        };
 
         $revision = isset($data['revision']) && is_string($data['revision']) && $data['revision'] !== ''
             ? $data['revision']
@@ -111,6 +124,10 @@ final class EngineeringEvidence
             $verifiedAt,
             $method,
             $typedLimitations,
+            is_string($data['method_cs'] ?? null) ? $data['method_cs'] : null,
+            is_string($data['method_en'] ?? null) ? $data['method_en'] : null,
+            $localizedLimitations($data['limitations_cs'] ?? null),
+            $localizedLimitations($data['limitations_en'] ?? null),
         );
     }
 
@@ -119,7 +136,7 @@ final class EngineeringEvidence
      */
     public function toArray(): array
     {
-        return [
+        $result = [
             'id' => $this->id,
             'kind' => $this->kind,
             'visibility' => $this->visibility,
@@ -131,5 +148,18 @@ final class EngineeringEvidence
             'method' => $this->method,
             'limitations' => $this->limitations,
         ];
+        foreach (['method_cs', 'method_en', 'limitations_cs', 'limitations_en'] as $field) {
+            $property = match ($field) {
+                'method_cs' => $this->methodCs,
+                'method_en' => $this->methodEn,
+                'limitations_cs' => $this->limitationsCs,
+                'limitations_en' => $this->limitationsEn,
+            };
+            if ($property !== null) {
+                $result[$field] = $property;
+            }
+        }
+
+        return $result;
     }
 }

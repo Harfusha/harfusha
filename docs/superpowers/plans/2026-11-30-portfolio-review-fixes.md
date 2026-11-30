@@ -1,0 +1,83 @@
+# Harfusha portfolio review fixes — implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
+
+**Goal:** Close and verify the open findings in the 2026-11-30 portfolio audit.
+
+**Architecture:** Keep existing CakePHP, JSON content, browser smoke, and release packaging layers. Make public URL selection depend on the active document root, keep preview copies and generated URLs aligned, and cover user-visible behavior with the existing tests.
+
+**Tech Stack:** PHP 8.5, CakePHP 5, Python 3, JavaScript, Playwright, GitHub Actions.
+
+**Spec:** [2026-11-30-portfolio-review-fixes-design.md](../specs/2026-11-30-portfolio-review-fixes-design.md)
+
+## Global constraints
+
+- Never read, write, or restore a production database.
+- No new runtime dependencies.
+- Keep public content claims tied to cited source evidence.
+- Preserve R15 behavior; it is already verified.
+
+Pre-fix behavior uses the attached audit's direct reproductions and source evidence. The old commit was not restored to manufacture failing tests.
+
+## Task 1 — Project detail layout (R18)
+
+Files: `templates/Pages/project.php`, `webroot/assets/css/app.css`, `tests/Browser/smoke.py`.
+
+- [x] Add browser assertions for Local AI Hub and MutaUI at 1707×817: title, summary, and primary action are visible in the first viewport; no overview/sidebar clipping.
+- [x] Use the attached audit's 1707×817 measurements as pre-fix evidence; do not restore the old commit just to force a red run.
+- [x] Separate the short introduction from the long overview/evidence and remove the stretching/clipping cause.
+- [x] Re-run the focused check in light and dark themes and the existing browser suite (310 viewport checks passed).
+
+## Task 2 — Mobile controls and Context accessibility (R19, R22)
+
+Files: `templates/layout/default.php`, `webroot/assets/css/app.css`, `webroot/assets/js/app.js`, `tests/Browser/smoke.py`.
+
+- [x] Add browser assertions for language and theme controls at 390px and for named Context code regions after scenario changes and return.
+- [x] Use the attached audit's 390px reproduction as pre-fix evidence.
+- [x] Add the controls to the mobile menu; update every matching control; label generated code regions with their visible paths.
+- [x] Verify mouse and keyboard behavior, both themes, and return transitions.
+
+## Task 3 — Evidence and editorial accuracy (R20, R21, R08)
+
+Files: `data/evidence.json`, `src/Domain/EngineeringEvidence.php`, `src/Domain/PublicContentValidator.php`, `templates/Pages/project.php`, `data/projects.json`, `data/journal.json`, `templates/Pages/about.php`, relevant unit tests.
+
+- [x] Add a test that requires complete, non-empty Czech methods and limitations for the 14 reviewed records.
+- [x] Use the audit's 12/14 untranslated records as the red baseline; add localized fields and render them through the evidence model. Browser checks cover every claim in both locales.
+- [x] Verify the cited Local AI Hub commits; narrow the SQLite journal claim and correct the Laya claim to those changes.
+- [x] Correct the Discord bot stack from the cited systemd unit; clarify the Local AI Hub portfolio demo and revise the About introduction to foreground work, problem, and decisions.
+- [x] Run content validation and both-locale browser checks.
+
+## Task 4 — Fingerprinted asset contract and real server smoke (R23)
+
+Files: `src/Support/Html.php`, `webroot/index.php`, `scripts/render-public-preview.php`, `scripts/audit-rendered.py`, `scripts/build-release.py`, `.github/workflows/ci.yml`, existing package/browser tests.
+
+- [x] Add tests for both document-root URL forms and exact fingerprint files in the offline preview. The pre-fix rendered audit reported missing `/webroot/assets` files.
+- [x] Make the URL helper match the active document root; copy exact hashed assets into preview; have the audit reject missing fingerprint files.
+- [ ] Run `tests/Browser/server_smoke.py` against a real local CakePHP server and verify all CSS/JS references from rendered HTML by status, MIME, and SHA-256. Local MySQL was unavailable; direct PHP asset requests returned 200 with matching MIME and SHA prefix. CI now runs the full server smoke.
+- [x] Wire the server smoke into normal CI and release builds; keep start/stop cleanup in `finally`.
+
+## Task 5 — Recovery verifier (R24)
+
+Files: `scripts/verify-db-recovery.py`, `tests/Python/test_verify_db_recovery.py`.
+
+- [x] Add mocked-subprocess tests for all three Docker command builders and a temporary backup file's reported modification time.
+- [x] Confirm behavior using mocks only; no Docker or database was touched.
+- [x] Move `-e MYSQL_PWD` before the container and report the actual file-modified timestamp in UTC.
+- [x] Run the isolated unit test and Python suite (56 tests passed; 3 platform-dependent skips).
+
+## Task 6 — Full verification and release
+
+- [x] Review the complete diff against the spec and run all locally available targeted checks.
+- [ ] Run full CI and the approved-content production archive build.
+- [ ] Verify archive contents and rollback preimages; update staging and check real asset responses plus browser smoke.
+- [ ] Deploy only the exact verified archive; check production routes, rendered assets, and browser smoke; leave the production database untouched.
+- [x] Commit and push the clean, locally verified result.
+- [ ] Close Hub plan tasks with their evidence; the exposed plan read/update action returned 404, so closure remains unverified.
+
+## Review focus
+
+- Desktop overview/sidebar clipping and mobile control visibility, not only viewport width.
+- Context accessible names after dynamic state changes, not only initial HTML.
+- Asset URLs copied from live HTML under each document root; exact bytes and MIME type, not only path strings.
+- Recovery command argument order captured from calls; no real database operations.
+- Evidence citations and Czech claims remain paired after translation.

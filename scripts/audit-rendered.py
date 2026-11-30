@@ -57,7 +57,7 @@ for html in htmls:
             'Témata v dostupném popisu', 'Topics in the available description',
             'Command names and permission rules are unavailable',
             'Názvy příkazů a pravidla oprávnění nejsou dostupné',
-            'Katalogový záznam o Node.js botovi', 'A catalog record for a Node.js Discord bot',
+            'Node.js',
             'Co uvádí katalog', 'What the catalog records',
             'Katalog uvádí aplikační příkazy', 'Catalog lists application commands',
         )
@@ -165,9 +165,6 @@ for html in htmls:
         target=unquote(parsed.path)
         if '/..' in target or '\\' in target: errors.append(f'{rel}: unsafe internal URL {href}');continue
         f=PAGES/target.lstrip('/')
-        if not f.is_file() and re.fullmatch(r'/(?:webroot/)?assets/(css|js)/[A-Za-z0-9_-]+\.[0-9a-f]{12}\.(css|js)', parsed.path):
-            asset_path = re.sub(r'\.[0-9a-f]{12}(?=\.(?:css|js)$)', '', target.removeprefix('/webroot'))
-            f=PAGES/asset_path.lstrip('/')
         if not (f.is_file() or (f/'index.html').is_file()):
             errors.append(f'{rel}: broken link or missing asset {href}')
 # Check fragments only after every locale page and its IDs are known.

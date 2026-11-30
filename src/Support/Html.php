@@ -52,7 +52,13 @@ final class Html
         $fullPath = $root . str_replace('/', DIRECTORY_SEPARATOR, $asset);
         $mtime = is_file($fullPath) ? filemtime($fullPath) : false;
         $size = is_file($fullPath) ? filesize($fullPath) : false;
-        $cacheKey = $fullPath . '|' . ($mtime !== false ? (string)$mtime : '0') . '|' . ($size !== false ? (string)$size : '0');
+        $documentRootValue = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        $documentRoot = is_string($documentRootValue) ? realpath($documentRootValue) : false;
+        $publicRoot = realpath($root);
+        $prefix = $documentRoot !== false && $publicRoot !== false && $documentRoot !== $publicRoot
+            ? '/webroot/'
+            : '/';
+        $cacheKey = $fullPath . '|' . $prefix . ($mtime !== false ? (string)$mtime : '0') . '|' . ($size !== false ? (string)$size : '0');
         if (isset(self::$assetVersionCache[$cacheKey])) {
             return self::$assetVersionCache[$cacheKey];
         }
@@ -63,7 +69,7 @@ final class Html
         $directory = pathinfo($asset, PATHINFO_DIRNAME);
         $filename = pathinfo($asset, PATHINFO_FILENAME);
         $extension = pathinfo($asset, PATHINFO_EXTENSION);
-        $versioned = '/webroot/' . $directory . '/' . $filename . '.' . substr($digest, 0, 12) . '.' . $extension;
+        $versioned = $prefix . $directory . '/' . $filename . '.' . substr($digest, 0, 12) . '.' . $extension;
         self::$assetVersionCache[$cacheKey] = $versioned;
 
         return $versioned;

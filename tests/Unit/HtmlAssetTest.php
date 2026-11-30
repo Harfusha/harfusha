@@ -23,7 +23,26 @@ final class HtmlAssetTest extends TestCase
             $path = pathinfo($asset, PATHINFO_DIRNAME) . '/'
                 . pathinfo($asset, PATHINFO_FILENAME) . '.' . substr($hash, 0, 12)
                 . '.' . pathinfo($asset, PATHINFO_EXTENSION);
-            self::assertSame('/webroot/' . $path, Html::versionedAsset($asset));
+            self::assertSame($this->publicPrefix() . $path, Html::versionedAsset($asset));
+        }
+    }
+
+    public function testAssetPrefixFollowsDocumentRootAndIsNotSharedAcrossRoots(): void
+    {
+        $original = $_SERVER['DOCUMENT_ROOT'] ?? null;
+        $webroot = realpath(defined('WWW_ROOT') ? WWW_ROOT : dirname(__DIR__, 2) . '/webroot/');
+        $repository = realpath(dirname(__DIR__, 2));
+        try {
+            $_SERVER['DOCUMENT_ROOT'] = $webroot;
+            self::assertStringStartsWith('/assets/css/app.', Html::versionedAsset('assets/css/app.css'));
+            $_SERVER['DOCUMENT_ROOT'] = $repository;
+            self::assertStringStartsWith('/webroot/assets/css/app.', Html::versionedAsset('assets/css/app.css'));
+        } finally {
+            if ($original === null) {
+                unset($_SERVER['DOCUMENT_ROOT']);
+            } else {
+                $_SERVER['DOCUMENT_ROOT'] = $original;
+            }
         }
     }
 
@@ -31,5 +50,14 @@ final class HtmlAssetTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         Html::versionedAsset('../../.env');
+    }
+
+    private function publicPrefix(): string
+    {
+        $documentRootValue = $_SERVER['DOCUMENT_ROOT'] ?? '';
+        $documentRoot = is_string($documentRootValue) ? realpath($documentRootValue) : false;
+        $webroot = realpath(defined('WWW_ROOT') ? WWW_ROOT : dirname(__DIR__, 2) . '/webroot/');
+
+        return $documentRoot === false || $documentRoot === $webroot ? '/assets/' : '/webroot/assets/';
     }
 }

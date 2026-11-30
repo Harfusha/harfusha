@@ -5,6 +5,8 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 
 BACKUP_FILE = ''
 CONTAINER_NAME = 'harfusha-mysql-ci'
@@ -21,8 +23,8 @@ def docker_mysql_env(password: str) -> dict[str, str]:
 
 def run_admin_mysql(sql: str) -> str:
     cmd = [
-        'docker', 'exec', '-i', CONTAINER_NAME,
-        '-e', 'MYSQL_PWD', 'mysql', '-uroot', '-e', sql
+        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_NAME,
+        'mysql', '-uroot', '-e', sql
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          env=docker_mysql_env(ROOT_PASSWORD))
@@ -32,8 +34,8 @@ def run_admin_mysql(sql: str) -> str:
 
 def run_mysql_cmd(sql: str) -> str:
     cmd = [
-        'docker', 'exec', '-i', CONTAINER_NAME,
-        '-e', 'MYSQL_PWD', 'mysql', f'-u{USER}', '-e', sql
+        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_NAME,
+        'mysql', f'-u{USER}', '-e', sql
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          env=docker_mysql_env(PASSWORD))
@@ -43,8 +45,8 @@ def run_mysql_cmd(sql: str) -> str:
 
 def restore_backup(sql_file: str, db_name: str) -> float:
     cmd = [
-        'docker', 'exec', '-i', CONTAINER_NAME,
-        '-e', 'MYSQL_PWD', 'mysql', f'-u{USER}', db_name
+        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_NAME,
+        'mysql', f'-u{USER}', db_name
     ]
     with open(sql_file, 'rb') as f:
         start = time.perf_counter()
@@ -83,7 +85,8 @@ def main() -> int:
     print(f"Source file:   {BACKUP_FILE}")
     print(f"File size:     {size} bytes")
     print(f"SHA-256:       {sha256}")
-    print(f"Point of time: 2026-11-20 15:13:59 UTC")
+    modified = datetime.fromtimestamp(Path(BACKUP_FILE).stat().st_mtime, timezone.utc)
+    print(f"File modified UTC: {modified:%Y-%m-%d %H:%M:%S}")
 
     # Step 1: Create isolated temporary database
     print("\n1. Preparing isolated recovery database...")

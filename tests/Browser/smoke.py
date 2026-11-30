@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import json
 import mimetypes
 import os
 import re
@@ -20,6 +21,7 @@ APP = (ROOT / 'webroot/assets/js/app.js').read_text(encoding='utf-8')
 CORE = (ROOT / 'webroot/assets/js/lab-core.js').read_text(encoding='utf-8')
 CSS = "\n".join((ROOT / 'webroot/assets/css' / name).read_text(encoding='utf-8')
                 for name in ('app.css', 'portfolio.css'))
+EVIDENCE = json.loads((ROOT / 'data/evidence.json').read_text(encoding='utf-8'))
 SCRIPTS = re.compile(r'<script\b[^>]+src="[^"]+"[^>]*></script>', re.IGNORECASE)
 STYLES = re.compile(r'<link\b[^>]+rel="stylesheet"[^>]*>', re.IGNORECASE)
 SOURCES = re.compile(r'<source\b[^>]*>', re.IGNORECASE)
@@ -102,7 +104,7 @@ def main() -> None:
                         assert 'portfolio evidence' not in notes.lower(), (site, 'homepage still promotes an audit note as an engineering lesson')
                         if width >= 1365:
                             heading_before = page.locator('#workbench-title').evaluate("node => { const style = getComputedStyle(node); return [style.fontFamily, style.fontWeight, style.maxWidth, style.lineHeight]; }")
-                            page.locator('[data-theme-toggle]').click()
+                            page.locator('.header-actions [data-theme-toggle]').click()
                             heading_after = page.locator('#workbench-title').evaluate("node => { const style = getComputedStyle(node); return [style.fontFamily, style.fontWeight, style.maxWidth, style.lineHeight]; }")
                             assert heading_after == heading_before, (site, 'home title typography changes with color theme', heading_before, heading_after)
                         if width == 1365:
@@ -128,6 +130,19 @@ def main() -> None:
                             assert menu.get_attribute('open') is None
                             assert page.evaluate('document.activeElement.matches(".desktop-nav a")')
                             page.set_viewport_size({'width': width, 'height': height})
+                            if site == 'cs/':
+                                summary.click()
+                                mobile_theme = menu.locator('[data-theme-toggle]')
+                                mobile_language = menu.locator('.lang-toggle')
+                                assert mobile_theme.is_visible() and mobile_language.is_visible()
+                                theme = page.locator('html').get_attribute('data-theme')
+                                mobile_theme.click()
+                                expected_pressed = 'false' if theme == 'light' else 'true'
+                                assert page.locator('[data-theme-toggle]').evaluate_all(
+                                    "(items, expected) => items.every(item => item.getAttribute('aria-pressed') === expected)",
+                                    expected_pressed,
+                                )
+                                assert mobile_language.get_attribute('href').startswith('/en/')
                     dimensions = page.evaluate('({width: innerWidth, scroll: document.documentElement.scrollWidth})')
                     assert dimensions['scroll'] <= dimensions['width'], (width, site, 'horizontal overflow', dimensions)
                     assert page.locator('img:not([alt])').count() == 0, (width, site, 'image without alt text')
@@ -148,14 +163,26 @@ def main() -> None:
                     if site.startswith(('cs/projects/', 'en/projects/')):
                         assert page.locator('.case-evidence').count() == 1, (site, 'missing evidence and limits')
                         assert page.locator('.case-followup').count() == 0, (site, 'obsolete generic follow-up remains')
+                        page.locator('.case-evidence-details > summary').click()
+                        slug = site.rsplit('/', 1)[-1]
+                        for claim in (row for row in EVIDENCE if row['project_id'] == slug):
+                            records = page.locator(f'.evidence-record[data-claim-id="{claim["id"]}"] .evidence-item')
+                            assert records.count() == len(claim['evidence']), (site, claim['id'])
+                            for index, item in enumerate(claim['evidence']):
+                                row_text = records.nth(index).inner_text()
+                                method = item.get('method_cs' if site.startswith('cs/') else 'method_en')
+                                method = method or item['method']
+                                limitations = item.get('limitations_cs' if site.startswith('cs/') else 'limitations_en')
+                                limitations = limitations or item['limitations']
+                                assert method in row_text, (site, item['id'], method)
+                                assert all(limit in row_text for limit in limitations), (site, item['id'], limitations)
 
                     if site.endswith('/projects/harfusha-lab'):
                         if site.startswith('cs/'):
-                            page.locator('.case-evidence-details > summary').click()
                             evidence_text = page.locator('.case-evidence').inner_text()
                             assert 'INTEGRATION_TEST' not in evidence_text
                             assert 'No immutable analysis receipt' not in evidence_text
-                            assert 'Platí pro PHP soubory' in evidence_text
+                            assert 'Rozsah: PHP soubory' in evidence_text
                         labels = page.locator('[data-lifecycle-tab] .tab-slug').all_text_contents()
                         expected_labels = (['Successful request', 'Unknown address', 'Invalid CSRF', 'Unavailable data']
                                            if site.startswith('en/') else
@@ -196,6 +223,10 @@ def main() -> None:
                         assert after_first == initial, (site, 'initial Context state differs from selecting its active scenario')
                         assert after_first['path'].endswith('LoginLimiter.php:6-12'), (site, 'Context fixture source range is stale', after_first['path'])
                         page.locator('[data-context-scenario="multi-ref"]').click()
+                        labels_ok = page.locator('[data-context-results] pre[role="region"]').evaluate_all(
+                            "nodes => nodes.every(node => node.getAttribute('aria-label') === node.closest('article').querySelector('.provenance-path').textContent)"
+                        )
+                        assert labels_ok, (site, 'dynamic code regions need source-path labels')
                         assert 'RateLimitMiddleware.php' in page.locator('[data-context-results]').inner_text()
                         assert 'LoginLimiterTest.php' in page.locator('[data-context-results]').inner_text()
                         assert page.locator('[data-context-result]').inner_text() == ('3 related locations' if site.startswith('en/') else '3 související místa')
@@ -203,6 +234,11 @@ def main() -> None:
                         assert page.locator('[data-context-result]').inner_text() == ('No matches' if site.startswith('en/') else 'Žádná shoda')
                         assert 'RequestBudget' not in page.locator('[data-context-results]').inner_text()
                         assert page.locator('[data-context-results] .provenance-path').count() == 0
+                        page.locator('[data-context-scenario="symbol-def"]').click()
+                        labels_ok = page.locator('[data-context-results] pre[role="region"]').evaluate_all(
+                            "nodes => nodes.every(node => node.getAttribute('aria-label') === node.closest('article').querySelector('.provenance-path').textContent)"
+                        )
+                        assert labels_ok, (site, 'source-path names must remain after returning to the first scenario')
 
                     if site.endswith('/projects/scan2cad'):
                         initial = [text.strip() for text in page.locator('[data-cad-format], [data-cad-entities], [data-cad-accuracy], [data-cad-editability], [data-cad-desc]').all_text_contents()]
@@ -241,7 +277,8 @@ def main() -> None:
                             page.locator('[data-lab-node-id="pi"]').click()
                             page.locator('.inline-dep-btn').filter(has_text='MikroTik').click()
                             assert page.url.endswith('#node-router'), (site, 'dependency selection did not update the URL fragment', page.url)
-                            assert page.locator('.lang-toggle').get_attribute('href').endswith('#node-router'), (site, 'language switch does not follow the selected node', page.locator('.lang-toggle').get_attribute('href'))
+                            desktop_language = page.locator('.header-actions .lang-toggle')
+                            assert desktop_language.get_attribute('href').endswith('#node-router'), (site, 'language switch does not follow the selected node', desktop_language.get_attribute('href'))
                             assert page.locator('[data-lab-node-id="router"]').get_attribute('aria-pressed') == 'true'
                             page.locator('[data-lab-node-id="nas"]').click()
                             nas_label = 'QNAP NAS' if site.startswith('en/') else 'NAS QNAP'
@@ -251,7 +288,7 @@ def main() -> None:
                             assert unavailable in page.locator('[data-lab-node-id="nas"]').inner_text()
                             page.locator('[data-lab-reset]').click()
                             assert available in page.locator('[data-lab-node-id="nas"]').inner_text()
-                            assert page.locator('.lang-toggle').get_attribute('href').endswith(page.evaluate('location.hash')), (site, 'language switch has a stale fragment after reset', page.locator('.lang-toggle').get_attribute('href'), page.evaluate('location.hash'))
+                            assert desktop_language.get_attribute('href').endswith(page.evaluate('location.hash')), (site, 'language switch has a stale fragment after reset', desktop_language.get_attribute('href'), page.evaluate('location.hash'))
                             page.locator('[data-lab-view="flows"]').click()
                             page.locator('[data-flow-select]').select_option('media')
                             page.locator('[data-lab-scenario="media"]').first.click()
@@ -276,6 +313,32 @@ def main() -> None:
                     assert not errors, (width, site, errors)
                     checked += 1
                     page.close()
+            for locale, slug in [('cs', 'local-ai-hub'), ('cs', 'mutaui')]:
+                site = f'{locale}/projects/{slug}'
+                path = HTML / site / 'index.html'
+                raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', path.read_text(encoding='utf-8'))))
+                for theme in ('light', 'dark'):
+                    page = browser.new_page(viewport={'width': 1707, 'height': 817}, device_scale_factor=1)
+                    page.route('http://portfolio.test/**', lambda route, request, body=raw: route.fulfill(
+                        status=200, content_type='text/html; charset=utf-8', body=body))
+                    page.goto(f'http://portfolio.test/{site}', wait_until='domcontentloaded')
+                    page.add_style_tag(content=CSS)
+                    page.locator('html').evaluate('(node, value) => { node.dataset.theme = value; }', theme)
+                    hero = page.locator('.project-detail-hero')
+                    heading = hero.locator('h1').bounding_box()
+                    summary = hero.locator('.case-intro > p').bounding_box()
+                    action = hero.locator('.detail-links a').first.bounding_box()
+                    overview = page.locator('.project-case').bounding_box()
+                    sidebar = page.locator('.case-sidebar').bounding_box()
+                    hero_box = hero.bounding_box()
+                    assert all((heading, summary, action, overview, sidebar, hero_box)), (site, theme, 'missing project detail region')
+                    for box in (heading, summary, action):
+                        assert box['x'] >= 0 and box['x'] + box['width'] <= 1707
+                        assert box['y'] >= 0 and box['y'] + box['height'] <= 817, (site, theme, box)
+                    assert overview['y'] >= hero_box['y'] + hero_box['height']
+                    assert sidebar['x'] + sidebar['width'] <= 1707 and sidebar['y'] >= overview['y']
+                    page.close()
+                    checked += 1
         finally:
             browser.close()
     print(f'Portfolio browser smoke passed: {checked} page/viewport checks, project filters and network interactions.')

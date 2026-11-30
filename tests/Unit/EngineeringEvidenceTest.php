@@ -12,6 +12,21 @@ use PHPUnit\Framework\TestCase;
 
 final class EngineeringEvidenceTest extends TestCase
 {
+    public function testEvidenceRetainsLocalizedMethodsAndLimitations(): void
+    {
+        $evidence = EngineeringEvidence::fromArray([
+            'id' => 'hub.release.test', 'kind' => 'release', 'visibility' => 'public',
+            'verification_status' => 'verified', 'method' => 'English method',
+            'method_cs' => 'Česká metoda', 'method_en' => 'English method',
+            'limitations' => ['English limitation'],
+            'limitations_cs' => ['České omezení'], 'limitations_en' => ['English limitation'],
+        ]);
+
+        self::assertSame('Česká metoda', $evidence->methodCs);
+        self::assertSame(['České omezení'], $evidence->limitationsCs);
+        self::assertSame('English method', $evidence->methodEn);
+    }
+
     public function testRejectsUnknownKind(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -118,6 +133,12 @@ final class EngineeringEvidenceTest extends TestCase
         $all = $registry->all();
         self::assertNotEmpty($all);
         self::assertGreaterThanOrEqual(10, count($all));
+        foreach ($all as $claim) {
+            foreach ($claim->evidence as $item) {
+                self::assertNotEmpty($item->methodCs, $item->id . ' needs a Czech method');
+                self::assertNotEmpty($item->limitationsCs, $item->id . ' needs Czech limitations');
+            }
+        }
 
         $hubClaims = $registry->forProject('local-ai-hub');
         self::assertNotEmpty($hubClaims);

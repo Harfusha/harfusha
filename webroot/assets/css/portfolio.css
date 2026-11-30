@@ -831,6 +831,7 @@ body[data-language] .profile-work-list article { border-top: 2px solid #576eab; 
   body[data-language] .header-inner { gap: .45rem; }
   body[data-language] .header-actions { display: none; }
   body[data-language] .mobile-menu { margin-left: 0; }
+  body[data-language] .mobile-menu nav :is(.theme-toggle, .lang-toggle) { margin: .35rem .75rem; }
 }
 
 @media (max-width: 960px) {

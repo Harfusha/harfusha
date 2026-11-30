@@ -8,14 +8,14 @@ use App\Support\Language;
 <section class="page-hero shell about-hero">
     <span class="eyebrow">PHP · CAKEPHP · DEVELOPER TOOLING</span>
     <h1>Adam Halfar</h1>
-    <p><?= $lang->value('Navrhuju, jak backendové aplikace ukládají a ověřují data. U ukázek rozlišuji skutečný zdrojový výřez od koncepční simulace.', 'I design how backend applications store and validate data. The examples here distinguish source-backed results from conceptual simulations.') ?></p>
+    <p><?= $lang->value('Věnuji se backendům v PHP a vývojářským nástrojům. Řeším, jak bezpečně pracovat s daty, zpřehlednit práci s repozitáři a automatizovat provoz.', 'I build PHP backends and developer tools, with a focus on safe data handling, useful repository workflows, and reliable operations.') ?></p>
 </section>
 
 <section class="section shell about-grid">
     <div>
         <h2><?= $lang->value('Jak pracuji', 'How I work') ?></h2>
         <p><?= $lang->value('V přijatém CakePHP #18957 jsem zpřesnil PHPDoc tak, aby PHPStan dokázal odvodit konkrétní typ tabulky. V MutaUI jsem zvolil Mutagen CLI místo vlastní implementace přenosového protokolu.', 'In merged CakePHP PR #18957, I refined the PHPDoc so PHPStan can infer a concrete table type. In MutaUI, I chose Mutagen CLI instead of implementing the transfer protocol.') ?></p>
-        <p><?= $lang->value('Local AI Hub ukazuje výběr kódu z malého fixture repozitáře. Výsledek je deterministický a ukázka přiznává, když hledaný symbol nenajde.', 'Local AI Hub shows code selection from a small fixture repository. The result is deterministic, and the example says when a symbol is not found.') ?></p>
+        <p><?= $lang->value('Local AI Hub je lokální nástroj pro hledání relevantního kódu v repozitáři. Portfolio obsahuje malou interaktivní ukázku nad fixture repozitářem; případová studie vysvětluje širší účel Hubu.', 'Local AI Hub is a local tool for finding relevant code in a repository. The portfolio includes a small interactive example using a fixture repository; the case study explains the Hub’s broader purpose.') ?></p>
         <a class="btn btn-ghost" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Vybrané upstream změny', 'Selected upstream changes') ?></a>
     </div>
     <aside class="portfolio-profile" aria-labelledby="profile-links-title">
@@ -63,7 +63,7 @@ use App\Support\Language;
         </article>
         <article>
             <h3><?= $lang->value('Nástroje pro vývojáře', 'Developer tools') ?></h3>
-            <p><?= $lang->value('U Local AI Hubu je klíčová dohledatelnost ke zdroji. Deterministická část Hubu vrací dohledatelné výřezy zdrojového kódu. Při využití jazykového modelu lze odpověď porovnat s podklady a ověřit v SQLite WAL ledgeru.', 'With Local AI Hub, traceability is paramount. The deterministic part of the Hub retrieves traceable source code slices. When a language model is used, its output can be verified against the source and inspected in the SQLite WAL ledger.') ?></p>
+            <p><?= $lang->value('Local AI Hub pomáhá rychle najít související kód a zachovat cestu k jeho zdroji. Začíná přesným vyhledáním symbolu; širší kontext přidává, až když samotný výřez nestačí.', 'Local AI Hub helps find related code while keeping its source traceable. It starts with an exact symbol lookup and expands context only when the source slice is not enough.') ?></p>
             <a class="inline-link" href="<?= $lang->path('/projects/local-ai-hub') ?>"><?= $lang->value('Případová studie Local AI Hub', 'Local AI Hub case study') ?> <span aria-hidden="true">↗</span></a>
         </article>
         <article>

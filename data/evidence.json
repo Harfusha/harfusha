@@ -18,7 +18,11 @@
         "artifact_sha256": null,
         "verified_at": "2026-11-24",
         "method": "Public GitHub release v5.1.4 tag and assets",
-        "limitations": ["A newer release may appear; the release page is the current source."]
+        "method_cs": "Veřejné vydání GitHub v5.1.4 a jeho publikované soubory.",
+        "method_en": "Public GitHub release v5.1.4 tag and published assets.",
+        "limitations": ["A newer release may appear; the release page is the current source."],
+        "limitations_cs": ["Může existovat novější vydání; odkaz vede na uvedenou stránku vydání."],
+        "limitations_en": ["A newer release may exist; the link points to the cited release page."]
       },
       {
         "id": "hub.ast-symbol.test",
@@ -30,9 +34,13 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "No immutable public test report is linked for this claim.",
+        "method_cs": "K tomuto tvrzení není připojen neměnný veřejný výsledek testů.",
+        "method_en": "No immutable public test result is attached to this claim.",
         "limitations": [
           "Lexical and AST index only; semantic embeddings are an optional local extension"
-        ]
+        ],
+        "limitations_cs": ["Index zahrnuje lexikální a AST část; sémantické embeddingy jsou volitelné lokální rozšíření."],
+        "limitations_en": ["The index covers lexical and AST data; semantic embeddings are an optional local extension."]
       }
     ],
     "publication": {
@@ -59,7 +67,9 @@
         "artifact_sha256": null,
         "verified_at": "2026-11-28",
         "method": "Public GitHub release v9.4.0 and published Windows/Linux package assets",
-        "limitations": ["Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."]
+        "method_cs": "Veřejné vydání GitHub v9.4.0 a publikované balíčky pro Windows a Linux.",
+        "limitations": ["Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."],
+        "limitations_cs": ["Je vyžadován kompatibilní binární soubor Mutagen CLI; dostupnost balíčků sama nedokládá kompatibilitu za běhu."]
       },
       {
         "id": "mutaui.state-machine.test",
@@ -71,9 +81,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "No immutable public test report is linked for this claim.",
+        "method_cs": "K tomuto tvrzení není připojen neměnný veřejný záznam testů.",
         "limitations": [
           "GUI orchestrates Mutagen sessions; underlying transport is executed by Mutagen core"
-        ]
+        ],
+        "limitations_cs": ["Rozhraní řídí relace Mutagenu; samotný přenos zajišťuje jádro Mutagen."]
       }
     ],
     "publication": {
@@ -100,9 +112,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "Private restore rehearsal is claimed; no public artifact or result is available",
+        "method_cs": "Soukromé cvičné obnovení je deklarováno; veřejný artefakt ani výsledek není k dispozici.",
         "limitations": [
           "Private IP addresses, internal hostnames, and credentials redacted from public documentation"
-        ]
+        ],
+        "limitations_cs": ["Ve veřejné dokumentaci jsou skryté soukromé IP adresy, interní názvy hostů a přístupové údaje."]
       },
       {
         "id": "infra.outage-model.interactive",
@@ -114,9 +128,11 @@
         "artifact_sha256": null,
         "verified_at": "2026-11-24",
         "method": "Client-side interactive graph model demonstrating upstream dependency failures",
+        "method_cs": "Interaktivní graf v prohlížeči ukazuje dopady výpadků nadřazených závislostí.",
         "limitations": [
           "Curated educational topology; does not execute live network requests against home servers"
-        ]
+        ],
+        "limitations_cs": ["Jde o kurátorovaný výukový model; neodesílá síťové požadavky domácím serverům."]
       }
     ],
     "publication": {
@@ -143,9 +159,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "No immutable analysis receipt is linked for this claim.",
+        "method_cs": "K tomuto tvrzení není připojen neměnný záznam analýzy.",
         "limitations": [
           "Applies to src/, tests/, and config/ PHP source files"
-        ]
+        ],
+        "limitations_cs": ["Rozsah: PHP soubory ve src/, tests/ a config/."]
       },
       {
         "id": "lab.ssr-suite.offline",
@@ -157,9 +175,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "Historical check summary has no immutable receipt attached to this record.",
+        "method_cs": "Historický souhrn kontrol nemá k tomuto záznamu připojený neměnný doklad.",
         "limitations": [
           "Tested with MariaDB 11.8 on local loopback interface"
-        ]
+        ],
+        "limitations_cs": ["Kontrola proběhla na MariaDB 11.8 přes místní loopback rozhraní."]
       }
     ],
     "publication": {
@@ -186,9 +206,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "Dimensional deviation analysis on calibrated cylinder and plane scan fixtures",
+        "method_cs": "Analýza rozměrových odchylek na kalibrovaných válcových a rovinných skenech.",
         "limitations": [
           "Beta prototype in private review; physical measurement certification not performed"
-        ]
+        ],
+        "limitations_cs": ["Prototyp v soukromém posouzení; certifikované fyzické měření neproběhlo."]
       }
     ],
     "publication": {
@@ -215,9 +237,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "No public immutable test receipt is linked for this claim.",
+        "method_cs": "K tomuto tvrzení není připojen veřejný neměnný záznam testů.",
         "limitations": [
           "Standalone engine prototype; full gameplay mechanics not in scope"
-        ]
+        ],
+        "limitations_cs": ["Samostatný prototyp herního enginu; úplné herní mechanismy nejsou součástí rozsahu."]
       }
     ],
     "publication": {
@@ -244,9 +268,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "No immutable public test report is linked for this claim.",
+        "method_cs": "K tomuto tvrzení není připojen neměnný veřejný výsledek testů.",
         "limitations": [
           "Synthetic queue test; live Spotify Web API credentials excluded from test runner"
-        ]
+        ],
+        "limitations_cs": ["Test používá syntetickou frontu; přihlašovací údaje ke Spotify Web API nejsou v testovacím běhu použity."]
       }
     ],
     "publication": {
@@ -273,9 +299,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "No public immutable test report is linked for this claim.",
+        "method_cs": "K tomuto tvrzení není připojen veřejný neměnný záznam testů.",
         "limitations": [
           "Tested in headless test harness; requires Software Inc runtime for game integration"
-        ]
+        ],
+        "limitations_cs": ["Testováno v bezhlavém testovacím prostředí; integrace vyžaduje běžící hru Software Inc."]
       }
     ],
     "publication": {
@@ -302,9 +330,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "State machine model covering Submission -> Validation -> Queued -> Slicing -> Ready -> Printing -> Completed",
+        "method_cs": "Model stavového automatu pokrývá stavy Submission -> Validation -> Queued -> Slicing -> Ready -> Printing -> Completed.",
         "limitations": [
           "Proposal and architecture design; automated production slicing not implemented"
-        ]
+        ],
+        "limitations_cs": ["Jde o návrh architektury; automatické slicování produkčních úloh není implementováno."]
       }
     ],
     "publication": {
@@ -331,9 +361,11 @@
         "artifact_sha256": null,
         "verified_at": null,
         "method": "Private runtime outcome has no public artifact attached.",
+        "method_cs": "Výsledek soukromého běhu nemá připojený veřejný artefakt.",
         "limitations": [
           "Bot token, guild IDs, and private server names redacted from public documentation"
-        ]
+        ],
+        "limitations_cs": ["Z veřejné dokumentace jsou skryté token bota, ID serverů a soukromé názvy serverů."]
       }
     ],
     "publication": {

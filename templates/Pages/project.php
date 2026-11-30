@@ -71,8 +71,9 @@ $stackHeading = match ($project->slug) {
             <?php endif; ?>
         </div>
     </div>
-    <?php require dirname(__DIR__) . '/element/project_case_overview.php'; ?>
-    <details class="case-evidence-details">
+ </section>
+<?php require dirname(__DIR__) . '/element/project_case_overview.php'; ?>
+<details class="case-evidence-details shell">
         <summary><?= Html::escape($caseEvidence) ?> · <?= $lang->value('Otevřít podrobné podklady a omezení', 'Open detailed evidence and limits') ?></summary>
     <section class="case-evidence" aria-labelledby="case-evidence-title">
         <h2 id="case-evidence-title"><?= Html::escape($caseEvidence) ?></h2>
@@ -99,21 +100,10 @@ $stackHeading = match ($project->slug) {
                             'design' => $lang->value('Návrh', 'Design'),
                             default => $lang->value('Neověřeno', 'Unverified'),
                         };
-                        $method = $item->method;
-                        $limitations = $item->limitations;
-                        if ($lang->code === 'cs') {
-                            [$method, $limitations] = match ($item->id) {
-                                'lab.phpstan-max.strict' => [
-                                    'K tomuto tvrzení není připojen neměnný záznam analýzy.',
-                                    ['Platí pro PHP soubory v src/, tests/ a config/.'],
-                                ],
-                                'lab.ssr-suite.offline' => [
-                                    'Historický souhrn kontrol nemá k tomuto záznamu připojený neměnný doklad.',
-                                    ['Testováno s MariaDB 11.8 na místním loopback rozhraní.'],
-                                ],
-                                default => [$method, $limitations],
-                            };
-                        }
+                        $method = $lang->value($item->methodCs ?? $item->method, $item->methodEn ?? $item->method);
+                        $limitations = $lang->code === 'cs'
+                            ? ($item->limitationsCs ?? $item->limitations)
+                            : ($item->limitationsEn ?? $item->limitations);
                         ?>
                         <li class="evidence-item status-<?= Html::escape($item->verificationStatus) ?> kind-<?= Html::escape($item->kind) ?>">
                             <div class="evidence-item-header">
@@ -152,7 +142,6 @@ $stackHeading = match ($project->slug) {
         <?php endif; ?>
     </section>
     </details>
-</section>
 <nav class="shell case-navigation" aria-label="<?= $project->status === 'record' ? $lang->value('Obsah záznamu', 'On this record') : $lang->value('Obsah případové studie', 'On this case study') ?>">
     <a href="#project-overview"><?= $lang->value('Přehled', 'Overview') ?></a>
     <a href="#case-evidence-title"><?= $lang->value('Důkazy a omezení', 'Evidence and limits') ?></a>

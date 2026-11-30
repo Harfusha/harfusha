@@ -85,6 +85,16 @@ final class PublicContentValidator
             $method = self::string($eItem, 'method', $eLabel, 5, 2000);
             PublicText::assertRenderable($method);
             self::stringList($eItem, 'limitations', $eLabel, 0, 20, 500);
+            foreach (['method_cs', 'method_en'] as $field) {
+                if (isset($eItem[$field])) {
+                    PublicText::assertRenderable(self::string($eItem, $field, $eLabel, 5, 2000));
+                }
+            }
+            foreach (['limitations_cs', 'limitations_en'] as $field) {
+                if (isset($eItem[$field])) {
+                    self::stringList($eItem, $field, $eLabel, 0, 20, 500);
+                }
+            }
 
             $verifiedAt = $eItem['verified_at'] ?? null;
             if (is_string($verifiedAt) && $verifiedAt !== '') {
