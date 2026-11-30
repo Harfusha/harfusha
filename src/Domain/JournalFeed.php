@@ -96,6 +96,7 @@ final class JournalFeed
         return self::legacyTitleHashId($record);
     }
 
+    /** Resolve a merged journal entry ID to its canonical entry ID. */
     public static function canonicalEntryAlias(string $entryId): ?string
     {
         return self::ENTRY_ALIASES[$entryId] ?? null;
