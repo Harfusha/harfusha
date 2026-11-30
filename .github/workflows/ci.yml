@@ -92,7 +92,11 @@ jobs:
             tail -n 120 /tmp/harfusha-http.log
             exit 1
           fi
-          python3 tests/Browser/server_smoke.py --base-url http://127.0.0.1:8765
+          if ! python3 tests/Browser/server_smoke.py --base-url http://127.0.0.1:8765; then
+            echo 'Rendered-server browser smoke failed; last server log lines:'
+            tail -n 120 /tmp/harfusha-http.log
+            exit 1
+          fi
       - name: Max PHPStan + all configured strict extensions
         run: composer stan
       - name: PHPUnit including CakePHP HTTP integration

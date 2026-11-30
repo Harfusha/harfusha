@@ -85,7 +85,12 @@ def main() -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page()
-        page.goto(base_url + FILTERED_JOURNAL)
+        response = page.goto(base_url + FILTERED_JOURNAL)
+        assert response is not None and response.status == 200, (
+            page.url, None if response is None else response.status
+        )
+        has_language_toggle = page.locator('.header-actions .lang-toggle').count() == 1
+        assert has_language_toggle, (page.url, page.title(), page.locator('body').inner_text()[:400])
         assert_journal_filters(page, 'en')
         assert_journal_filters(page, 'cs')
         assert_home_infrastructure_fragment(page, base_url)
