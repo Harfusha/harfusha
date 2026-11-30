@@ -11,10 +11,10 @@ use App\Support\Language;
         <div>
             <span class="eyebrow"><?= $lang->value('INTERAKTIVNÍ EXPERIMENT · LOCAL AI HUB', 'INTERACTIVE LAB · LOCAL AI HUB') ?></span>
             <h2 id="context-lab-title"><?= $lang->value('Vyhledání kontextu v kódu', 'Finding code context') ?></h2>
-            <p><?= $lang->value('Tři deterministické dotazy nad malým fixture repozitářem ukazují přesnou definici, související místa a nenalezený symbol.', 'Three deterministic queries against a small fixture repository show an exact definition, related locations, and a missing symbol.') ?></p>
+            <p><?= $lang->value('Zkuste najít definici, související použití nebo chybějící symbol.', 'Find a definition, related usages, or a missing symbol.') ?></p>
         </div>
         <div class="lab-badge-group">
-            <span class="badge badge-neutral"><?= $lang->value('Připravená fixture', 'Prepared fixture') ?></span>
+            <span class="badge badge-neutral"><?= $lang->value('Tři scénáře', 'Three scenarios') ?></span>
         </div>
     </div>
 
@@ -52,8 +52,7 @@ use App\Support\Language;
         </div>
 
         <div class="context-disclaimer">
-            <strong><?= $lang->value('Připravený fixture repozitář:', 'Prepared fixture repository:') ?></strong>
-            <?= $lang->value('Výstupy jsou deterministické a nevolají model ani živý index. Soubor a řádky odkazují na ukázkové zdrojové soubory v repozitáři.', 'Results are deterministic and use no model or live index. Paths and line numbers refer to sample source files in this repository.') ?>
+            <?= $lang->value('Ukázka používá připravenou fixture, bez modelu a živého indexu.', 'Prepared fixture; no model or live index is used.') ?>
         </div>
     </div>
 

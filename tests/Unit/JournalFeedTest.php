@@ -32,6 +32,14 @@ final class JournalFeedTest extends TestCase
         }
     }
 
+    public function testMergedWoodboundPermalinkRemainsAnAlias(): void
+    {
+        self::assertSame(
+            'entry-2f8f16f83dea5cea4280',
+            JournalFeed::canonicalEntryAlias('entry-51d69186b725db39e76d'),
+        );
+    }
+
     public function testPublicationDateFormatsAreStrictAndUtc(): void
     {
         $entry = ['title_en' => 'Note', 'body_en' => 'Body'];

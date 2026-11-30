@@ -378,8 +378,8 @@
     "category": "Games",
     "title_cs": "Woodbound: termické zpracování dřeva v materiálovém toku",
     "title_en": "Woodbound: thermal wood processing within material flows",
-    "body_cs": "Commit ccc3daefc6 zavádí systém CharcoalProgression, který propojuje těžbu surového dřeva s termickým zpracováním na dřevěné uhlí. Systém sleduje materiálovou bilanci bez přímých zkratek do globálního inventáře.",
-    "body_en": "Commit ccc3daefc6 introduces the CharcoalProgression system, linking raw lumber harvesting to pyrolytic charcoal production. The system tracks physical resource conservation without bypassing into global inventory numbers.",
+    "body_cs": "Commit ccc3daefc6 přidává CharcoalProgression: propojuje těžbu surového dřeva s výrobou dřevěného uhlí přes konkrétní vstupní a výstupní množství. Systém sleduje materiálový tok bez zkratek do globálního inventáře.",
+    "body_en": "Commit ccc3daefc6 adds CharcoalProgression, linking raw lumber harvesting to charcoal production through explicit inputs and outputs. The system tracks material flow without bypassing into global inventory numbers.",
     "source_url": "/projects/woodbound",
     "project": "woodbound",
     "stable_id": "entry-2f8f16f83dea5cea4280"
@@ -416,17 +416,6 @@
     "source_url": "/projects/home-infrastructure",
     "project": "home-infrastructure",
     "stable_id": "entry-437f60d3afdfd6c822dd"
-  },
-  {
-    "title_cs": "Uhlí začíná u skutečného toku dřeva",
-    "title_en": "Charcoal starts with a real flow of wood",
-    "body_cs": "CharcoalProgression dává výrobě uhlí konkrétní vstupní a výstupní množství. Tím se drží původní směr Woodboundu: dřevo má projít světem jako materiál, ne zmizet v čísle inventáře.",
-    "body_en": "CharcoalProgression gives charcoal production explicit inputs and outputs. It keeps Woodbound’s direction: wood should move through the world as material, not disappear into an inventory number.",
-    "category": "Woodbound",
-    "published_at": "2026-11-15",
-    "source_url": "/projects/woodbound",
-    "project": "woodbound",
-    "stable_id": "entry-51d69186b725db39e76d"
   },
   {
     "title_cs": "Izolace testů infrastruktury pomocí mocků soketů",

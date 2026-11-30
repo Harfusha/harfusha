@@ -11,6 +11,11 @@ use InvalidArgumentException;
 /** Strict RSS 2.0 export of already-public engineering notes. No private drafts. */
 final class JournalFeed
 {
+    /** @var array<string,string> Old journal URLs mapped to their merged canonical entry. */
+    private const array ENTRY_ALIASES = [
+        'entry-51d69186b725db39e76d' => 'entry-2f8f16f83dea5cea4280',
+    ];
+
     /**
      * Initialize validated domain state and required dependencies.
      */
@@ -89,6 +94,11 @@ final class JournalFeed
         }
 
         return self::legacyTitleHashId($record);
+    }
+
+    public static function canonicalEntryAlias(string $entryId): ?string
+    {
+        return self::ENTRY_ALIASES[$entryId] ?? null;
     }
 
     /**

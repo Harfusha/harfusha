@@ -11,11 +11,10 @@ use App\Support\Language;
         <div>
             <span class="eyebrow"><?= $lang->value('INTERAKTIVNÍ EXPERIMENT · SCAN2CAD STUDIO', 'INTERACTIVE LAB · SCAN2CAD STUDIO') ?></span>
             <h2 id="mesh2cad-lab-title"><?= $lang->value('Od 3D skenu k CAD modelu', 'From 3D Scan to a CAD Model') ?></h2>
-            <p><?= $lang->value('Koncepční ilustrace rozdílu mezi polygonální sítí a CAD geometrií. Nezobrazuje skutečný sken, export ani ověřenou přesnost.', 'Conceptual illustration of the difference between a polygon mesh and CAD geometry. It shows no real scan, export, or verified accuracy.') ?></p>
+            <p><?= $lang->value('Koncepční průchod od polygonální sítě k CAD geometrii; nejde o skutečný sken ani export.', 'A conceptual walkthrough from polygon mesh to CAD geometry, not a real scan or export.') ?></p>
         </div>
         <div class="lab-badge-group">
-            <span class="badge badge-neutral"><?= $lang->value('Deterministický model', 'Deterministic model') ?></span>
-            <span class="badge badge-neutral"><?= $lang->value('Bez měřeného výsledku', 'No measured result') ?></span>
+            <span class="badge badge-neutral"><?= $lang->value('Modelová ukázka', 'Illustrative demo') ?></span>
         </div>
     </div>
 
@@ -99,8 +98,7 @@ use App\Support\Language;
         </div>
 
         <div class="context-disclaimer">
-            <strong><?= $lang->value('Hranice technologie:', 'Technology boundary:') ?></strong>
-            <?= $lang->value('Počty prvků jsou modelové. Bez vstupního měřítka, původního meshe, výsledného CAD souboru a kontrolního protokolu nelze uvést výrobní přesnost ani parametrickou editovatelnost.', 'Entity counts are illustrative. Without a scaled input, source mesh, resulting CAD file, and inspection report, manufacturing accuracy and parametric editability cannot be claimed.') ?>
+            <?= $lang->value('Počty jsou modelové; výrobní přesnost ani parametrická editovatelnost nejsou ověřené.', 'Counts are illustrative; manufacturing accuracy and parametric editability are unverified.') ?>
         </div>
     </div>
 
