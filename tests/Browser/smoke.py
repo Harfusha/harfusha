@@ -108,8 +108,8 @@ def main() -> None:
                         assert page.locator('.desktop-nav a').count() == 3, (site, 'primary navigation should contain three destinations')
                         assert page.locator('.contact-link').get_attribute('href') == 'mailto:portfolio@adam-halfar.cz'
                         notes = page.locator('.journal-preview').inner_text()
-                        build_note = 'exact Git commits' if site == 'en' else 'Git SHA'
-                        assert 'SQLite' in notes and 'TableLocator' in notes and build_note in notes, (site, 'homepage does not feature the selected engineering notes', notes)
+                        project_note = 'Project rules live alongside the code' if site == 'en' else 'Pravidla projektu přímo vedle kódu'
+                        assert 'MutaUI' in notes and 'TableLocator' in notes and project_note in notes, (site, 'homepage does not feature the selected engineering notes', notes)
                         assert 'portfolio evidence' not in notes.lower(), (site, 'homepage still promotes an audit note as an engineering lesson')
                         if width >= 1365:
                             heading_before = page.locator('#workbench-title').evaluate("node => { const style = getComputedStyle(node); return [style.fontFamily, style.fontWeight, style.maxWidth, style.lineHeight]; }")
