@@ -1,0 +1,47 @@
+{
+  "evidence": [],
+  "id": "task_4233c5e601a9",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [
+        "data/evidence.json",
+        "data/journal.json",
+        "data/projects.json",
+        "src/Domain/EngineeringEvidence.php",
+        "src/Domain/PublicContentValidator.php",
+        "src/Support/Html.php",
+        "templates/Pages/about.php",
+        "templates/Pages/project.php",
+        "templates/layout/default.php",
+        "webroot/assets/css",
+        "webroot/assets/js"
+      ],
+      "blockers": [
+        "verify_completion could not bind native command output to trusted receipts; record_native_receipt rejected the exec chunk id"
+      ],
+      "next_action": "release is complete; Agent OS receipt gate remains unresolved",
+      "phase": "production deployed and live-checked"
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Release artifact svázán s aktuálním schváleným snapshotem.",
+        "Produkční ZIP pro d50ab5821c62316e9539b80a6da0aa6067c751a9 projde nezávislým ověřením.",
+        "Nasazení zachová .env a produkční DB; read-only smoke po nasazení projde."
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Schválený release Harfusha: ověřit aktuální stav, sestavit a ověřit archiv, nasadit a ověřit živý web.",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "active",
+    "task_id": "task_4233c5e601a9"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}

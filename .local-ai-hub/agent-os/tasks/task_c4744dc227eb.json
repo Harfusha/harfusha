@@ -1,0 +1,41 @@
+{
+  "evidence": [],
+  "id": "task_c4744dc227eb",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [
+        "templates/Pages/decisions.php",
+        "tests/TestCase/Controller/PagesControllerTest.php"
+      ],
+      "blockers": [
+        "First CI run failed only because a regression test expected the old rebuttal phrasing; the assertion now checks the approved neutral copy and was pushed in 8949cb5.",
+        "Mobile runtime screenshot is still unavailable; desktop visual metrics and mobile source rules are verified."
+      ],
+      "next_action": "Confirm CI for the updated HEAD, then proceed only through documented release gates.",
+      "phase": "post-push-ci"
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Homepage a open-source karty mají výšku podle obsahu; text, ukázka a odkaz zůstávají pohromadě.",
+        "Textová ukázka Local AI Hubu používá jednu čitelnou šířku; obrazová dvousloupcová ukázka MutaUI zůstává nedotčená.",
+        "Context Playground a CAD Explorer mají kratší nadpis, přes celou šířku rozložený obsah, méně vnitřního odsazení na mobilu a CAD tlačítka nemají dvojí číslování.",
+        "Veřejné texty SQLite, Laya a technických rozhodnutí popisují práci a limity přirozeně bez auditních rebuttalů, faktická tvrzení zůstávají doložitelná.",
+        "Sekce zkušeností používá dva sloupce pro dvě pracovní položky; žádný neověřený osobní obsah nepřidán."
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Opravit všechna nová vizuální a redakční zjištění z živého auditu 2026-11-30 bez změny ověřených starších oprav.",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "active",
+    "task_id": "task_c4744dc227eb"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}

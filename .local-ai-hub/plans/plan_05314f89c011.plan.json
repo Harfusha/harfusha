@@ -1,0 +1,108 @@
+{
+  "default_target_ref": "refs/heads/master",
+  "description": "Resolve and verify every open finding and regression in the attached audit. Design: docs/superpowers/specs/2026-11-30-portfolio-review-fixes-design.md; implementation and verification steps: docs/superpowers/plans/2026-11-30-portfolio-review-fixes.md.",
+  "id": "plan_05314f89c011",
+  "lifecycle": "active",
+  "schema_version": 1,
+  "spec_refs": [],
+  "tasks": {
+    "task_R18": {
+      "acceptance_criteria": [],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Fix and verify first viewport, overview and sidebar.",
+      "kind": "code",
+      "next_action": "Inspect exact project-detail markup and grid, then implement structural split and verify desktop/mobile rendering.",
+      "title": "Project detail layout",
+      "work_status": "in_progress"
+    },
+    "task_R19": {
+      "acceptance_criteria": [],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Expose both controls at 390px; preserve desktop.",
+      "kind": "code",
+      "next_action": "",
+      "title": "Mobile language/theme",
+      "work_status": "planned"
+    },
+    "task_R20_R21_R08": {
+      "acceptance_criteria": [],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Correct SQLite/Discord claims; translate all 14 technical details.",
+      "kind": "code",
+      "next_action": "",
+      "title": "Content accuracy/Czech details",
+      "work_status": "planned"
+    },
+    "task_R22": {
+      "acceptance_criteria": [],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Keep generated code regions named after scenario changes.",
+      "kind": "code",
+      "next_action": "",
+      "title": "Context accessibility",
+      "work_status": "planned"
+    },
+    "task_R23": {
+      "acceptance_criteria": [],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Align helper/router/package/offline preview; include server smoke in CI/release.",
+      "kind": "code",
+      "next_action": "",
+      "title": "Asset URL and smoke coverage",
+      "work_status": "planned"
+    },
+    "task_R24": {
+      "acceptance_criteria": [],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Fix Docker argv order and date; test without production DB.",
+      "kind": "code",
+      "next_action": "",
+      "title": "Recovery verifier",
+      "work_status": "planned"
+    },
+    "task_editorial": {
+      "acceptance_criteria": [
+        "Contribution cards use natural content height without artificial 785px height or spacer flex.",
+        "Local AI Hub preview uses one column; MutaUI keeps its two-column text/image layout.",
+        "Context and CAD headings fit their sections, mobile shells lose redundant inset frames, and CAD numbering appears once.",
+        "SQLite and Laya journal entries and decision comparison copy read naturally in Czech and English without unsupported claims.",
+        "About experience list is two columns while the three-card section stays three columns.",
+        "DebugKit code header wraps the long filename and commit hash while keeping its badge readable without crowding.",
+        "Targeted visual/source verification records desktop and mobile behavior in Czech and English."
+      ],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Resolve new live review findings for contribution cards, single-column Hub preview, Context/CAD headings and mobile frames, public SQLite/Laya wording, decision copy, and the two-item About experience grid.",
+      "kind": "code",
+      "next_action": "Verified staging visuals: desktop 1426px and copied live DOM with site CSS at 387px, CS/EN. No horizontal overflow; About 2-item and 3-card grids, Hub single-column preview, MutaUI desktop two-column preview, Context/CAD heading fit and single CAD numbering, and DebugKit header wrap all confirmed.",
+      "spec_refs": [],
+      "title": "Editorial and layout follow-up",
+      "work_status": "completed"
+    },
+    "task_release": {
+      "acceptance_criteria": [],
+      "blocker": "Production HTTP reports PHP/8.5.13. FTP/DB credentials cannot run commands; FTPS Pure-FTPd SITE HELP offers no EXEC and SSH to adam-halfar.cz timed out on 22/2222. Official GigaServer KB says CRON can be configured under Administration > Ostatní, but the technician must approve it; panel credentials are not available. docs/DEPLOYMENT.md still requires scripts/preflight.php on the production host.",
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Verify complete candidate, commit/push, stage and deploy after successful gates.",
+      "kind": "code",
+      "next_action": "Need access to https://admin.gigaserver.cz/ or operator receipt. In the domain admin, configure CRON under Ostatní for the existing scripts/preflight.php and obtain its stdout/exit result after technician approval; alternatively run php -v and php scripts/preflight.php from /adam-halfar.cz. Deploy only after preflight passes.",
+      "title": "Verification and release",
+      "work_status": "blocked"
+    }
+  },
+  "title": "Harfusha portfolio follow-up — 2026-11-30"
+}

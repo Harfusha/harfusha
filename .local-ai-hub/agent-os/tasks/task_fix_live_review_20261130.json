@@ -1,0 +1,38 @@
+{
+  "evidence": [],
+  "id": "task_fix_live_review_20261130",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [
+        "templates/Pages/decisions.php",
+        "tests/Browser/smoke.py",
+        "webroot/assets/css/portfolio.css"
+      ],
+      "blockers": [],
+      "next_action": "Attach authentic CI and native verification receipts, then verify completion.",
+      "phase": "verification"
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Prověřit report proti aktuálnímu HEAD a oddělit již opravené body od otevřených.",
+        "Odstranit umělou výšku a roztažení krátkých příspěvkových karet na homepage i open-source stránce.",
+        "Opravit pouze zbývající doložené proporce, texty a mřížky; zachovat přesnost obsahu.",
+        "Spustit cílené kontroly a vytvořit release candidate pro lokální preflight; produkci nahrát pouze po úspěšném preflightu."
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Opravit všechny nevyřešené vady z poslední kontroly živého portfolia a připravit bezpečné lokální ověření a upload.",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "planned",
+    "task_id": "task_fix_live_review_20261130"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}
