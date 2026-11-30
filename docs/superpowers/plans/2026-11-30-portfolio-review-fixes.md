@@ -53,7 +53,7 @@ Files: `src/Support/Html.php`, `webroot/index.php`, `scripts/render-public-previ
 
 - [x] Add tests for both document-root URL forms and exact fingerprint files in the offline preview. The pre-fix rendered audit reported missing `/webroot/assets` files.
 - [x] Make the URL helper match the active document root; copy exact hashed assets into preview; have the audit reject missing fingerprint files.
-- [ ] Run `tests/Browser/server_smoke.py` against a real local CakePHP server and verify all CSS/JS references from rendered HTML by status, MIME, and SHA-256. Local MySQL was unavailable; direct PHP asset requests returned 200 with matching MIME and SHA prefix. CI now runs the full server smoke.
+- [x] Run `tests/Browser/server_smoke.py` against CakePHP with disposable MySQL in GitHub CI; rendered CSS/JS references returned 200 with correct MIME and matching SHA-256 fingerprints. Local MySQL was unavailable.
 - [x] Wire the server smoke into normal CI and release builds; keep start/stop cleanup in `finally`.
 
 ## Task 5 — Recovery verifier (R24)
@@ -68,7 +68,8 @@ Files: `scripts/verify-db-recovery.py`, `tests/Python/test_verify_db_recovery.py
 ## Task 6 — Full verification and release
 
 - [x] Review the complete diff against the spec and run all locally available targeted checks.
-- [ ] Run full CI and the approved-content production archive build.
+- [x] Run full GitHub Actions CI on `d6190c8`; application, static, and browser-offline jobs passed.
+- [ ] Build the production archive after fresh approval of the changed public-content snapshot.
 - [ ] Verify archive contents and rollback preimages; update staging and check real asset responses plus browser smoke.
 - [ ] Deploy only the exact verified archive; check production routes, rendered assets, and browser smoke; leave the production database untouched.
 - [x] Commit and push the clean, locally verified result.
