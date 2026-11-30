@@ -183,7 +183,7 @@ body[data-language] .featured-contributions {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
   margin-top: 1.8rem;
-  align-items: stretch;
+  align-items: start;
 }
 @media (max-width: 1024px) {
   body[data-language] .featured-contributions {
@@ -911,7 +911,7 @@ body[data-language] .featured-contributions {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
   margin-top: 1.8rem;
-  align-items: stretch;
+  align-items: start;
 }
 @media (max-width: 1024px) {
   body[data-language] .featured-contributions {
@@ -935,24 +935,17 @@ body[data-language] .featured-contribution-card {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
+  justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
   transition: border-color .2s ease, transform .2s ease;
 }
-@media (min-width: 1025px) {
-  body[data-language] .featured-contribution-card {
-    min-height: 785px;
-  }
-}
 body[data-language] .featured-contribution-card > div:first-child {
   display: flex;
   flex-direction: column;
-  flex: 1;
 }
 body[data-language] .featured-contribution-card .code-block {
-  margin-top: auto;
+  margin-top: 1rem;
 }
 body[data-language] .featured-contribution-card:hover {
   border-color: var(--lime);
@@ -1132,7 +1125,7 @@ body[data-language] .featured-contributions {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
   margin-top: 1.8rem;
-  align-items: stretch;
+  align-items: start;
 }
 @media (max-width: 1024px) {
   body[data-language] .featured-contributions {
@@ -1156,24 +1149,17 @@ body[data-language] .featured-contribution-card {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
+  justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
   transition: border-color .2s ease, transform .2s ease;
 }
-@media (min-width: 1025px) {
-  body[data-language] .featured-contribution-card {
-    min-height: 785px;
-  }
-}
 body[data-language] .featured-contribution-card > div:first-child {
   display: flex;
   flex-direction: column;
-  flex: 1;
 }
 body[data-language] .featured-contribution-card .code-block {
-  margin-top: auto;
+  margin-top: 1rem;
 }
 body[data-language] .featured-contribution-card:hover {
   border-color: var(--lime);

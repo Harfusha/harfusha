@@ -60,22 +60,22 @@ $alternatives = [
   'softwareinc-agreement-boundary' => ['name' => $lang->value('Vestavěný multiplayer ve hře Software Inc.', 'Software Inc. built-in multiplayer'), 'url' => 'https://store.steampowered.com/app/362620/Software_Inc/', 'summary' => $lang->value('Hra už nabízí online i LAN co-op a PvP. Pro samotnou společnou hru tedy mod není potřeba.', 'The game already offers online and LAN co-op and PvP. The mod is not needed just to play together.'), 'scope' => $lang->value('Mod přidává aplikační dohody, role a ochranu proti opakovanému zpracování. Ověřený běh pokrývá úzký scénář a obnovu syntetických cílů; společné hraní s lidmi ještě čeká na ověření.', 'The mod adds application-level agreements, roles and replay-safe processing. Verified runs cover a narrow scenario and recovery of synthetic targets; multiplayer with people still needs validation.')],
 ];
 $decisionStatusLabels = [
-  'documented' => $lang->value('Doloženo ve zdroji', 'Documented in source'),
-  'prototype' => $lang->value('Ověřuje prototyp', 'Being tested in a prototype'),
-  'planned' => $lang->value('Plán', 'Planned'),
+  'documented' => $lang->value('Zdokumentováno', 'Documented'),
+  'prototype' => $lang->value('Prototyp / rozpracováno', 'Prototype / in progress'),
+  'planned' => $lang->value('V plánu', 'Planned'),
 ];
 $decisionChapters = [
   'documented' => [
-    $lang->value('Volby popsané ve zdroji', 'Choices described in source'),
-    $lang->value('Každé rozhodnutí shrnuje zvolený přístup, jeho důvod a doložené náklady.', 'Each decision summarizes the chosen approach, its rationale, and documented trade-offs.'),
+    $lang->value('Přístup a kompromisy', 'Approach and trade-offs'),
+    $lang->value('U každého projektu najdeš problém, zvolený přístup, hlavní kompromisy a podklady.', 'Each project covers the problem, chosen approach, main trade-offs, and sources.'),
   ],
   'prototype' => [
-    $lang->value('Návrhy a prototypy v ověřování', 'Designs and prototypes under review'),
-    $lang->value('Sem patří návrhy a prototypy, které ještě čekají na ověření v cílovém prostředí, fyzickou kontrolu nebo uzavření herní smyčky.', 'This section covers designs and prototypes still awaiting target-environment checks, physical review, or a complete gameplay loop.'),
+    $lang->value('Rozpracované projekty a prototypy', 'Projects and prototypes in progress'),
+    $lang->value('U rozpracovaných projektů uvádím, co ještě čeká na ověření v cílovém prostředí, fyzickou kontrolu nebo dokončení herní smyčky.', 'These projects still need checks in their target environment, physical review, or a complete gameplay loop.'),
   ],
   'planned' => [
-    $lang->value('Další plánované otázky', 'Questions planned for later'),
-    $lang->value('Otázky, které jsou zatím ve fázi návrhu.', 'Questions that are still at the design stage.'),
+    $lang->value('Další kroky', 'Next steps'),
+    $lang->value('Rozhodnutí, která zatím zůstávají v plánu.', 'Decisions still on the roadmap.'),
   ],
 ];
 $decisionsByStatus = [];
@@ -150,10 +150,10 @@ foreach ($decisions as $decision) {
             </p>
           </div>
           <?php endif; ?>
-          <div><span class="eyebrow">03 / <?= $lang->value('PODKLADY A EVIDENCE', 'EVIDENCE & SOURCES') ?></span><p><?= Html::escape($decision->evidence($lang)) ?></p></div>
-          <div><span class="eyebrow">04 / <?= $lang->value('VOLBA ARCHITEKTURY', 'ARCHITECTURE CHOICE') ?></span><p><?= Html::escape($decision->choice($lang)) ?></p></div>
-          <div><span class="eyebrow">05 / <?= $lang->value('KOMPROMIS A CENA', 'TRADE-OFF & COST') ?></span><p><?= Html::escape($decision->tradeoff($lang)) ?></p></div>
-          <div><span class="eyebrow">06 / <?= $lang->value('VÝSLEDEK NEBO MEZERA', 'RESULT OR GAP') ?></span><p><?= Html::escape($alternativePreview['scope'] ?? $decision->choice($lang)) ?></p></div>
+          <div><span class="eyebrow">03 / <?= $lang->value('PODKLADY', 'SOURCES') ?></span><p><?= Html::escape($decision->evidence($lang)) ?></p></div>
+          <div><span class="eyebrow">04 / <?= $lang->value('ZVOLENÝ PŘÍSTUP', 'APPROACH') ?></span><p><?= Html::escape($decision->choice($lang)) ?></p></div>
+          <div><span class="eyebrow">05 / <?= $lang->value('KOMPROMISY', 'TRADE-OFFS') ?></span><p><?= Html::escape($decision->tradeoff($lang)) ?></p></div>
+          <div><span class="eyebrow">06 / <?= $lang->value('STAV PROJEKTU', 'CURRENT STATUS') ?></span><p><?= Html::escape($alternativePreview['scope'] ?? $decision->choice($lang)) ?></p></div>
           <div class="decision-actions">
             <a class="inline-link" href="<?= $lang->path('/projects/'.$decision->project) ?>"><?= $lang->value('Otevřít případovou studii','Read the related case study') ?> ↗</a>
             <button type="button" class="btn btn-ghost btn-sm anchor-copy-btn" data-copy-anchor="<?= Html::escape($decision->id) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na rozhodnutí', 'Copy link to decision') ?>"><span class="anchor-icon" aria-hidden="true">#</span> <?= $lang->value('Kopírovat odkaz', 'Copy link') ?></button>
@@ -166,9 +166,9 @@ foreach ($decisions as $decision) {
     <?php endforeach; ?>
   </div>
   <p class="empty-state hidden" data-empty><?= $lang->value('Žádné rozhodnutí neodpovídá filtru.', 'No decisions match this filter.') ?></p>
-  <div class="notice note-info"><strong><?= $lang->value('Rozhodnutí a výsledky', 'Decisions and results') ?></strong>
-    <p><?= $lang->value('U každého rozhodnutí je uvedený podklad a jeho hranice. Pro srovnání toho, kam se projekty skutečně dostaly, použijte přehled výsledků.',
-    'Each decision identifies its supporting evidence and its limits. The project results compare how far the individual projects progressed.') ?></p>
+  <div class="notice note-info"><strong><?= $lang->value('Rozhodnutí a současný stav', 'Decisions and current status') ?></strong>
+    <p><?= $lang->value('Záznamy shrnují zvolený přístup a jeho kompromisy. Aktuální stav najdeš u každého projektu.',
+    'Each entry covers the chosen approach and its trade-offs. Find each project’s current status in its decision.') ?></p>
     <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Skupiny projektů', 'Project groups') ?></a>
   </div>
 </section>

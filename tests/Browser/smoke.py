@@ -55,9 +55,10 @@ def main() -> None:
 
     subprocess.run(['php', 'scripts/render-public-preview.php'], cwd=ROOT, check=True)
     pages = sorted(HTML.glob('cs/**/*.html')) + sorted(HTML.glob('en/**/*.html'))
-    all_sites = [page.parent.relative_to(HTML).as_posix() for page in pages]
+    all_sites = ['cs', 'en'] + [page.parent.relative_to(HTML).as_posix() for page in pages]
     core_sites = ['cs/', 'en/', 'cs/connections', 'en/connections', 'cs/homelab', 'en/homelab',
-                  'cs/projects', 'cs/maker', 'cs/projects/local-ai-hub']
+                  'cs/projects', 'cs/maker', 'cs/open-source', 'en/open-source',
+                  'cs/decisions', 'en/decisions', 'cs/projects/local-ai-hub']
     screenshots = Path(args.screenshot_dir)
     if args.screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
@@ -91,6 +92,14 @@ def main() -> None:
                     if site in ('cs/about', 'en/about'):
                         about_copy = page.locator('.about-grid').inner_text()
                         assert 'CakePHP' in about_copy and '#18957' in about_copy and 'MutaUI' in about_copy and 'PHPStan' in about_copy, (site, 'about page should use concrete project examples', about_copy)
+                    if site in ('cs/decisions', 'en/decisions'):
+                        decision_copy = page.locator('main').text_content() or ''
+                        expected = ('Přístup a kompromisy', 'STAV PROJEKTU', 'PODKLADY', 'Rozhodnutí a současný stav') if site.startswith('cs/') else ('Approach and trade-offs', 'CURRENT STATUS', 'SOURCES', 'Decisions and current status')
+                        assert all(phrase in decision_copy for phrase in expected), (site, 'decision page uses public-facing project language', decision_copy)
+                    contribution_cards = page.locator('.featured-contribution-card')
+                    if contribution_cards.count():
+                        spacing = contribution_cards.evaluate_all("items => items.map(card => ({minHeight: getComputedStyle(card).minHeight, justifyContent: getComputedStyle(card).justifyContent, codeMarginTop: card.querySelector('.code-block') ? getComputedStyle(card.querySelector('.code-block')).marginTop : null}))")
+                        assert all(item['minHeight'] != '785px' and item['justifyContent'] != 'space-between' and item['codeMarginTop'] != 'auto' for item in spacing), (site, 'contribution cards stretch short content apart', spacing)
                     if site in ('cs', 'en'):
                         assert page.locator('.portfolio-home-hero img').count() == 0, (site, 'stale technical hero image remains')
                         activity = page.locator('.portfolio-activity')
