@@ -58,16 +58,16 @@
     },
     "evidence": [
       {
-        "id": "mutaui.release.v9-4-0",
+        "id": "mutaui.release.v9-6-0",
         "kind": "release",
         "visibility": "public",
         "verification_status": "verified",
-        "revision": "v9.4.0",
-        "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.4.0",
+        "revision": "v9.6.0",
+        "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.6.0",
         "artifact_sha256": null,
-        "verified_at": "2026-11-28",
-        "method": "Public GitHub release v9.4.0 and published Windows/Linux package assets",
-        "method_cs": "Veřejné vydání GitHub v9.4.0 a publikované balíčky pro Windows a Linux.",
+        "verified_at": "2026-11-30",
+        "method": "Public GitHub release v9.6.0 and published Windows, Linux, and macOS package assets",
+        "method_cs": "Veřejné vydání GitHub v9.6.0 a publikované balíčky pro Windows, Linux a macOS.",
         "limitations": ["Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."],
         "limitations_cs": ["Je vyžadován kompatibilní binární soubor Mutagen CLI; dostupnost balíčků sama nedokládá kompatibilitu za běhu."]
       },

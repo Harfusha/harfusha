@@ -151,7 +151,7 @@ final class EngineeringEvidenceTest extends TestCase
 
         $mutaClaims = $registry->forProject('mutaui');
         self::assertNotEmpty($mutaClaims);
-        self::assertSame('v9.4.0', $mutaClaims[0]->primaryEvidence()?->revision);
+        self::assertSame('v9.6.0', $mutaClaims[0]->primaryEvidence()?->revision);
 
         $harfushaClaims = $registry->forProject('harfusha-lab');
         self::assertNotEmpty($harfushaClaims);

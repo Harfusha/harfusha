@@ -1,5 +1,104 @@
 [
   {
+    "title_cs": "MutaUI 9.6: balíčky pro tři platformy",
+    "title_en": "MutaUI 9.6: packages for three platforms",
+    "body_cs": "Vydal jsem MutaUI 9.6.0 s instalátorem a přenosnou verzí pro Windows, balíčky pro Linux a DMG pro Intel i Apple Silicon. Ke stažení jsou také kontrolní součty a soupisy závislostí.",
+    "body_en": "I released MutaUI 9.6.0 with an installer and portable version for Windows, Linux packages, and DMGs for Intel and Apple Silicon Macs. Checksums and dependency inventories are available alongside the downloads.",
+    "category": "Desktop",
+    "published_at": "2026-11-30 21:07:03",
+    "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.6.0",
+    "project": "mutaui",
+    "stable_id": "entry-mutaui-v960-20261130"
+  },
+  {
+    "title_cs": "Scan2CAD: rekonstrukce naváže na uložený krok",
+    "title_en": "Scan2CAD: resuming reconstruction from a saved step",
+    "body_cs": "Do rekonstrukčního postupu jsem přidal průběžné ukládání stavu. Ukládají se rozpracované modely, pozorování i historie kroků, takže úloha může pokračovat od checkpointu. Otisk vstupů přitom hlídá, aby se uložený stav nepoužil pro jiný sken nebo jiné nastavení.",
+    "body_en": "I added checkpoints to the reconstruction pipeline. They store model candidates, observations and the history of completed steps so a job can continue from its saved state. An input fingerprint prevents that state from being reused with a different scan or different settings.",
+    "category": "3D",
+    "published_at": "2026-11-30 20:35:06",
+    "source_url": "/projects/scan2cad",
+    "project": "scan2cad",
+    "stable_id": "entry-scan2cad-resume-20261130"
+  },
+  {
+    "title_cs": "Ruční řešení konfliktů ve Windows",
+    "title_en": "Manual conflict resolution on Windows",
+    "body_cs": "Ve Windows jsem zpřístupnil výběr vítězné verze souboru při konfliktu mezi dvěma lokálními složkami. Před nahrazením aplikace znovu ověří obsah cíle a drží jej zamčený proti souběžnému zápisu; součástí postupu je záloha a kontrola synchronizace.",
+    "body_en": "On Windows, users can now choose which version of a file wins a conflict between two local folders. Before replacing the destination, the app checks its contents again and keeps it locked against concurrent writes; the process also includes a backup and a synchronization check.",
+    "category": "Desktop",
+    "published_at": "2026-11-30 07:47:56",
+    "source_url": "https://github.com/Harfusha/MutaUI/commit/d2ae47e60000b10947de96e7414023a945e9c4ec",
+    "project": "mutaui",
+    "stable_id": "entry-mutaui-windows-conflicts-20261130"
+  },
+  {
+    "title_cs": "Kontrola stylů a skriptů před nasazením",
+    "title_en": "Checking styles and scripts before deployment",
+    "body_cs": "Nasazovací balíček obsahuje CSS a JavaScript jako soubory s hashem obsahu v názvu. Doplnil jsem kontrolu přes HTTP, která načte jejich adresy ze stránky a ověří dostupnost, typ obsahu i shodu hashe, aby se chyba v cestě k souborům zachytila při sestavení.",
+    "body_en": "The deployment package includes CSS and JavaScript files named with a hash of their contents. I added an HTTP check that reads their URLs from the page and verifies availability, content type, and the matching hash, so incorrect file paths can be caught during the build.",
+    "category": "Engineering",
+    "published_at": "2026-11-30 02:13:39",
+    "source_url": "https://github.com/Harfusha/harfusha/commit/cede309cde98ebf871df184377489019c1d88f51",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-assets-http-20261130"
+  },
+  {
+    "title_cs": "Scan2CAD: návrat k rozpracovanému projektu",
+    "title_en": "Scan2CAD: returning to a project in progress",
+    "body_cs": "Přepracoval jsem otevírání uložených projektů. Skeny, modely a rozpracované úlohy se nejdřív načtou společně; teprve potom se přepne pracovní prostor. Přehled uložené práce nabízí přímý návrat k modelům, skenům a úpravám, zatímco neúspěšné načtení lze zopakovat.",
+    "body_en": "I reworked how saved projects open. Scans, models and unfinished jobs are loaded together before the workspace switches to the selected project. A resume panel links directly to saved models, scans and edits, and failed loads can be retried.",
+    "category": "3D",
+    "published_at": "2026-11-29 21:25:56",
+    "source_url": "/projects/scan2cad",
+    "project": "scan2cad",
+    "stable_id": "entry-scan2cad-project-library-20261129"
+  },
+  {
+    "title_cs": "Dlouhé seznamy plánů se dají dočíst",
+    "title_en": "Long plan lists can be read page by page",
+    "body_cs": "Když seznam plánů překročí povolenou délku MCP odpovědi, Hub jej rozdělí na stránky. V odpovědi zůstane informace o dalších položkách i místo, od kterého má agent pokračovat.",
+    "body_en": "When a plan list exceeds the MCP response limit, Hub splits it into pages. Each response tells the agent whether more items remain and where to continue reading.",
+    "category": "AI",
+    "published_at": "2026-11-29 03:53:23",
+    "source_url": "https://github.com/Harfusha/local-ai-hub/commit/9979804ef8b5e2158f42f36ee9b0e16606106d44",
+    "project": "local-ai-hub",
+    "stable_id": "entry-local-ai-hub-plan-pagination-20261129"
+  },
+  {
+    "title_cs": "Domácí dashboard má vlastní vydávání",
+    "title_en": "The home dashboard has its own release process",
+    "body_cs": "Oddělil jsem aplikaci domácího dashboardu od Ansible konfigurace. Infrastruktura teď nasazuje konkrétní vydání, ověřuje jeho balíček a před aktivací kontroluje PHP syntaxi. Po aktivaci následuje HTTP kontrola. Při aktualizaci se v případě jejího selhání nasazení vrátí k předchozí verzi.",
+    "body_en": "I separated the home dashboard application from its Ansible configuration. The infrastructure now deploys a pinned release, verifies its package and checks PHP syntax before activation. An HTTP check follows activation. During an upgrade, a failed check rolls deployment back to the previous version.",
+    "category": "Infrastructure",
+    "published_at": "2026-11-28 23:38:49",
+    "source_url": "/projects/home-infrastructure",
+    "project": "home-infrastructure",
+    "stable_id": "entry-home-dashboard-release-20261128"
+  },
+  {
+    "title_cs": "Starší profily se přenesou při spuštění",
+    "title_en": "Older profiles migrate when the app starts",
+    "body_cs": "Na Linuxu a macOS MutaUI při spuštění převede starší profily do současného umístění včetně nastavení, připojení a historie. Přenos zachová původní soubory, umí navázat po přerušení a při konfliktu dat se zastaví s popisem problému.",
+    "body_en": "On Linux and macOS, MutaUI copies older profiles into the current location at startup, including settings, connection profiles, and history. The migration keeps the original files, can resume after an interruption, and stops with an explanation if it finds conflicting data.",
+    "category": "Desktop",
+    "published_at": "2026-11-28 22:02:49",
+    "source_url": "https://github.com/Harfusha/MutaUI/commit/6d9c3838c83f4a35821b9319cdd5c4270ce3877e",
+    "project": "mutaui",
+    "stable_id": "entry-mutaui-profile-migration-20261128"
+  },
+  {
+    "title_cs": "Kontext vysvětluje i účel kódu",
+    "title_en": "Context also explains what the code is for",
+    "body_cs": "Do kontextu přibývají poznámky o tom, k čemu kód slouží, včetně odkazů na konkrétní soubory. Hub při výběru kontroluje shodu s aktuálními zdroji a u každé poznámky zachovává původ i stav jejího ověření.",
+    "body_en": "Context now includes observations about what the code is for, with references to specific files. Hub checks that the sources still match and keeps each observation’s origin and review status.",
+    "category": "AI",
+    "published_at": "2026-11-28 19:23:01",
+    "source_url": "https://github.com/Harfusha/local-ai-hub/commit/e2cbbe333a9555d63990f5564da8ebfc77e76cd2",
+    "project": "local-ai-hub",
+    "stable_id": "entry-local-ai-hub-business-context-20261128"
+  },
+  {
     "title_cs": "MutaUI 9.4.0 přináší balíčky pro Windows a Linux",
     "title_en": "MutaUI 9.4.0 ships Windows and Linux packages",
     "body_cs": "Vydání MutaUI v9.4.0 vyšlo 28. listopadu. Obsahuje balíčky pro Windows a Linux; aplikace spravuje relace přes Mutagen CLI, který zajišťuje vlastní přenos. Samotná přítomnost balíčku nedokládá instalaci ani běh na cílovém stroji.",
@@ -11,13 +110,24 @@
     "stable_id": "entry-mutaui-v940-20261128"
   },
   {
+    "title_cs": "Pravidla projektu přímo vedle kódu",
+    "title_en": "Project rules live alongside the code",
+    "body_cs": "Pravidla, rozhodnutí a záznamy o chybách si agent nově bere z verzovaných souborů projektu. Napojil jsem na ně sestavování kontextu i práci s úkoly, aby stará lokální databáze nepřevážila nad aktuálními daty v repozitáři.",
+    "body_en": "The agent now reads project rules, decisions, and records of past errors from versioned project files. I connected context building and task memory to those files so that an old local database cannot override the repository’s current data.",
+    "category": "AI",
+    "published_at": "2026-11-28 15:26:57",
+    "source_url": "https://github.com/Harfusha/local-ai-hub/commit/0e0e6577bc9580e77594db40e44c0fa6a2c840d5",
+    "project": "local-ai-hub",
+    "stable_id": "entry-local-ai-hub-git-memory-20261128"
+  },
+  {
     "title_cs": "Portfolio rozlišuje simulace, testy a běh aplikace",
     "title_en": "The portfolio distinguishes simulations, tests, and runtime behavior",
     "body_cs": "Při revizi portfolia jsem zpřesnil, co interaktivní ukázky skutečně předvádějí: připravené simulace, ilustrace nebo zdrojové příklady. Evidence zvlášť označuje veřejně vydané artefakty, místní kontroly a neověřené chování za běhu. Automatický audit sám o sobě nedokládá produkční provoz ani porozumění návštěvníků.",
     "body_en": "During the portfolio review, I clarified what the interactive examples actually demonstrate: prepared simulations, illustrations, or source examples. The evidence now distinguishes published artifacts, local checks, and unverified runtime behavior. An automated audit alone does not establish production operation or visitor understanding.",
     "category": "Engineering",
     "published_at": "2026-11-28",
-    "source_url": "",
+    "source_url": "https://github.com/Harfusha/harfusha/commit/61c9fbc97e9350b23dc8aee5de27012199dfca1b",
     "project": "harfusha-lab",
     "stable_id": "entry-portfolio-evidence-20261128"
   },
@@ -28,7 +138,7 @@
     "body_en": "Each journal entry has its own permanent URL, also used by RSS links. Year, project, and text filters use GET, and pagination preserves the current selection. This makes individual entries directly shareable and easier to revisit.",
     "category": "Engineering",
     "published_at": "2026-11-28",
-    "source_url": "",
+    "source_url": "https://github.com/Harfusha/harfusha/commit/61c9fbc97e9350b23dc8aee5de27012199dfca1b",
     "project": "harfusha-lab",
     "stable_id": "entry-journal-permalinks-20261128"
   },
@@ -77,6 +187,17 @@
     "stable_id": "entry-harfusha-audit-20261124"
   },
   {
+    "title_cs": "Shpotify: fronta se načte i bez dostupného přehrávače",
+    "title_en": "Shpotify: loading the queue when playback is unavailable",
+    "body_cs": "Opravil jsem načítání místnosti tak, aby selhání dotazu na stav přehrávače nezablokovalo společnou frontu. U řádků skladeb jsem zároveň upravil zalamování názvů a ovládacích tlačítek, aby se na užších displejích navzájem nevytlačovaly.",
+    "body_en": "I fixed room startup so a failed playback-status request no longer blocks the shared queue. I also adjusted how track titles and controls wrap, giving them room to sit together on narrower screens.",
+    "category": "Music",
+    "published_at": "2026-11-23 11:36:53",
+    "source_url": "/projects/shpotify",
+    "project": "shpotify",
+    "stable_id": "entry-shpotify-room-startup-20261123"
+  },
+  {
     "title_cs": "MutaUI 9.0 zpevnilo cestu od Mutagenu k vydání",
     "title_en": "MutaUI 9.0 hardened the path from Mutagen to release",
     "body_cs": "Vydání v9.0.0 opravilo multiplatformní integraci Mutagenu v CI a dokončilo část F3 auditu zaměřenou na vydání, tajné údaje a notarizaci. Balíčky vznikají až po úspěšných kontrolách pro cílové platformy; ruční přijetí na fyzickém macOS zůstává samostatným krokem.",
@@ -86,6 +207,50 @@
     "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.0.0",
     "project": "mutaui",
     "stable_id": "entry-mutaui-v9-20261122"
+  },
+  {
+    "title_cs": "Shpotify: původ dat jako součást tréninku",
+    "title_en": "Shpotify: recording where training data comes from",
+    "body_cs": "Trénink doporučování teď vyžaduje u každého vstupu uvedený původ. Kontrolu jsem upravil v PHP části i v Python workeru, aby odmítaly neúplné záznamy. Historie přehrávání smí dodávat pouze příznak novosti skladby; ostatní vlastnosti musí mít vlastní doložený zdroj.",
+    "body_en": "Recommendation training now requires each input to identify its origin. I updated the checks in both the PHP service and the Python worker to reject incomplete records. Playback history may supply only the track-novelty feature; other features need their own recorded source.",
+    "category": "Music",
+    "published_at": "2026-11-21 12:48:06",
+    "source_url": "/projects/shpotify",
+    "project": "shpotify",
+    "stable_id": "entry-shpotify-training-provenance-20261121"
+  },
+  {
+    "title_cs": "Software Inc. Coop: pauza při odpojení spoluhráče",
+    "title_en": "Software Inc. Coop: pausing when a player disconnects",
+    "body_cs": "Do prototypu kooperativního modu jsem přidal automatickou pauzu při nečekaném odpojení spoluhráče. Hostitel může nastavit čekací dobu nebo automatiku vypnout. Po návratu hráče či vypršení odpočtu se obnoví předchozí rychlost hry; úmyslné odebrání hráče pauzu nespouští.",
+    "body_en": "I added an automatic pause to the co-op prototype when a player unexpectedly disconnects. The host can adjust the waiting period or disable it. The previous game speed is restored when the player returns or the countdown expires; intentionally removing a player does not trigger the pause.",
+    "category": "Games",
+    "published_at": "2026-11-20 18:15:57",
+    "source_url": "/projects/softwareinc-multiplayer",
+    "project": "softwareinc-multiplayer",
+    "stable_id": "entry-softwareinc-disconnect-pause-20261120"
+  },
+  {
+    "title_cs": "Průvodce potížemi se synchronizací",
+    "title_en": "A guide to synchronization problems",
+    "body_cs": "Do MutaUI jsem přidal průvodce, který u konkrétní relace vysvětlí běžné potíže a nabídne další kroky. Pokrývá například zamčené soubory, chybějící složky nebo chyby SSH; postupy a příkazy jsou dostupné česky i anglicky.",
+    "body_en": "I added a troubleshooting guide that explains common problems in a selected session and suggests the next steps. It covers issues such as locked files, missing folders, and SSH errors, with guidance and commands in Czech and English.",
+    "category": "Desktop",
+    "published_at": "2026-11-20 08:50:06",
+    "source_url": "https://github.com/Harfusha/MutaUI/commit/8f47f48a70f09e312542a715de91cd75d6859472",
+    "project": "mutaui",
+    "stable_id": "entry-mutaui-troubleshooter-20261120"
+  },
+  {
+    "title_cs": "Woodbound: lokální palivo a centrální napájení",
+    "title_en": "Woodbound: local fuel and central power",
+    "body_cs": "Do modelu napájení jsem přidal dva režimy: vlastní palivo stroje a připojení k centrální peci. Centrální režim počítá s dosahem, připojením i přetížením; při vyčerpání paliva zastaví spotřebiče. Přepnutí zdroje ukončí aktuální práci, aby stroj nepokračoval se starým napájením.",
+    "body_en": "I added two modes to the power model: a machine's own fuel supply and a connection to a central furnace. Central power accounts for reach, connectivity and overload, and stops its consumers when fuel runs out. Switching sources stops the current task so it cannot continue using the old supply.",
+    "category": "Games",
+    "published_at": "2026-11-17 18:14:00",
+    "source_url": "/projects/woodbound",
+    "project": "woodbound",
+    "stable_id": "entry-woodbound-energy-modes-20261117"
   },
   {
     "title_cs": "MutaUI: verifikace desktopového buildu vázaná na Git SHA",
@@ -123,8 +288,8 @@
   {
     "title_cs": "Plánovač uklidí rezervaci GPU po ukončení procesu Laya",
     "title_en": "A GPU lease should end with the process that owns it",
-    "body_cs": "Při kontrole kapacity plánovač sleduje proces, který rezervaci vlastní, a odstraní ji až po potvrzení jeho ukončení. Samotná chyba CUDA stav procesu nemění.",
-    "body_en": "During capacity checks, the scheduler tracks the process that owns each lease and removes it only after confirming that the process has ended. A CUDA error alone does not change process status.",
+    "body_cs": "Při kontrole kapacity plánovač odstraní rezervaci Laya pouze tehdy, když potvrdí ukončení procesu, který ji vlastní. Rezervace běžících procesů i procesů s neověřeným stavem ponechá.",
+    "body_en": "During capacity checks, the scheduler removes a Laya reservation only after confirming that its owning process has ended. Reservations for running processes or processes whose state cannot be verified remain in place.",
     "category": "AI",
     "published_at": "2026-11-16 16:12:25",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/670e08f51232503d3e032b4c969d52a4769e70d4",
@@ -143,10 +308,10 @@
     "stable_id": "entry-089035feb863119b03e1"
   },
   {
-    "title_cs": "Scan2CAD: filtrace zakrytých a šikmých ploch z fotografií",
-    "title_en": "Surface reconstruction: filtering occluded facets from reference photos",
-    "body_cs": "Při fotogrammetrické rekonstrukci součástek z referenčních snímků systém vyhodnocuje úhly normál ploch vůči kameře. Algoritmus filtruje stíněné a šikmé povrchy, aby se geometrie CAD modelu dopočítávala pouze z perspektivně nerozostřených dat.",
-    "body_en": "During photogrammetric reconstruction from reference photos, the surface projection engine evaluates surface normal angles relative to the camera vector. The algorithm discards occluded and oblique facets, ensuring CAD geometries derive only from unblurred, perpendicular perspective data.",
+    "title_cs": "Scan2CAD: kontrola viditelnosti ploch na fotografii",
+    "title_en": "Scan2CAD: checking face visibility in a photo",
+    "body_cs": "Při promítání označených oblastí fotografie do skenu jsem zpřesnil kontrolu viditelnosti ploch. Hloubkové vzorky pomáhají rozlišit viditelné a zakryté trojúhelníky; hraniční případy zůstávají označené jako nejisté. Výsledkem je návrh výběru ploch pro další úpravu.",
+    "body_en": "I refined visibility checks when projecting annotated photo regions onto a scan. Depth samples help distinguish visible and occluded triangles, while boundary cases remain marked as uncertain. The result is a proposed selection of faces for a later edit.",
     "category": "Scan2CAD",
     "published_at": "2026-11-16",
     "source_url": "/projects/scan2cad",
@@ -365,8 +530,8 @@
   {
     "title_cs": "Omezení zátěže sémantického vyhledávání a propagace zrušení",
     "title_en": "Semantic search optimization and cancellation propagation",
-    "body_cs": "Optimalizace sémantického vyhledávání: dávkové I/O operace nad mezipamětí embeddingů, ohraničený top-k výběr a striktní propagace časových limitů. Pokud uživatel dotaz přeruší, pipeline okamžitě zastaví probíhající tenzorové násobení.",
-    "body_en": "Optimizing semantic search pipelines: batched I/O on the embedding cache, bounded top-k candidate pruning, and strict cancellation token propagation to halt expensive tensor multiplications when clients disconnect.",
+    "body_cs": "Vyhledávání nově čte a zapisuje mezipaměť embeddingů po dávkách a průběžně udržuje omezený výběr nejlepších výsledků. Časové limity a požadavky na zrušení se předávají také do procházení dávek a přerovnání výsledků.",
+    "body_en": "Search now reads and writes the embedding cache in batches and maintains a bounded selection of the best results. Deadlines and cancellation requests are also passed through to batch scanning and reranking.",
     "category": "AI",
     "published_at": "2026-10-26 12:00:00",
     "source_url": "https://github.com/Harfusha/local-ai-hub/blob/master/CHANGELOG.md",
@@ -409,8 +574,8 @@
   {
     "title_cs": "Shpotify: první místnost a společná fronta",
     "title_en": "Shpotify: first room and shared queue",
-    "body_cs": "První commit 03490878 z 13. října zakládá soukromé místnosti a společnou frontu. Tím začal skutečný produktový tvar projektu, ale ne přehrávání: propojení se Spotify a celý tok zatím nemají přijaté end-to-end ověření. Záznam také neuchoval rozhovor, ze kterého měla myšlenka vyrůst.",
-    "body_en": "The October 13 first commit, 03490878, establishes private rooms and a shared queue. That gives the project its initial product shape, but not playback: Spotify integration and the full flow have no accepted end-to-end verification yet. The record also does not preserve the conversation behind the idea.",
+    "body_cs": "První commit z 13. října zakládá soukromé místnosti a společnou frontu skladeb. Na tento základ navazuje integrace přehrávání přes Spotify.",
+    "body_en": "The first commit on 13 October establishes private rooms and a shared track queue. Spotify playback integration builds on this foundation.",
     "category": "Music",
     "published_at": "2026-10-13 12:00:00",
     "source_url": "/projects/shpotify",

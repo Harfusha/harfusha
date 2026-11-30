@@ -24,14 +24,14 @@
         "features": [
             "Deterministic AST symbol indexing (Tree-sitter) with fast lookup and exact references",
             "Context Token Economizer enforcing bounded response budgets and traceable code slices",
-            "Agent OS: SQLite WAL ledger for task coordination, persistent memory, and verification receipts",
+            "Versioned project rules, decisions, and task memory stored alongside the code",
             "Adaptive hybrid orchestration: AST index, lexical BM25, optional RAG, and local models",
             "Local PC security boundary with isolated Git worktrees and writer concurrency leases"
         ],
         "features_cs": [
             "Deterministický AST index symbolů (Tree-sitter) s rychlou odezvou a přesnými referencemi",
             "Context Token Economizer s vymezeným rozpočtem odpovědí a dohledatelnými výřezy kódu",
-            "Agent OS: SQLite WAL ledger pro koordinaci úloh, perzistentní paměť a ověřovací záznamy",
+            "Verzovaná pravidla projektu, rozhodnutí a paměť úkolů uložené přímo vedle kódu",
             "Adaptivní hybridní orchestrace: AST index, lexikální BM25, volitelný RAG a lokální modely",
             "Lokální bezpečnostní hranice PC s izolovanými Git worktrees a ochranou proti souběhu zápisů"
         ],
@@ -66,18 +66,18 @@
             "Real-time overview of sync profiles and port-forwarding sessions",
             "Profile creation and editing with Mutagen CLI argument validation",
             "Local daemon diagnostics and system resource monitoring",
-            "Release v9.4.0 includes Windows and Linux installer packages; runtime compatibility is not verified by their presence."
+            "Release v9.6.0 packages for Windows, Linux, and macOS (Intel and Apple Silicon)"
         ],
         "features_cs": [
             "Přehled synchronizačních profilů a přesměrování portů v reálném čase",
             "Vytváření a úprava profilů s validací parametrů Mutagen CLI",
             "Diagnostika lokálního démona a monitorování systémových prostředků",
-            "Vydání v9.4.0 zveřejnilo instalační balíčky pro Windows a Linux; běh na těchto platformách tím není ověřen."
+            "Balíčky vydání v9.6.0 pro Windows, Linux a macOS (Intel i Apple Silicon)"
         ],
         "year": "2026",
-        "latest_public_release": "v9.4.0",
-        "latest_public_release_date": "2026-11-28",
-        "release_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.4.0"
+        "latest_public_release": "v9.6.0",
+        "latest_public_release_date": "2026-11-30",
+        "release_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.6.0"
     },
     {
         "slug": "home-infrastructure",
