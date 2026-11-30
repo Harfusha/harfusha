@@ -108,7 +108,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseContains('02 / REÁLNÁ ALTERNATIVA');
         $this->assertResponseContains('Craftcloud');
         $this->assertResponseContains('Spotify Jam');
-        $this->assertResponseContains('Neprokazuje, že Jam tuto potřebu nepokrývá');
+        $this->assertResponseContains('Jam už umožňuje více lidem přidávat skladby do sdílené fronty a poslouchat spolu.');
         $this->assertResponseContains('Scan2CAD Studio');
     }
 
