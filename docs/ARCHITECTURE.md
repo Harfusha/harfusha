@@ -36,9 +36,9 @@ Controllers receive services through CakePHP's container. There are no fallback 
 | `/admin` and its POST actions | Password-protected editorial interface. |
 | `/cron/github` | Authenticated POST trigger for a GitHub import. Its name does not install a scheduler. |
 
-Public read routes accept `GET` and `HEAD`. Journal filtering and pagination run on the server, so browsing notes works without JavaScript. Sitemap paths come from the route registry and catalog; a journal permalink is not automatically added to that registry.
+Public read routes accept `GET` and `HEAD`. Journal filtering and pagination run on the server, so browsing notes works without JavaScript. Sitemap paths include the route registry, project catalogue and all currently published journal entries.
 
-[`JournalFeed::entryId()`](../src/Domain/JournalFeed.php) uses database IDs or a curated `stable_id`, with a title/date hash for records without either. Keep curated IDs stable when editing text. The article controller also resolves older title hashes and the explicitly mapped merged-entry alias, then renders the canonical entry URL in page metadata; those lookups are not HTTP redirects.
+[`JournalFeed::entryId()`](../src/Domain/JournalFeed.php) uses database IDs or a curated `stable_id`, with a title/date hash for records without either. Keep curated IDs stable when editing text. The article controller also resolves older title hashes and the explicitly mapped merged-entry alias, then permanently redirects an alias to the canonical entry URL.
 
 ## Content and storage
 
@@ -67,8 +67,8 @@ flowchart TD
 
 [`ContentRepository`](../src/Service/ContentRepository.php) combines these sources with optional database content:
 
-- Project overrides replace selected summaries, stages, problems and solutions. Without a configured database, the catalog is returned directly. If a configured database read fails, project-dependent pages fail closed with HTTP 503 rather than silently re-publishing stale curated descriptions. The database is the authoritative source of editorial overrides.
-- Public database journal entries are merged with static entries and sorted. Drafts are excluded. If a database read fails, the static journal remains available.
+- Project overrides replace selected summaries, stages, problems and solutions only when their stored curated-content fingerprint matches the current source revision. Empty problem/solution text is intentional. Old or conflicting overrides remain stored but are not published until reviewed and saved again. Without a configured database, the catalog is returned directly. If a configured database read fails, project-dependent pages fail closed with HTTP 503 rather than silently re-publishing stale curated descriptions. The database is the authoritative source of editorial overrides.
+- Public database journal entries are merged with static entries and sorted. Drafts are excluded. Database notes have optional project/source links, a change type, a monotonic revision and first-publication/creation/update timestamps. The administration history is paginated. If a database read fails, the static journal remains available.
 - GitHub activity, recent repositories and provenance are read as one snapshot. Before an initial import, the reviewed static snapshot is available. A successful empty import remains empty; expired or unavailable database snapshots are not presented as fresh static activity. See [GitHub import integrity](GITHUB-IMPORT-INTEGRITY.md).
 
 [`EditorialAuditTrail`](../src/Service/EditorialAuditTrail.php) records an entity key, action, timestamp and SHA-256 digest in the same transaction as each editorial change. It does not store another copy of the submitted text or password. Schema changes belong in [`config/Migrations/`](../config/Migrations/); the restricted-host SQL snapshot is [`db/schema.sql`](../db/schema.sql).

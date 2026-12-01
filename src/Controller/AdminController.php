@@ -5,6 +5,7 @@ namespace App\Controller;
 
 use App\Domain\EditorialInput;
 use App\Domain\Project;
+use App\Domain\ProjectCatalog;
 use App\Model\Table\JournalEntriesTable;
 use App\Model\Table\ProjectOverridesTable;
 use App\Security\AdminCredentials;
@@ -19,6 +20,7 @@ use Cake\Datasource\ConnectionManager;
 use Cake\Http\Response;
 use Cake\ORM\TableRegistry;
 use DateTimeImmutable;
+use DateTimeInterface;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -42,13 +44,15 @@ final class AdminController extends AppController
             $project->problemEn,
             $project->solutionCs,
             $project->solutionEn,
+            (string)$project->editorialRevision,
+            $project->editorialStale ? 'stale' : 'current',
         ]));
     }
 
     /**
      * Compute a deterministic optimistic-locking token for a journal row.
      *
-     * @param array{id:int,category:string,title_cs:string,title_en:string,body_cs:string,body_en:string,is_public:bool} $entry
+     * @param array{id:int,category:string,title_cs:string,title_en:string,body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int} $entry
      */
     public static function journalRevisionToken(array $entry): string
     {
@@ -60,6 +64,10 @@ final class AdminController extends AppController
             $entry['body_cs'],
             $entry['body_en'],
             $entry['is_public'] ? '1' : '0',
+            $entry['project_slug'],
+            $entry['entry_type'],
+            $entry['source_url'],
+            (string)$entry['revision'],
         ]));
     }
 
@@ -141,7 +149,7 @@ final class AdminController extends AppController
     /**
      * Render the private administrative dashboard.
      */
-    public function index(ContentRepository $content, OperationsService $operationsService): Response
+    public function index(ContentRepository $content, OperationsService $operationsService, ProjectCatalog $catalog): Response
     {
         $this->viewBuilder()->disableAutoLayout();
         $this->response = $this->response->withHeader('Cache-Control', 'no-store')
@@ -158,20 +166,39 @@ final class AdminController extends AppController
         $session = $this->request->getSession();
         $this->set('saveConfirmed', $session->read('lab.saveConfirmed') === true);
         $session->delete('lab.saveConfirmed');
-        $projects = $content->projects();
+        $operations = $operationsService->report();
+        $dbEnabled = $operations['database'] === 'ok';
+        $projects = $dbEnabled ? $content->projects() : $catalog->projects();
         $projectTokens = [];
         foreach ($projects as $project) {
             $projectTokens[$project->slug] = self::projectRevisionToken($project);
         }
-        $journalEntries = $content->editorialJournal();
+        $selectedSlug = $this->request->getQuery('project');
+        $selectedProject = $projects[0] ?? null;
+        foreach ($projects as $project) {
+            if ($project->slug === $selectedSlug) {
+                $selectedProject = $project;
+                break;
+            }
+        }
+        $totalNotes = $content->editorialJournalCount();
+        $totalPages = max(1, (int)ceil($totalNotes / 30));
+        $requestedPage = $this->request->getQuery('journal_page', '1');
+        $journalPage = is_string($requestedPage) && ctype_digit($requestedPage)
+            ? max(1, min($totalPages, (int)$requestedPage))
+            : 1;
+        $journalEntries = $content->editorialJournal($journalPage);
+        $this->set('selectedProject', $selectedProject);
+        $this->set('journalPage', $journalPage);
+        $this->set('journalTotalPages', $totalPages);
+        $this->set('journalTotalCount', $totalNotes);
         $journalTokens = [];
         foreach ($journalEntries as $entry) {
             $journalTokens[$entry['id']] = self::journalRevisionToken($entry);
         }
         $this->set('projects', $projects);
         $this->set('projectTokens', $projectTokens);
-        $operations = $operationsService->report();
-        $this->set('dbEnabled', $operations['database'] === 'ok');
+        $this->set('dbEnabled', $dbEnabled);
         $this->set('journalEntries', $journalEntries);
         $this->set('journalTokens', $journalTokens);
         $this->set('auditEntries', $content->editorialAudit());
@@ -227,7 +254,7 @@ final class AdminController extends AppController
     /**
      * Apply a validated editorial override to a project case study.
      */
-    public function project(ContentRepository $content, OperationsService $operations): Response
+    public function project(ContentRepository $content, OperationsService $operations, ProjectCatalog $catalog): Response
     {
         $this->request->allowMethod(['post']);
         if (!$this->authenticated()) {
@@ -253,7 +280,8 @@ final class AdminController extends AppController
                 // read and revision check must happen after acquiring it, even
                 // for a project that has no override row yet.
                 $currentProject = $content->findProject($data['slug']);
-                if ($currentProject === null) {
+                $sourceProject = $catalog->find($data['slug']);
+                if ($currentProject === null || $sourceProject === null) {
                     return $this->response->withStatus(422)->withStringBody('Unknown project');
                 }
                 if (!hash_equals(self::projectRevisionToken($currentProject), $submittedToken)) {
@@ -263,10 +291,12 @@ final class AdminController extends AppController
                 }
                 $table = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class);
                 $record = $table->find()->where(['slug' => $data['slug']])->first() ?? $table->newEmptyEntity();
+                $revision = $currentProject->editorialRevision + 1;
+                $updated = [...$data, 'base_revision' => $sourceProject->editorialContentRevision(), 'revision' => $revision];
                 $db->transactional(
-                    static function (Connection $connection) use ($table, $record, $data): void {
-                        $table->saveOrFail($table->patchEntity($record, $data));
-                        EditorialAuditTrail::record($connection, 'project', $data['slug'], 'update', $data);
+                    static function (Connection $connection) use ($table, $record, $updated): void {
+                        $table->saveOrFail($table->patchEntity($record, $updated));
+                        EditorialAuditTrail::record($connection, 'project', $updated['slug'], 'update', $updated);
                     },
                 );
             } finally {
@@ -286,7 +316,7 @@ final class AdminController extends AppController
     /**
      * Create a new editorial journal entry.
      */
-    public function journal(OperationsService $operations): Response
+    public function journal(OperationsService $operations, ProjectCatalog $catalog): Response
     {
         $this->request->allowMethod(['post']);
         if (!$this->authenticated()) {
@@ -294,6 +324,7 @@ final class AdminController extends AppController
         }
         try {
             $values = EditorialInput::journal($this->request->getData());
+            self::validateJournalProject($catalog, $values['project_slug'], $values['source_url']);
             $isPublic = EditorialInput::isPublic($this->request->getData('visibility'));
         } catch (InvalidArgumentException) {
             return $this->response->withStatus(422)->withStringBody('Invalid journal entry');
@@ -303,9 +334,13 @@ final class AdminController extends AppController
         }
         try {
             $table = TableRegistry::getTableLocator()->get(JournalEntriesTable::class);
+            $now = new DateTimeImmutable('now');
             $record = $table->newEntity([...$values,
-                'published_at' => new DateTimeImmutable('now'),
-                'source_url' => '',
+                'published_at' => $now,
+                'first_published_at' => $isPublic ? $now : null,
+                'created_at' => $now,
+                'updated_at' => $now,
+                'revision' => 1,
                 'is_public' => $isPublic,
             ]);
             $db = ConnectionManager::get('default');
@@ -313,14 +348,14 @@ final class AdminController extends AppController
                 throw new RuntimeException('Invalid editorial database');
             }
             $committed = $db->transactional(
-                static function (Connection $connection) use ($table, $record, $values): bool {
+                static function (Connection $connection) use ($table, $record, $values, $isPublic): bool {
                     try {
                         $table->saveOrFail($record);
                         $id = $record->get('id');
                         if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
                             return false;
                         }
-                        EditorialAuditTrail::record($connection, 'journal', (string)$id, 'create', $values);
+                        EditorialAuditTrail::record($connection, 'journal', (string)$id, 'create', [...$values, 'is_public' => $isPublic]);
 
                         return true;
                     } catch (Throwable $error) {
@@ -347,7 +382,7 @@ final class AdminController extends AppController
     /**
      * Existing entry can be updated or hidden without removing the audit history.
      */
-    public function journalUpdate(OperationsService $operations): Response
+    public function journalUpdate(OperationsService $operations, ProjectCatalog $catalog): Response
     {
         $this->request->allowMethod(['post']);
         if (!$this->authenticated()) {
@@ -379,6 +414,10 @@ final class AdminController extends AppController
                     return $this->response->withStatus(404)->withStringBody('Entry not found');
                 }
                 $asString = static fn(mixed $v): string => is_scalar($v) ? (string)$v : '';
+                $revision = $entry->get('revision');
+                if (!is_int($revision) || $revision < 1) {
+                    throw new RuntimeException('Invalid journal revision');
+                }
                 $currentRow = [
                     'id' => $id,
                     'category' => $asString($entry->get('category')),
@@ -387,6 +426,10 @@ final class AdminController extends AppController
                     'body_cs' => $asString($entry->get('body_cs')),
                     'body_en' => $asString($entry->get('body_en')),
                     'is_public' => in_array($entry->get('is_public'), [true, 1, '1'], true),
+                    'project_slug' => $asString($entry->get('project_slug')),
+                    'entry_type' => $asString($entry->get('entry_type')),
+                    'source_url' => $asString($entry->get('source_url')),
+                    'revision' => $revision,
                 ];
                 if (!hash_equals(self::journalRevisionToken($currentRow), $submittedToken)) {
                     return $this->response->withStatus(409)->withStringBody(
@@ -398,6 +441,7 @@ final class AdminController extends AppController
                 if ($action === 'save') {
                     try {
                         $values = EditorialInput::journal($this->request->getData());
+                        self::validateJournalProject($catalog, $values['project_slug'], $values['source_url']);
                     } catch (InvalidArgumentException) {
                         return $this->response->withStatus(422)->withStringBody('Invalid entry content');
                     }
@@ -406,11 +450,14 @@ final class AdminController extends AppController
                 } else {
                     $status = $action === 'publish';
                     $changes = ['is_public' => $status];
-                    if ($status && !$currentRow['is_public']) {
+                    if ($status && !$currentRow['is_public'] && !$entry->get('first_published_at') instanceof DateTimeInterface) {
                         $changes['published_at'] = new DateTimeImmutable('now');
+                        $changes['first_published_at'] = $changes['published_at'];
                     }
                     $entry = $table->patchEntity($entry, $changes);
                 }
+                $entry->set('revision', $revision + 1);
+                $entry->set('updated_at', new DateTimeImmutable('now'));
                 $db->transactional(
                     static function (Connection $connection) use ($table, $entry, $id, $action, $auditValues): void {
                         $table->saveOrFail($entry);
@@ -435,6 +482,17 @@ final class AdminController extends AppController
         $this->request->getSession()->write('lab.saveConfirmed', true);
 
         return $this->redirect('/admin?saved=1', 303) ?? $this->response;
+    }
+
+    /** Reject unknown project links before any journal mutation. */
+    private static function validateJournalProject(ProjectCatalog $catalog, string $project, string $source): void
+    {
+        if ($project !== '' && $project !== 'open-source' && $catalog->find($project) === null) {
+            throw new InvalidArgumentException('Unknown journal project');
+        }
+        if (str_starts_with($source, '/projects/') && $catalog->find(substr($source, 10)) === null) {
+            throw new InvalidArgumentException('Unknown journal source project');
+        }
     }
 
     /** Get the authoritative editorial database connection. */

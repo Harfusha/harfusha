@@ -143,6 +143,8 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
         try {
             $this->post('/admin/project', $values);
             $this->assertRedirect('/admin?saved=1');
+            $this->post('/admin/project', $values);
+            $this->assertResponseCode(409);
             $record = self::row($db, 'SELECT summary_en,status FROM project_overrides WHERE slug = :slug', [
                 'slug' => 'local-ai-hub',
             ]);
@@ -170,6 +172,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             'category' => 'Integration', 'title_cs' => 'Jednorázový test', 'title_en' => 'One-time test',
             'body_cs' => '<script>alert(1)</script> běžný text',
             'body_en' => '<script>alert(1)</script> plain text', 'visibility' => 'draft',
+            'project_slug' => 'harfusha-lab', 'entry_type' => 'fix', 'source_url' => '/projects/harfusha-lab',
         ];
         try {
             $this->post('/admin/journal', $values);
@@ -223,6 +226,13 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             $this->assertRedirect('/admin?saved=1');
             $row = self::row($db, 'SELECT is_public FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame(0, self::number($row['is_public'] ?? null));
+            $publishedBefore = self::row($db, 'SELECT published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
+            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish', 'revision_token' => self::journalToken($id)]);
+            $this->assertRedirect('/admin?saved=1');
+            $publishedAfter = self::row($db, 'SELECT published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
+            self::assertSame($publishedBefore, $publishedAfter);
+            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'unpublish', 'revision_token' => self::journalToken($id)]);
+            $this->assertRedirect('/admin?saved=1');
 
             // Unpublication must disappear immediately from both languages
             // and their RSS feeds, not just from the database flag.
