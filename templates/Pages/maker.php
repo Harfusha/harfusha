@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 use App\Support\Language;
+use App\Support\Html;
+/** @var list<App\Domain\Project> $projects */
 /** @var Language $lang */
 ?>
 <section class="page-hero shell maker-hero">
@@ -17,18 +19,15 @@ use App\Support\Language;
 <section class="section shell maker-workflow" aria-labelledby="maker-projects-title">
     <h2 id="maker-projects-title"><?= $lang->value('Dva odlišné projekty', 'Two distinct projects') ?></h2>
     <div class="maker-project-grid">
+        <?php foreach ($projects as $project): ?>
+        <?php if (!in_array($project->slug, ['scan2cad', 'tiskov'], true)) { continue; } ?>
         <article>
-            <div class="maker-project-meta"><strong>Scan2CAD Studio</strong><span class="status beta"><?= $lang->value('Beta', 'Beta') ?></span></div>
-            <h3><?= $lang->value('Od skenu k pracovnímu CAD modelu', 'From scan to a working CAD model') ?></h3>
-            <p><?= $lang->value('Importuje 3D sken, vyžaduje potvrzené měřítko a připravuje model k další kontrole.', 'Imports a 3D scan, requires a confirmed scale and prepares a model for further review.') ?></p>
-            <a class="inline-link" href="<?= $lang->path('/projects/scan2cad') ?>"><?= $lang->value('Rozsah a stav projektu', 'Project scope and status') ?> <span aria-hidden="true">↗</span></a>
+            <div class="maker-project-meta"><strong><?= Html::escape($project->name) ?></strong><span class="status <?= Html::escape($project->status) ?>"><?= Html::escape($project->statusLabel($lang)) ?></span></div>
+            <h3><?= $project->slug === 'scan2cad' ? $lang->value('Od skenu k pracovnímu CAD modelu', 'From scan to a working CAD model') : $lang->value('Přijmout poptávku, zpracovat ji později', 'Accept a request, process it later') ?></h3>
+            <p><?= Html::escape($project->summary($lang)) ?></p>
+            <a class="inline-link" href="<?= Html::escape($lang->path('/projects/' . $project->slug)) ?>"><?= $lang->value('Rozsah a stav projektu', 'Project scope and status') ?> <span aria-hidden="true">↗</span></a>
         </article>
-        <article>
-            <div class="maker-project-meta"><strong>Tiskov</strong><span class="status proposal"><?= $lang->value('Návrh', 'Proposal') ?></span></div>
-            <h3><?= $lang->value('Přijmout poptávku, zpracovat ji později', 'Accept a request, process it later') ?></h3>
-            <p><?= $lang->value('Návrh počítá s frontou a samostatným procesem pro přípravu modelu k tisku.', 'The proposal uses a queue and a separate process to prepare a model for printing.') ?></p>
-            <a class="inline-link" href="<?= $lang->path('/projects/tiskov') ?>"><?= $lang->value('Rozsah a stav projektu', 'Project scope and status') ?> <span aria-hidden="true">↗</span></a>
-        </article>
+        <?php endforeach; ?>
     </div>
 </section>
 <section class="shell section reading-footer" aria-labelledby="maker-decisions-title">

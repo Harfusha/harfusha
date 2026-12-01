@@ -17,7 +17,12 @@ $nav = [
     ['open-source', $lang->value('Open-source příspěvky', 'Open source contributions')],
     ['about', $lang->value('O mně', 'About me')],
 ];
-$fullUrl = rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . $lang->path($route);
+$filteredJournal = $route === '/journal' && (
+    ($selectedYear ?? 'all') !== 'all' || ($selectedProject ?? 'all') !== 'all' || ($searchQuery ?? '') !== ''
+);
+$canonicalQuery = $route === '/journal' && !$filteredJournal && ($journalPage ?? 1) > 1
+    ? '?page=' . (int)$journalPage : '';
+$fullUrl = rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . $lang->path($route) . $canonicalQuery;
 $ogImage = $ogImage ?? null;
 
 if ($route === '/') {
@@ -177,11 +182,12 @@ $jsonLd = json_encode([
   <meta name="twitter:image" content="<?= Html::escape($fullOgImageUrl) ?>">
   <meta name="twitter:image:alt" content="<?= Html::escape((string)$ogImageAlt) ?>">
   <?php endif; ?>
+  <?php if ($filteredJournal): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
   <link rel="canonical" href="<?= Html::escape($fullUrl) ?>">
   <link rel="alternate" type="application/rss+xml" title="Harfusha Lab Journal" href="<?= $lang->path('/feed.xml') ?>">
-  <link rel="alternate" hreflang="cs" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route)) ?>">
-  <link rel="alternate" hreflang="en" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('en',$route)) ?>">
-  <link rel="alternate" hreflang="x-default" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route)) ?>">
+  <link rel="alternate" hreflang="cs" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route) . $canonicalQuery) ?>">
+  <link rel="alternate" hreflang="en" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('en',$route) . $canonicalQuery) ?>">
+  <link rel="alternate" hreflang="x-default" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route) . $canonicalQuery) ?>">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/app.css')) ?>">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/portfolio.css')) ?>">

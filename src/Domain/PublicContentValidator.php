@@ -309,6 +309,9 @@ final class PublicContentValidator
         foreach (['title_cs','title_en','body_cs','body_en','category'] as $key) {
             self::string($row, $key, $label, 1, $key === 'category' ? 40 : 4000);
         }
+        if (array_key_exists('featured', $row) && !is_bool($row['featured'])) {
+            throw new InvalidArgumentException('Invalid featured journal flag: ' . $label);
+        }
         $when = self::string($row, 'published_at', $label, 10, 32);
         self::date($when, $label);
         $link = self::string($row, 'source_url', $label, 0, 255);

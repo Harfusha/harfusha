@@ -7,13 +7,14 @@ returns success. This cannot be run in the isolated authoring environment.
 from __future__ import annotations
 from pathlib import Path
 
-from release_package import stage_application, write_archive
+from release_package import collect, stage_application, write_archive
 from client_gates import client_test_files
 import argparse
 import secrets
 import os
 import shutil
 import tempfile
+import tarfile
 import subprocess
 import sys
 
@@ -44,12 +45,14 @@ def main() -> None:
     parser=argparse.ArgumentParser(description='Verify, build and archive the production PHP 8.5 application')
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=ROOT, check=True)
     for file in ('composer.lock','vendor/autoload.php'):
         if not (ROOT/file).is_file():
             raise SystemExit(f'{file} is missing. Install Composer dependencies and commit the lockfile first.')
     php=subprocess.run(['php','-r','echo PHP_VERSION_ID;'],capture_output=True,text=True,check=True)
-    if not (80500<=int(php.stdout.strip())<80600):
-        raise SystemExit('Build requires PHP 8.5+ within the 8.5 branch')
+    if not (80512<=int(php.stdout.strip())<80600):
+        raise SystemExit('Build requires PHP 8.5.12+ within the 8.5 branch')
     php_requirements="foreach(['intl','mbstring','pdo_mysql','simplexml','openssl'] as $e){if(!extension_loaded($e)){fwrite(STDERR,'Missing '.$e.PHP_EOL);exit(1);}}"
     require(['php','-r',php_requirements])
     composer = composer_command()
@@ -122,7 +125,23 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix='harfusha-prod-build-') as temp:
         stage = Path(temp) / 'app'
         stage.mkdir(parents=True)
-        count = stage_application(ROOT, stage)
+        snapshot = Path(temp) / 'source'
+        snapshot.mkdir()
+        source_tar = Path(temp) / 'source.tar'
+        subprocess.run(['git', 'archive', '--format=tar', '--output', str(source_tar), commit],
+                       cwd=ROOT, check=True)
+        with tarfile.open(source_tar) as archive:
+            for member in archive.getmembers():
+                if not (member.isfile() or member.isdir()):
+                    raise SystemExit(f'Unsupported entry in committed source: {member.name}')
+            archive.extractall(snapshot, filter='data')
+        # Compare exactly the shippable inputs that were tested and reviewed.
+        # An ignored or untracked file must never quietly enter a release.
+        expected = {p.relative_to(snapshot): p.read_bytes() for p in collect(snapshot, include_vendor=False)}
+        actual = {p.relative_to(ROOT): p.read_bytes() for p in collect(ROOT, include_vendor=False)}
+        if actual != expected:
+            raise SystemExit('Release inputs differ from the committed snapshot; commit or remove local changes')
+        count = stage_application(snapshot, stage)
         print(f'Gate: staging {count} reviewed source files in isolated directory', flush=True)
         print('Gate: Composer production-only install in staging', flush=True)
         subprocess.run(composer + ['install','--no-dev','--prefer-dist',
@@ -130,6 +149,6 @@ def main() -> None:
                        cwd=stage, check=True)
         subprocess.run(composer + ['check-platform-reqs','--no-dev'], cwd=stage, check=True)
         files, digest = write_archive(stage, out)
-    print(f'Production ZIP: {out}, files={files}, SHA256={digest}')
+    print(f'Production ZIP: {out}, commit={commit}, files={files}, SHA256={digest}')
 
 if __name__=='__main__':main()

@@ -43,7 +43,7 @@ final class PagesController extends AppController
         // Mutable public content should not linger in shared caches following
         // an editorial unpublish or a completed GitHub import.
         if (
-            in_array($route, ['/', '/projects', '/journal', '/now', '/open-source'], true) ||
+            in_array($route, ['/', '/projects', '/journal', '/now', '/open-source', '/connections', '/decisions', '/maker'], true) ||
             str_starts_with($route, '/projects/') ||
             str_starts_with($route, '/journal/')
         ) {
@@ -212,7 +212,7 @@ final class PagesController extends AppController
     /**
      * Render the independent 3D scanning and print-preparation projects.
      */
-    public function maker(): Response
+    public function maker(ContentRepository $content): Response
     {
         return $this->show(
             'maker',
@@ -221,7 +221,7 @@ final class PagesController extends AppController
             'Dva samostatné projekty: rekonstrukce CAD modelu ze skenu a návrh služby pro poptávky 3D tisku.',
             'Two separate projects: CAD reconstruction from a scan and a proposed service for 3D-print requests.',
             '/maker',
-            [],
+            ['projects' => $content->projects()],
         );
     }
 

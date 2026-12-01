@@ -44,8 +44,8 @@ final readonly class PublicProjectView
             'year' => $this->project->year,
             'repository' => $repository,
             'demo' => $demo,
-            'latest_release' => $this->project->latestPublicRelease !== '' ? $this->project->latestPublicRelease : null,
-            'latest_release_date' => $this->project->latestPublicReleaseDate !== '' ? $this->project->latestPublicReleaseDate : null,
+            'latest_release' => $repository !== null && $this->project->latestPublicRelease !== '' ? $this->project->latestPublicRelease : null,
+            'latest_release_date' => $repository !== null && $this->project->latestPublicReleaseDate !== '' ? $this->project->latestPublicReleaseDate : null,
             'release_url' => $repository !== null && Html::safeUrl($this->project->releaseUrl) !== '#' ? $this->project->releaseUrl : null,
         ];
     }

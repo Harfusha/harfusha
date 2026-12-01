@@ -85,7 +85,8 @@
     "published_at": "2026-11-28 22:02:49",
     "source_url": "https://github.com/Harfusha/MutaUI/commit/6d9c3838c83f4a35821b9319cdd5c4270ce3877e",
     "project": "mutaui",
-    "stable_id": "entry-mutaui-profile-migration-20261128"
+    "stable_id": "entry-mutaui-profile-migration-20261128",
+    "featured": true
   },
   {
     "title_cs": "Kontext vysvětluje i účel kódu",
@@ -118,7 +119,8 @@
     "published_at": "2026-11-28 15:26:57",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/0e0e6577bc9580e77594db40e44c0fa6a2c840d5",
     "project": "local-ai-hub",
-    "stable_id": "entry-local-ai-hub-git-memory-20261128"
+    "stable_id": "entry-local-ai-hub-git-memory-20261128",
+    "featured": true
   },
   {
     "title_cs": "Portfolio rozlišuje simulace, testy a běh aplikace",
@@ -635,7 +637,8 @@
     "published_at": "2025-10-10 12:00:00",
     "source_url": "https://github.com/cakephp/cakephp/pull/18957",
     "project": "open-source",
-    "stable_id": "entry-2b193e653bdea98e7a8f"
+    "stable_id": "entry-2b193e653bdea98e7a8f",
+    "featured": true
   },
   {
     "title_cs": "Kontext chyby patří do loggeru, ne do každého varování",

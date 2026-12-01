@@ -117,7 +117,7 @@ namespace {
         'connections' => ['projects' => $projects, 'edges' => $catalog->connections()],
         'decisions' => ['decisions' => $catalog->decisions()],
         'homelab' => ['nodes' => $catalog->topology(), 'flows' => $catalog->flows()],
-        'maker' => [],
+        'maker' => ['projects' => $projects],
         'open-source' => [
             'activity' => $catalog->contributions(),
             'provenance' => $snapshotProvenance,
