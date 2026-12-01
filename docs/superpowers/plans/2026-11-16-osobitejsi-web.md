@@ -1,6 +1,6 @@
 # Osobitější Harfusha Implementation Plan
 
-> **NAHRAZENO.** Tento pracovní plán z 16. 11. už není backlog. Aktuální pořadí práce: [docs/MASTER_PLAN.md](../../MASTER_PLAN.md). Zachováno jako záznam původního návrhu.
+> **Historický pracovní plán z 16. 11. 2026.** Zachováno jako záznam původního návrhu. Následující pokyny a stav úkolů patří k tehdejšímu zadání. Nové úkoly se řídí [AGENTS.md](../../../AGENTS.md) a [aktuální dokumentací](../../README.md).
 
 > **For agentic workers:** Use superpowers:executing-plans to implement and verify each task.
 

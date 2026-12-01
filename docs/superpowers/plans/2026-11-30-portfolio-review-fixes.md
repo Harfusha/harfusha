@@ -1,5 +1,7 @@
 # Harfusha portfolio review fixes — implementation plan
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](../../README.md) and [AGENTS.md](../../../AGENTS.md); recheck the code before treating any item as open or complete.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
 
 **Goal:** Close and verify the open findings in the 2026-11-30 portfolio audit.

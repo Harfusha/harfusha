@@ -1,5 +1,7 @@
 # Portfolio credibility and presentation polish
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](../../README.md) and [AGENTS.md](../../../AGENTS.md); recheck the code before treating any item as open or complete.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Align adam-halfar.cz with documented project maturity and present a focused, credible backend engineering portfolio.

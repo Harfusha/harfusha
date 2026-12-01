@@ -1,6 +1,6 @@
 # Osobitější Harfusha: návrh
 
-> **Historický návrh a stavový snapshot z 16. 11. 2026.** Aktuální backlog a release stav: [MASTER_PLAN.md](MASTER_PLAN.md). Výsledky v tomto souboru platí jen pro popsané revize a běhy.
+> **Historický návrh a stavový snapshot z 16. 11. 2026.** Výsledky platí jen pro popsané revize a běhy. Aktuální návody: [rozcestník dokumentace](README.md); postup vydání: [RELEASE.md](RELEASE.md).
 
 ## Záměr
 

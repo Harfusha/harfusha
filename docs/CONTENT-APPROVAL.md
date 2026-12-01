@@ -1,16 +1,39 @@
-# Public-content approval: no automatic publication of private-derived content
+# Reviewing public content for a release
 
-Some case studies describe **private repositories**. They have no repository links in public JSON, but even descriptions, screenshots, timelines and architecture may be sensitive. Passing a regex secret scanner or schema validator **does not** constitute editorial authorization.
+The production builder requires a recorded review of the exact public snapshot. Some case studies describe private projects; their text, diagrams and screenshots still become public when deployed. Schema/privacy checks help find mistakes but cannot make that editorial decision.
 
-## Mandatory manual release workflow
+## What the receipt covers
 
-1. Before approving a release, review **all** eight JSON files, templates and public assets in `data/` and every related screenshot/asset/template for personal information, internal hostnames, service details, licenses, false status claims and things not intended for public disclosure. The script hashes JSON, templates and bundled images/assets, but **actual manual review** is still required.
-2. Run `python3 scripts/review-public-content.py --review` to see the file hashes and a shortlist of private-derived case studies.
-3. After a real human review, approve on a terminal with `python3 scripts/review-public-content.py --approve --reviewer 'Your reviewer label'` and type `APPROVE PUBLIC CONTENT`, or start the GitHub Actions `workflow_dispatch` release manually with that exact input. Noninteractive approval is accepted only from that manual workflow event.
-4. Approval creates a **private receipt** `.lab-content-approval.json` binding the eight public JSON files, templates and public visual assets to exact SHA-256 values. Local receipts stay on the release machine; the manual CI build creates its receipt only on the disposable runner. Receipts are gitignored and excluded from source and production ZIPs.
-5. `python3 scripts/review-public-content.py --verify` checks that no data, template or public asset changed after approval. The production builder now **requires** this check before and after all quality gates, and refuses unapproved changes.
-6. Any change to `data/`, templates or public assets invalidates the receipt and requires a fresh review. Unknown added data files are rejected too.
+[`scripts/review-public-content.py`](../scripts/review-public-content.py) hashes these nine JSON datasets:
 
-This is an **auditability control, not a digital signature**: someone with full write access to the build machine could fabricate a receipt. Protect the release environment, restrict filesystem access and consider independent review for private material. Ordinary CI never approves content; the deployable archive is built only after a human manually starts `workflow_dispatch` with the exact phrase. This workflow builds an artifact; it does not deploy or schedule deployments.
+`connections`, `contributions`, `decisions`, `evidence`, `flows`, `journal`, `maker`, `projects` and `topology` under `data/`.
 
-**Current artifact status:** this source ZIP does not contain a manual approval receipt and is **not authorized for automatic public production deployment**. The application can be reviewed and exercised locally without this approval.
+It also hashes every file under `templates/`, `webroot/assets/` and `docs/screenshots/` when those directories exist. Unexpected added/missing data files, symlinked data/assets, and hidden files in the reviewed asset/template trees are rejected. The receipt does not cover every PHP source file, private environment setting or server configuration; those have their own code and deployment checks.
+
+## Review and approve
+
+From the source checkout:
+
+```sh
+python3 scripts/review-public-content.py --review
+```
+
+This lists the hashes and private-derived case studies. Inspect the actual text, links, images, embedded examples and topology for accuracy, publication intent and rights to use the material. After the review, the human reviewer can run:
+
+```sh
+python3 scripts/review-public-content.py --approve --reviewer 'Your reviewer label'
+```
+
+The terminal prompt requires the exact phrase `APPROVE PUBLIC CONTENT`. For the manual GitHub Actions release workflow, the same phrase must be supplied in its `public_content_approval` input. The script accepts noninteractive approval only from that `workflow_dispatch` event; ordinary push/PR CI does not approve content.
+
+Approval writes `.lab-content-approval.json`, with reviewer, UTC review time and per-file SHA-256 hashes. It is private, gitignored and excluded from both archive variants. This is an audit record rather than a digital signature: someone with full write access to the build environment could fabricate it.
+
+Check the saved receipt with:
+
+```sh
+python3 scripts/review-public-content.py --verify
+```
+
+Changes to any covered file, including a new or removed covered asset, invalidate the receipt. `build-release.py` verifies it after the initial application/privacy/Python checks and again after the client gates, before staging the archive. The builder never creates approval itself.
+
+Local development, documentation editing and ordinary test runs do not require a production content receipt. A manually approved Actions run produces an archive; it does not upload that archive to the website or configure a deployment schedule. The packaging-only `build-candidate.py` helper does not enforce this gate and must not be mistaken for the approved release path.

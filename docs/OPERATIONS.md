@@ -1,59 +1,56 @@
-# Operational checks — Harfusha Lab
+# Operating Harfusha Lab
 
-The public `/healthz` endpoint deliberately tests **liveness only**. It returns
-`ok` with `Cache-Control: no-store` and does not query MySQL or expose internal
-services. Monitoring must not interpret its 200 status as deployment readiness.
+## Liveness, configuration and readiness
 
-## Private readiness
+| Check | What it reports |
+| --- | --- |
+| `GET /healthz` | Public liveness: plain `ok` and `Cache-Control: no-store`. It does not query MySQL. |
+| `php scripts/preflight.php` | PHP branch/extensions, Composer files, private `.env`, production origin/secrets and writable runtime directories. |
+| `php bin/cake.php lab_health` | Private database/schema, storage and GitHub-cache readiness; exits 0 only when all three are `ok`. |
+| Authenticated `/admin` | The same coarse readiness information, plus editorial controls. |
 
-After deployment, run `php scripts/preflight.php` to check secrets, Composer
-lockfile, extensions and filesystem permissions. For production, it also checks
-the admin password hash and optional HTTP cron token length. Then, after the
-first GitHub import, run:
+Readiness requires a reachable database, representative columns for the required schema, at least four migration-history rows in `cake_migrations` (or `phinxlog`), writable `tmp/`, `tmp/cache/` and `logs/`, and a completed GitHub sync no older than 48 hours. The source owners are [`OperationsService`](../src/Service/OperationsService.php) and [`OperationsStatus`](../src/Domain/OperationsStatus.php).
+
+Possible component states are `ok`, `not-configured`, `unreachable`, `schema-incomplete`, `unwritable`, `not-synced`, `invalid-timestamp`, `stale` and `unknown`. A sync time more than five minutes in the future is invalid; the small tolerated clock skew reports age zero. CLI output includes the coarse states and, when available, the GitHub age in hours, without database credentials or driver exceptions.
+
+The public portfolio can still render reviewed static content with no configured database. Before a first sync, or more than 48 hours after a manual refresh, a nonzero readiness result is expected. Editorial writes depend on database/schema readiness; they are not disabled solely because GitHub data is stale.
+
+Dynamic GitHub publication has a separate expiry: `PUBLIC_GITHUB_TTL_HOURS` defaults to 720 hours (30 days), accepts a decimal integer of at least 48, and otherwise falls back to that default. After expiry the public snapshot contains no imported activity or repositories. This does not change the 48-hour readiness threshold or erase the database cache.
+
+## GitHub refresh
+
+The repository has no configured periodic schedule. Run the import manually from the private application tree when a refresh is wanted:
 
 ```sh
+php bin/cake.php github_sync
 php bin/cake.php lab_health
 ```
 
-The command returns exit code **0** only when all of these are true:
+The importer uses the unauthenticated public API, validates all responses before replacing its cache, and leaves the previous snapshot intact on failure. Success prints accepted public contribution/repository counts; failure exits nonzero and reports the exception class. See [import integrity](GITHUB-IMPORT-INTEGRITY.md) for page limits and freshness boundaries.
 
-1. MySQL connection works **and** every required migration table and representative editorial columns are present (verified with a zero-row schema query).
-2. `tmp/`, `tmp/cache/` and `logs/` are writable.
-3. A completed public GitHub snapshot exists and is no more than 48 hours old.
+An optional `POST /cron/github` accepts an `X-Cron-Token` equal to a configured `CRON_SECRET` of at least 32 characters. A missing/invalid token returns 403; an import failure returns 502. The endpoint uses `no-store` and `noindex` headers. It does not create a cron job, and a token in the query string is not supported.
 
-Otherwise the exit code is nonzero. It prints only generic component states:
-`ok`, `unreachable`, `schema-incomplete`, `not-configured`, `unwritable`,
-`not-synced`, `invalid-timestamp`, `stale` or `unknown`. It never prints credentials, internal
-network addresses, database names, SQL exceptions or topology. This output also
-appears under the **authenticated** `/admin` page.
+`scripts/run-github-sync.ps1` is a Windows helper for **https://adam-halfar.cz/cron/github**. It reads an already provisioned `%LOCALAPPDATA%/HarfushaGithubSync/token.dpapi`, decrypts it for the current Windows user and writes `last-run.json` in the same directory. It neither creates the token nor installs a scheduled task. Its token is the HTTP cron secret, not a GitHub access token.
 
-This check does not replace `php scripts/preflight.php`, PHPStan, PHPUnit,
-security review, HTTP smoke, or a restore drill. Before the first GitHub sync it
-is expected to fail. Repeated failures can indicate rate-limiting by GitHub's
-unauthenticated API; do not add a privileged token just to turn the light green,
-as a token could change public-only visibility guarantees.
+## Diagnosing failures
 
-## Incident response
+| State or symptom | Check |
+| --- | --- |
+| `unreachable` | Private DB configuration, server reachability and account permissions. Keep production debugging disabled. |
+| `schema-incomplete` | Apply pending migrations and inspect migration history; a successful `SELECT 1` is insufficient. Direct editor POSTs also reject unavailable storage. |
+| `unwritable` | Directory ownership and capacity for the hosting account. Avoid recursively widening permissions. |
+| `not-synced` / `stale` | Last intended refresh, outbound HTTPS and rate limits. Retry after the limit clears; adding an authenticated GitHub token changes the public-data boundary. |
+| `invalid-timestamp` | Host/database UTC clocks and sync timestamps. |
+| HTTP 429 during login | Throttle window, shard capacity, private filesystem permissions or corrupt state; see [authentication throttling](AUTH-THROTTLE.md). |
+| HTML loads without CSS/JS | Full packaged assets, fingerprinted files, both `.htaccess` files and the actual document-root layout. |
+| Redirect loop behind a proxy | `APP_URL`, host-level TLS rewrites and the exact `TRUSTED_PROXY_IPS` allowlist. |
 
-- **Database unreachable**: confirm database host, migration history, user
-  privileges and credential storage; do not enable `DEBUG` in production.
-- **Schema incomplete**: apply the remaining migrations before enabling editorial writes. A live MySQL connection alone is not sufficient. Both the dashboard controls and direct authenticated editor POST routes enforce this gate; attempted writes return HTTP 503 without modifying editorial records.
-- **Storage unwritable**: fix directory ownership outside the public docroot;
-  never recursively make the project world-writable.
-- **GitHub stale / not synced**: inspect private CLI cron logs, connectivity and
-  rate-limit behavior; the importer preserves the previous snapshot if it fails.
-- **Unexpected timestamps**: check database UTC clock and import data; a future
-  record is intentionally not considered fresh.
+Application logs are private `logs/error.log` and `logs/debug.log`; handled editorial/import failures record exception classes instead of submitted content or SQL values. The PHP/host error log may contain fallback messages when application logging fails. Keep logs outside public access.
 
-Before release: verify the command against the *target* shared hosting CLI PHP
-binary (same 8.5.12+ branch as PHP-FPM), and confirm that the source of every
-private case study has been reviewed for publication.
+## Runtime files and maintenance
 
-## Login limiter maintenance
+`tmp/project-overrides-guard.json` preserves the last saved project text/status overrides for database-outage fallback outside testing. Keep it private and preserve it during a release-file swap.
 
-Inspect `docs/AUTH-THROTTLE.md` before modifying `tmp/auth`. The new limiter
-uses **at most 32** active shard files; old per-IP `auth-*.json` files are no
-longer consulted but may remain after an upgrade. Inspect and clean them only
-after all old PHP workers have stopped. Persistent HTTP 429 can mean a genuine
-lockout, exhausted shard or storage problem; investigate private logs and
-filesystem capacity without weakening fail-closed handling.
+`tmp/auth/` contains active authentication data/lock files; testing uses `tmp/auth-test/`. Do not delete these while workers are handling login requests. `tmp/github-sync.lock` serializes imports with a nonblocking file lock; an existing pathname does not by itself mean an import is still running. GitHub success receipts are retained up to the latest 64 rows for that source; this is separate from editorial audit history.
+
+After deployment, run preflight with the target CLI PHP and independently confirm the web worker uses the supported PHP branch and extensions. Use [deployment](DEPLOYMENT.md) for HTTPS smoke, backup restoration and rollback. A liveness response does not establish these conditions.

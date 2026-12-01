@@ -1,6 +1,6 @@
 # Harfusha Lab — verification evidence (14 November 2026)
 
-> **Historical run record.** Results apply only to the revision and environment recorded below; current status: [MASTER_PLAN.md](MASTER_PLAN.md).
+> **Historical verification record.** Results apply only to the revision and environment recorded below. Current procedures: [Testing](TESTING.md) and [Release](RELEASE.md); [documentation index](README.md).
 
 ## Scope
 

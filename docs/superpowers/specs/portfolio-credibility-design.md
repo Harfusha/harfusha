@@ -1,5 +1,7 @@
 # Portfolio credibility design
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](../../README.md) and [AGENTS.md](../../../AGENTS.md); recheck the code before treating any item as open or complete.
+
 ## Goal
 
 Make the portfolio read as a clear, personal backend engineering portfolio. Keep every public claim within the evidence in the repository README, public source links, project decisions, and explicitly labeled browser models.

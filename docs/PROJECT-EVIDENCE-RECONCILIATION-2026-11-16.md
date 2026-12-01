@@ -1,5 +1,7 @@
 # Source reconciliation for the revised project stories
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](README.md) and [AGENTS.md](../AGENTS.md); recheck the code before treating any item as open or complete.
+
 Replaces the “three Playground branches” description in the earlier snapshot of `PROJECT-RESEARCH-2026-11-16.md`. Checked project-specific source chats against committed source only. The exact browser interactions are deterministic illustrations, not calls into these projects.
 
 | Project | Documented need and actual boundary | Personal motive | Visual evidence used |

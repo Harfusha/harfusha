@@ -1,5 +1,7 @@
 # Portfolio review fixes — design
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](../../README.md) and [AGENTS.md](../../../AGENTS.md); recheck the code before treating any item as open or complete.
+
 ## Goal
 
 Close the open findings and regressions in the 2026-11-30 Harfusha portfolio review. Keep public claims source-backed, make the project pages usable on desktop and mobile, and prove the release works through both supported web roots.

@@ -1,6 +1,6 @@
 # Verification record — archive integrity and admin roundtrip (2026-11-14)
 
-> **Historical run record.** Results apply only to the revision and environment recorded below; current status: [MASTER_PLAN.md](MASTER_PLAN.md).
+> **Historical verification record.** Results apply only to the revision and environment recorded below. Current procedures: [Testing](TESTING.md) and [Release](RELEASE.md); [documentation index](README.md).
 
 ## Environment
 

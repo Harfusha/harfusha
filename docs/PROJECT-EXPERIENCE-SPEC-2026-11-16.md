@@ -1,5 +1,7 @@
 # Project experience redesign — 2026-11-16
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](README.md) and [AGENTS.md](../AGENTS.md); recheck the code before treating any item as open or complete.
+
 ## Goal
 
 Turn the portfolio from a set of similarly shaped summaries into a set of source-backed, distinct project stories. Visitors should understand what problem each project addresses, how it actually works, what is unfinished, and why the work is worth exploring.

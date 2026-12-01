@@ -1,102 +1,101 @@
-# Architecture and design decisions
+# Architecture
 
-## Goals
+Harfusha Lab is the CakePHP application behind Adam Halfar's Czech and English portfolio. It renders project stories, a development journal, upstream contributions and interactive examples on PHP/MySQL hosting. The repository also holds the separate [GitHub profile README](../README.md).
 
-This is Adam Halfar’s engineering portfolio, built on ordinary Apache/PHP/MySQL hosting. Public pages use server-rendered content, link to evidence where available, state project maturity plainly and never connect to private infrastructure.
+This page describes the checked-in implementation. Setup lives in the [technical guide](PROJECT-README.md); runtime and deployment checks live in [testing](TESTING.md), [operations](OPERATIONS.md) and [deployment](DEPLOYMENT.md).
 
-## Request lifecycle
+## Request handling
 
-1. Apache serves versioned self-hosted CSS/JS/SVG files directly from `webroot/assets`.
-2. Unmatched paths are rewritten to `webroot/index.php`, which initializes CakePHP `Application`.
-3. Host guard validates the incoming Host header against `App.fullBaseUrl` to limit host-header abuse.
-4. `CsrfProtectionMiddleware` protects mutating admin routes; public webhook-like `/cron/github` uses a separate secret header and is the only exception.
-5. Explicit route table dispatches to `PagesController`, `AdminController`, `SystemController`. There is no fallback controller/action exposure.
-6. Pages use a typed `ProjectCatalog` (curated bilingual JSON) enriched by `ContentRepository` (CakePHP ORM overrides and cached GitHub data), and Cake templates.
-7. `templates/layout/default.php` sets canonical/alternate URLs; content is HTML-escaped and unsafe external URLs are denied.
+Apache serves public files from `webroot/` and rewrites application requests to `webroot/index.php`. The repository also includes a root `.htaccess` for the restricted shared-host layout; see [deployment](DEPLOYMENT.md) for the supported layouts. The PHP development server has a separate static-file path in [`webroot/index.php`](../webroot/index.php), because it does not process Apache rules.
 
-## Domain, application and infrastructure
+[`Application::middleware()`](../src/Application.php) installs this pipeline, in order:
 
-- `src/Domain/Project.php`: readonly value object and strict slug validation.
-- `src/Domain/ProjectConnections.php`: validated, curated relationship graph; no private network data.
-- `src/Domain/ProjectCatalog.php`: validates curated JSON list and protects private repository URL boundaries.
-- `src/Domain/GithubRecord.php`: typed PR/issue entry with strict URL and classification validation.
-- `src/Domain/GithubSnapshot.php`: fail-closed upstream PR/merge/issue correlation, author consistency and duplicate detection.
-- `src/Domain/EditorialInput.php`: request-independent typed validation of editorial form data.
-- `src/Domain/JournalFeed.php`: safely escaped RSS 2.0 output for published notes.
-- `src/Service/ContentRepository.php`: Cake ORM reads with a read-only static fallback when DB is unconfigured.
-- `src/Service/GithubSyncService.php`: bounded, complete public GitHub fetching with a nonblocking import lock. A successful import atomically replaces both GitHub cache tables using a transaction and prepared `DELETE`/`INSERT` statements, then records provenance. Failed imports preserve the previous snapshot.
-- `src/Model/Table/*`: CakePHP tables for editor overrides, journal, GitHub activity and import receipts.
-- `src/Middleware/SecurityHeadersMiddleware.php`: strong CSP and other browser security headers.
-- `src/Controller/*`: HTTP entry points only, with input bounds, authenticated mutations and response ownership.
-- `src/Command/GithubSyncCommand.php`: scheduled CLI import.
-- `config/Migrations/*`: CakePHP migrations; `db/schema.sql` allows phpMyAdmin initial provisioning on restricted hosting.
+1. `SecurityHeadersMiddleware` adds response headers, private caching rules for admin/cron routes and an empty response body for `HEAD`.
+2. CakePHP's `ErrorHandlerMiddleware` renders application failures.
+3. `HostGuardMiddleware` checks the configured origin and handles canonical host/HTTPS redirects, using the explicit trusted-proxy policy when applicable.
+4. `AssetMiddleware`, `RoutingMiddleware` and `BodyParserMiddleware` handle framework assets, route selection and request bodies.
+5. The CSRF wrapper protects `/admin` and `/admin/*`. Public read routes do not need a CSRF cookie; the POST-only `/cron/github` endpoint authenticates through its own secret header.
 
-## Data flow
+Controllers receive services through CakePHP's container. There are no fallback controller/action routes. Public HTML is rendered by Cake templates; [`Html`](../src/Support/Html.php) provides escaping, safe external URLs, JSON encoding and asset fingerprints.
 
-```text
-Curated JSON (reviewed) ---> ProjectCatalog ------> ContentRepository --> PagesController --> CakePHP SSR templates
-                                                        ^
-                                                        |
-MySQL project overrides / journal / GitHub public cache (Cake ORM + prepared SQL)
-                                                        ^
-                                                        |
-Scheduled PHP CLI ---> GithubSyncService ---> PUBLIC GitHub API (unauthenticated)
+## Routes and navigation
 
-Browser --> self-hosted JS --> curated home-network map and outage model
+[`config/routes.php`](../config/routes.php) owns the complete HTTP route table. [`PublicRouteRegistry`](../src/Domain/PublicRouteRegistry.php) owns the localized page/action mapping and the canonical page list used by the sitemap. Avoid fixed page totals in new guides: project and journal data can change them.
+
+| Route | Behavior |
+| --- | --- |
+| `/` | Redirects to `/cs/` with HTTP 302. |
+| `/{lang}/` | Homepage, with `{lang}` equal to `cs` or `en`. |
+| `/{lang}/{page}` | Pages: `projects`, `connections`, `decisions`, `homelab`, `maker`, `open-source`, `now`, `journal`, `about`. |
+| `/{lang}/projects/{slug}` | A catalog case study. |
+| `/{lang}/journal/{entryId}` | A published journal entry with a stable `entry-…` identifier. |
+| `/{lang}/playground` | Existing 301 redirect to that language's `/homelab`; not indexable. |
+| `/{lang}/feed.xml`, `/sitemap.xml` | RSS and multilingual sitemap. |
+| `/api/v1/projects[/{slug}]`, `/api/v1/evidence` | Read-only JSON; see [API](API.md). |
+| `/healthz` | Public liveness response, without database readiness details. |
+| `/admin` and its POST actions | Password-protected editorial interface. |
+| `/cron/github` | Authenticated POST trigger for a GitHub import. Its name does not install a scheduler. |
+
+Public read routes accept `GET` and `HEAD`. Journal filtering and pagination run on the server, so browsing notes works without JavaScript. Sitemap paths come from the route registry and catalog; a journal permalink is not automatically added to that registry.
+
+[`JournalFeed::entryId()`](../src/Domain/JournalFeed.php) uses database IDs or a curated `stable_id`, with a title/date hash for records without either. Keep curated IDs stable when editing text. The article controller also resolves older title hashes and the explicitly mapped merged-entry alias, then renders the canonical entry URL in page metadata; those lookups are not HTTP redirects.
+
+## Content and storage
+
+```mermaid
+flowchart TD
+    JSON["Reviewed JSON in data/"] --> Catalog["ProjectCatalog and domain values"]
+    Catalog --> Content["ContentRepository"]
+    DB["MySQL editorial data and GitHub cache"] --> Content
+    Content --> Controllers["Pages, API and System controllers"]
+    Controllers --> Output["HTML, JSON, RSS and sitemap"]
+    Editor["Authenticated editor"] --> DB
+    Import["Manual GitHub import"] --> DB
 ```
 
-## Why PHP+CakePHP instead of SPA/server-side JS
+[`ProjectCatalog`](../src/Domain/ProjectCatalog.php) loads checked-in datasets. Its normal reader uses `PublicContentValidator`; project, relationship, flow and decision objects add cross-record validation. [`EvidenceRegistry`](../src/Domain/EvidenceRegistry.php) loads `evidence.json` through a separate parser.
 
-- CakePHP 5.4 demonstrates real production-oriented PHP skill: ORM, commands, migrations, controllers, middleware and security.
-- Rendered content does not depend on JavaScript and avoids hydration overhead.
-- The home-network model is the only public interactive simulation; it uses curated topology data and makes no server requests.
-- MySQL only stores editable metadata and cached public activity, not remote private data.
-- No daemons and no server-side frontend build process. All assets are committed in their deployable form.
+| Data | Purpose |
+| --- | --- |
+| `data/projects.json` | Project stories, public/private repository links, stages and localized copy. |
+| `data/connections.json`, `data/decisions.json` | Related-project edges (currently empty) and engineering decisions. The visible thematic groups on `/connections` are defined in `templates/Pages/connections.php`. |
+| `data/topology.json`, `data/flows.json` | Public network dependency model and illustrative paths. |
+| `data/maker.json` | Structured maker records; the current Maker page also has its own curated template copy. |
+| `data/journal.json` | Checked-in journal entries. |
+| `data/contributions.json` | Reviewed upstream contribution snapshot. |
+| `data/evidence.json` | Claims, supporting records and publication state. |
 
-## Performance principles
+[`ContentRepository`](../src/Service/ContentRepository.php) combines these sources with optional database content:
 
-- Static content precurated in JSON rather than fetched from GitHub on each request.
-- ORM queries only for optional database-enriched views; independent catalog fallback.
-- Cached metadata, OPcache, `utf8mb4` indexes, bounded read/return sizes.
-- GitHub import rate limited by daily cron and bounded pages.
-- Native browser Canvas/SVG rather than rendering libraries delivered to every visitor.
-- No external CDN, web fonts, analytics, tracking or heavy npm runtime.
+- Project overrides replace selected summaries, stages, problems and solutions. Without a configured database, the catalog is returned directly. If a configured database read fails, the repository attempts to preserve saved corrections through private `tmp/project-overrides-guard.json`.
+- Public database journal entries are merged with static entries and sorted. Drafts are excluded. If a database read fails, the static journal remains available.
+- GitHub activity, recent repositories and provenance are read as one snapshot. Before an initial import, the reviewed static snapshot is available. A successful empty import remains empty; expired or unavailable database snapshots are not presented as fresh static activity. See [GitHub import integrity](GITHUB-IMPORT-INTEGRITY.md).
 
-## What is intentionally *not* implemented
+[`EditorialAuditTrail`](../src/Service/EditorialAuditTrail.php) records an entity key, action, timestamp and SHA-256 digest in the same transaction as each editorial change. It does not store another copy of the submitted text or password. Schema changes belong in [`config/Migrations/`](../config/Migrations/); the restricted-host SQL snapshot is [`db/schema.sql`](../db/schema.sql).
 
-- No public network management or SSH access.
-- No untrusted remote STL upload: imported 3D geometry stays entirely in the user's browser.
-- No real AI inference from visitor inputs.
-- No automated publishing of private repo README/source.
-- No fabricated real-time service status or token-savings benchmarks.
-- No automatic login registration or open write endpoints.
+## Interactive examples
 
-## External verification still required before public production
+The examples use prepared content in the browser. They do not operate the applications they describe or contact private infrastructure.
 
-- Run the approved release builder and full automated checks against the exact release revision; successful GitHub CI alone is not deployment.
-- Verify the actual shared-host staging environment, migrations and restoration of a real database backup before public DNS cutover.
-- Optional explicit cache invalidation and a signed, reviewed homelab telemetry snapshot pipeline **only if** desired.
-- Build project-by-project proof assets: real screenshots, sanctioned benchmark traces, architecture diffs and annotated PR code snippets.
+| Example | Location | Implementation and scope |
+| --- | --- | --- |
+| Network dependencies and outages | `/{lang}/homelab` | `TopologyGraph`, `NetworkFlow`, `lab-core.js` and `app.js` calculate outcomes from the curated graph. There is no redundant-routing simulation or live health check. |
+| PHP Request Lifecycle Lab | Harfusha Lab case study | `RequestLifecycleLab` supplies prepared HTTP scenarios to `lab_lifecycle.php`, not execution traces from this application. |
+| Database Concurrency Lab | Harfusha Lab case study | `DatabaseConcurrencyLab` supplies the steps in `lab_concurrency.php`; visitors do not execute the displayed SQL. |
+| Type Safety Lab | Open-source page | `lab_typesafety.php` explains the upstream TableLocator PHPDoc change; it does not run PHPStan. |
+| Code-context example | Local AI Hub case study | `lab_context.php` and `app.js` show prepared lookup results from a small fixture; they do not index code, call Local AI Hub or run an AI model. |
+| Mesh-to-CAD illustration | Scan2CAD case study | `lab_mesh2cad.php` and `app.js` switch prepared SVG stages; there is no browser scan upload or CAD reconstruction service. |
 
+[`lab-core.js`](../webroot/assets/js/lab-core.js) exports only the pure `affectedNodes()` and `traceFlow()` network functions. [`app.js`](../webroot/assets/js/app.js) owns interaction, filtering, navigation and the other example controls. [`theme-init.js`](../webroot/assets/js/theme-init.js) initializes the saved theme. The network model's contract is in [Data paths](DATA-PATHS.md).
 
-## Additional domain design
+## Public contracts and dependencies
 
-- Eight curated JSON datasets are validated by `PublicContentValidator` at the trust boundary. `data/maker.json` contains physical projects with planned/prototype/in-use status and a cross-link to a software case study.
-- CakePHP `ProjectOverrides` now supports optional problem/solution overrides without destroying checked-in baseline content; `JournalEntries` supports reversible visibility changes. The second migration adds nullable columns for backward compatibility.
-- `lab-core.js` is a pure browser and Node compatible simulation module. The DOM/UI layer in `app.js` delegates outage/sync/world/STL calculations to tested pure functions.
-- SSR is statically smoke-rendered for every locale and project, and the 38-page offline output is audited for broken internal paths and RSS article permalinks. This complements real CakePHP integration tests, but never replaces them.
+- The project API serializes [`PublicProjectView`](../src/Domain/PublicProjectView.php), not ORM entities. A private project's repository field is `null`; its reviewed public story can still be listed.
+- The evidence API returns claims with publication state `published`. Evidence-item visibility labels are metadata, not a second access filter. Every field of a published claim must be suitable for publication; see [API](API.md) and [content approval](CONTENT-APPROVAL.md).
+- [`HttpConditionalResponder`](../src/Support/HttpConditionalResponder.php) provides ETag handling for JSON, RSS and sitemap output. Editable JSON responses use `Cache-Control: no-store`.
+- GitHub is contacted during an explicit import, not an ordinary page request. [`GithubSyncService`](../src/Service/GithubSyncService.php) validates complete public API results before replacing the database snapshot. The repository has CLI and authenticated HTTP triggers, but no scheduled job.
+- Hosting runs PHP and MySQL. Node, TypeScript, Python and Playwright are development/build/test tools; serving the site requires no Node service, browser CDN dependency or frontend bundling step.
 
-## Engineering rationale dataset
+## Keeping this description current
 
-`data/decisions.json` je samostatný reviewed dataset. `PublicContentValidator::decision()` hlídá strukturu, `ProjectCatalog::decisions()` vazbu na existující veřejně schválený projekt, `EngineeringDecision` je neměnný DTO. HTML `<details>` zaručuje čitelnost bez klientského JS a generický filtr používá `data-status` bez síťových volání. Neobsahuje neověřené benchmarky.
-
-## Transactional editorial audit
-
-Třetí migrace zavádí `editorial_audit` s časem, typem, identifikátorem a SHA-256 otiskem normalizovaného vstupu; neukládá plný text ani přihlašovací údaje. Editace projektů a poznámek běží v jediné DB transakci s auditním zápisem. Pokud audit insert selže, rollback chrání jednotnost změny. Tento postup ověřují MySQL integrační testy: vynucené selhání auditního INSERT nesmí ponechat novou poznámku ani projektový override.
-
-## Public API v1 and request-lifecycle teaching model (2026-11-13)
-
-- `src/Controller/ApiController.php` provides a **read-only** CakePHP GET endpoint at `/api/v1/projects[/{slug}]`. It delegates to the existing `ContentRepository`, creates typed `PublicProjectView` DTOs and serializes only allowlisted fields. Links to private repositories are not serialized. Validated language selection, Content-Type, body-hashed ETag and conditional 304 improve predictability and cache performance. See `docs/API.md`.
-- Accessibility: the home-network map exposes devices as keyboard-operable buttons, marks selection state and reports simulated availability to assistive technology. The SVG dependency lines are decorative; equivalent device and service details remain in text.
-- The network graph positions come from `data/topology.json`; curated flows in `data/flows.json` are validated against those dependency edges. The map is a model, not live monitoring.
-- `PublicSitemap` is a typed, standalone-testable multilingual sitemap builder with `xhtml:link` for Czech, English and x-default. A route injection or duplicated path fails closed.
+When a route, dataset, public response or example changes, update its owning guide and relevant test or fixture. [TESTING.md](TESTING.md) describes the available checks. Offline rendering, CI and production smoke establish different facts; historical runs do not establish the state of a later checkout or deployment.
