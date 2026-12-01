@@ -353,6 +353,9 @@ final class PagesController extends AppController
                 $isLegacyMatch = JournalFeed::legacyTitleHashId($entry) === $entryId;
             }
             if ($primaryId === $entryId || $isLegacyMatch || $isMergedAlias) {
+                if ($primaryId !== $entryId) {
+                    return $this->redirect($this->lang()->path('/journal/' . $primaryId), 301) ?? $this->response;
+                }
                 $titleCs = is_string($entry['title_cs'] ?? null) ? $entry['title_cs'] : '';
                 $titleEn = is_string($entry['title_en'] ?? null) ? $entry['title_en'] : '';
                 $bodyCs = is_string($entry['body_cs'] ?? null) ? $entry['body_cs'] : '';

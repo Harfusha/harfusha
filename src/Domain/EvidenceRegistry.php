@@ -70,7 +70,7 @@ final class EvidenceRegistry
             return $this->claims;
         }
 
-        return array_values(array_filter($this->claims, static fn(EngineeringClaim $c): bool => $c->isPublished()));
+        return self::publishedProjections($this->claims);
     }
 
     /**
@@ -85,7 +85,21 @@ final class EvidenceRegistry
             return $list;
         }
 
-        return array_values(array_filter($list, static fn(EngineeringClaim $c): bool => $c->isPublished()));
+        return self::publishedProjections($list);
+    }
+
+    /** @param list<EngineeringClaim> $claims
+     * @return list<EngineeringClaim>
+     */
+    private static function publishedProjections(array $claims): array
+    {
+        return array_values(array_filter(
+            array_map(
+                static fn(EngineeringClaim $claim): EngineeringClaim => $claim->publicProjection(),
+                array_filter($claims, static fn(EngineeringClaim $claim): bool => $claim->isPublished()),
+            ),
+            static fn(EngineeringClaim $claim): bool => $claim->evidence !== [],
+        ));
     }
 
     /**

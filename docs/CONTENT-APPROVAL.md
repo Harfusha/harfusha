@@ -26,7 +26,7 @@ python3 scripts/review-public-content.py --approve --reviewer 'Your reviewer lab
 
 The terminal prompt requires the exact phrase `APPROVE PUBLIC CONTENT`. For the manual GitHub Actions release workflow, the same phrase must be supplied in its `public_content_approval` input. The script accepts noninteractive approval only from that `workflow_dispatch` event; ordinary push/PR CI does not approve content.
 
-Approval writes `.lab-content-approval.json`, with reviewer, UTC review time and per-file SHA-256 hashes. It is private, gitignored and excluded from both archive variants. This is an audit record rather than a digital signature: someone with full write access to the build environment could fabricate it.
+Approval writes `.lab-content-approval.json`, with reviewer, UTC review time and per-file SHA-256 hashes. It is private, gitignored and excluded from both archive variants. This is an audit record rather than a digital signature: someone with full write access to the build environment could fabricate it. The release receipt is the integrity control; individual published claims do not contain decorative approval hashes. Public projections omit internal evidence, and claims with no public or redacted evidence are not displayed. Never commit actual confidential material to this public repository.
 
 Check the saved receipt with:
 

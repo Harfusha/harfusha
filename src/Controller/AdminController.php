@@ -98,34 +98,6 @@ final class AdminController extends AppController
             return false;
         }
         $session->write('lab.admin_last_seen_at', $now);
-                $loginAt = $now;
-                $lastSeen = $now;
-            } else {
-                $this->clearAdminSession();
-
-                return false;
-            }
-        }
-        if ($now - $loginAt > self::SESSION_ABSOLUTE_SECONDS || $now - $lastSeen > self::SESSION_IDLE_SECONDS) {
-            $this->clearAdminSession();
-
-            return false;
-        }
-        $storedHash = Environment::get('ADMIN_PASSWORD_HASH');
-        if (is_string($storedHash) && $storedHash !== '') {
-            $sessionDigest = $session->read('lab.admin_cred_digest');
-            $expectedDigest = AdminCredentials::sessionDigest($storedHash);
-            if ($sessionDigest === null) {
-                $session->write('lab.admin_cred_digest', $expectedDigest);
-                $sessionDigest = $expectedDigest;
-            }
-            if (!is_string($sessionDigest) || !hash_equals($expectedDigest, $sessionDigest)) {
-                $this->clearAdminSession();
-
-                return false;
-            }
-        }
-        $session->write('lab.admin_last_seen_at', $now);
 
         return true;
     }
