@@ -28,7 +28,9 @@ final class JournalDatabaseReadTest extends TestCase
             title_cs VARCHAR(240) NOT NULL, title_en VARCHAR(240) NOT NULL,
             body_cs TEXT NOT NULL, body_en TEXT NOT NULL,
             category VARCHAR(40) NOT NULL, source_url VARCHAR(255) NOT NULL,
-            is_public TINYINT(1) NOT NULL, published_at DATETIME NOT NULL
+            is_public TINYINT(1) NOT NULL, published_at DATETIME NOT NULL,
+            project_slug VARCHAR(80) NOT NULL DEFAULT '', entry_type VARCHAR(20) NOT NULL DEFAULT 'note',
+            revision INT UNSIGNED NOT NULL DEFAULT 1
         )');
         try {
             $connection->execute("INSERT INTO journal_entries

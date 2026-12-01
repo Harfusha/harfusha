@@ -452,7 +452,7 @@ final class AdminController extends AppController
                 } else {
                     $status = $action === 'publish';
                     $changes = ['is_public' => $status];
-                    if ($status && !$currentRow['is_public'] && !$entry->get('first_published_at') instanceof DateTimeInterface) {
+                    if ($status && !$currentRow['is_public'] && !($entry->get('first_published_at') instanceof DateTimeInterface)) {
                         $changes['published_at'] = new DateTimeImmutable('now');
                         $changes['first_published_at'] = $changes['published_at'];
                     }
