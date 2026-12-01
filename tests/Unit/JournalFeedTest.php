@@ -85,4 +85,10 @@ final class JournalFeedTest extends TestCase
         self::assertStringContainsString('Safe &lt;script&gt;', $feed);
         self::assertStringNotContainsString('<script>', $feed);
     }
+    public function testCzechCountsUseCardinalPluralRules(): void
+    {
+        foreach ([0, 5, 11, 21, 22, 104] as $count) {
+            self::assertSame($count . ' zápisků', JournalFeed::entryCountLabel($count, new Language('cs')));
+        }
+    }
 }

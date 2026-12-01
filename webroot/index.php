@@ -18,9 +18,9 @@ if (PHP_SAPI === 'cli-server') {
             && $assetMatch[1] === $assetMatch[4]
         ) {
             $assetPath = __DIR__ . '/assets/' . $assetMatch[1] . '/' . $assetMatch[2] . '.' . $assetMatch[4];
-            if (is_file($assetPath)) {
+            if (is_file($assetPath) && str_starts_with(hash_file('sha256', $assetPath) ?: '', $assetMatch[3])) {
                 header('Content-Type: ' . ($assetMatch[4] === 'css' ? 'text/css' : 'application/javascript') . '; charset=utf-8');
-                header('Cache-Control: public, max-age=31536000, immutable');
+                header('Cache-Control: no-store');
                 readfile($assetPath);
                 exit;
             }
@@ -29,7 +29,7 @@ if (PHP_SAPI === 'cli-server') {
         $publicTypes = [
             'css', 'js', 'map', 'svg', 'png', 'jpg', 'jpeg', 'webp',
             'gif', 'ico', 'woff', 'woff2', 'ttf', 'txt', 'xml',
-            'webmanifest', 'json',
+            'webmanifest', 'json', 'mp4', 'webm',
         ];
         if (!$hidden && in_array($extension, $publicTypes, true) && is_file(__DIR__ . $path)) {
             return false;

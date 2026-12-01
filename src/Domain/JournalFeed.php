@@ -30,11 +30,7 @@ final class JournalFeed
             return $count . ' ' . ($count === 1 ? 'entry' : 'entries');
         }
 
-        $lastTwo = $count % 100;
-        $last = $count % 10;
-        $noun = $last === 1 && $lastTwo !== 11
-            ? 'zápisek'
-            : ($last >= 2 && $last <= 4 && ($lastTwo < 12 || $lastTwo > 14) ? 'zápisky' : 'zápisků');
+        $noun = $count === 1 ? 'zápisek' : ($count >= 2 && $count <= 4 ? 'zápisky' : 'zápisků');
 
         return $count . ' ' . $noun;
     }

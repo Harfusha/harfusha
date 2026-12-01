@@ -54,7 +54,6 @@ use App\Support\Language;
     </div>
 </section>
 
-<?php if ($journal !== []): ?>
 <?php
 $homepageNoteIds = [
     'entry-mutaui-profile-migration-20261128',
@@ -66,6 +65,7 @@ $homepageNotes = array_values(array_filter(
     static fn(array $entry): bool => in_array(JournalFeed::entryId($entry), $homepageNoteIds, true),
 ));
 ?>
+<?php if ($homepageNotes !== []): ?>
 <section class="section shell portfolio-section" aria-labelledby="portfolio-journal-title">
     <div class="section-heading">
         <div>
