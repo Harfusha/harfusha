@@ -49,7 +49,7 @@ Application logs are private `logs/error.log` and `logs/debug.log`; handled edit
 
 ## Runtime files and maintenance
 
-`tmp/project-overrides-guard.json` preserves the last saved project text/status overrides for database-outage fallback outside testing. Keep it private and preserve it during a release-file swap.
+When the configured editorial database is unavailable, project-dependent pages return HTTP 503; the curated-only mode is used only when no database is configured. The former filesystem override snapshot is no longer read or written and can be removed after deploying this change.
 
 `tmp/auth/` contains active authentication data/lock files; testing uses `tmp/auth-test/`. Do not delete these while workers are handling login requests. `tmp/github-sync.lock` serializes imports with a nonblocking file lock; an existing pathname does not by itself mean an import is still running. GitHub success receipts are retained up to the latest 64 rows for that source; this is separate from editorial audit history.
 

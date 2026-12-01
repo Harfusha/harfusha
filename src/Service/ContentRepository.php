@@ -18,6 +18,7 @@ use App\Support\Environment;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
+use Cake\Http\Exception\ServiceUnavailableException;
 use Cake\ORM\TableRegistry;
 use DateTimeInterface;
 use Throwable;
@@ -99,72 +100,10 @@ final class ContentRepository
         } catch (Throwable $error) {
             error_log('Project catalogue ORM fallback: ' . get_class($error));
 
-            return $this->applyFallbackOverrideGuard($base);
+            // The configured database is authoritative. Never re-publish an
+            // older curated description after an editorial correction.
+            throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
         }
-    }
-
-    /**
-     * Apply last-committed redacted editorial overrides when DB goes unavailable (N-DATA-04)
-     * so an editorial downgrade/correction is not silently undone by a DB outage.
-     *
-     * @param list<\App\Domain\Project> $base
-     * @return list<\App\Domain\Project>
-     */
-    private function applyFallbackOverrideGuard(array $base): array
-    {
-        $guardFile = TMP . 'project-overrides-guard.json';
-        if (!is_file($guardFile) || is_link($guardFile)) {
-            return $base;
-        }
-        $raw = file_get_contents($guardFile);
-        if (!is_string($raw) || $raw === '') {
-            return $base;
-        }
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            return $base;
-        }
-
-        return array_map(static function (Project $project) use ($decoded): Project {
-            $override = $decoded[$project->slug] ?? null;
-            if (!is_array($override)) {
-                return $project;
-            }
-            $summaryCs = $override['summary_cs'] ?? null;
-            $summaryEn = $override['summary_en'] ?? null;
-            $status = $override['status'] ?? null;
-            if (!is_string($summaryCs) || !is_string($summaryEn) || !is_string($status)) {
-                return $project;
-            }
-            $problemCs = $override['problem_cs'] ?? null;
-            $problemEn = $override['problem_en'] ?? null;
-            $solutionCs = $override['solution_cs'] ?? null;
-            $solutionEn = $override['solution_en'] ?? null;
-
-            return new Project(
-                $project->slug,
-                $project->name,
-                $project->category,
-                $status,
-                $project->featured,
-                $project->private,
-                $project->repo,
-                $project->demo,
-                $summaryCs,
-                $summaryEn,
-                is_string($problemCs) && $problemCs !== '' ? $problemCs : $project->problemCs,
-                is_string($problemEn) && $problemEn !== '' ? $problemEn : $project->problemEn,
-                is_string($solutionCs) && $solutionCs !== '' ? $solutionCs : $project->solutionCs,
-                is_string($solutionEn) && $solutionEn !== '' ? $solutionEn : $project->solutionEn,
-                $project->stack,
-                $project->features,
-                $project->year,
-                $project->featuresCs,
-                $project->latestPublicRelease,
-                $project->latestPublicReleaseDate,
-                $project->releaseUrl,
-            );
-        }, $base);
     }
 
     /** @return list<array{slug:string,name:string,type:string}> */

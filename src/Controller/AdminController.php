@@ -76,10 +76,28 @@ final class AdminController extends AppController
         $now = time();
         $loginAt = $session->read('lab.admin_login_at');
         $lastSeen = $session->read('lab.admin_last_seen_at');
-        if (!is_int($loginAt) || !is_int($lastSeen)) {
-            if ($loginAt === null && $lastSeen === null) {
-                $session->write('lab.admin_login_at', $now);
-                $session->write('lab.admin_last_seen_at', $now);
+        if (
+            !is_int($loginAt) || !is_int($lastSeen) ||
+            $loginAt > $now || $lastSeen > $now || $lastSeen < $loginAt ||
+            $now - $loginAt > self::SESSION_ABSOLUTE_SECONDS ||
+            $now - $lastSeen > self::SESSION_IDLE_SECONDS
+        ) {
+            $this->clearAdminSession();
+
+            return false;
+        }
+        $storedHash = Environment::get('ADMIN_PASSWORD_HASH');
+        $sessionDigest = $session->read('lab.admin_cred_digest');
+        if (
+            !is_string($storedHash) || $storedHash === '' ||
+            password_get_info($storedHash)['algo'] === null ||
+            !is_string($sessionDigest) || !hash_equals(AdminCredentials::sessionDigest($storedHash), $sessionDigest)
+        ) {
+            $this->clearAdminSession();
+
+            return false;
+        }
+        $session->write('lab.admin_last_seen_at', $now);
                 $loginAt = $now;
                 $lastSeen = $now;
             } else {
@@ -248,47 +266,40 @@ final class AdminController extends AppController
         } catch (InvalidArgumentException) {
             return $this->response->withStatus(422)->withStringBody('Invalid project update');
         }
-        $currentProject = $content->findProject($data['slug']);
-        if ($currentProject === null) {
-            return $this->response->withStatus(422)->withStringBody('Unknown project');
-        }
         if (!$this->editableDatabase($operations)) {
             return $this->response->withStatus(503)->withStringBody('Editorial storage unavailable');
         }
         $submittedToken = $this->request->getData('revision_token');
-        if (is_string($submittedToken) && $submittedToken !== '') {
-            $expectedToken = self::projectRevisionToken($currentProject);
-            if (!hash_equals($expectedToken, $submittedToken)) {
-                return $this->response->withStatus(409)->withStringBody(
-                    'Conflict: this project was modified in another session. Reload /admin and retry.',
-                );
-            }
+        if (!is_string($submittedToken) || preg_match('/^[a-f0-9]{64}$/D', $submittedToken) !== 1) {
+            return $this->response->withStatus(422)->withStringBody('A valid revision token is required');
         }
         try {
-            $table = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class);
-            $record = $table->find()->where(['slug' => $data['slug']])->first() ?? $table->newEmptyEntity();
-            $db = ConnectionManager::get('default');
-            if (!$db instanceof Connection) {
-                throw new RuntimeException('Invalid editorial database');
-            }
-            $committed = $db->transactional(
-                static function (Connection $connection) use ($table, $record, $data): bool {
-                    try {
+            $db = self::editorialConnection();
+            self::acquireEditorialLock($db);
+            try {
+                // All editorial updates use the same database-scoped lock. The
+                // read and revision check must happen after acquiring it, even
+                // for a project that has no override row yet.
+                $currentProject = $content->findProject($data['slug']);
+                if ($currentProject === null) {
+                    return $this->response->withStatus(422)->withStringBody('Unknown project');
+                }
+                if (!hash_equals(self::projectRevisionToken($currentProject), $submittedToken)) {
+                    return $this->response->withStatus(409)->withStringBody(
+                        'Conflict: this project was modified in another session. Reload /admin and retry.',
+                    );
+                }
+                $table = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class);
+                $record = $table->find()->where(['slug' => $data['slug']])->first() ?? $table->newEmptyEntity();
+                $db->transactional(
+                    static function (Connection $connection) use ($table, $record, $data): void {
                         $table->saveOrFail($table->patchEntity($record, $data));
                         EditorialAuditTrail::record($connection, 'project', $data['slug'], 'update', $data);
-
-                        return true;
-                    } catch (Throwable $error) {
-                        error_log('Project transaction rollback: ' . get_class($error));
-
-                        return false;
-                    }
-                },
-            );
-            if ($committed !== true) {
-                throw new RuntimeException('Project transaction failed');
+                    },
+                );
+            } finally {
+                self::releaseEditorialLock($db);
             }
-            $this->persistProjectOverrideGuard($data);
         } catch (Throwable $error) {
             error_log('Project update failed: ' . get_class($error));
 
@@ -382,14 +393,19 @@ final class AdminController extends AppController
         if (!$this->editableDatabase($operations)) {
             return $this->response->withStatus(503)->withStringBody('Editorial storage unavailable');
         }
+        $submittedToken = $this->request->getData('revision_token');
+        if (!is_string($submittedToken) || preg_match('/^[a-f0-9]{64}$/D', $submittedToken) !== 1) {
+            return $this->response->withStatus(422)->withStringBody('A valid revision token is required');
+        }
         try {
-            $table = TableRegistry::getTableLocator()->get(JournalEntriesTable::class);
-            $entry = $table->find()->where(['id' => $id])->first();
-            if ($entry === null) {
-                return $this->response->withStatus(404)->withStringBody('Entry not found');
-            }
-            $submittedToken = $this->request->getData('revision_token');
-            if (is_string($submittedToken) && $submittedToken !== '') {
+            $db = self::editorialConnection();
+            self::acquireEditorialLock($db);
+            try {
+                $table = TableRegistry::getTableLocator()->get(JournalEntriesTable::class);
+                $entry = $table->find()->where(['id' => $id])->first();
+                if ($entry === null) {
+                    return $this->response->withStatus(404)->withStringBody('Entry not found');
+                }
                 $asString = static fn(mixed $v): string => is_scalar($v) ? (string)$v : '';
                 $currentRow = [
                     'id' => $id,
@@ -405,33 +421,26 @@ final class AdminController extends AppController
                         'Conflict: this journal note was modified in another session. Reload /admin and retry.',
                     );
                 }
-            }
-            /** @var array<string, mixed> $auditValues */
-            $auditValues = ['is_public' => $action === 'publish'];
-            if ($action === 'save') {
-                try {
-                    $values = EditorialInput::journal($this->request->getData());
-                } catch (InvalidArgumentException) {
-                    return $this->response->withStatus(422)->withStringBody('Invalid entry content');
-                }
-                $entry = $table->patchEntity($entry, $values);
-                $auditValues = $values;
-            } else {
-                $status = $action === 'publish';
-                $changes = ['is_public' => $status];
-                if ($status && !in_array($entry->get('is_public'), [true, 1, '1'], true)) {
-                    // A saved draft becomes an actual publication only now.
-                    $changes['published_at'] = new DateTimeImmutable('now');
-                }
-                $entry = $table->patchEntity($entry, $changes);
-            }
-            $db = ConnectionManager::get('default');
-            if (!$db instanceof Connection) {
-                throw new RuntimeException('Invalid editorial database');
-            }
-            $committed = $db->transactional(
-                static function (Connection $connection) use ($table, $entry, $id, $action, $auditValues): bool {
+                /** @var array<string, mixed> $auditValues */
+                $auditValues = ['is_public' => $action === 'publish'];
+                if ($action === 'save') {
                     try {
+                        $values = EditorialInput::journal($this->request->getData());
+                    } catch (InvalidArgumentException) {
+                        return $this->response->withStatus(422)->withStringBody('Invalid entry content');
+                    }
+                    $entry = $table->patchEntity($entry, $values);
+                    $auditValues = $values;
+                } else {
+                    $status = $action === 'publish';
+                    $changes = ['is_public' => $status];
+                    if ($status && !$currentRow['is_public']) {
+                        $changes['published_at'] = new DateTimeImmutable('now');
+                    }
+                    $entry = $table->patchEntity($entry, $changes);
+                }
+                $db->transactional(
+                    static function (Connection $connection) use ($table, $entry, $id, $action, $auditValues): void {
                         $table->saveOrFail($entry);
                         EditorialAuditTrail::record(
                             $connection,
@@ -440,17 +449,10 @@ final class AdminController extends AppController
                             $action === 'save' ? 'update' : $action,
                             $auditValues,
                         );
-
-                        return true;
-                    } catch (Throwable $error) {
-                        error_log('Journal transaction rollback: ' . get_class($error));
-
-                        return false;
-                    }
-                },
-            );
-            if ($committed !== true) {
-                throw new RuntimeException('Journal update transaction failed');
+                    },
+                );
+            } finally {
+                self::releaseEditorialLock($db);
             }
         } catch (Throwable $error) {
             error_log('Journal update failed: ' . get_class($error));
@@ -463,55 +465,35 @@ final class AdminController extends AppController
         return $this->redirect('/admin?saved=1', 303) ?? $this->response;
     }
 
-    /**
-     * Persist last-committed project override snapshot atomically so a subsequent DB
-     * outage does not revert an editorial status/claim correction (N-DATA-04).
-     *
-     * @param array{
-     *     slug: string,
-     *     status: string,
-     *     summary_cs: string,
-     *     summary_en: string,
-     *     problem_cs: string,
-     *     problem_en: string,
-     *     solution_cs: string,
-     *     solution_en: string
-     * } $data
-     */
-    private function persistProjectOverrideGuard(array $data): void
+    /** Get the authoritative editorial database connection. */
+    private static function editorialConnection(): Connection
     {
-        if (Environment::get('APP_ENV') === 'testing') {
-            return;
+        $db = ConnectionManager::get('default');
+        if (!$db instanceof Connection) {
+            throw new RuntimeException('Invalid editorial database');
         }
-        $guardFile = TMP . 'project-overrides-guard.json';
-        if (is_link($guardFile)) {
-            return;
+
+        return $db;
+    }
+
+    /** Serialize the small editorial write workload across PHP workers. */
+    private static function acquireEditorialLock(Connection $db): void
+    {
+        $row = $db->execute("SELECT GET_LOCK(SHA2(CONCAT(DATABASE(), ':harfusha:editorial'), 256), 5) AS acquired")
+            ->fetch('assoc');
+        if (!is_array($row) || !in_array($row['acquired'] ?? null, [1, '1'], true)) {
+            throw new RuntimeException('Editorial storage is busy');
         }
-        $existing = [];
-        if (is_file($guardFile)) {
-            $raw = file_get_contents($guardFile);
-            if (is_string($raw) && $raw !== '') {
-                $decoded = json_decode($raw, true);
-                if (is_array($decoded)) {
-                    $existing = $decoded;
-                }
-            }
-        }
-        $existing[$data['slug']] = [
-            'status' => $data['status'],
-            'summary_cs' => $data['summary_cs'],
-            'summary_en' => $data['summary_en'],
-            'problem_cs' => $data['problem_cs'],
-            'problem_en' => $data['problem_en'],
-            'solution_cs' => $data['solution_cs'],
-            'solution_en' => $data['solution_en'],
-        ];
-        $tmp = $guardFile . '.tmp.' . bin2hex(random_bytes(6));
-        $encoded = json_encode($existing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        if (file_put_contents($tmp, $encoded) !== false) {
-            rename($tmp, $guardFile);
-        } elseif (is_file($tmp)) {
-            unlink($tmp);
+    }
+
+    /** A connection-scoped advisory lock must be released even on early return. */
+    private static function releaseEditorialLock(Connection $db): void
+    {
+        try {
+            $db->execute("SELECT RELEASE_LOCK(SHA2(CONCAT(DATABASE(), ':harfusha:editorial'), 256))");
+        } catch (Throwable $error) {
+            error_log('Editorial lock release failed: ' . get_class($error));
+            $db->disconnect();
         }
     }
 }

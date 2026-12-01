@@ -20,6 +20,9 @@ TestDatabaseGuard::assertSafe(
 require dirname(__DIR__) . '/vendor/autoload.php';
 require dirname(__DIR__) . '/config/bootstrap.php';
 
+// Authenticated HTTP fixtures must use the same complete session contract as production.
+$_SERVER['ADMIN_PASSWORD_HASH'] = password_hash('disposable-integration-test-only', PASSWORD_DEFAULT);
+
 // The guard above confirmed the explicit target and non-privileged DB account.
 // CakePHP Migrations 5 requires an explicit datasource named "test".
 $testConfig = ConnectionManager::getConfig('default');

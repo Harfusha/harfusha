@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Controller\AdminController;
+use App\Service\ContentRepository;
 use App\Test\Support\HttpIntegrationTestCase;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
@@ -73,10 +75,11 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             content_digest CHAR(1) NOT NULL, occurred_at DATETIME
         )');
         try {
-            $this->session(['lab.admin' => true]);
+            $this->actingAsAdmin();
             $this->enableCsrfToken();
             $this->post('/admin/project', [
                 'slug' => $slug,
+                'revision_token' => self::projectToken($slug),
                 'status' => 'maintenance',
                 'summary_cs' => 'Test rollback',
                 'summary_en' => 'Audit failure must roll back',
@@ -106,7 +109,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             content_digest CHAR(1) NOT NULL, occurred_at DATETIME
         )');
         try {
-            $this->session(['lab.admin' => true]);
+            $this->actingAsAdmin();
             $this->enableCsrfToken();
             $this->post('/admin/journal', [
                 'category' => 'Integration',
@@ -128,10 +131,11 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
 
     public function testProjectOverridePersistsAndProducesAuditReceipt(): void
     {
-        $this->session(['lab.admin' => true]);
+        $this->actingAsAdmin();
         $this->enableCsrfToken();
         $values = [
             'slug' => 'local-ai-hub', 'status' => 'maintenance',
+            'revision_token' => self::projectToken('local-ai-hub'),
             'summary_cs' => 'Ověřený text pro test', 'summary_en' => 'Verified integration text',
             'problem_cs' => '', 'problem_en' => '', 'solution_cs' => '', 'solution_en' => '',
         ];
@@ -158,7 +162,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
 
     public function testDraftCanBePublishedAndUnpublishedWithoutLeakingHtml(): void
     {
-        $this->session(['lab.admin' => true]);
+        $this->actingAsAdmin();
         $this->enableCsrfToken();
         $id = 0;
         $db = self::db();
@@ -174,7 +178,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             // harness does not propagate mutated sessions between requests,
             // so explicitly seed the next request as a redirected browser would.
             $this->assertSession(true, 'lab.saveConfirmed');
-            $this->session(['lab.saveConfirmed' => true]);
+            $this->actingAsAdmin(['lab.saveConfirmed' => true]);
             $this->get('/admin?saved=1');
             $this->assertResponseOk();
             $this->assertResponseContains('Changes saved successfully.');
@@ -185,7 +189,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             $id = self::number($row['id'] ?? null);
             self::assertSame(0, self::number($row['is_public'] ?? null));
 
-            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish']);
+            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish', 'revision_token' => self::journalToken($id)]);
             $this->assertRedirect('/admin?saved=1');
             $row = self::row($db, 'SELECT is_public,published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame(1, self::number($row['is_public'] ?? null));
@@ -197,7 +201,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             $db->execute('UPDATE journal_entries SET published_at = :published WHERE id = :id', [
                 'published' => $connectionDate, 'id' => $id,
             ]);
-            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish']);
+            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish', 'revision_token' => self::journalToken($id)]);
             $this->assertRedirect('/admin?saved=1');
             $row = self::row($db, 'SELECT published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame($connectionDate, self::text($row['published_at'] ?? null));
@@ -215,7 +219,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             $this->assertResponseOk();
             $this->assertResponseContains('/cs/journal/entry-db-' . $id);
 
-            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'unpublish']);
+            $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'unpublish', 'revision_token' => self::journalToken($id)]);
             $this->assertRedirect('/admin?saved=1');
             $row = self::row($db, 'SELECT is_public FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame(0, self::number($row['is_public'] ?? null));
@@ -238,5 +242,40 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
                 $db->execute('DELETE FROM journal_entries WHERE id = :id', ['id' => $id]);
             }
         }
+    }
+
+    private static function projectToken(string $slug): string
+    {
+        $project = (new ContentRepository())->findProject($slug);
+        if ($project === null) {
+            throw new RuntimeException('Expected project fixture');
+        }
+
+        return AdminController::projectRevisionToken($project);
+    }
+
+    private static function journalToken(int $id): string
+    {
+        foreach ((new ContentRepository())->editorialJournal() as $entry) {
+            if ($entry['id'] === $id) {
+                return AdminController::journalRevisionToken($entry);
+            }
+        }
+        throw new RuntimeException('Expected journal fixture');
+    }
+
+    public function testProjectWritesRequireCurrentRevision(): void
+    {
+        $this->actingAsAdmin();
+        $this->enableCsrfToken();
+        $values = [
+            'slug' => 'local-ai-hub', 'status' => 'active',
+            'summary_cs' => 'Text', 'summary_en' => 'Text',
+            'problem_cs' => '', 'problem_en' => '', 'solution_cs' => '', 'solution_en' => '',
+        ];
+        $this->post('/admin/project', $values);
+        $this->assertResponseCode(422);
+        $this->post('/admin/project', [...$values, 'revision_token' => str_repeat('0', 64)]);
+        $this->assertResponseCode(409);
     }
 }

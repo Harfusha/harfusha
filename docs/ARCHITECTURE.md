@@ -67,7 +67,7 @@ flowchart TD
 
 [`ContentRepository`](../src/Service/ContentRepository.php) combines these sources with optional database content:
 
-- Project overrides replace selected summaries, stages, problems and solutions. Without a configured database, the catalog is returned directly. If a configured database read fails, the repository attempts to preserve saved corrections through private `tmp/project-overrides-guard.json`.
+- Project overrides replace selected summaries, stages, problems and solutions. Without a configured database, the catalog is returned directly. If a configured database read fails, project-dependent pages fail closed with HTTP 503 rather than silently re-publishing stale curated descriptions. The database is the authoritative source of editorial overrides.
 - Public database journal entries are merged with static entries and sorted. Drafts are excluded. If a database read fails, the static journal remains available.
 - GitHub activity, recent repositories and provenance are read as one snapshot. Before an initial import, the reviewed static snapshot is available. A successful empty import remains empty; expired or unavailable database snapshots are not presented as fresh static activity. See [GitHub import integrity](GITHUB-IMPORT-INTEGRITY.md).
 

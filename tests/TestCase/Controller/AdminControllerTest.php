@@ -18,7 +18,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         $this->assertResponseOk();
         $this->assertResponseContains($css);
 
-        $this->session(['lab.admin' => true]);
+        $this->actingAsAdmin();
         $this->get('/admin');
         $this->assertResponseOk();
         $this->assertResponseContains($css);
@@ -36,7 +36,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
 
     public function testSaveConfirmationCannotBeForgedByQueryString(): void
     {
-        $this->session(['lab.admin' => true]);
+        $this->actingAsAdmin();
         $this->get('/admin?saved=1');
         $this->assertResponseOk();
         $this->assertResponseNotContains('Changes saved successfully.');
@@ -44,7 +44,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
 
     public function testSuccessfulSaveReceiptIsOnlyDisplayedOnce(): void
     {
-        $this->session(['lab.admin' => true, 'lab.saveConfirmed' => true]);
+        $this->actingAsAdmin(['lab.saveConfirmed' => true]);
         $this->get('/admin');
         $this->assertResponseOk();
         $this->assertResponseContains('role="status"');
@@ -76,7 +76,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         );
         try {
             $connection->execute('CREATE TEMPORARY TABLE editorial_audit (id BIGINT NOT NULL)');
-            $this->session(['lab.admin' => true]);
+            $this->actingAsAdmin();
             $this->get('/admin');
             $this->assertResponseOk();
             $this->assertResponseContains('Editorial changes are unavailable');
@@ -98,7 +98,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         }
         $connection->execute('CREATE TEMPORARY TABLE editorial_audit (id BIGINT NOT NULL)');
         try {
-            $this->session(['lab.admin' => true]);
+            $this->actingAsAdmin();
             $this->enableCsrfToken();
             $this->post('/admin/project', [
                 'slug' => 'local-ai-hub', 'status' => 'active',

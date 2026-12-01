@@ -30,7 +30,7 @@ A cached public record is not withdrawn instantly when upstream visibility chang
 
 ## Authentication and editorial writes
 
-Admin authentication uses `password_hash()`/`password_verify()` against `ADMIN_PASSWORD_HASH` in private configuration. Login renews the session; logout destroys it. The session cookie is HttpOnly, SameSite Strict, and Secure for an HTTPS origin. Authenticated sessions have a one-hour idle limit, an eight-hour absolute limit and a credential digest that invalidates established sessions after a password-hash change.
+Admin authentication uses `password_hash()`/`password_verify()` against `ADMIN_PASSWORD_HASH` in private configuration. Login renews the session; logout destroys it. The session cookie is HttpOnly, SameSite Strict, and Secure for an HTTPS origin. Authenticated sessions have a one-hour idle limit, an eight-hour absolute limit and a mandatory credential digest that invalidates established sessions after a password-hash change or removal. Sessions with missing or invalid timestamps or credential metadata must authenticate again. Editorial updates require a current revision token and serialize reads and writes with a database-scoped advisory lock.
 
 `POST /admin/login` reserves a login attempt before checking credentials, using the [bounded file-backed limiter](AUTH-THROTTLE.md). Successful login clears its counter before creating the session. Failed reset returns 503. Limiter identities use HMAC-SHA-256 keyed with the configured `SECURITY_SALT` in the controller.
 
