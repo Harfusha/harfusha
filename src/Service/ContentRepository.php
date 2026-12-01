@@ -62,40 +62,23 @@ final class ContentRepository
                 if ($override === null) {
                     return $project;
                 }
-                $summaryCs = $override->get('summary_cs');
-                $summaryEn = $override->get('summary_en');
-                $status = $override->get('status');
-                $problemCs = $override->get('problem_cs');
-                $problemEn = $override->get('problem_en');
-                $solutionCs = $override->get('solution_cs');
-                $solutionEn = $override->get('solution_en');
-                if (!is_string($summaryCs) || !is_string($summaryEn) || !is_string($status)) {
-                    return $project;
+                $revision = self::requiredId($override->get('revision'));
+                $baseRevision = self::requiredString($override->get('base_revision'), 'base_revision');
+                if (!hash_equals($project->editorialContentRevision(), $baseRevision)) {
+                    // A curated change invalidates an older override; it can
+                    // only be re-applied explicitly against this source revision.
+                    return $project->withEditorialState($revision, true);
                 }
 
-                return new Project(
-                    $project->slug,
-                    $project->name,
-                    $project->category,
-                    $status,
-                    $project->featured,
-                    $project->private,
-                    $project->repo,
-                    $project->demo,
-                    $summaryCs,
-                    $summaryEn,
-                    is_string($problemCs) && $problemCs !== '' ? $problemCs : $project->problemCs,
-                    is_string($problemEn) && $problemEn !== '' ? $problemEn : $project->problemEn,
-                    is_string($solutionCs) && $solutionCs !== '' ? $solutionCs : $project->solutionCs,
-                    is_string($solutionEn) && $solutionEn !== '' ? $solutionEn : $project->solutionEn,
-                    $project->stack,
-                    $project->features,
-                    $project->year,
-                    $project->featuresCs,
-                    $project->latestPublicRelease,
-                    $project->latestPublicReleaseDate,
-                    $project->releaseUrl,
-                );
+                return $project->withEditorialState($revision, false, [
+                    'status' => self::requiredString($override->get('status'), 'status'),
+                    'summary_cs' => self::requiredString($override->get('summary_cs'), 'summary_cs'),
+                    'summary_en' => self::requiredString($override->get('summary_en'), 'summary_en'),
+                    'problem_cs' => self::requiredString($override->get('problem_cs'), 'problem_cs'),
+                    'problem_en' => self::requiredString($override->get('problem_en'), 'problem_en'),
+                    'solution_cs' => self::requiredString($override->get('solution_cs'), 'solution_cs'),
+                    'solution_en' => self::requiredString($override->get('solution_en'), 'solution_en'),
+                ]);
             }, $base);
         } catch (Throwable $error) {
             error_log('Project catalogue ORM fallback: ' . get_class($error));
@@ -207,7 +190,6 @@ final class ContentRepository
                     ->where(['is_public' => true])
                     ->orderByDesc('published_at')
                     ->orderByDesc('id')
-                    ->limit(2000)
                     ->all();
                 // Keep DB records separate until every row has been validated.
                 // A broken row must not publish a partially read journal.
@@ -232,6 +214,8 @@ final class ContentRepository
                         'body_en' => $bodyEn,
                         'category' => $category,
                         'source_url' => self::requiredString($record->get('source_url'), 'source_url'),
+                        'project' => self::requiredString($record->get('project_slug'), 'project_slug'),
+                        'type' => self::requiredString($record->get('entry_type'), 'entry_type'),
                         'published_at' => $publishedAt,
                     ];
                 }
@@ -475,17 +459,17 @@ final class ContentRepository
     /**
      * @return list<array{
      *     id:int,category:string,title_cs:string,title_en:string,
-     *     body_cs:string,body_en:string,is_public:bool
+     *     body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int
      * }>
      */
-    public function editorialJournal(): array
+    public function editorialJournal(int $page = 1): array
     {
         if (!$this->hasDatabase()) {
             return [];
         }
         try {
             $entries = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)
-                ->find()->orderByDesc('id')->limit(30)->all();
+                ->find()->orderByDesc('id')->limit(30)->offset((max(1, $page) - 1) * 30)->all();
             $result = [];
             foreach ($entries as $entry) {
                 $result[] = [
@@ -495,7 +479,11 @@ final class ContentRepository
                     'title_en' => self::requiredString($entry->get('title_en'), 'title_en'),
                     'body_cs' => self::requiredString($entry->get('body_cs'), 'body_cs'),
                     'body_en' => self::requiredString($entry->get('body_en'), 'body_en'),
-                    'is_public' => $entry->get('is_public') === true || $entry->get('is_public') === 1,
+                    'is_public' => in_array($entry->get('is_public'), [true, 1, '1'], true),
+                    'project_slug' => self::requiredString($entry->get('project_slug'), 'project_slug'),
+                    'entry_type' => self::requiredString($entry->get('entry_type'), 'entry_type'),
+                    'source_url' => self::requiredString($entry->get('source_url'), 'source_url'),
+                    'revision' => self::requiredId($entry->get('revision')),
                 ];
             }
 
@@ -504,6 +492,21 @@ final class ContentRepository
             error_log('Editorial journal could not be listed: ' . get_class($error));
 
             return [];
+        }
+    }
+
+    /** Count all editorial notes so older entries remain manageable. */
+    public function editorialJournalCount(): int
+    {
+        if (!$this->hasDatabase()) {
+            return 0;
+        }
+        try {
+            return TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find()->count();
+        } catch (Throwable $error) {
+            error_log('Editorial journal count unavailable: ' . get_class($error));
+
+            return 0;
         }
     }
 

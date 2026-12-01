@@ -51,6 +51,15 @@ final class JournalFeed
         };
     }
 
+    /** Shared policy for curated and editorial journal sources. */
+    public static function isSourceUrl(string $source): bool
+    {
+        return preg_match(
+            '~^(?:https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./%-]+)?|/projects/[a-z0-9-]+)$~D',
+            $source,
+        ) === 1;
+    }
+
     /** Build a locale link from journal filters already validated by the controller. */
     public static function filteredUrl(Language $language, string $year, string $project, string $query, int $page): string
     {

@@ -35,6 +35,8 @@ final readonly class Project
         public string $latestPublicRelease = '',
         public string $latestPublicReleaseDate = '',
         public string $releaseUrl = '',
+        public int $editorialRevision = 0,
+        public bool $editorialStale = false,
     ) {
         if (ProjectStatus::tryFrom($status) === null) {
             throw new InvalidArgumentException('Invalid project status');
@@ -42,6 +44,36 @@ final readonly class Project
         if (preg_match('/^[a-z0-9-]+$/D', $slug) !== 1) {
             throw new InvalidArgumentException('Invalid slug');
         }
+    }
+
+    /** Fingerprint only the curated fields that an editor can override. */
+    public function editorialContentRevision(): string
+    {
+        return hash('sha256', implode("\0", [
+            $this->slug, $this->status, $this->summaryCs, $this->summaryEn,
+            $this->problemCs, $this->problemEn, $this->solutionCs, $this->solutionEn,
+        ]));
+    }
+
+    /**
+     * @param array{status:string,summary_cs:string,summary_en:string,problem_cs:string,problem_en:string,solution_cs:string,solution_en:string}|null $fields
+     */
+    public function withEditorialState(int $revision, bool $stale, ?array $fields = null): self
+    {
+        return new self(
+            $this->slug, $this->name, $this->category,
+            $fields['status'] ?? $this->status,
+            $this->featured, $this->private, $this->repo, $this->demo,
+            $fields['summary_cs'] ?? $this->summaryCs,
+            $fields['summary_en'] ?? $this->summaryEn,
+            $fields['problem_cs'] ?? $this->problemCs,
+            $fields['problem_en'] ?? $this->problemEn,
+            $fields['solution_cs'] ?? $this->solutionCs,
+            $fields['solution_en'] ?? $this->solutionEn,
+            $this->stack, $this->features, $this->year, $this->featuresCs,
+            $this->latestPublicRelease, $this->latestPublicReleaseDate, $this->releaseUrl,
+            $revision, $stale,
+        );
     }
 
     /** @param array<string,mixed> $value */

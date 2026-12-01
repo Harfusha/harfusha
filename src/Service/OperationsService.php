@@ -33,7 +33,7 @@ final class OperationsService
                 // required by public rendering, import and editorial audit (including
                 // merged_at and closed_at from migration 20261117000100 for OPS05).
                 // Unlike a mere SELECT 1, incomplete installations cannot be ready.
-                $db->execute('SELECT p.problem_cs, p.solution_en, j.is_public, a.content_digest,
+                $db->execute('SELECT p.problem_cs, p.solution_en, p.base_revision, p.revision, j.is_public, j.project_slug, j.entry_type, j.revision, j.first_published_at, a.content_digest,
                     ga.repository, ga.merged_at, ga.closed_at, gr.pushed_at, sr.completed_at
                     FROM project_overrides p, journal_entries j, editorial_audit a,
                     github_activity ga, github_public_repos gr, sync_runs sr

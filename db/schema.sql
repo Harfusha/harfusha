@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS project_overrides (
   solution_cs TEXT NULL,
   solution_en TEXT NULL,
   status VARCHAR(20) NOT NULL,
-  updated_at DATETIME NULL DEFAULT NULL
+  updated_at DATETIME NULL DEFAULT NULL,
+  base_revision VARCHAR(64) NOT NULL DEFAULT '',
+  revision INT UNSIGNED NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS journal_entries (
@@ -21,6 +23,13 @@ CREATE TABLE IF NOT EXISTS journal_entries (
   source_url VARCHAR(255) NOT NULL DEFAULT '',
   is_public TINYINT(1) NOT NULL DEFAULT 1,
   published_at DATETIME NOT NULL,
+  project_slug VARCHAR(80) NOT NULL DEFAULT '',
+  entry_type VARCHAR(20) NOT NULL DEFAULT 'note',
+  revision INT UNSIGNED NOT NULL DEFAULT 1,
+  first_published_at DATETIME NULL,
+  created_at DATETIME NULL,
+  updated_at DATETIME NULL,
+  INDEX idx_journal_project_public (project_slug, is_public, published_at),
   INDEX idx_journal_public (is_public, published_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
