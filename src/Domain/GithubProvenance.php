@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Domain;
 
 use App\Support\Language;
+use DateTimeInterface;
 
 /**
  * Typed provenance metadata for public GitHub activity and repository snapshots.
@@ -13,7 +14,7 @@ use App\Support\Language;
 final readonly class GithubProvenance
 {
     public const int STALE_AFTER_HOURS = 48;
-    public const int DEFAULT_MAX_PUBLIC_TTL_HOURS = 720;
+    public const int DEFAULT_MAX_PUBLIC_TTL_HOURS = 72;
 
     /**
      * @param 'github-public-api'|'reviewed-snapshot'|'unavailable' $source
@@ -28,6 +29,14 @@ final readonly class GithubProvenance
         public ?int $syncRunId = null,
         public ?string $errorReason = null,
     ) {
+    }
+
+    /** Return a valid age, allowing only small clock skew. */
+    public static function ageSeconds(DateTimeInterface $timestamp, int $now): ?int
+    {
+        $age = $now - $timestamp->getTimestamp();
+
+        return $age < -300 ? null : max(0, $age);
     }
 
     /**

@@ -15,7 +15,7 @@ Possible component states are `ok`, `not-configured`, `unreachable`, `schema-inc
 
 The public portfolio can still render reviewed static content with no configured database. Before a first sync, or more than 48 hours after a manual refresh, a nonzero readiness result is expected. Editorial writes depend on database/schema readiness; they are not disabled solely because GitHub data is stale.
 
-Dynamic GitHub publication has a separate expiry: `PUBLIC_GITHUB_TTL_HOURS` defaults to 720 hours (30 days), accepts a decimal integer of at least 48, and otherwise falls back to that default. After expiry the public snapshot contains no imported activity or repositories. This does not change the 48-hour readiness threshold or erase the database cache.
+Dynamic GitHub publication has a separate expiry: `PUBLIC_GITHUB_TTL_HOURS` defaults to 72 hours, accepts a decimal integer from 48 to 168, and otherwise falls back to that default. After expiry the public snapshot contains no imported activity or repositories. This does not change the 48-hour readiness threshold or erase the database cache.
 
 ## GitHub refresh
 

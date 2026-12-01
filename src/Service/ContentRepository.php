@@ -276,20 +276,18 @@ final class ContentRepository
             );
         }
 
-        $connection = ConnectionManager::get('default');
+        $connection = null;
         $startedTransaction = false;
-        if ($connection instanceof Connection && !$connection->inTransaction()) {
-            try {
+        try {
+            $connection = ConnectionManager::get('default');
+            if (!$connection instanceof Connection) {
+                throw new UnexpectedValueException('Unsupported snapshot database');
+            }
+            if (!$connection->inTransaction()) {
                 $connection->execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
                 $connection->begin();
                 $startedTransaction = true;
-            } catch (Throwable $error) {
-                error_log('Snapshot transaction begin fallback: ' . get_class($error));
-                $startedTransaction = false;
             }
-        }
-
-        try {
             $run = TableRegistry::getTableLocator()->get(SyncRunsTable::class)
                 ->find()
                 ->where(['source' => 'github'])
@@ -305,19 +303,17 @@ final class ContentRepository
             }
 
             $time = $run->get('completed_at');
-            $lastSync = $time instanceof DateTimeInterface
-                ? $time->format('Y-m-d H:i:s') . ' UTC'
-                : null;
-            $ageHours = null;
-            $isStale = false;
-            $isExpired = false;
-            $maxTtlHours = $this->publicGithubTtlHours();
-            if ($time instanceof DateTimeInterface) {
-                $ageSeconds = time() - $time->getTimestamp();
-                $ageHours = max(0, intdiv($ageSeconds, 3600));
-                $isStale = $ageSeconds > GithubProvenance::STALE_AFTER_HOURS * 3600;
-                $isExpired = $ageSeconds > $maxTtlHours * 3600;
+            if (!$time instanceof DateTimeInterface) {
+                throw new UnexpectedValueException('Invalid GitHub import timestamp');
             }
+            $ageSeconds = GithubProvenance::ageSeconds($time, time());
+            if ($ageSeconds === null) {
+                throw new UnexpectedValueException('GitHub import timestamp is in the future');
+            }
+            $lastSync = $time->format('Y-m-d H:i:s') . ' UTC';
+            $ageHours = intdiv($ageSeconds, 3600);
+            $isStale = $ageSeconds > GithubProvenance::STALE_AFTER_HOURS * 3600;
+            $isExpired = $ageSeconds > $this->publicGithubTtlHours() * 3600;
             $runId = $run->get('id');
             $syncRunId = is_int($runId) ? $runId : (is_string($runId) && ctype_digit($runId) ? (int)$runId : null);
 
@@ -351,7 +347,7 @@ final class ContentRepository
                 [],
             );
         } finally {
-            if ($startedTransaction && $connection->inTransaction()) {
+            if ($startedTransaction && $connection instanceof Connection && $connection->inTransaction()) {
                 try {
                     $connection->commit();
                 } catch (Throwable) {
@@ -404,7 +400,7 @@ final class ContentRepository
     private function readDatabaseActivity(): array
     {
         $entities = TableRegistry::getTableLocator()->get(GithubActivityTable::class)
-            ->find()->orderByDesc('published_at')->limit(500)->all();
+            ->find()->orderByDesc('published_at')->orderByAsc('source_url')->all();
         $rows = [];
         foreach ($entities as $record) {
             $created = $record->get('published_at');
@@ -469,7 +465,7 @@ final class ContentRepository
     private function publicGithubTtlHours(): int
     {
         $raw = Environment::get('PUBLIC_GITHUB_TTL_HOURS');
-        if (is_string($raw) && ctype_digit($raw) && (int)$raw >= 48) {
+        if (is_string($raw) && ctype_digit($raw) && (int)$raw >= 48 && (int)$raw <= 168) {
             return (int)$raw;
         }
 

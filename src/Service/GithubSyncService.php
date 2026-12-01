@@ -12,6 +12,7 @@ use App\Support\Environment;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Client;
+use Cake\Http\Client\Exception\NetworkException;
 use RuntimeException;
 
 /**
@@ -24,6 +25,8 @@ final class GithubSyncService
 
     private readonly Client $http;
     private readonly string $author;
+    private int $deadline = 0;
+    private int $requests = 0;
 
     /**
      * Initialize required services and explicitly typed dependencies.
@@ -55,6 +58,9 @@ final class GithubSyncService
             throw new RuntimeException('GitHub import already running or lock unavailable');
         }
         try {
+            $this->deadline = time() + 90;
+            $this->requests = 0;
+
             return $this->performSynchronization();
         } finally {
             flock($lock, LOCK_UN);
@@ -66,17 +72,17 @@ final class GithubSyncService
     private function performSynchronization(): array
     {
         // Remote searches preserve event states and closure reasons (e.g. completed issues vs closed/unspecified).
-        $prs = $this->search('is:pr author:' . $this->author, 3);
-        $merged = $this->search('is:pr is:merged author:' . $this->author, 3);
-        $issues = $this->search('is:issue author:' . $this->author, 2);
+        $prs = $this->search('is:pr author:' . $this->author);
+        $merged = $this->search('is:pr is:merged author:' . $this->author);
+        $issues = $this->search('is:issue author:' . $this->author);
         $records = GithubSnapshot::externalActivity($prs, $merged, $issues, $this->author);
         $repositoryPages = new GithubRepositoryPageCollector();
-        for ($page = 1; $page <= 5; $page++) {
+        for ($page = 1; $page <= 20; $page++) {
             $data = $this->get(
                 'https://api.github.com/users/' . rawurlencode($this->author)
                     . '/repos?type=owner&per_page=100&sort=pushed&page=' . $page,
             );
-            if (!$repositoryPages->append($data, $page, 5)) {
+            if (!$repositoryPages->append($data, $page, 20)) {
                 break;
             }
         }
@@ -121,16 +127,43 @@ final class GithubSyncService
         return GithubImportSummary::fromRecords($records, count($publicRepos));
     }
 
-    /** @return list<array<string,mixed>> */
-    private function search(string $query, int $maxPages): array
+    /**
+     * Collect complete search windows. GitHub limits each individual query to
+     * 1,000 results; partition oversized windows into disjoint UTC intervals.
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function search(string $query, ?int $start = null, ?int $end = null): array
     {
+        $scopedQuery = $query;
+        if ($start !== null && $end !== null) {
+            $scopedQuery .= ' created:' . gmdate('Y-m-d\\TH:i:s\\Z', $start)
+                . '..' . gmdate('Y-m-d\\TH:i:s\\Z', $end);
+        }
         $pages = new GithubSearchPageCollector();
-        for ($page = 1; $page <= $maxPages; $page++) {
+        for ($page = 1; $page <= 10; $page++) {
             $data = $this->get(
-                'https://api.github.com/search/issues?q=' . rawurlencode($query)
+                'https://api.github.com/search/issues?q=' . rawurlencode($scopedQuery)
                     . '&per_page=100&page=' . $page . '&sort=created&order=desc',
             );
-            if (!$pages->append($data, $page, $maxPages)) {
+            $total = $data['total_count'] ?? null;
+            if ($page === 1 && is_int($total) && $total > 1000 && ($data['incomplete_results'] ?? null) === false) {
+                $lower = $start ?? 1199145600; // 2008-01-01 UTC, before GitHub issues/PRs.
+                $upper = $end ?? time();
+                if ($lower >= $upper) {
+                    throw new RuntimeException('GitHub search window cannot be split further');
+                }
+                $middle = $lower + intdiv($upper - $lower, 2);
+                $newer = $this->search($query, $middle + 1, $upper);
+                $older = $this->search($query, $lower, $middle);
+                $records = [...$newer, ...$older];
+                if (count($records) !== $total) {
+                    throw new RuntimeException('GitHub search changed while splitting windows');
+                }
+
+                return $records;
+            }
+            if (!$pages->append($data, $page, 10)) {
                 break;
             }
         }
@@ -148,7 +181,30 @@ final class GithubSyncService
             'X-GitHub-Api-Version' => '2022-11-28'];
         // Intentionally unauthenticated: an authorized search may include private
         // activity. A public-only API view is required for a public portfolio.
-        $response = $this->http->get($url, [], ['headers' => $headers, 'timeout' => 15, 'redirect' => 0]);
+        // Retry transient network/server failures, never spin on a quota error.
+        $response = null;
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $remaining = $this->deadline - time();
+            if ($remaining <= 0 || ++$this->requests > 60) {
+                throw new RuntimeException('GitHub synchronization request/time budget exceeded');
+            }
+            try {
+                $response = $this->http->get($url, [], [
+                    'headers' => $headers, 'timeout' => min(15, $remaining), 'redirect' => 0,
+                ]);
+                if ($response->getStatusCode() < 500 || $attempt === 2) {
+                    break;
+                }
+            } catch (NetworkException $error) {
+                if ($attempt === 2) {
+                    throw $error;
+                }
+            }
+            usleep(250000 * ($attempt + 1));
+        }
+        if ($response === null) {
+            throw new RuntimeException('GitHub request did not return a response');
+        }
         $status = $response->getStatusCode();
         $isRateLimit = $status === 429 || (
             $status === 403 && (

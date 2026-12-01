@@ -149,4 +149,23 @@ final class GithubSnapshotFallbackTest extends TestCase
             $connection->rollback();
         }
     }
+
+    public function testFutureImportReceiptNeverPublishesCachedData(): void
+    {
+        $connection = ConnectionManager::get('default');
+        if (!$connection instanceof Connection) {
+            throw new RuntimeException('Expected disposable database');
+        }
+        $connection->begin();
+        try {
+            $connection->execute("DELETE FROM sync_runs WHERE source = 'github'");
+            $connection->execute("INSERT INTO sync_runs (source,item_count,completed_at) VALUES ('github',1,UTC_TIMESTAMP() + INTERVAL 1 DAY)");
+            $content = new ContentRepository();
+            self::assertSame('unavailable', $content->githubProvenance()['source']);
+            self::assertSame([], $content->activity());
+            self::assertSame([], $content->publicRepoUpdates());
+        } finally {
+            $connection->rollback();
+        }
+    }
 }

@@ -26,10 +26,10 @@ The service requests 100 records per page and uses narrower budgets than GitHub 
 
 | Query | Current budget |
 | --- | --- |
-| Authored PRs | 3 pages, at most 300 records |
-| Authored merged PRs | 3 pages, at most 300 records |
-| Authored issues | 2 pages, at most 200 records |
-| Owned repositories | 5 pages, with a required short terminal page; fewer than 500 records in the listing |
+| Authored PRs | 10 pages per complete search window; oversized windows split into disjoint UTC intervals |
+| Authored merged PRs | Same adaptive complete-window search |
+| Authored issues | Same adaptive complete-window search |
+| Owned repositories | Up to 20 pages with a required short terminal page |
 
 The contribution limits apply **before** own-repository entries are excluded. If results exceed a budget, the import fails instead of publishing a partial history. Larger histories would need an implemented partition/merge strategy; that behavior is not currently present.
 
@@ -41,7 +41,7 @@ Cache readers require a completed sync receipt before publishing database GitHub
 
 The returned `imported`, `merged` and `issues` counts describe accepted external records, not raw Search totals. Repository counts describe accepted original public repositories. Canonical UTC event dates and XML-safe titles/descriptions are validated before writing.
 
-The separate upstream queries are not one atomic GitHub snapshot. If their results disagree, synchronization fails and can be retried later. A repository made private after a successful import may remain visible until a subsequent complete refresh or public-cache expiry. `PUBLIC_GITHUB_TTL_HOURS` accepts an integer at least 48 and defaults to 720 hours (30 days); expired dynamic activity/repositories are suppressed, with no static fallback. The 48-hour stale/readiness threshold is separate, and expiry does not delete the database cache. This is a cache with explicit freshness checks, not instantaneous revocation or live activity streaming.
+The separate upstream queries are not one atomic GitHub snapshot. If their results disagree, synchronization fails and can be retried later. Transient network/5xx failures receive up to two bounded retries; a 90-second/60-request budget and explicit quota failure preserve the last complete generation. A repository made private after a successful import may remain visible until a subsequent complete refresh or public-cache expiry. `PUBLIC_GITHUB_TTL_HOURS` accepts an integer from 48 to 168 and defaults to 72 hours; expired dynamic activity/repositories are suppressed, with no static fallback. The 48-hour stale/readiness threshold is separate, and expiry does not delete the database cache. This is a cache with explicit freshness checks, not instantaneous revocation or live activity streaming.
 
 ## Checks
 
