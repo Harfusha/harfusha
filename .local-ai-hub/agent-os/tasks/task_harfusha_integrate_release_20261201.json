@@ -1,0 +1,40 @@
+{
+  "evidence": [],
+  "id": "task_harfusha_integrate_release_20261201",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [],
+      "blockers": [],
+      "next_action": "",
+      "phase": ""
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Inventory all worktrees, local and remote branches, PRs, and dirty files without losing work.",
+        "Inspect every divergent commit and dirty change; exclude confirmed secrets and generated local state, and report exclusions.",
+        "Commit and push authorized source branch work; preserve history when integrating into default branch.",
+        "CI is green for the exact integrated revision.",
+        "Production preflight passes; deployment succeeds; live health is verified."
+      ],
+      "constraints": [
+        "Use the actual repository default branch, not an assumed branch name.",
+        "Do not overwrite or delete dirty worktrees or force-push.",
+        "Keep secrets and local task metadata out of commits.",
+        "Deploy only after required release checks pass."
+      ],
+      "description": "",
+      "goal": "Inventory and integrate intended Harfusha worktrees and branches into the repository default branch, push authorized work, and deploy after exact-candidate CI and production preflight pass.",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "planned",
+    "task_id": "task_harfusha_integrate_release_20261201"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}
