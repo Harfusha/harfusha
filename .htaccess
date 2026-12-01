@@ -9,7 +9,7 @@ Options -Indexes
     RewriteRule ^ https://adam-halfar.cz%{REQUEST_URI} [R=301,L,QSA]
 
     RewriteRule ^webroot/ - [L]
-    RewriteRule ^assets/(.+)$ /webroot/assets/$1 [END]
+    RewriteRule ^assets/(.+)$ /webroot/assets/$1 [PT,L]
     RewriteRule ^robots\.txt$ /webroot/robots.txt [END]
     RewriteRule ^manifest\.webmanifest$ /webroot/manifest.webmanifest [END]
     RewriteRule ^$ /webroot/index.php [PT,L]
