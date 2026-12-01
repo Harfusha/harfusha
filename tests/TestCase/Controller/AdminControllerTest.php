@@ -137,4 +137,14 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         $this->get('/admin/invoke-any-method');
         $this->assertResponseCode(404);
     }
+
+    public function testProjectSelectionRendersValuesWithoutJavaScript(): void
+    {
+        $this->actingAsAdmin();
+        $this->get('/admin?project=mutaui');
+        $this->assertResponseOk();
+        $this->assertResponseContains('name="slug" value="mutaui"');
+        $this->assertResponseContains('name="revision_token"');
+        $this->assertResponseContains('name="project_slug"');
+    }
 }

@@ -51,28 +51,32 @@
   initFilter($('[data-project-browser]'), '[data-project]', [['[data-filter]', 'category']]);
   initFilter($('[data-activity-browser]'), '[data-activity]', [['[data-year]', 'year'], ['[data-state]', 'state'], ['[data-kind]', 'kind']]);
   initFilter($('[data-decision-browser]'), '[data-decision]', [['[data-decision-status]', 'status'], ['[data-decision-project]', 'project']]);
-  function initAdmin() {
-    const root = $('[data-admin-editor]');
-    if (!root) return;
-    const select = $('[data-admin-select]', root), cs = $('[data-admin-cs]', root), en = $('[data-admin-en]', root), status = $('[data-admin-status]', root), revision = $('[data-admin-revision]', root);
-    const problems = [$('[data-admin-problem-cs]', root), $('[data-admin-problem-en]', root)];
-    const solutions = [$('[data-admin-solution-cs]', root), $('[data-admin-solution-en]', root)];
-    const update = () => {
-      const option = select?.selectedOptions[0];
-      if (!option) return;
-      if (revision) revision.value = option.dataset.revision || '';
-      cs.value = option.dataset.cs || '';
-      en.value = option.dataset.en || '';
-      status.value = option.dataset.status || 'prototype';
-      problems[0].value = option.dataset.problemCs || '';
-      problems[1].value = option.dataset.problemEn || '';
-      solutions[0].value = option.dataset.solutionCs || '';
-      solutions[1].value = option.dataset.solutionEn || '';
+  function initDirtyGuard() {
+    const forms = $$('form[data-dirty-guard]');
+    if (!forms.length) return;
+    const snapshot = form => JSON.stringify([...new FormData(form).entries()]);
+    const initial = new Map(forms.map(form => [form, snapshot(form)]));
+    let listening = false;
+    const warn = event => {
+      event.preventDefault();
+      event.returnValue = '';
     };
-    select?.addEventListener('change', update);
-    update();
+    const update = () => {
+      const dirty = forms.some(form => snapshot(form) !== initial.get(form));
+      if (dirty && !listening) window.addEventListener('beforeunload', warn);
+      if (!dirty && listening) window.removeEventListener('beforeunload', warn);
+      listening = dirty;
+    };
+    forms.forEach(form => {
+      form.addEventListener('input', update);
+      form.addEventListener('change', update);
+      form.addEventListener('submit', () => {
+        initial.set(form, snapshot(form));
+        update();
+      });
+    });
   }
-  initAdmin();
+  initDirtyGuard();
 
   function initProjectMap() {
     const root = $('[data-project-map-filter]');
@@ -487,8 +491,10 @@
     }));
   }
 
-  // Anchor copy buttons
+  // A denied Clipboard API must never navigate away or claim success.
   $$('[data-copy-anchor]').forEach(button => {
+    const originalTitle = button.getAttribute('title') || '';
+    let resetTimer;
     button.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -497,21 +503,19 @@
       const url = new URL(button.dataset.copyUrl || window.location.href, window.location.origin);
       if (!button.dataset.copyUrl) url.hash = targetId;
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url.toString());
-        } else {
-          window.location.assign(url.toString());
-        }
-        button.classList.add('is-copied');
-        const originalTitle = button.getAttribute('title') || '';
-        button.setAttribute('title', local('Zkopírováno!', 'Copied!'));
-        setTimeout(() => {
-          button.classList.remove('is-copied');
-          button.setAttribute('title', originalTitle);
-        }, 1500);
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(url.toString());
       } catch (_) {
-        window.location.assign(url.toString());
+        window.prompt(local('Zkopírujte odkaz:', 'Copy this link:'), url.toString());
+        return;
       }
+      button.classList.add('is-copied');
+      button.setAttribute('title', local('Zkopírováno!', 'Copied!'));
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        button.classList.remove('is-copied');
+        button.setAttribute('title', originalTitle);
+      }, 1500);
     });
   });
 

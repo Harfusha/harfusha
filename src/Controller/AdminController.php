@@ -189,6 +189,8 @@ final class AdminController extends AppController
             : 1;
         $journalEntries = $content->editorialJournal($journalPage);
         $this->set('selectedProject', $selectedProject);
+        $this->set('staleOverride', $selectedProject !== null && $selectedProject->editorialStale
+            ? $content->editorialOverride($selectedProject->slug) : []);
         $this->set('journalPage', $journalPage);
         $this->set('journalTotalPages', $totalPages);
         $this->set('journalTotalCount', $totalNotes);

@@ -495,6 +495,36 @@ final class ContentRepository
         }
     }
 
+    /**
+     * Return a previous override for private review, never through public DTOs.
+     *
+     * @return array<string,string>
+     */
+    public function editorialOverride(string $slug): array
+    {
+        if (!$this->hasDatabase()) {
+            return [];
+        }
+        try {
+            $entry = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class)
+                ->find()->where(['slug' => $slug])->first();
+            if ($entry === null) {
+                return [];
+            }
+            $result = [];
+            foreach (['status', 'summary_cs', 'summary_en', 'problem_cs', 'problem_en', 'solution_cs', 'solution_en'] as $field) {
+                $value = $entry->get($field);
+                $result[$field] = is_string($value) ? $value : '';
+            }
+
+            return $result;
+        } catch (Throwable $error) {
+            error_log('Editorial override unavailable: ' . get_class($error));
+
+            return [];
+        }
+    }
+
     /** Count all editorial notes so older entries remain manageable. */
     public function editorialJournalCount(): int
     {
