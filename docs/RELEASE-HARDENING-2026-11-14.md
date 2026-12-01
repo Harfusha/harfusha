@@ -1,6 +1,6 @@
 # Release hardening — 14 November 2026
 
-> **Historický release-hardening snapshot.** Výsledky platí jen pro tehdy popsanou revizi; aktuální release gate: [MASTER_PLAN.md](MASTER_PLAN.md).
+> **Historical release-hardening snapshot.** Results apply only to the revision described below. Current release procedure: [RELEASE.md](RELEASE.md); [documentation index](README.md).
 
 ## What's actually changed
 

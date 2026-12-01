@@ -1,129 +1,96 @@
-# Harfusha Lab — český průvodce
+# Harfusha Lab — rychlý start
 
-> Úplný technický README projektu: [`docs/PROJECT-README.md`](docs/PROJECT-README.md). Kořenový `README.md` je záměrně určený pro veřejný profil GitHubu.
+V tomto repozitáři je osobní GitHub profil i aplikace pro [adam-halfar.cz](https://adam-halfar.cz). Kořenový [README](README.md) patří profilu. Vývoj webu popisuje [technický průvodce](docs/PROJECT-README.md); všechny návody najdeš v [přehledu dokumentace](docs/README.md).
 
+Web používá CakePHP 5.4, PHP 8.5 a MySQL. Obsahuje české a anglické případové studie, vývojový deník, příspěvky do open source, mapu domácí infrastruktury a ukázky vložené přímo do příslušných stránek. Ukázky pracují s připravenými daty, ne se skutečným provozem domácí sítě nebo připojenou aplikací. Na hostingu neběží Node.js.
 
-Projekt je napsaný pro **CakePHP 5.4 / PHP 8.5.12+ / MySQL**, bez Node.js procesu na serveru. Všechny návštěvnické interakce běží v prohlížeči.
+## Nejrychleji přes Docker
 
-## Co obsahuje ZIP
+Z kořene repozitáře spusť:
 
-- Kompletní **zdrojový kód** CakePHP aplikace (`src`, `config`, `templates`, `webroot`).
-- Interaktivní síťovou topologii, simulaci výpadků, AI workflow, synchronizační sandbox, procedurální generátor a STL prohlížeč.
-- **Maker Lab** se samostatným katalogem fyzických prototypů a postupů.
-- Administraci s koncepty a možností upravovat, publikovat či stáhnout zápisky a rozšířené popisy projektů.
-- Katalog 13 vlastních projektů a vybraných externích PR, přehled vývoje a českou/anglickou verzi.
-- MySQL ORM modely, migraci, administrační stránku s editací textů, CLI importér veřejného GitHubu.
-- PHPUnit testy, `phpstan.neon` s **level max**, CakeDC, strict rules, ShipMonk, CI a dokumentaci.
+```sh
+docker compose -f compose.dev.yml up --build
+```
 
-## Aktuální stav ověření (15. 11. 2026)
+Compose spustí MySQL, nainstaluje Composer závislosti do připojeného checkoutu, provede migrace a zapne vývojový server. Otevři [českou](http://localhost:8765/cs/) nebo [anglickou](http://localhost:8765/en/) verzi.
 
-V repozitáři je **`composer.lock`** a [GitHub Actions běh #43648999069](https://github.com/Harfusha/harfusha/actions/runs/43648999069) úspěšně dokončil PHP 8.5, Composer audit, CakePHP HTTP smoke, izolované MySQL migrace, PHPUnit, PHPStan max + strict pravidla, PHPCS, JavaScript i offline browser testy. To ověřuje daný CI běh, **nikoli nasazení na cílovém hostingu**. Zdrojový ZIP stále záměrně neobsahuje `vendor/`; produkční ZIP s `vendor/` se vytváří samostatným procesem `scripts/build-release.py` až po skutečném ručním schválení veřejného obsahu a splnění všech kontrol.
+Konfigurace používá vývojovou databázi `harfusha_lab_dev` a lokální ukázková hesla. Data zůstávají v Docker volume `dev_mysql`. Příkaz `docker compose -f compose.dev.yml down` služby zastaví a data zachová. PHPUnit potřebuje vlastní oddělenou testovací databázi; vývojová databáze z Compose ji nenahrazuje.
 
-## Příprava na vlastním počítači
+## Nativně s PHP a MySQL
 
-1. Nainstaluj PHP 8.5.12+ a Composer 2. Zajisti rozšíření `intl`, `mbstring`, `pdo_mysql`, `simplexml` a `openssl`.
-2. Rozbal ZIP, zkopíruj `.env.example` do `.env`. Pro vývoj nastav `APP_ENV=development`, `DEBUG=true` a `APP_URL=http://localhost:8765`.
-3. Spusť:
+Použij PHP **8.5.12+ v řadě 8.5**, Composer 2 a rozšíření `intl`, `mbstring`, PDO s `pdo_mysql`, `simplexml`, `json`, `openssl` a `iconv`. Vývojové nástroje navíc potřebují DOM a XMLWriter; úplné požadavky nainstalovaných závislostí ověří `composer check-platform-reqs`. PHP 8.5.12 je minimem produkční kontroly aplikace. Compose a CI používají MySQL 8.4.
 
-   ```bash
-   composer install  # použije existující ověřený composer.lock
-   composer syntax
-   composer standalone
-   composer stan
-   # VÝHRADNĚ na izolované testovací databázi, ne na produkci:
-   export APP_ENV=testing DB_HOST=127.0.0.1 DB_NAME=harfusha_lab_ci DB_USER=lab_ci
-   export LAB_TEST_DB_CONFIRM=harfusha_lab_ci
-   composer test
-   composer cs-check
-   python3 scripts/audit-rendered.py
-   node --test tests/Client/*.test.cjs
+Následující příklady jsou pro Bash. V PowerShellu nastav stejné proměnné odpovídající syntaxí, nebo použij Compose.
+
+1. V lokálním MySQL založ databázi `harfusha_lab_dev` a účet `lab_dev` s právy pouze k ní.
+2. Zkopíruj konfiguraci:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+3. V `.env` změň produkční výchozí hodnoty na vývojové a doplň své databázové heslo:
+
+   ```dotenv
+   APP_ENV=development
+   DEBUG=true
+   APP_URL=http://localhost:8765
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_NAME=harfusha_lab_dev
+   DB_USER=lab_dev
+   DB_PASS=tvoje-lokalni-databazove-heslo
+   ```
+
+   Příkaz `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` vygeneruje hodnotu pro `SECURITY_SALT`. Soubor `.env` necommituj. Nastavení hesla editoru (`ADMIN_PASSWORD_HASH`) najdeš v [konfiguraci prostředí](docs/DEPLOYMENT.md#configure-the-private-environment); pro lokální vývoj ponech `APP_ENV=development`.
+4. Nainstaluj závislosti, připrav schéma a spusť aplikaci:
+
+   ```sh
+   composer install --no-interaction --prefer-dist
+   php bin/cake.php migrations migrate
    php bin/cake.php server -p 8765
    ```
 
-4. Otevři `http://localhost:8765/cs/`.
-5. Po lokálních úpravách zopakuj CI a oprav případné nové chyby. **Nesnižuj PHPStan level ani nepřidávej baseline ignorovaných chyb jen kvůli zelenému výsledku.**
+5. Otevři `http://localhost:8765/cs/` nebo `/en/`.
 
-## Nasazení na sdílený hosting
+Pro pouhý náhled statického obsahu můžeš nastavit `DB_NAME=` a vynechat migrace. Trvalé redakční úpravy a import GitHubu vyžadují připojenou databázi. `db/schema.sql` nepoužívej místo verzovaných migrací.
 
-Preferovaná varianta je mít `webroot/` jako jediný veřejný adresář. Kód `src/`, `config/`, `vendor/`, `.env` a privátní data mají být mimo web root.
+## Kde upravovat obsah
 
-Po úspěšných testech proveď `composer install --no-dev --optimize-autoloader` a výsledný projekt včetně `vendor/` nahraj na hosting. V `.env` nastav HTTPS doménu, bezpečný salt, MySQL připojení, hash admin hesla a cron token. Databázi připrav pomocí `php bin/cake.php migrations migrate` (neimportuj `db/schema.sql` místo migrací). Pro denní veřejnou synchronizaci GitHubu použij `php bin/cake.php github_sync` v cron úloze.
+| Co upravuješ | Kde |
+| --- | --- |
+| Popisy projektů a jejich stav | `data/projects.json` |
+| Podklady ke konkrétním tvrzením | `data/evidence.json` |
+| Vývojový deník | `data/journal.json`, případně přihlášený editor `/admin` |
+| Kurátorovaný výběr příspěvků | `data/contributions.json` |
+| Viditelné tematické skupiny projektů | `templates/Pages/connections.php` a projektové záznamy z `data/projects.json` |
+| Vazby souvisejících projektů a technická rozhodnutí | `data/connections.json` (nyní prázdný), `data/decisions.json` |
+| Viditelné karty a texty Maker přehledu | `templates/Pages/maker.php`; zachovaný dataset `data/maker.json` je prázdný a tuto stránku nyní neplní |
+| Model sítě a cesty požadavků | `data/topology.json`, `data/flows.json` |
+| Strukturu stránek a vzhled | `templates/`, `webroot/assets/` |
 
-Pokud hosting používá neměnné `public_html`, přečti nejprve **`docs/DEPLOYMENT.md`** — obsahuje přesnou bezpečnou strukturu složek a potřebné úpravy `WWW_ROOT`.
+České a anglické texty upravuj společně. Redakční obsah v MySQL se spravuje přes `/admin`; editor umí koncepty, publikování i stažení zápisků a úpravy textů projektů. Vstup se zobrazuje jako escapovaný text.
 
-## Kde měnit obsah
+GitHub aktivitu obnovíš příkazem `php bin/cake.php github_sync`. Existuje také chráněný `POST /cron/github` a Windows helper `scripts/run-github-sync.ps1`; repozitář žádný plánovač sám nenastavuje. Pro diagnostiku slouží `php bin/cake.php lab_health`, zatímco veřejná `/healthz` kontroluje pouze běh aplikace. Podrobnosti jsou v [provozním návodu](docs/OPERATIONS.md).
 
-- `data/projects.json` — veřejně viditelné projekty a jejich popisy (i soukromé případové studie).
-- `data/topology.json` — zjednodušená mapa infrastruktury bez interních IP.
-- `data/journal.json` — statická historie vývoje.
-- `data/contributions.json` — kurátorovaný výběr PR do doby, než proběhne MySQL import.
-- `data/maker.json` — fyzické prototypy, nápady, materiály a související software.
-- `/admin` — změny popisů projektů a koncepty/zápisky s editací, publikováním a stažením z veřejného webu.
+## Ověření změn
 
-**Před publikováním projdi všechna soukromá projektová shrnutí a zkontroluj, že žádné neveřejné informace nechceš skrýt.**
-
-## Finální sestavení pro sdílený hosting
-
-Po dokončení všech kontrol vytvoř na počítači s **PHP 8.5.12+**, Composerem a rozšířeními **samostatný distribuční balíček včetně vendor/**:
-
-```sh
-composer install  # respektuje již verzovaný a ověřený composer.lock
-npm install --no-save --ignore-scripts typescript@5.8.3
-APP_ENV=testing DB_HOST=127.0.0.1 DB_NAME=harfusha_lab_ci DB_USER=lab_ci LAB_TEST_DB_CONFIRM=harfusha_lab_ci python3 scripts/build-release.py --output ../harfusha-lab-deploy.zip
-```
-
-Pokud některá kontrola neprojde, balíček nepublikuj. Aktuálně předaný ZIP obsahuje **zdrojový kód**, nikoli již ověřené produkční `vendor/`. Další kritéria jsou v `docs/RELEASE.md` a skutečně ověřený stav v `docs/VERIFICATION-2026-11-13.md`. Při nahrávání na hosting musí pouze `webroot/` být veřejně přístupný.
-
-## Volitelný vývoj v Dockeru
-
-Pro izolovaný vývoj se souběžným PHP 8.5 a MySQL můžeš použít `docker compose -f compose.dev.yml up --build`. Konfigurace je **jen pro vývoj**, obsahuje lokální testovací hesla a není ověřena na hostingu.
-
-## Důležité před ostrým nasazením
-
-`composer.lock` již existuje a CI na PHP 8.5 / MySQL 8.4 prošlo. **Dosud však není ověřený produkční ZIP ani cílový hosting.** Před vydáním je nutné skutečně sestavit distribuční balíček včetně `vendor/`, ručně schválit veřejný obsah, provést staging na cílovém hostingu a otestovat zálohu i obnovu databáze.
-
-### Opětovné vytvoření kompletního zdrojového ZIPu
+Základní kontrola zdrojů a obsahu:
 
 ```sh
-python3 scripts/build-source.py --output ../Harfusha-Lab-full-source.zip
+composer syntax
+composer standalone
+python3 scripts/audit-public.py
+python3 scripts/audit-rendered.py
+node --test tests/Client/*.test.cjs
 ```
 
-Zdrojový ZIP obsahuje kontrolní `SHA256SUMS`; neobsahuje soukromé `.env`, dočasné soubory ani složku `vendor/`. **Pro skutečné nasazení** je nutný zvláštní produkční build z `scripts/build-release.py` po úspěšném absolvování všech kontrol.
+Úplný postup je v [TESTING.md](docs/TESTING.md). Pro PHPUnit potřebuješ samostatnou zahoditelnou databázi, účet omezený na tuto databázi a explicitně exportované proměnné `APP_ENV=testing`, `DB_HOST`, `DB_NAME`, `DB_USER` a `LAB_TEST_DB_CONFIRM`. Bootstrap je kontroluje ještě před načtením `.env`. `composer quality` zahrnuje i tyto databázové testy; není to kontrola bez MySQL.
 
-### Co je nového v této verzi
+PHPStan zůstává na `max` s pravidly CakeDC, strict rules, ShipMonk, PHPUnit a deprecation rules. Aktuální výsledek hledej v [GitHub Actions](https://github.com/Harfusha/harfusha/actions) u konkrétního commitu. Starší ověřovací protokoly jsou historií svého běhu.
 
-Vedle původních čtyř playgroundů je v záložce `CakePHP Request Lab` pátý interaktivní výukový modul. API `GET /api/v1/projects?lang=cs` (a `lang=en`) vrací veřejné studie jako typovaný JSON bez zdrojů soukromých repozitářů. Dokumentace kontraktu je v `docs/API.md`. Vícejazyčný `sitemap.xml` uvádí i alternativní jazykové URL. Viz `RELEASE-NOTES.md`.
+## Příprava vydání
 
+Postupuj podle [RELEASE.md](docs/RELEASE.md) a [DEPLOYMENT.md](docs/DEPLOYMENT.md). Zdrojový archiv neobsahuje `vendor/`; produkční archiv vzniká přes `scripts/build-release.py` po testech a kontrole veřejného obsahu. Produkční závislosti se instalují v odděleném staging adresáři.
 
-### Soukromá provozní diagnostika
-
-Po migracích a první úspěšné GitHub synchronizaci spusť
-`php bin/cake.php lab_health`. Příkaz ověřuje dostupnost MySQL, práva k zápisu
-a stáří synchronizace (max. 48 h); neúspěch vrací nenulový exit code.
-Veřejná `/healthz` je jen kontrola běhu aplikace, **nikoliv** databáze.
-Podrobnosti jsou v `docs/OPERATIONS.md`.
-
-### Bezpečnost přihlášení (nová verze)
-
-Omezení přihlášení používá maximálně 32 souborů v `tmp/auth/`, 5 pokusů na IP
-za 15 minut, atomické rezervování pokusu a bezpečné odmítnutí při chybě zápisu.
-Staré soubory `auth-<sha256>.json` lze po odstavení staré verze zkontrolovat a
-ručně smazat; nové `login-*.json` zachovej. Podrobnosti: `docs/AUTH-THROTTLE.md`.
-
-Při budoucí vědomé aktualizaci `composer.lock` lze použít ručně spuštěnou GitHub
-Actions workflow **Resolve Composer lockfile on PHP 8.5**. Výsledek nejprve zkontroluj,
-poté commitni a spusť hlavní CI. Pro běžnou instalaci používej `composer install`,
-nikoliv automatický `composer update`.
-
-
-## Novinka 14. 11. 2026: interaktivní síťové cesty
-
-Na `/cs/homelab` otevři přepínač **Cesty dat**. Vyber modelové přehrávání videa, vzdálený přístup, síťový tisk nebo zálohování. Zapni simulaci výpadku a klikni na zařízení: postup ukáže, na kterém uzlu se modelová cesta přeruší. Všechna data jsou statická a bezpečně abstrahovaná (`data/flows.json`); nejde o živý přístup k domácí síti. Postup rozšíření a kontroly jsou v `docs/DATA-PATHS.md`.
-
-## Kontrola zveřejnění soukromých projektů
-
-Před **produkčním** sestavením musíš ručně zkontrolovat všech osm souborů v `data/` a zvlášť obrázky/šablony. Spusť `python3 scripts/review-public-content.py --review`, po skutečné kontrole `python3 scripts/review-public-content.py --approve --reviewer 'Tvé označení'` a potvrď výzvu v terminálu. Soukromé potvrzení zůstává pouze u tebe a **není** v ZIPu. Bez něj se produkční balíček nevytvoří. Více `docs/CONTENT-APPROVAL.md`.
-
-## Bezpečnější vydání – 14. 11. 2026
-
-Produkční ZIP se nyní sestavuje z čistého staging adresáře; `composer install --no-dev` se již nespouští nad zdrojovým `vendor/`. Testy navíc **odmítnou běžet bez `LAB_TEST_DB_CONFIRM`**, i když se databáze jmenuje `*_test`. Produkční archiv obsahuje `scripts/preflight.php`, nikoli `.env` nebo privátní schvalovací protokol. Viz `docs/RELEASE-HARDENING-2026-11-14.md`.
+Na hostingu má být veřejně dostupný pouze obsah `webroot/`. Návod k nasazení popisuje i variantu s pevným `public_html`, konfiguraci HTTPS, obsluhu souborů CSS/JS a kontrolu po nahrání. Tento rychlý start neslouží jako potvrzení stavu nasazené verze.

@@ -1,6 +1,6 @@
 # Harfusha Lab — handoff zbývající práce
 
-> **NAHRAZENO — historický handoff k 17. 11. 2026.** Jeho stav a další kroky už neplatí; aktuální plán je [MASTER_PLAN.md](MASTER_PLAN.md). Záznam ponechán kvůli historii tehdejší candidate větve.
+> **Historický handoff k 17. 11. 2026.** Záznam patří k tehdejší candidate větvi, není aktuálním seznamem práce. Pro nové úkoly použij [AGENTS.md](../AGENTS.md) a [aktuální dokumentaci](README.md).
 
 Stav k 17. 11. 2026. Uživatel požádal práci zastavit, zbývající práci zapsat a goal pozastavit. Goal není dokončený.
 

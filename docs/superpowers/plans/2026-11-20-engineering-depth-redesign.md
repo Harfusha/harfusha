@@ -1,5 +1,7 @@
 # Redesign Harfusha — Inženýrská hloubka a profesionální dev styl (Směr A)
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](../../README.md) and [AGENTS.md](../../../AGENTS.md); recheck the code before treating any item as open or complete.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Cíl:** Zásadně pozvednout portfolio z mechanického, defenzivního a „levně“ působícího webu na úroveň sebevědomého, technicky hlubokého a vizuálně prvotřídního inženýrského portfolia seniorního backend/systémového vývojáře.

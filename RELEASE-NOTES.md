@@ -1,5 +1,7 @@
 # Harfusha Lab — source candidate 2026-11-13
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](docs/README.md) and [AGENTS.md](AGENTS.md); recheck the code before treating any item as open or complete.
+
 ## Verified CI milestone — 14 Nov 2026
 
 All three GitHub Actions jobs passed on PHP 8.5 and MySQL 8.4 in [run #43648999069](https://github.com/Harfusha/harfusha/actions/runs/43648999069): application, static and browser-offline. The reproducible `composer.lock` is committed; PHPStan max + strict/CakeDC/ShipMonk, PHPUnit, CakePHP HTTP checks, real MySQL migrations, PHPCS and Chromium regressions passed. This is **CI verification only**, not authorization to deploy to shared hosting. Target-host staging, rollback/restore tests and human review of any private-project descriptions/screenshots remain release blockers.

@@ -1,5 +1,7 @@
 # Realizační matice auditu portfolia Harfusha
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](README.md) and [AGENTS.md](../AGENTS.md); recheck the code before treating any item as open or complete.
+
 > Historický stav z auditu 24. 11. 2026. Audit z 28. 11. 2026 znovu otevřel několik položek kvůli nedoloženým akceptačním důkazům; souhrn 148/148 OVĚŘENO proto není aktuálním potvrzením dokončení.
 
 - **Referenční revize auditu:** `3b70ce7eaa7f1884a1542280934c981c697ea0ef`

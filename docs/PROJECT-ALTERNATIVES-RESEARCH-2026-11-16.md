@@ -1,5 +1,7 @@
 # Project alternatives and motivation audit — 16 Nov 2026
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](README.md) and [AGENTS.md](../AGENTS.md); recheck the code before treating any item as open or complete.
+
 Purpose: prevent portfolio copy from presenting a prototype as necessary just because it exists. This is a dated desk check of public alternatives plus the project evidence gathered in the nine project chats. A product page is not a benchmark; capability overlap does not prove equivalence.
 
 | Project | Closest existing option(s) | What already fits | Evidence-backed reason / honest gap |

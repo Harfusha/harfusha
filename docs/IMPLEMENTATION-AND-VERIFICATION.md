@@ -1,5 +1,7 @@
 # Implementation & Verification Ledger (Harfusha Portfolio Re-audit 2026-11-24)
 
+> **Historical record.** The scope, instructions and results below belong to the original task and recorded revisions. For new work, use the [current guides](README.md) and [AGENTS.md](../AGENTS.md); recheck the code before treating any item as open or complete.
+
 > Historical receipts in rows not changed below remain tied to the 2026-11-25 base revision `5f2073b`; they do not verify the current 2026-11-28 working tree. Entries updated on 2026-11-28 are identified individually. Aggregate counts are a ledger count, not a claim that the whole repository was re-verified. `OPEN` rows still need owner or manual confirmation.
 
 - **Base commit (HEAD before branch):** `5f2073b19aa344eaa013ba27f5c10e6f477f2950`

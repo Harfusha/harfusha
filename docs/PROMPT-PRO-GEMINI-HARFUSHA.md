@@ -1,4 +1,6 @@
-# Zadání pro Gemini · dokonči opravy portfolia Harfusha podle úplného auditu
+# Archiv zadání pro Gemini · audit portfolia z 24. 11. 2026
+
+> **Historické zadání, nikoli platné instrukce pro nové úkoly.** Následující text zachovává původní rozsah, auditní ID, cesty a pracovní postup tehdejšího zadání. Aktuální pokyny jsou v [AGENTS.md](../AGENTS.md), návody v [rozcestníku dokumentace](README.md). Případné pokračování vždy vychází z aktuálního požadavku a ověření současného kódu.
 
 Jsi hlavní implementační agent pro portfolio Adama Halfara. Pracuješ přímo ve sdíleném repozitáři na Windows. Pro lokální vývoj, čistou instalaci, testy a staging máš k dispozici Docker. Tvým výstupem jsou provedené změny kódu, obsahu, testů a dokumentace, dohledatelné výsledky a stav každé položky. Samotné přečtení auditu, návrh nebo zprovoznění jedné oblasti úkol nesplňuje.
 

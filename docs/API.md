@@ -1,58 +1,90 @@
-# Public API v1 — read-only project catalog
+# Public API v1
 
-The API exists to make the portfolio inspectable, reusable and auditable, not to expose admin or home-lab internals. Responses use typed, manually reviewed DTOs (`PublicProjectView`) and never serialize CakePHP ORM entities directly.
+The API exposes the portfolio's reviewed project catalog and published engineering claims. It is read-only and requires no access token. Routes are defined in [`config/routes.php`](../config/routes.php); bodies are built by [`ApiController`](../src/Controller/ApiController.php).
 
 ## Endpoints
 
-| Method | URL | Result |
-|---|---|---|
-| GET | `/api/v1/projects` | All currently reviewed project case studies |
-| GET | `/api/v1/projects/{slug}` | One study, or HTTP 404 |
-| GET | `/api/v1/projects?lang=en` | English prose, default is Czech |
-| GET | `/api/v1/projects?lang=cs` | Czech prose |
+All listed endpoints accept `GET` and `HEAD`. `HEAD` returns the same status and headers without a body. No mutation routes or cross-origin sharing headers are registered for this API.
 
-Invalid languages return 400. Mutation methods are not registered. There is no CORS wildcard; same-origin scripts can consume it. API data does not require an access token.
+| URL | Result |
+| --- | --- |
+| `/api/v1/projects` | Catalog list, with Czech descriptions by default. |
+| `/api/v1/projects?lang=en` | Catalog list with English descriptions. |
+| `/api/v1/projects/{slug}?lang=cs` | One project; unknown slugs return HTTP 404. |
+| `/api/v1/evidence` | All published engineering claims, including both language texts. |
+| `/api/v1/evidence?project={slug}` | Published claims for one project; no matches return an empty list with HTTP 200. |
 
-## Contract
+For project endpoints, `lang` must be the string `cs` or `en`; unsupported values, including array-shaped query input, return HTTP 400. The evidence endpoint does not localize its response or validate `lang`. Its `project` filter applies only to a nonempty string; an omitted, empty or non-string value returns the unfiltered published list.
 
-`GET /api/v1/projects?lang=en`
+Examples against the development server:
 
-```json
-{
-  "version": "1",
-  "language": "en",
-  "count": 13,
-  "projects": [
-    {
-      "slug": "local-ai-hub",
-      "name": "Local AI Hub",
-      "category": "AI & Developer Tools",
-      "status": "active",
-      "featured": true,
-      "summary": "...",
-      "problem": "...",
-      "solution": "...",
-      "stack": ["..."],
-      "features": ["..."],
-      "year": "2026",
-      "repository": "https://github.com/Harfusha/local-ai-hub",
-      "demo": null
-    }
-  ]
-}
+```sh
+curl -i 'http://localhost:8765/api/v1/projects?lang=en'
+curl -I 'http://localhost:8765/api/v1/projects/local-ai-hub?lang=cs'
+curl -i 'http://localhost:8765/api/v1/evidence?project=local-ai-hub'
 ```
 
-The sample record above shows **shape only**, not a guaranteed current project status or a full sample record. The `repository` field is `null` for non-public projects. The `demo` field is a same-origin, locale-aware path to the curated home-network model (`/cs/homelab` or `/en/homelab`) for that project, or `null` when no public interactive model exists. The map is based on reviewed topology data; it does not read live infrastructure. Internal addresses, authentication, unpublished notes, service endpoints and server telemetry are never serialized.
+## Project response
 
-### Cache semantics
+The list envelope contains `version: "1"`, `language`, `count` and `projects`. `count` is the size of the returned array, not a fixed catalog total. The detail envelope contains `version: "1"`, `language` and `project`.
 
-Responses include `ETag` (SHA-256 of the actual serialized body) and `Cache-Control: no-store` because project descriptions can be edited or withdrawn. The validator may still be used for an explicit conditional request; it does not authorize reuse from a shared cache. Clients may send `If-None-Match`; matching strong or weak validators, a comma-delimited validator list containing the current validator, or `*` return HTTP 304 with no body for GET. Because the ETag hashes the complete output, a changed editorial override changes the ETag. The API sets no cross-origin sharing policy. The global CSP and security headers apply here too.
+Each project is serialized by [`PublicProjectView::toArray()`](../src/Domain/PublicProjectView.php):
 
-### Test coverage and deployment
+| Field | Type and meaning |
+| --- | --- |
+| `slug` | String; stable catalog identifier. |
+| `name` | String; project name. |
+| `category` | String; stored category key/name, not translated by this DTO. |
+| `status` | One of `active`, `beta`, `prototype`, `proposal`, `record`, `maintenance`, `archived`. |
+| `featured` | Boolean. |
+| `summary`, `problem`, `solution` | Strings in the selected language, including saved editorial overrides. |
+| `stack` | Array of strings. |
+| `features` | Array of strings; Czech features when provided and requested, otherwise the default list. |
+| `year` | String. |
+| `repository` | Validated public URL, or `null` for a private project or an unsafe/missing URL. |
+| `demo` | `/{lang}/homelab` when the catalog's demo ID is `homelab`; otherwise `null`. |
 
-- `tests/Unit/PublicProjectViewTest.php`: typed redaction and bilingual DTO behavior.
-- `tests/TestCase/Controller/ApiControllerTest.php`: real CakePHP routing and HTTP behavior (executed in the GitHub Actions PHP 8.5 / MySQL test environment).
-- `scripts/http-smoke.py`: expected HTTP JSON and 304 behavior (**requires a running CakePHP server**).
-- `tests/standalone.php`: serializer checks without CakePHP dependencies.
+The `demo` field only identifies the network model. It does not enumerate every illustrative block in the project's HTML page. A private repository flag hides the repository URL, not the public case study.
 
-Public API output is intentionally limited; private project descriptions still require editorial approval, as for the visible HTML pages.
+The DTO does not serialize private flags, ORM entities, editor state, journal drafts or server configuration. It also omits project release metadata and evidence records; consumers can query evidence separately.
+
+## Evidence response
+
+The evidence envelope contains `version: "1"`, `count` and `evidence`. The array contains [`EngineeringClaim::toArray()`](../src/Domain/EngineeringClaim.php) records from [`data/evidence.json`](../data/evidence.json):
+
+| Claim field | Meaning |
+| --- | --- |
+| `schema_version` | Integer `1`. |
+| `id`, `project_id` | Claim identifier and related project identifier. |
+| `claim` | Object containing `cs` and `en` strings. |
+| `evidence` | Supporting record array. |
+| `publication` | Object containing `state` and nullable `approved_content_hash`. Only claims with state `published` are returned. |
+
+Each supporting record has `id`, `kind`, `visibility`, `verification_status`, nullable `revision`, `source_url`, `artifact_sha256`, `verified_at`, plus `method` and `limitations`. Optional `method_cs`, `method_en`, `limitations_cs` and `limitations_en` are emitted when present. Accepted values are defined in [`EngineeringEvidence`](../src/Domain/EngineeringEvidence.php).
+
+Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters the **claim publication state** only. It does not remove records marked `internal` or filter by verification status. `approved_content_hash` is serialized metadata rather than a runtime approval check. Review every field before publishing a claim; these labels do not conceal a private URL or text. The release-content receipt is a separate mechanism described in [CONTENT-APPROVAL.md](CONTENT-APPROVAL.md).
+
+## Headers and conditional requests
+
+Successful JSON responses have:
+
+- `Content-Type: application/json; charset=UTF-8`.
+- `Cache-Control: no-store`, because public descriptions and claims can be corrected or withdrawn.
+- `ETag`, containing the SHA-256 hash of the serialized body in quotes.
+- `Vary: Accept-Encoding`.
+
+[`HttpConditionalResponder`](../src/Support/HttpConditionalResponder.php) accepts a matching strong or weak `If-None-Match` validator, a comma-separated list containing a match, or `*`. It also recognizes the current tag with Apache's `-gzip` suffix. A match returns HTTP 304 and an empty body. An editorial change that changes the returned bytes changes the ETag. `no-store` still applies; the validator is not permission to reuse a response from a shared cache.
+
+Global security middleware applies the site's response headers. API reads need no admin session or CSRF cookie. Error responses use CakePHP's exception handling; check the HTTP status and content type rather than assume a JSON error envelope.
+
+## Verification references
+
+| Check | Coverage |
+| --- | --- |
+| [`tests/Unit/PublicProjectViewTest.php`](../tests/Unit/PublicProjectViewTest.php) | Field allowlist, repository redaction and language behavior. |
+| [`tests/Unit/EngineeringEvidenceTest.php`](../tests/Unit/EngineeringEvidenceTest.php) | Evidence records and publication-state behavior. |
+| [`tests/TestCase/Controller/ApiControllerTest.php`](../tests/TestCase/Controller/ApiControllerTest.php) | Project routing, language errors, unknown slugs, caching headers and absent write route. |
+| [`scripts/http-smoke.py`](../scripts/http-smoke.py) | JSON, HEAD and conditional-request checks against a running CakePHP server. |
+| [`tests/standalone.php`](../tests/standalone.php) | Domain/serializer checks without installed CakePHP dependencies. |
+
+These are locations of checks, not a claim that they have passed on the current deployment. See [TESTING.md](TESTING.md) for environment and commands.
