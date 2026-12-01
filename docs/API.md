@@ -12,7 +12,7 @@ All listed endpoints accept `GET` and `HEAD`. `HEAD` returns the same status and
 | `/api/v1/projects?lang=en` | Catalog list with English descriptions. |
 | `/api/v1/projects/{slug}?lang=cs` | One project; unknown slugs return HTTP 404. |
 | `/api/v1/evidence` | All published engineering claims, including both language texts. |
-| `/api/v1/evidence?project={slug}` | Published claims for one project; no matches return an empty list with HTTP 200. |
+| `/api/v1/evidence?project={slug}` | Published claims for one project; no matches return an empty list with HTTP 200. Malformed or array-valued filters return HTTP 400. Internal evidence is excluded. |
 
 For project endpoints, `lang` must be the string `cs` or `en`; unsupported values, including array-shaped query input, return HTTP 400. The evidence endpoint does not localize its response or validate `lang`. Its `project` filter applies only to a nonempty string; an omitted, empty or non-string value returns the unfiltered published list.
 

@@ -37,26 +37,28 @@ final class EvidenceRegistry
     public static function fromFile(string $path): self
     {
         if (!is_file($path)) {
-            return new self([]);
+            throw new InvalidArgumentException('Evidence dataset is missing');
         }
         $raw = file_get_contents($path);
         if ($raw === false || $raw === '') {
-            return new self([]);
+            throw new InvalidArgumentException('Evidence dataset is unreadable or empty');
         }
         $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
+        if (!is_array($decoded) || !array_is_list($decoded)) {
             throw new InvalidArgumentException('Invalid evidence JSON');
         }
 
-        $claims = [];
+        $records = [];
         foreach ($decoded as $item) {
-            if (is_array($item)) {
-                /** @var array<string, mixed> $item */
-                $claims[] = EngineeringClaim::fromArray($item);
+            if (!is_array($item) || array_is_list($item)) {
+                throw new InvalidArgumentException('Expected an evidence claim object');
             }
+            /** @var array<string, mixed> $item */
+            $records[] = $item;
         }
+        PublicContentValidator::validate('evidence.json', $records);
 
-        return new self($claims);
+        return new self(array_map(EngineeringClaim::fromArray(...), $records));
     }
 
     /**

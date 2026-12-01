@@ -9,7 +9,7 @@
 | `php bin/cake.php lab_health` | Private database/schema, storage and GitHub-cache readiness; exits 0 only when all three are `ok`. |
 | Authenticated `/admin` | The same coarse readiness information, plus editorial controls. |
 
-Readiness requires a reachable database, representative columns for the required schema, at least four migration-history rows in `cake_migrations` (or `phinxlog`), writable `tmp/`, `tmp/cache/` and `logs/`, and a completed GitHub sync no older than 48 hours. The source owners are [`OperationsService`](../src/Service/OperationsService.php) and [`OperationsStatus`](../src/Domain/OperationsStatus.php).
+Readiness requires a reachable database, representative columns for the required schema, all migration versions from the current `config/Migrations/` inventory recorded in `cake_migrations` (or `phinxlog`), writable `tmp/`, `tmp/cache/` and `logs/`, and a completed GitHub sync no older than 48 hours. The source owners are [`OperationsService`](../src/Service/OperationsService.php) and [`OperationsStatus`](../src/Domain/OperationsStatus.php).
 
 Possible component states are `ok`, `not-configured`, `unreachable`, `schema-incomplete`, `unwritable`, `not-synced`, `invalid-timestamp`, `stale` and `unknown`. A sync time more than five minutes in the future is invalid; the small tolerated clock skew reports age zero. CLI output includes the coarse states and, when available, the GitHub age in hours, without database credentials or driver exceptions.
 

@@ -20,7 +20,7 @@ final readonly class PublicProjectView
     }
 
     /**
-     * @return array{slug:string,name:string,category:string,status:string,featured:bool,summary:string,problem:string,solution:string,stack:list<string>,features:list<string>,year:string,repository:?string,demo:?string}
+     * @return array{slug:string,name:string,category:string,status:string,featured:bool,summary:string,problem:string,solution:string,stack:list<string>,features:list<string>,year:string,repository:?string,demo:?string,latest_release:?string,latest_release_date:?string,release_url:?string}
      */
     public function toArray(Language $language): array
     {
@@ -44,6 +44,9 @@ final readonly class PublicProjectView
             'year' => $this->project->year,
             'repository' => $repository,
             'demo' => $demo,
+            'latest_release' => $this->project->latestPublicRelease !== '' ? $this->project->latestPublicRelease : null,
+            'latest_release_date' => $this->project->latestPublicReleaseDate !== '' ? $this->project->latestPublicReleaseDate : null,
+            'release_url' => $repository !== null && Html::safeUrl($this->project->releaseUrl) !== '#' ? $this->project->releaseUrl : null,
         ];
     }
 }

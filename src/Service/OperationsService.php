@@ -54,16 +54,21 @@ final class OperationsService
                         ? (string)$phinx[0]
                         : '';
                 }
-                $migrationCount = 0;
-                if ($tableName !== '') {
-                    $countRow = $db->execute("SELECT COUNT(*) FROM `{$tableName}`")->fetch('num');
-                    $migrationCount = is_array($countRow)
-                        && isset($countRow[0])
-                        && is_numeric($countRow[0])
-                        ? (int)$countRow[0]
-                        : 0;
+                $required = [];
+                foreach (glob(CONFIG . 'Migrations' . DS . '*.php') ?: [] as $file) {
+                    if (preg_match('/^([0-9]{14})_/', basename($file), $matches) === 1) {
+                        $required[] = $matches[1];
+                    }
                 }
-                $schemaReady = $migrationCount >= 4;
+                $applied = [];
+                if (in_array($tableName, ['cake_migrations', 'phinxlog'], true)) {
+                    foreach ($db->execute("SELECT version FROM `{$tableName}`")->fetchAll('assoc') as $migration) {
+                        if (is_array($migration) && is_scalar($migration['version'] ?? null)) {
+                            $applied[] = (string)$migration['version'];
+                        }
+                    }
+                }
+                $schemaReady = $required !== [] && array_diff($required, $applied) === [];
 
                 $row = $db->execute('SELECT MAX(completed_at) AS last_sync FROM sync_runs WHERE source = :source', [
                     'source' => 'github',

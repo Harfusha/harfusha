@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Domain;
 
+use App\Support\Html;
 use InvalidArgumentException;
 
 /**
@@ -63,19 +64,24 @@ final class PublicContentValidator
         if (!is_array($evidenceList) || !array_is_list($evidenceList) || count($evidenceList) < 1) {
             throw new InvalidArgumentException('Missing evidence list: ' . $label);
         }
+        $seenEvidence = [];
         foreach ($evidenceList as $eIndex => $eItem) {
             if (!is_array($eItem)) {
                 throw new InvalidArgumentException('Invalid evidence item: ' . $label);
             }
             /** @var array<string, mixed> $eItem */
             $eLabel = $label . '.evidence[' . $eIndex . ']';
-            self::string($eItem, 'id', $eLabel, 3, 100);
+            $evidenceId = self::string($eItem, 'id', $eLabel, 3, 100);
+            if (isset($seenEvidence[$evidenceId])) {
+                throw new InvalidArgumentException('Duplicate evidence identifier: ' . $eLabel);
+            }
+            $seenEvidence[$evidenceId] = true;
             $kind = self::string($eItem, 'kind', $eLabel, 2, 50);
             if (!in_array($kind, EngineeringEvidence::ALLOWED_KINDS, true)) {
                 throw new InvalidArgumentException('Unknown evidence kind ' . $kind . ': ' . $eLabel);
             }
             $visibility = self::string($eItem, 'visibility', $eLabel, 2, 50);
-            if (!in_array($visibility, EngineeringEvidence::ALLOWED_VISIBILITY, true)) {
+            if (!in_array($visibility, ['public', 'redacted'], true)) {
                 throw new InvalidArgumentException('Unknown evidence visibility: ' . $eLabel);
             }
             $status = self::string($eItem, 'verification_status', $eLabel, 2, 50);
@@ -97,8 +103,26 @@ final class PublicContentValidator
             }
 
             $verifiedAt = $eItem['verified_at'] ?? null;
-            if (is_string($verifiedAt) && $verifiedAt !== '') {
+            $revision = $eItem['revision'] ?? null;
+            $sourceUrl = $eItem['source_url'] ?? null;
+            $hash = $eItem['artifact_sha256'] ?? null;
+            if ($verifiedAt !== null) {
+                if (!is_string($verifiedAt) || $verifiedAt === '') {
+                    throw new InvalidArgumentException('Invalid evidence date: ' . $eLabel);
+                }
                 self::date($verifiedAt, $eLabel);
+            }
+            if ($revision !== null && (!is_string($revision) || trim($revision) === '')) {
+                throw new InvalidArgumentException('Invalid evidence revision: ' . $eLabel);
+            }
+            if ($sourceUrl !== null && (!is_string($sourceUrl) || Html::safeUrl($sourceUrl) === '#')) {
+                throw new InvalidArgumentException('Invalid evidence source URL: ' . $eLabel);
+            }
+            if ($hash !== null && (!is_string($hash) || preg_match('/^[a-f0-9]{64}$/D', $hash) !== 1)) {
+                throw new InvalidArgumentException('Invalid evidence SHA-256: ' . $eLabel);
+            }
+            if ($status === 'verified' && ($verifiedAt === null || $revision === null || ($sourceUrl === null && $hash === null))) {
+                throw new InvalidArgumentException('Verified evidence requires a revision, date and source or digest: ' . $eLabel);
             }
         }
 
