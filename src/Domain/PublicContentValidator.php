@@ -34,10 +34,17 @@ final class PublicContentValidator
                 'flows.json' => self::flow($record, $label),
                 default => throw new InvalidArgumentException('Unrecognized public dataset'),
             };
-            if (isset($seen[$key])) {
-                throw new InvalidArgumentException('Duplicated identifier: ' . $label);
+            $keys = [$key];
+            if ($name === 'journal.json') {
+                $keys[] = JournalFeed::legacyTitleHashId($record);
             }
-            $seen[$key] = true;
+            foreach (array_unique($keys) as $identity) {
+                $mapped = $name === 'journal.json' ? JournalFeed::canonicalEntryAlias($identity) : null;
+                if (isset($seen[$identity]) || ($mapped !== null && $mapped !== $key)) {
+                    throw new InvalidArgumentException('Duplicated identifier: ' . $label);
+                }
+                $seen[$identity] = true;
+            }
         }
     }
 
@@ -306,6 +313,9 @@ final class PublicContentValidator
     /** @param array<string,mixed> $row */
     private static function journal(array $row, string $label): string
     {
+        if (array_key_exists('id', $row)) {
+            throw new InvalidArgumentException('Database ID is not a curated journal field: ' . $label);
+        }
         foreach (['title_cs','title_en','body_cs','body_en','category'] as $key) {
             self::string($row, $key, $label, 1, $key === 'category' ? 40 : 4000);
         }
@@ -326,11 +336,9 @@ final class PublicContentValidator
             if (preg_match('/^entry-[a-z0-9-]{6,64}$/D', $stableId) !== 1 || preg_match('/^entry-db-[1-9][0-9]*$/D', $stableId) === 1) {
                 throw new InvalidArgumentException('Invalid journal stable_id: ' . $label);
             }
-
-            return $stableId;
         }
 
-        return $when . '|' . self::string($row, 'title_en', $label, 1, 4000);
+        return JournalFeed::entryId($row);
     }
 
     /** @param array<string,mixed> $row */

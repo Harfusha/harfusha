@@ -38,7 +38,7 @@ Controllers receive services through CakePHP's container. There are no fallback 
 
 Public read routes accept `GET` and `HEAD`. Journal filtering and pagination run on the server, showing up to 20 entries per page, so browsing notes works without JavaScript. Sitemap paths include the route registry, project catalogue and all currently published journal entries.
 
-[`JournalFeed::entryId()`](../src/Domain/JournalFeed.php) uses database IDs or a curated `stable_id`, with a title/date hash for records without either. Keep curated IDs stable when editing text; IDs of the form `entry-db-` followed by a positive integer are reserved for database records. The article controller also resolves older title hashes and the explicitly mapped merged-entry alias, then permanently redirects an alias to the canonical entry URL.
+[`JournalFeed::entryId()`](../src/Domain/JournalFeed.php) uses database IDs or a curated `stable_id`, with a title/date hash for records without either. Keep curated IDs stable when editing text; IDs of the form `entry-db-` followed by a positive integer are reserved for database records. Curated records cannot supply a database `id`, and validation rejects canonical IDs that collide with another record's title-hash link or the mapped merged-entry alias. The article controller resolves those historical links and permanently redirects an alias to the canonical entry URL.
 
 ## Content and storage
 

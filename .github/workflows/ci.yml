@@ -48,6 +48,7 @@ jobs:
       DB_USER: lab_ci
       LAB_TEST_DB_CONFIRM: harfusha_lab_ci
       DB_PASS: lab-test-only
+      MYSQL_ROOT_PASSWORD: root-test-only
       GITHUB_LOGIN: Harfusha
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,6 +81,10 @@ jobs:
           python3 scripts/audit-rendered.py
       - name: Initialize real MySQL schema
         run: php bin/cake.php migrations migrate
+      - name: Verify real MySQL backup and restore round-trip in CI schemas
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: python3 tests/Python/backup_round_trip.py
       - name: Actual CakePHP HTTP middleware, CSRF and session smoke
         run: |
           export LAB_SMOKE_ADMIN_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(36))')"
