@@ -70,7 +70,6 @@
       const down = unavailable();
       /** @param {string} id */
       const up = id => !down.has(id);
-      const flowStatus = core.traceFlow(nodes, currentFlow, [...knockedOut]);
       const selectedNode = nodeMap.get(selected);
       if (!selectedNode) return;
       edges.forEach(({line, parentId, nodeId}) => {
@@ -214,6 +213,7 @@
       const failed = nodes.filter(n=>down.has(n.id)).map(n=>n.name);
       note.textContent = failed.length ? local(`Simulace: nedostupné uzly: ${failed.join(', ')}.`, `Simulation: unavailable nodes: ${failed.join(', ')}.`) : local('Všechny modelované uzly jsou dostupné. Zapni simulaci výpadku a klikni na zařízení.', 'All modeled nodes are available. Enable outage simulation and select a device.');
       if (view === 'flows') {
+        const flowStatus = core.traceFlow(nodes, currentFlow, [...knockedOut]);
         flowTitle.textContent = language === 'en' ? currentFlow.title_en : currentFlow.title_cs;
         flowDescription.textContent = language === 'en' ? currentFlow.description_en : currentFlow.description_cs;
         flowSteps.replaceChildren();

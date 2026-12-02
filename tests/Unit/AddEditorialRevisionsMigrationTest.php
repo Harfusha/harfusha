@@ -112,6 +112,29 @@ final class AddEditorialRevisionsMigrationTest extends TestCase
                     'published_at' => '2026-01-01 01:02:03', 'project_slug' => '', 'entry_type' => 'note',
                     'revision' => '1', 'first_published_at' => '2026-01-01 01:02:03'],
             ], $entries);
+
+            $manager->executeMigration($migration, MigrationInterface::DOWN);
+            self::assertFalse($adapter->hasIndex('journal_entries', ['project_slug', 'is_public', 'published_at']));
+            self::assertSame([], $db->execute("SHOW COLUMNS FROM journal_entries LIKE 'project_slug'")->fetchAll());
+            self::assertSame([], $db->execute("SHOW COLUMNS FROM project_overrides LIKE 'revision'")->fetchAll());
+            self::assertSame(['summary_en' => 'Original summary'], $db->execute(
+                "SELECT summary_en FROM project_overrides WHERE slug = 'legacy-project'",
+            )->fetch('assoc'));
+            self::assertSame(['body_en' => 'Original body'], $db->execute(
+                'SELECT body_en FROM journal_entries WHERE id = 1',
+            )->fetch('assoc'));
+
+            $manager->executeMigration($migration);
+            $recoveredDates = $db->execute(
+                'SELECT title_en, first_published_at FROM journal_entries ORDER BY id',
+            )->fetchAll('assoc');
+            self::assertSame([
+                ['title_en' => 'Public', 'first_published_at' => '2026-01-03 04:05:06'],
+                ['title_en' => 'Draft', 'first_published_at' => null],
+                ['title_en' => 'Retracted', 'first_published_at' => '2026-03-05 06:07:08'],
+                ['title_en' => 'Republished then retracted', 'first_published_at' => '2026-02-01 01:02:03'],
+                ['title_en' => 'Imported publication', 'first_published_at' => '2026-01-01 01:02:03'],
+            ], $recoveredDates);
         } finally {
             foreach ($tables as $table) {
                 $db->execute('DROP TEMPORARY TABLE IF EXISTS `' . $table . '`');
