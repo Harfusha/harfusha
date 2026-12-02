@@ -22,6 +22,7 @@ EXCLUDED_DIRS = {
     '.idea', '.vscode', '.serena', 'scratch', 'test-results', 'coverage',
 }
 EXCLUDED_FILES = {'sha256sums', '.ds_store', 'app_local.php', '.lab-content-approval.json',
+                  'schema-dump-default.lock',
                   'id_rsa', 'id_ed25519'}
 EXCLUDED_SUFFIXES = {'.key', '.pem', '.p12', '.pfx', '.sqlite', '.db', '.log', '.pyc'}
 ALLOW_ROOT_DOTFILES = {'.env.example', '.gitignore', '.htaccess'}

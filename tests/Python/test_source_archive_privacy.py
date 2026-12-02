@@ -64,6 +64,7 @@ class SourceArchivePrivacyTests(unittest.TestCase):
                 'webroot/.ENV.local': 'SECRET',
                 'data/.LAB-CONTENT-APPROVAL.JSON': 'SECRET',
                 'config/APP_LOCAL.PHP': 'SECRET',
+                'config/Migrations/SCHEMA-DUMP-DEFAULT.LOCK': 'generated lock',
                 'scripts/worker.PEM': 'SECRET',
             }
             for name, text in cases.items():
