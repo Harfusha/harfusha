@@ -17,6 +17,45 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class ReleaseClientGateTests(unittest.TestCase):
+    def test_typescript_checks_every_javascript_module(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            assets = root / 'webroot/assets/js'
+            assets.mkdir(parents=True)
+            (assets / 'z.js').write_text('', encoding='utf-8')
+            (assets / 'a.js').write_text('', encoding='utf-8')
+            (assets / 'ignore.txt').write_text('', encoding='utf-8')
+            self.assertTrue(hasattr(BUILDER, 'verify_client_types'))
+            with mock.patch.object(BUILDER, 'require') as command:
+                BUILDER.verify_client_types(root, 'tsc')
+            command.assert_called_once_with([
+                'node', 'tsc', '--noEmit', '--allowJs', '--checkJs', '--strict', '--target', 'ES2022',
+                '--lib', 'ES2022,DOM,DOM.Iterable',
+                str(assets / 'a.js'), str(assets / 'z.js'),
+            ])
+
+    def test_typescript_gate_fails_when_no_javascript_modules_exist(self) -> None:
+        self.assertTrue(hasattr(BUILDER, 'verify_client_types'))
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(RuntimeError, 'No JavaScript modules'):
+                BUILDER.verify_client_types(Path(temp), 'tsc')
+
+    def test_typescript_gate_rejects_symlinked_javascript(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            assets = root / 'webroot/assets/js'
+            assets.mkdir(parents=True)
+            target = root / 'external.js'
+            target.write_text('', encoding='utf-8')
+            try:
+                (assets / 'linked.js').symlink_to(target)
+            except OSError as error:
+                if getattr(error, 'winerror', None) == 1314:
+                    self.skipTest('Windows symlink privilege is required')
+                raise
+            with self.assertRaisesRegex(RuntimeError, 'unsafe JavaScript asset'):
+                BUILDER.verify_client_types(root, 'tsc')
+
     def test_every_client_regression_file_is_included_in_sorted_order(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
