@@ -26,7 +26,11 @@ final class JournalArchiveTest extends TestCase
             $db->execute('DELETE FROM journal_entries');
             $content = new ContentRepository();
             $curatedTotal = $content->journalPage(new JournalQuery())->total;
-            $tieDate = JournalQuery::text((new ProjectCatalog(ROOT . '/data'))->journal()[0], 'published_at');
+            $curatedEntries = (new ProjectCatalog(ROOT . '/data'))->journal();
+            if ($curatedEntries === []) {
+                throw new RuntimeException('Expected curated journal entries');
+            }
+            $tieDate = JournalQuery::text($curatedEntries[0], 'published_at');
             for ($i = 1; $i <= 1005; $i++) {
                 $db->execute('INSERT INTO journal_entries
                     (title_cs,title_en,body_cs,body_en,category,source_url,is_public,published_at,project_slug,entry_type,search_text)

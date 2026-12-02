@@ -92,11 +92,15 @@ final class PublicContentValidatorTest extends TestCase
     {
         $bytes = file_get_contents(ROOT . '/data/journal.json');
         self::assertIsString($bytes);
-        $entries = json_decode($bytes, true, 512, JSON_THROW_ON_ERROR);
-        $entries[0]['stable_id'] = 'entry-db-123';
+        $entries = self::rows(json_decode($bytes, true, 512, JSON_THROW_ON_ERROR));
+        if (!isset($entries[0])) {
+            throw new RuntimeException('Expected curated journal entries');
+        }
+        $entry = $entries[0];
+        $entry['stable_id'] = 'entry-db-123';
 
         $this->expectException(InvalidArgumentException::class);
-        PublicContentValidator::validate('journal.json', [$entries[0]]);
+        PublicContentValidator::validate('journal.json', [$entry]);
     }
 
     /** @return list<array<string, mixed>> */
