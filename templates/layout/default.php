@@ -191,8 +191,13 @@ $jsonLd = json_encode([
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/app.css')) ?>">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/portfolio.css')) ?>">
-  <script src="<?= Html::escape(Html::versionedAsset('assets/js/lab-core.js')) ?>" defer></script>
   <script src="<?= Html::escape(Html::versionedAsset('assets/js/app.js')) ?>" defer></script>
+  <?php if ($route === '/homelab'): ?>
+  <script src="<?= Html::escape(Html::versionedAsset('assets/js/lab-core.js')) ?>" defer></script>
+  <script src="<?= Html::escape(Html::versionedAsset('assets/js/homelab.js')) ?>" defer></script>
+  <?php elseif (in_array($route, ['/open-source', '/projects/local-ai-hub', '/projects/scan2cad', '/projects/harfusha-lab'], true)): ?>
+  <script src="<?= Html::escape(Html::versionedAsset('assets/js/labs.js')) ?>" defer></script>
+  <?php endif; ?>
   <?php if ($jsonLd !== false): ?><script type="application/ld+json"><?= $jsonLd ?></script><?php endif; ?>
   <title><?= Html::escape($title) ?></title>
 </head>
@@ -230,6 +235,6 @@ $jsonLd = json_encode([
   <div><span class="eyebrow"><?= $lang->value('PROJEKTY A ARCHITEKTURA', 'PROJECTS & ARCHITECTURE') ?></span><a href="<?= $lang->path('/projects') ?>"><?= $lang->value('Katalog projektů', 'Project catalog') ?></a><a href="<?= $lang->path('/connections') ?>"><?= $lang->value('Projektové skupiny', 'Project groups') ?></a><a href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Technická rozhodnutí', 'Engineering decisions') ?></a><a href="<?= $lang->path('/homelab') ?>"><?= $lang->value('Model domácí sítě', 'Home network model') ?></a><a href="<?= $lang->path('/maker') ?>"><?= $lang->value('3D skenování a tisk', '3D scanning and printing') ?></a></div>
   <div><span class="eyebrow"><?= $lang->value('VÝVOJ A AKTIVITA', 'DEVELOPMENT & ACTIVITY') ?></span><a href="<?= $lang->path('/journal') ?>"><?= $lang->value('Vývojový deník', 'Development journal') ?></a><a href="<?= $lang->path('/now') ?>"><?= $lang->value('Poslední změny', 'Recent changes') ?></a><a href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Open-source příspěvky', 'Open source contributions') ?></a></div>
   <div><span class="eyebrow"><?= $lang->value('AUTOR A KONTAKT', 'AUTHOR & CONTACT') ?></span><a href="<?= $lang->path('/about') ?>"><?= $lang->value('O mně', 'About me') ?></a><a href="mailto:portfolio@adam-halfar.cz">portfolio@adam-halfar.cz</a><a href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer">GitHub @Harfusha <span aria-hidden="true">↗</span></a></div>
-  <div class="footer-aside">© <?= date('Y') ?> Adam Halfar</div>
+  <div class="footer-aside"><span>© <?= date('Y') ?> Adam Halfar</span> <button class="btn btn-ghost btn-sm" type="button" data-theme-reset hidden><?= $lang->value('Motiv podle systému', 'Use system theme') ?></button></div>
 </div></footer>
 </body></html>

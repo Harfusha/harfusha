@@ -43,6 +43,9 @@ final class Html
             'assets/css/portfolio.css',
             'assets/js/app.js',
             'assets/js/lab-core.js',
+            'assets/js/homelab.js',
+            'assets/js/labs.js',
+            'assets/js/admin.js',
             'assets/js/theme-init.js',
         ];
         if (!in_array($asset, $allowed, true)) {

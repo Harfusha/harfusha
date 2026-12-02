@@ -762,3 +762,10 @@ body[data-language] .project-detail-hero {
 .editorial-entry dl{margin:1rem;overflow-wrap:anywhere}
 .editorial-entry dt{font-weight:650;margin-top:.75rem}
 .editorial-entry dd{margin:.25rem 0 0;white-space:pre-wrap}
+
+/* Native hidden state remains authoritative even for grid and flex components. */
+[data-js-filter-controls][hidden], [data-theme-reset][hidden]{display:none}
+.editor-save-error{overflow-wrap:anywhere;white-space:normal}
+form[aria-busy="true"] button[type="submit"]{cursor:wait}
+.footer-aside [data-theme-reset]{margin-inline-start:.5rem;min-height:36px}
+@media(max-width:610px){.footer-aside [data-theme-reset]{margin-inline-start:0;margin-top:.5rem}}

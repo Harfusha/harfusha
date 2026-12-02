@@ -95,7 +95,7 @@ foreach ($decisions as $decision) {
   <p><?= $lang->value('Když existuje hotový nástroj, začínám u něj. Vlastní architekturu stavím jen tehdy, když existující řešení narážejí na limity, nebo když vlastní implementace přináší měřitelnou spolehlivost, bezpečnost a výkon.', 'When an established tool exists, I start with it. I build custom architecture only when existing solutions hit architectural limits, or when custom implementation delivers measurable reliability, security, and performance.') ?></p>
 </section>
 <section class="shell section" data-decision-browser>
-  <div class="filter-bar">
+  <div class="filter-bar" data-js-filter-controls hidden>
     <label class="search-field"><span class="visually-hidden"><?= $lang->value('Hledat rozhodnutí', 'Search decisions') ?></span>
       <span aria-hidden="true">⌕</span><input data-search type="search" placeholder="<?= $lang->value('Najít problém, projekt nebo technologii…', 'Find a problem, project or technology…') ?>">
     </label>

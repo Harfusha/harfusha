@@ -81,6 +81,8 @@ def main() -> int:
             ['node', '--check', 'webroot/assets/js/lab-core.js'],
         ):
             subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        for asset in sorted((ROOT / 'webroot/assets/js').glob('*.js')):
+            subprocess.run(['node', '--check', str(asset)], cwd=ROOT, check=True)
         verify_client_tests(ROOT)
     files = included_files()
     archive_manifest: list[str] = []

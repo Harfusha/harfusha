@@ -22,8 +22,8 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         $this->get('/admin');
         $this->assertResponseOk();
         $this->assertResponseContains($css);
-        $this->assertResponseContains(Html::versionedAsset('assets/js/app.js'));
-        $this->assertResponseContains(Html::versionedAsset('assets/js/lab-core.js'));
+        $this->assertResponseContains(Html::versionedAsset('assets/js/admin.js'));
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/lab-core.js'));
     }
 
     public function testLoginPageSetsNoStoreAndNoIndex(): void

@@ -1,0 +1,345 @@
+(() => {
+  'use strict';
+  const $ = (selector, parent = document) => parent.querySelector(selector);
+  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  const language = document.body.dataset.language === 'en' ? 'en' : 'cs';
+  const local = (cs, en) => language === 'en' ? en : cs;
+
+  function initLifecycleLab() {
+    const root = $('[data-lifecycle-lab]');
+    if (!root) return;
+    const tabs = $$('[data-lifecycle-tab]', root);
+    const panels = $$('[data-lifecycle-panel]', root);
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.dataset.lifecycleTab;
+        tabs.forEach(t => {
+          const active = t.dataset.lifecycleTab === targetId;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-pressed', String(active));
+        });
+        panels.forEach(p => {
+          const active = p.dataset.lifecyclePanel === targetId;
+          p.classList.toggle('active', active);
+          p.hidden = !active;
+        });
+      });
+    });
+  }
+  initLifecycleLab();
+
+  function initConcurrencyLab() {
+    const root = $('[data-concurrency-lab]');
+    const dataEl = $('#concurrency-lab-data');
+    if (!root || !dataEl) return;
+    let scenarios;
+    try { scenarios = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
+    if (!Array.isArray(scenarios) || !scenarios.length) return;
+
+    const tabs = $$('[data-concurrency-tab]', root);
+    const panels = $$('[data-concurrency-panel]', root);
+    const prevBtn = $('[data-concurrency-step-prev]', root);
+    const nextBtn = $('[data-concurrency-step-next]', root);
+    const resetBtn = $('[data-concurrency-reset]', root);
+
+    let activeScenarioId = tabs.find(t => t.classList.contains('active'))?.dataset.concurrencyTab || scenarios[0].id;
+    let currentStepIdx = 0;
+
+    const renderStep = () => {
+      const scenario = scenarios.find(s => s.id === activeScenarioId);
+      if (!scenario) return;
+      const panel = $(`[data-concurrency-panel="${activeScenarioId}"]`, root);
+      if (!panel) return;
+      const steps = scenario.steps || [];
+      if (!steps.length) return;
+      if (currentStepIdx >= steps.length) currentStepIdx = steps.length - 1;
+      if (currentStepIdx < 0) currentStepIdx = 0;
+
+      const step = steps[currentStepIdx];
+      const stepNum = $('[data-current-step-num]', panel);
+      const actorA = $('[data-actor-a-state]', panel);
+      const dbBox = $('[data-db-state]', panel);
+      const actorB = $('[data-actor-b-state]', panel);
+      const actionText = $('[data-action-text]', panel);
+      const sqlStatus = $('[data-sql-status]', panel);
+      const sqlCode = $('[data-sql-code]', panel);
+      const markers = $$('.marker-item', panel);
+
+      if (stepNum) stepNum.textContent = String(step.step_number);
+      if (actorA) actorA.textContent = step.client_a_state;
+      if (dbBox) dbBox.textContent = step.db_state;
+      if (actorB) actorB.textContent = step.client_b_state;
+      if (actionText) {
+        const strong = $('strong', actionText);
+        const span = $('span', actionText);
+        if (strong) strong.textContent = (step.actor[language] || step.actor.cs) + ': ';
+        if (span) span.textContent = step.action[language] || step.action['cs'];
+      }
+      if (sqlStatus) sqlStatus.textContent = step.status;
+      if (sqlCode) sqlCode.textContent = step.sql;
+
+      markers.forEach((m, idx) => {
+        m.classList.toggle('current', idx === currentStepIdx);
+        m.classList.toggle('passed', idx < currentStepIdx);
+      });
+
+      if (prevBtn) prevBtn.disabled = currentStepIdx === 0;
+      if (nextBtn) nextBtn.disabled = currentStepIdx >= steps.length - 1;
+    };
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeScenarioId = tab.dataset.concurrencyTab || '';
+        currentStepIdx = 0;
+        tabs.forEach(t => {
+          const active = t.dataset.concurrencyTab === activeScenarioId;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-pressed', String(active));
+        });
+        panels.forEach(p => {
+          const active = p.dataset.concurrencyPanel === activeScenarioId;
+          p.classList.toggle('active', active);
+          p.hidden = !active;
+        });
+        renderStep();
+      });
+    });
+
+    panels.forEach(panel => {
+      $$('[data-step-jump]', panel).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.stepJump || '0', 10);
+          if (!isNaN(idx)) {
+            currentStepIdx = idx;
+            renderStep();
+          }
+        });
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderStep();
+      }
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      const scenario = scenarios.find(s => s.id === activeScenarioId);
+      if (scenario && currentStepIdx < (scenario.steps || []).length - 1) {
+        currentStepIdx++;
+        renderStep();
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      currentStepIdx = 0;
+      renderStep();
+    });
+
+    renderStep();
+  }
+  initConcurrencyLab();
+
+  function initTypeSafetyLab() {
+    const root = $('[data-type-safety-lab]');
+    if (!root) return;
+    const tabs = $$('[data-ts-tab]', root);
+    const panels = $$('[data-ts-panel]', root);
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.tsTab;
+        tabs.forEach(t => {
+          const active = t.dataset.tsTab === mode;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-pressed', String(active));
+        });
+        panels.forEach(p => {
+          const active = p.dataset.tsPanel === mode;
+          p.classList.toggle('active', active);
+          p.hidden = !active;
+        });
+      });
+    });
+  }
+  initTypeSafetyLab();
+
+  function initContextLab() {
+    const root = $('[data-context-lab]');
+    if (!root) return;
+    const scenarios = {
+      'symbol-def': {
+        query: local('Najdi definici LoginLimiter', 'Find the LoginLimiter definition'),
+        result: local('1 přesná definice', '1 exact definition'),
+        files: [{
+          path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12',
+          code: `final class LoginLimiter
+{
+    public function allows(string $address): bool
+    {
+        return $address !== '';
+    }
+}`,
+        }],
+      },
+      'multi-ref': {
+        query: local('Kde se LoginLimiter používá?', 'Where is LoginLimiter used?'),
+        result: local('3 související místa', '3 related locations'),
+        files: [
+          {
+            path: 'tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12',
+            code: `final class LoginLimiter
+{
+    public function allows(string $address): bool
+    {
+        return $address !== '';
+    }
+}`,
+          },
+          {
+            path: 'tests/fixtures/context-demo/src/Http/RateLimitMiddleware.php:6-18',
+            code: `use Demo\\Auth\\LoginLimiter;
+
+final class RateLimitMiddleware
+{
+    public function __construct(private LoginLimiter $limiter)
+    {
+    }
+
+    public function allows(string $address): bool
+    {
+        return $this->limiter->allows($address);
+    }
+}`,
+          },
+          {
+            path: 'tests/fixtures/context-demo/tests/Auth/LoginLimiterTest.php:6-15',
+            code: `use Demo\\Auth\\LoginLimiter;
+use PHPUnit\\Framework\\TestCase;
+
+final class LoginLimiterTest extends TestCase
+{
+    public function testAllowsNonEmptyAddress(): void
+    {
+        self::assertTrue((new LoginLimiter())->allows('127.0.0.1'));
+    }
+}`,
+          },
+        ],
+      },
+      'ambiguous': {
+        query: local('Najdi symbol RequestBudget', 'Find the RequestBudget symbol'),
+        result: local('Žádná shoda', 'No matches'),
+        files: [],
+      },
+    };
+
+    const query = $('[data-context-query]', root);
+    const result = $('[data-context-result]', root);
+    const results = $('[data-context-results]', root);
+    const render = data => {
+      query.textContent = data.query;
+      result.textContent = data.result;
+      results.replaceChildren(...data.files.map(file => {
+        const article = document.createElement('article');
+        article.className = 'context-fixture-result';
+        const path = document.createElement('p');
+        path.className = 'provenance-path';
+        path.textContent = file.path;
+        const pre = document.createElement('pre');
+        pre.className = 'code-content';
+        pre.setAttribute('role', 'region');
+        pre.setAttribute('tabindex', '0');
+        pre.setAttribute('aria-label', file.path);
+        const code = document.createElement('code');
+        code.dataset.provenanceCode = '';
+        code.textContent = file.code;
+        pre.append(code);
+        article.append(path, pre);
+        return article;
+      }));
+      if (data.files.length === 0) {
+        const empty = document.createElement('p');
+        empty.textContent = local('Ve fixture repozitáři nebyl nalezen žádný odpovídající symbol.', 'No matching symbol was found in the fixture repository.');
+        results.append(empty);
+      }
+    };
+    const tabs = $$('[data-context-scenario]', root);
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const scenarioKey = tab.dataset.contextScenario;
+        const data = scenarios[scenarioKey];
+        if (!data) return;
+
+        tabs.forEach(t => {
+          const active = t.dataset.contextScenario === scenarioKey;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-pressed', String(active));
+        });
+        render(data);
+      });
+    });
+  }
+  initContextLab();
+
+  function initMesh2CadLab() {
+    const root = $('[data-mesh2cad-lab]');
+    if (!root) return;
+    const stages = {
+      'raw-scan': {
+        format: 'STL / OBJ (Mesh)',
+        entities: local('42 800 trojúhelníků', '42,800 triangles'),
+        accuracy: local('Neměřeno', 'Not measured'),
+        editability: local('Needitovatelné (pouze polygonální síť)', 'Non-editable (raw triangles only)'),
+        desc: local('Surový výstup ze skeneru obsahuje tisíce aproximačních plošek. Nelze v něm měnit průměry otvorů, tloušťky stěn ani exportovat do výrobního formátu STEP.', 'Raw scanner output consists of thousands of triangulated facets. Wall thicknesses, hole diameters, and chamfers cannot be parametrically edited or exported as manufacturing STEP solids.'),
+      },
+      'segmented': {
+        format: local('Segmentovaná síť (RANSAC)', 'Segmented Mesh (RANSAC)'),
+        entities: local('14 rovinných + 4 válcové oblasti', '14 planar + 4 cylindrical regions'),
+        accuracy: local('Neměřeno', 'Not measured'),
+        editability: local('Označené oblasti (detekce hranic prvků)', 'Region-tagged (feature boundary detection)'),
+        desc: local('Algoritmy detekují geometrická primitiva (roviny, válce, kužely) segmentací normál povrchu a shlukováním bodů.', 'Algorithms detect geometric primitives (planes, cylinders, cones) by segmenting surface normals and clustering point cloud clusters.'),
+      },
+      'analytical-cad': {
+        format: 'STEP / IGES B-Rep (CAD Solid)',
+        entities: local('6 analytických ploch, 2 otvory', '6 analytical faces, 2 hole features'),
+        accuracy: local('Neměřeno', 'Not measured'),
+        editability: local('Koncepční ilustrace', 'Conceptual illustration'),
+        desc: local('Ilustrační fáze převodu. Skutečný STEP export ani jeho editovatelnost nejsou doloženy.', 'Illustrative conversion stage. No real STEP export or editability has been verified.'),
+      },
+    };
+
+    const tabs = $$('[data-cad-stage]', root);
+    const layers = $$('[data-layer]', root);
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const stageKey = tab.dataset.cadStage;
+        const data = stages[stageKey];
+        if (!data) return;
+
+        tabs.forEach(t => {
+          const active = t.dataset.cadStage === stageKey;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-pressed', String(active));
+        });
+
+        layers.forEach(layer => {
+          layer.classList.toggle('hidden', layer.dataset.layer !== stageKey);
+        });
+
+        const formatEl = $('[data-cad-format]', root);
+        const entitiesEl = $('[data-cad-entities]', root);
+        const accuracyEl = $('[data-cad-accuracy]', root);
+        const editabilityEl = $('[data-cad-editability]', root);
+        const descEl = $('[data-cad-desc]', root);
+
+        if (formatEl) formatEl.textContent = data.format;
+        if (entitiesEl) entitiesEl.textContent = data.entities;
+        if (accuracyEl) accuracyEl.textContent = data.accuracy;
+        if (editabilityEl) editabilityEl.textContent = data.editability;
+        if (descEl) descEl.textContent = data.desc;
+      });
+    });
+  }
+  initMesh2CadLab();
+})();

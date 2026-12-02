@@ -13,8 +13,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / 'tmp/public-preview'
 AXE_PATH = ROOT / 'tmp/axe.min.js'
-APP = (ROOT / 'webroot/assets/js/app.js').read_text(encoding='utf-8')
-CORE = (ROOT / 'webroot/assets/js/lab-core.js').read_text(encoding='utf-8')
+from preview_assets import script_contents
 CSS = "\n".join((ROOT / 'webroot/assets/css' / name).read_text(encoding='utf-8')
                 for name in ('app.css', 'portfolio.css'))
 SCRIPTS = re.compile(r'<script\b[^>]+src="[^"]+"[^>]*></script>', re.IGNORECASE)
@@ -44,7 +43,8 @@ def main() -> None:
             path = HTML / site / 'index.html' if site.endswith('/') else HTML / f'{site}/index.html'
             raw = path.read_text(encoding='utf-8')
             raw = STYLES.sub('', raw).replace('</head>', f'<style>{CSS}</style></head>')
-            raw = SCRIPTS.sub('', raw).replace('</body>', f'<script>{CORE}</script><script>{APP}</script></body>')
+            scripts = ''.join(f'<script>{source}</script>' for source in script_contents(ROOT, raw))
+            raw = SCRIPTS.sub('', raw).replace('</body>', scripts + '</body>')
             for theme in ('light', 'dark'):
                 page = browser.new_page(viewport={'width': 1365, 'height': 900})
                 page.set_content(raw)

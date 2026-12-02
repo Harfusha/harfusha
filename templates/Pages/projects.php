@@ -19,7 +19,7 @@ $categories = array_unique(array_map(static fn (Project $project): string => $pr
 </section>
 
 <section class="section shell" data-project-browser>
-    <div class="filter-bar">
+    <div class="filter-bar" data-js-filter-controls hidden>
         <label class="search-field">
             <span class="visually-hidden"><?= $lang->value('Hledat projekt', 'Search projects') ?></span>
             <span aria-hidden="true">⌕</span>

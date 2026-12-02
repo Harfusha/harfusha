@@ -13,12 +13,13 @@ import mimetypes
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = Path(os.environ.get('HAFRUSHA_PREVIEW_DIR', str(ROOT / 'tmp' / 'public-preview')))
-APP = (ROOT / 'webroot/assets/js/app.js').read_text(encoding='utf-8')
-CORE = (ROOT / 'webroot/assets/js/lab-core.js').read_text(encoding='utf-8')
+sys.path.insert(0, str(ROOT / 'scripts'))
+from preview_assets import script_contents
 CSS = "\n".join((ROOT / 'webroot/assets/css' / name).read_text(encoding='utf-8')
                 for name in ('app.css', 'portfolio.css'))
 EVIDENCE = json.loads((ROOT / 'data/evidence.json').read_text(encoding='utf-8'))
@@ -72,7 +73,9 @@ def main() -> None:
                 sites = all_sites if width in (390, 1365) else core_sites
                 for site in sites:
                     path = HTML / site / 'index.html'
-                    raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', path.read_text(encoding='utf-8'))))
+                    markup = path.read_text(encoding='utf-8')
+                    scripts = script_contents(ROOT, markup)
+                    raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', markup)))
                     page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1)
                     errors: list[str] = []
                     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -80,8 +83,8 @@ def main() -> None:
                         status=200, content_type='text/html; charset=utf-8', body=raw))
                     page.goto(f'http://portfolio.test/{site}', wait_until='domcontentloaded')
                     page.add_style_tag(content=CSS)
-                    page.add_script_tag(content=CORE)
-                    page.add_script_tag(content=APP)
+                    for script in scripts:
+                        page.add_script_tag(content=script)
                     images = page.locator('img')
                     images.evaluate_all('items => items.forEach(image => image.loading = "eager")')
                     assert images.evaluate_all('items => items.every(image => image.complete && image.naturalWidth > 0)'), (site, 'an image did not load')

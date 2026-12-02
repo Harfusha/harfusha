@@ -23,7 +23,11 @@ class EditorialLogPrivacyTests(unittest.TestCase):
         # CakePHP QueryException::getMessage() can include SQL bind values,
         # including private drafts and unpublished project descriptions.
         self.assertNotIn('$error->getMessage()', controller)
-        self.assertGreaterEqual(controller.count('get_class($error)'), 6)
+        handlers = controller.count('catch (Throwable $error)')
+        self.assertGreater(handlers, 0)
+        self.assertEqual(controller.count('get_class($error)'), handlers)
+        self.assertNotIn('strval($error)', controller)
+        self.assertNotIn('$error->getTraceAsString()', controller)
 
 
 if __name__ == '__main__':

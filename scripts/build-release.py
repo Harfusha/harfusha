@@ -104,8 +104,8 @@ def main() -> None:
     require([python,'scripts/review-public-content.py','--verify'])
     require([python,'scripts/audit-rendered.py'])
     require([python,'scripts/audit-a11y.py'])
-    require(['node','--check','webroot/assets/js/app.js'])
-    require(['node','--check','webroot/assets/js/lab-core.js'])
+    for asset in sorted((ROOT / 'webroot/assets/js').glob('*.js')):
+        require(['node', '--check', str(asset)])
     verify_client_tests(ROOT)
     # Real Chromium DOM smoke (renders offline templates, not CakePHP HTTP E2E).
     require([python,'tests/Browser/smoke.py'] + (['--chromium', os.environ['CHROMIUM_PATH']] if os.environ.get('CHROMIUM_PATH') else []))
@@ -114,7 +114,7 @@ def main() -> None:
     if not tsc.is_file():
         raise SystemExit('Install typescript@5.8.3 on build machine for strict client-core check')
     require([str(tsc),'--noEmit','--allowJs','--checkJs','--strict','--target','ES2022',
-             '--lib','ES2022,DOM','webroot/assets/js/lab-core.js'])
+             '--lib','ES2022,DOM,DOM.Iterable','webroot/assets/js/lab-core.js','webroot/assets/js/admin.js'])
     require([python,'scripts/review-public-content.py','--verify'])
     out=args.output.resolve()
     if out.is_relative_to(ROOT):

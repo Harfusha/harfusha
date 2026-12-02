@@ -125,9 +125,8 @@ jobs:
         run: npm install --no-save --ignore-scripts --no-audit --no-fund typescript@5.8.3
       - name: Browser-side syntax, strict JSDoc typing, and deterministic tests
         run: |
-          node --check webroot/assets/js/app.js
-          node --check webroot/assets/js/lab-core.js
-          npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM webroot/assets/js/lab-core.js
+          for asset in webroot/assets/js/*.js; do node --check "$asset"; done
+          npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/lab-core.js webroot/assets/js/admin.js
           node --test tests/Client/*.test.cjs
       - name: Install and validate isolated production-only Composer dependencies (not a deployable release)
         run: |
