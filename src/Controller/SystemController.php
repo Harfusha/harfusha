@@ -55,12 +55,15 @@ final class SystemController extends AppController
         $lastmods = [];
         $latestJournalDate = null;
         foreach ($content->journal() as $entry) {
+            $journalRoute = 'journal/' . JournalFeed::entryId($entry);
+            $pages[] = $journalRoute;
             $publishedAt = is_string($entry['published_at'] ?? null) ? $entry['published_at'] : '';
             $date = substr($publishedAt, 0, 10);
             if (
                 preg_match('~^(\d{4})-(\d{2})-(\d{2})$~D', $date, $parts) === 1 &&
                 checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1])
             ) {
+                $lastmods[$journalRoute] = $date;
                 if ($latestJournalDate === null || $date > $latestJournalDate) {
                     $latestJournalDate = $date;
                 }
@@ -95,7 +98,7 @@ final class SystemController extends AppController
             $this->response,
             $body,
             'application/xml; charset=UTF-8',
-            'public, max-age=3600, must-revalidate',
+            'no-store',
         );
     }
 
@@ -111,7 +114,7 @@ final class SystemController extends AppController
         $xml = JournalFeed::render(
             $this->origin(),
             new Language($code),
-            $content->journal(),
+            $content->recentJournal(30),
         );
 
         return HttpConditionalResponder::respond(

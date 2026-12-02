@@ -14,6 +14,12 @@ use Cake\ORM\Entity;
  * @property string $body_en
  * @property bool $is_public
  * @property string $source_url
+ * @property string $project_slug
+ * @property string $entry_type
+ * @property int $revision
+ * @property ?\Cake\I18n\DateTime $first_published_at
+ * @property ?\Cake\I18n\DateTime $created_at
+ * @property ?\Cake\I18n\DateTime $updated_at
  * @property \Cake\I18n\DateTime $published_at
  */
 final class JournalEntry extends Entity
@@ -25,5 +31,7 @@ final class JournalEntry extends Entity
         'category' => true, 'title_cs' => true, 'title_en' => true,
         'body_cs' => true, 'body_en' => true, 'is_public' => true,
         'source_url' => true, 'published_at' => true,
+        'project_slug' => true, 'entry_type' => true, 'revision' => true,
+        'first_published_at' => true, 'created_at' => true, 'updated_at' => true,
     ];
 }

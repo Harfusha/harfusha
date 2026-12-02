@@ -31,12 +31,13 @@ mb_internal_encoding((string)Configure::read('App.encoding'));
 Cache::setConfig(Configure::consume('Cache'));
 ConnectionManager::setConfig(Configure::consume('Datasources'));
 Log::setConfig(Configure::consume('Log'));
-Security::setSalt((string)Configure::consume('Security.salt'));
-Router::fullBaseUrl((string)Configure::read('App.fullBaseUrl'));
+$effectiveSalt = (string)Configure::consume('Security.salt');
 
 \App\Security\DeploymentPolicy::assertEnvironment(
     (string)(\App\Support\Environment::get('APP_ENV') ?: ''),
     (bool)Configure::read('debug'),
     (string)Configure::read('App.fullBaseUrl'),
-    (string)(\App\Support\Environment::get('SECURITY_SALT') ?: ''),
+    $effectiveSalt,
 );
+Security::setSalt($effectiveSalt);
+Router::fullBaseUrl((string)Configure::read('App.fullBaseUrl'));

@@ -93,7 +93,7 @@ For a content-only preview, set `DB_NAME=` in the development configuration and 
 | Routes | [`config/routes.php`](../config/routes.php), [`PublicRouteRegistry`](../src/Domain/PublicRouteRegistry.php) |
 | Schema changes | [`config/Migrations/`](../config/Migrations/); apply migrations rather than importing `db/schema.sql` |
 
-Maintain Czech and English content together. Use the existing domain validators for curated data and keep imported activity distinct from manually written project descriptions. The admin editor stores plain text, which templates escape when rendering; it is not an arbitrary HTML editor.
+Maintain Czech and English content together. Use the existing domain validators for curated data and keep imported activity distinct from manually written project descriptions. The admin editor stores plain text, which templates escape when rendering; it is not an arbitrary HTML editor. Its project reset restores the current curated values, retains the audit trail and advances the editorial revision. As with other project edits, an outdated form receives a conflict response.
 
 GitHub refresh is explicit: run `php bin/cake.php github_sync` against the intended application database, or call the token-protected `POST /cron/github` endpoint. The repository provides a Windows helper in `scripts/run-github-sync.ps1`, but does not install a scheduler. See [operations](OPERATIONS.md) and [import behavior](GITHUB-IMPORT-INTEGRITY.md).
 

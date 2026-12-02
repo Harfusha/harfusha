@@ -13,8 +13,9 @@ final class HtmlAssetTest extends TestCase
     {
         foreach (
             [
-                'assets/css/app.css', 'assets/css/portfolio.css', 'assets/js/app.js',
-                'assets/js/lab-core.js', 'assets/js/theme-init.js',
+                'assets/css/app.css', 'assets/css/portfolio.css', 'assets/css/labs.css', 'assets/js/app.js',
+                'assets/js/lab-core.js', 'assets/js/theme-init.js', 'assets/js/homelab.js',
+                'assets/js/labs.js', 'assets/js/admin.js',
             ] as $asset
         ) {
             $root = defined('WWW_ROOT') ? WWW_ROOT : dirname(__DIR__, 2) . '/webroot/';

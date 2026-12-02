@@ -11,11 +11,11 @@ use Cake\TestSuite\TestCase;
 use RuntimeException;
 
 /**
- * Test that a broken public journal row cannot leak a partially read DB batch.
+ * Test that malformed database notes are omitted without hiding valid public notes.
  */
 final class JournalDatabaseReadTest extends TestCase
 {
-    public function testInvalidPersistedJournalRowDropsTheEntireDatabaseBatch(): void
+    public function testInvalidPersistedJournalRowDoesNotHideValidNotes(): void
     {
         $connection = ConnectionManager::get('default');
         if (!$connection instanceof Connection) {
@@ -28,7 +28,9 @@ final class JournalDatabaseReadTest extends TestCase
             title_cs VARCHAR(240) NOT NULL, title_en VARCHAR(240) NOT NULL,
             body_cs TEXT NOT NULL, body_en TEXT NOT NULL,
             category VARCHAR(40) NOT NULL, source_url VARCHAR(255) NOT NULL,
-            is_public TINYINT(1) NOT NULL, published_at DATETIME NOT NULL
+            is_public TINYINT(1) NOT NULL, published_at DATETIME NOT NULL,
+            project_slug VARCHAR(80) NOT NULL DEFAULT \'\', entry_type VARCHAR(20) NOT NULL DEFAULT \'note\',
+            revision INT UNSIGNED NOT NULL DEFAULT 1
         )');
         try {
             $connection->execute("INSERT INTO journal_entries
@@ -39,8 +41,8 @@ final class JournalDatabaseReadTest extends TestCase
 
             $notes = (new ContentRepository())->journal();
             $curated = (new ProjectCatalog(ROOT . '/data'))->journal();
-            self::assertCount(count($curated), $notes);
-            self::assertNotContains('Partial good row', array_column($notes, 'title_en'));
+            self::assertCount(count($curated) + 1, $notes);
+            self::assertContains('Partial good row', array_column($notes, 'title_en'));
             self::assertNotContains('Invalid database row', array_column($notes, 'title_en'));
         } finally {
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS journal_entries');

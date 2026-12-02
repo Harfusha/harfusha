@@ -82,4 +82,17 @@ final class EditorialInputTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         EditorialInput::positiveId('9223372036854775808');
     }
+
+    public function testJournalAcceptsExplicitProjectTypeAndSource(): void
+    {
+        $input = EditorialInput::journal([
+            'category' => 'Development', 'title_cs' => 'Zápis', 'title_en' => 'Note',
+            'body_cs' => 'Text', 'body_en' => 'Text',
+            'project_slug' => 'harfusha-lab', 'entry_type' => 'fix',
+            'source_url' => '/projects/harfusha-lab',
+        ]);
+        self::assertSame('harfusha-lab', $input['project_slug']);
+        self::assertSame('fix', $input['entry_type']);
+        self::assertSame('/projects/harfusha-lab', $input['source_url']);
+    }
 }

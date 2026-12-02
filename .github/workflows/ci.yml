@@ -63,7 +63,7 @@ jobs:
       - name: Install pinned server browser smoke tools
         run: |
           python -m pip install playwright==1.56.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium firefox webkit
       - name: Require reproducible dependency lockfile
         run: |
           test -f composer.lock || { echo 'composer.lock is required: resolve on PHP 8.5, review, commit'; exit 1; }
@@ -92,11 +92,15 @@ jobs:
             tail -n 120 /tmp/harfusha-http.log
             exit 1
           fi
-          if ! python3 tests/Browser/server_smoke.py --base-url http://localhost:8765; then
-            echo 'Rendered-server browser smoke failed; last server log lines:'
-            tail -n 120 /tmp/harfusha-http.log
-            exit 1
-          fi
+          for browser in chromium firefox webkit; do
+            extra=()
+            if [ "$browser" = chromium ]; then extra=(--check-editor-errors); fi
+            if ! python3 tests/Browser/server_smoke.py --base-url http://localhost:8765 --browser "$browser" "${extra[@]}"; then
+              echo "Rendered-server $browser smoke failed; last server log lines:"
+              tail -n 120 /tmp/harfusha-http.log
+              exit 1
+            fi
+          done
       - name: Max PHPStan + all configured strict extensions
         run: composer stan
       - name: PHPUnit including CakePHP HTTP integration
@@ -125,9 +129,8 @@ jobs:
         run: npm install --no-save --ignore-scripts --no-audit --no-fund typescript@5.8.3
       - name: Browser-side syntax, strict JSDoc typing, and deterministic tests
         run: |
-          node --check webroot/assets/js/app.js
-          node --check webroot/assets/js/lab-core.js
-          npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM webroot/assets/js/lab-core.js
+          for asset in webroot/assets/js/*.js; do node --check "$asset"; done
+          npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/*.js
           node --test tests/Client/*.test.cjs
       - name: Install and validate isolated production-only Composer dependencies (not a deployable release)
         run: |
@@ -141,7 +144,7 @@ jobs:
       - name: Record reviewed public-content approval and build deployable archive
         if: github.event_name == 'workflow_dispatch'
         run: |
-          python3 scripts/review-public-content.py --approve --reviewer 'Adam Halfar'
+          python3 scripts/review-public-content.py --approve --reviewer "$GITHUB_ACTOR"
           python3 scripts/build-release.py --output "$RUNNER_TEMP/harfusha-lab-deploy.zip"
           python3 scripts/verify_archive.py "$RUNNER_TEMP/harfusha-lab-deploy.zip" --variant production
       - name: Upload deployable archive
@@ -164,6 +167,8 @@ jobs:
         run: node --test tests/Client/*.test.cjs
       - name: Public-data privacy heuristic
         run: python3 scripts/audit-public.py
+      - name: Check Python script syntax
+        run: python3 -m compileall -q scripts tests
       - name: Editorial, archive and HTTP smoke harness unit tests (not human approval)
         run: python3 -m unittest discover -s tests/Python -v
       - name: Reproducible source ZIP and independent SHA256 verification

@@ -546,7 +546,7 @@ $fixtures = [
     'decisions' => ['decisions' => $catalog->decisions()],
     'project' => ['project' => $projects[0], 'related' => [], 'decisions' => array_values(array_filter($catalog->decisions(), static fn($item): bool => $item->project === $projects[0]->slug))],
     'homelab' => ['nodes' => $nodes, 'flows' => $catalog->flows()],
-    'maker' => [],
+    'maker' => ['projects' => $projects],
     'open-source' => ['activity' => $catalog->contributions(),
         'provenance' => ['source' => 'reviewed-snapshot', 'last_sync' => null]],
     'journal' => ['journal' => $catalog->journal()],

@@ -35,6 +35,9 @@ final readonly class Project
         public string $latestPublicRelease = '',
         public string $latestPublicReleaseDate = '',
         public string $releaseUrl = '',
+        public int $editorialRevision = 0,
+        public bool $editorialStale = false,
+        public ?string $releaseCheckedAt = null,
     ) {
         if (ProjectStatus::tryFrom($status) === null) {
             throw new InvalidArgumentException('Invalid project status');
@@ -42,6 +45,79 @@ final readonly class Project
         if (preg_match('/^[a-z0-9-]+$/D', $slug) !== 1) {
             throw new InvalidArgumentException('Invalid slug');
         }
+    }
+
+    /** Fingerprint only the curated fields that an editor can override. */
+    public function editorialContentRevision(): string
+    {
+        return hash('sha256', implode("\0", [
+            $this->slug, $this->status, $this->summaryCs, $this->summaryEn,
+            $this->problemCs, $this->problemEn, $this->solutionCs, $this->solutionEn,
+        ]));
+    }
+
+    /**
+     * @param array{status:string,summary_cs:string,summary_en:string,problem_cs:string,problem_en:string,solution_cs:string,solution_en:string}|null $fields
+     */
+    public function withEditorialState(int $revision, bool $stale, ?array $fields = null): self
+    {
+        return new self(
+            $this->slug,
+            $this->name,
+            $this->category,
+            $fields['status'] ?? $this->status,
+            $this->featured,
+            $this->private,
+            $this->repo,
+            $this->demo,
+            $fields['summary_cs'] ?? $this->summaryCs,
+            $fields['summary_en'] ?? $this->summaryEn,
+            $fields['problem_cs'] ?? $this->problemCs,
+            $fields['problem_en'] ?? $this->problemEn,
+            $fields['solution_cs'] ?? $this->solutionCs,
+            $fields['solution_en'] ?? $this->solutionEn,
+            $this->stack,
+            $this->features,
+            $this->year,
+            $this->featuresCs,
+            $this->latestPublicRelease,
+            $this->latestPublicReleaseDate,
+            $this->releaseUrl,
+            $revision,
+            $stale,
+            $this->releaseCheckedAt,
+        );
+    }
+
+    /** Project copy enriched by a completed, unexpired public GitHub import. */
+    public function withPublicRelease(?PublicRelease $release, string $checkedAt): self
+    {
+        return new self(
+            $this->slug,
+            $this->name,
+            $this->category,
+            $this->status,
+            $this->featured,
+            $this->private,
+            $this->repo,
+            $this->demo,
+            $this->summaryCs,
+            $this->summaryEn,
+            $this->problemCs,
+            $this->problemEn,
+            $this->solutionCs,
+            $this->solutionEn,
+            $this->stack,
+            $this->features,
+            $this->year,
+            $this->featuresCs,
+            $release->tag ?? '',
+            $release === null ? '' : substr($release->publishedAt, 0, 10),
+            $release->url ?? '',
+            $this->editorialRevision,
+            $this->editorialStale,
+            $checkedAt,
+        );
     }
 
     /** @param array<string,mixed> $value */

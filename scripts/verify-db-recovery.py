@@ -101,9 +101,14 @@ def main() -> int:
     print("3. Validating migration versions...")
     migrations_out = run_mysql_cmd(f"USE {TEST_DB}; SELECT id, version, migration_name FROM cake_migrations ORDER BY id;")
     print(migrations_out.strip())
-    if '20261117000100' not in migrations_out or 'AddGithubActivityEventTimes' not in migrations_out:
-        print("FAIL: Migration 20261117000100 missing!", file=sys.stderr)
-        return 1
+    for version, migration in (
+        ('20261117000100', 'AddGithubActivityEventTimes'),
+        ('20261202000100', 'AddEditorialRevisions'),
+        ('20261202000200', 'AddPublicReleaseMetadata'),
+    ):
+        if version not in migrations_out or migration not in migrations_out:
+            print(f"FAIL: Migration {version} {migration} missing!", file=sys.stderr)
+            return 1
 
     # Step 4: Verify critical columns (merged_at, closed_at)
     print("\n4. Validating table schema and columns...")
@@ -112,6 +117,18 @@ def main() -> int:
     if 'merged_at' not in cols_out or 'closed_at' not in cols_out:
         print("FAIL: Columns merged_at or closed_at missing in github_activity!", file=sys.stderr)
         return 1
+
+    for table, required_columns in (
+        ('project_overrides', ('base_revision', 'revision')),
+        ('journal_entries', ('project_slug', 'entry_type', 'revision', 'first_published_at', 'created_at', 'updated_at')),
+        ('github_public_repos', ('release_tag', 'release_published_at', 'release_url', 'release_checked_at')),
+    ):
+        restored_columns = run_mysql_cmd(f"USE {TEST_DB}; SHOW COLUMNS FROM {table};")
+        print(restored_columns.strip())
+        names = {line.split()[0] for line in restored_columns.splitlines() if line.strip()}
+        if not set(required_columns) <= names:
+            print(f"FAIL: Missing required columns in {table}!", file=sys.stderr)
+            return 1
 
     # Step 5: Verify record counts
     print("\n5. Checking restored key table counts...")

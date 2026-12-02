@@ -5,12 +5,12 @@ namespace App\Controller;
 
 use App\Domain\EngineeringDecision;
 use App\Domain\JournalFeed;
+use App\Domain\JournalQuery;
 use App\Domain\Project;
 use App\Service\ContentRepository;
 use App\Support\Language;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
-use Normalizer;
 
 final class PagesController extends AppController
 {
@@ -43,7 +43,7 @@ final class PagesController extends AppController
         // Mutable public content should not linger in shared caches following
         // an editorial unpublish or a completed GitHub import.
         if (
-            in_array($route, ['/', '/projects', '/journal', '/now', '/open-source'], true) ||
+            in_array($route, ['/', '/projects', '/journal', '/now', '/open-source', '/connections', '/decisions', '/maker'], true) ||
             str_starts_with($route, '/projects/') ||
             str_starts_with($route, '/journal/')
         ) {
@@ -89,7 +89,7 @@ final class PagesController extends AppController
             '/',
             [
                 'projects' => array_slice($featured, 0, 3),
-                'journal' => $content->journal(),
+                'journal' => $content->featuredJournal(),
                 'evidenceRegistry' => $content->evidence(),
             ],
         );
@@ -212,7 +212,7 @@ final class PagesController extends AppController
     /**
      * Render the independent 3D scanning and print-preparation projects.
      */
-    public function maker(): Response
+    public function maker(ContentRepository $content): Response
     {
         return $this->show(
             'maker',
@@ -221,7 +221,7 @@ final class PagesController extends AppController
             'Dva samostatné projekty: rekonstrukce CAD modelu ze skenu a návrh služby pro poptávky 3D tisku.',
             'Two separate projects: CAD reconstruction from a scan and a proposed service for 3D-print requests.',
             '/maker',
-            [],
+            ['projects' => $content->projects()],
         );
     }
 
@@ -257,7 +257,7 @@ final class PagesController extends AppController
             '/now',
             [
                 'recentRepos' => $snapshot->recentRepos,
-                'journalEntries' => $content->journal(),
+                'journalEntries' => $content->recentJournal(60),
                 'activity' => $snapshot->activity,
                 'provenance' => $snapshot->provenance->toArray(),
             ],
@@ -269,52 +269,26 @@ final class PagesController extends AppController
      */
     public function journal(ContentRepository $content): Response
     {
-        $allEntries = $content->journal();
         $yearParam = $this->request->getQuery('year', 'all');
         $projectParam = $this->request->getQuery('project', 'all');
         $queryParam = $this->request->getQuery('q', '');
         $pageParam = $this->request->getQuery('page', '1');
+        $typeParam = $this->request->getQuery('type', 'all');
 
         $selectedYear = is_string($yearParam) && preg_match('/^\d{4}$/D', $yearParam) === 1 ? $yearParam : 'all';
-        $selectedProject = is_string($projectParam) && preg_match('/^[a-z0-9-]+$/D', $projectParam) === 1
+        $selectedProject = is_string($projectParam) && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $projectParam) === 1
             ? $projectParam : 'all';
         $searchQuery = is_string($queryParam) ? trim(mb_substr($queryParam, 0, 120, 'UTF-8')) : '';
-        $normalizedQuery = self::foldDiacritics($searchQuery);
-
-        $filtered = array_values(array_filter(
-            $allEntries,
-            static function (array $entry) use ($selectedYear, $selectedProject, $normalizedQuery): bool {
-                $publishedAt = is_string($entry['published_at'] ?? null) ? $entry['published_at'] : '';
-                $entryYear = substr($publishedAt, 0, 4);
-                if ($selectedYear !== 'all' && $entryYear !== $selectedYear) {
-                    return false;
-                }
-                $entryProject = is_string($entry['project'] ?? null) ? $entry['project'] : '';
-                if ($selectedProject !== 'all' && $entryProject !== $selectedProject) {
-                    return false;
-                }
-                if ($normalizedQuery !== '') {
-                    $titleCs = is_string($entry['title_cs'] ?? null) ? $entry['title_cs'] : '';
-                    $titleEn = is_string($entry['title_en'] ?? null) ? $entry['title_en'] : '';
-                    $bodyCs = is_string($entry['body_cs'] ?? null) ? $entry['body_cs'] : '';
-                    $bodyEn = is_string($entry['body_en'] ?? null) ? $entry['body_en'] : '';
-                    $category = is_string($entry['category'] ?? null) ? $entry['category'] : '';
-                    $haystack = self::foldDiacritics(
-                        $titleCs . ' ' . $titleEn . ' ' . $bodyCs . ' ' . $bodyEn . ' ' . $category . ' ' . $entryProject,
-                    );
-                    if (!str_contains($haystack, $normalizedQuery)) {
-                        return false;
-                    }
-                }
-
-                return true;
-            },
+        $selectedType = is_string($typeParam) && in_array($typeParam, JournalQuery::TYPES, true) ? $typeParam : 'all';
+        $requestedPage = is_string($pageParam) && ctype_digit($pageParam) ? max(1, (int)$pageParam) : 1;
+        $archive = $content->journalPage(new JournalQuery(
+            $selectedYear,
+            $selectedProject,
+            $searchQuery,
+            $selectedType,
+            $requestedPage,
+            self::JOURNAL_PER_PAGE,
         ));
-
-        $totalFiltered = count($filtered);
-        $totalPages = max(1, (int)ceil($totalFiltered / self::JOURNAL_PER_PAGE));
-        $page = is_string($pageParam) && ctype_digit($pageParam) ? max(1, min($totalPages, (int)$pageParam)) : 1;
-        $pagedEntries = array_slice($filtered, ($page - 1) * self::JOURNAL_PER_PAGE, self::JOURNAL_PER_PAGE);
 
         return $this->show(
             'journal',
@@ -324,11 +298,12 @@ final class PagesController extends AppController
             'Notes on fixes, new features and engineering decisions.',
             '/journal',
             [
-                'allJournal' => $allEntries,
-                'journal' => $pagedEntries,
-                'journalPage' => $page,
-                'journalTotalPages' => $totalPages,
-                'journalTotalCount' => $totalFiltered,
+                'journal' => $archive->entries,
+                'journalArchive' => $archive,
+                'journalPage' => $archive->page,
+                'journalTotalPages' => $archive->pages,
+                'journalTotalCount' => $archive->total,
+                'selectedType' => $selectedType,
                 'selectedYear' => $selectedYear,
                 'selectedProject' => $selectedProject,
                 'searchQuery' => $searchQuery,
@@ -345,7 +320,7 @@ final class PagesController extends AppController
         if (!is_string($entryId)) {
             throw new NotFoundException();
         }
-        foreach ($content->journal() as $entry) {
+        foreach ($content->journalCandidates($entryId) as $entry) {
             $primaryId = JournalFeed::entryId($entry);
             $isMergedAlias = JournalFeed::canonicalEntryAlias($entryId) === $primaryId;
             $isLegacyMatch = false;
@@ -353,6 +328,9 @@ final class PagesController extends AppController
                 $isLegacyMatch = JournalFeed::legacyTitleHashId($entry) === $entryId;
             }
             if ($primaryId === $entryId || $isLegacyMatch || $isMergedAlias) {
+                if ($primaryId !== $entryId) {
+                    return $this->redirect($this->lang()->path('/journal/' . $primaryId), 301) ?? $this->response;
+                }
                 $titleCs = is_string($entry['title_cs'] ?? null) ? $entry['title_cs'] : '';
                 $titleEn = is_string($entry['title_en'] ?? null) ? $entry['title_en'] : '';
                 $bodyCs = is_string($entry['body_cs'] ?? null) ? $entry['body_cs'] : '';
@@ -386,21 +364,5 @@ final class PagesController extends AppController
             'Adam Halfar, a backend developer focused on PHP and CakePHP.',
             '/about',
         );
-    }
-
-    /**
-     * Fold Unicode accents and lowercase for diacritic-insensitive Czech/English search (UX07).
-     */
-    private static function foldDiacritics(string $value): string
-    {
-        if ($value === '') {
-            return '';
-        }
-        $decomposed = Normalizer::normalize($value, Normalizer::FORM_D);
-        $stripped = is_string($decomposed)
-            ? preg_replace('/\p{Mn}+/u', '', $decomposed)
-            : $value;
-
-        return mb_strtolower(is_string($stripped) ? $stripped : $value, 'UTF-8');
     }
 }

@@ -6,9 +6,12 @@ namespace App\Service;
 use App\Domain\EvidenceRegistry;
 use App\Domain\GithubProvenance;
 use App\Domain\GithubPublicSnapshot;
-use App\Domain\JournalFeed;
+use App\Domain\GithubTimestamp;
+use App\Domain\JournalPage;
+use App\Domain\JournalQuery;
 use App\Domain\Project;
 use App\Domain\ProjectCatalog;
+use App\Domain\PublicRelease;
 use App\Model\Table\GithubActivityTable;
 use App\Model\Table\GithubPublicReposTable;
 use App\Model\Table\JournalEntriesTable;
@@ -18,8 +21,13 @@ use App\Support\Environment;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
+use Cake\Http\Exception\ServiceUnavailableException;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\TableRegistry;
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
+use InvalidArgumentException;
 use Throwable;
 use UnexpectedValueException;
 
@@ -56,115 +64,120 @@ final class ContentRepository
                 }
             }
 
-            return array_map(static function (Project $project) use ($overrides): Project {
+            $projects = array_map(static function (Project $project) use ($overrides): Project {
                 $override = $overrides[$project->slug] ?? null;
                 if ($override === null) {
                     return $project;
                 }
-                $summaryCs = $override->get('summary_cs');
-                $summaryEn = $override->get('summary_en');
-                $status = $override->get('status');
-                $problemCs = $override->get('problem_cs');
-                $problemEn = $override->get('problem_en');
-                $solutionCs = $override->get('solution_cs');
-                $solutionEn = $override->get('solution_en');
-                if (!is_string($summaryCs) || !is_string($summaryEn) || !is_string($status)) {
-                    return $project;
+                $revision = self::requiredId($override->get('revision'));
+                $baseRevision = self::requiredString($override->get('base_revision'), 'base_revision');
+                if (!hash_equals($project->editorialContentRevision(), $baseRevision)) {
+                    // A curated change invalidates an older override; it can
+                    // only be re-applied explicitly against this source revision.
+                    return $project->withEditorialState($revision, true);
                 }
 
-                return new Project(
-                    $project->slug,
-                    $project->name,
-                    $project->category,
-                    $status,
-                    $project->featured,
-                    $project->private,
-                    $project->repo,
-                    $project->demo,
-                    $summaryCs,
-                    $summaryEn,
-                    is_string($problemCs) && $problemCs !== '' ? $problemCs : $project->problemCs,
-                    is_string($problemEn) && $problemEn !== '' ? $problemEn : $project->problemEn,
-                    is_string($solutionCs) && $solutionCs !== '' ? $solutionCs : $project->solutionCs,
-                    is_string($solutionEn) && $solutionEn !== '' ? $solutionEn : $project->solutionEn,
-                    $project->stack,
-                    $project->features,
-                    $project->year,
-                    $project->featuresCs,
-                    $project->latestPublicRelease,
-                    $project->latestPublicReleaseDate,
-                    $project->releaseUrl,
-                );
+                return $project->withEditorialState($revision, false, [
+                    'status' => self::requiredString($override->get('status'), 'status'),
+                    'summary_cs' => self::requiredString($override->get('summary_cs'), 'summary_cs'),
+                    'summary_en' => self::requiredString($override->get('summary_en'), 'summary_en'),
+                    'problem_cs' => self::requiredString($override->get('problem_cs'), 'problem_cs'),
+                    'problem_en' => self::requiredString($override->get('problem_en'), 'problem_en'),
+                    'solution_cs' => self::requiredString($override->get('solution_cs'), 'solution_cs'),
+                    'solution_en' => self::requiredString($override->get('solution_en'), 'solution_en'),
+                ]);
             }, $base);
+
+            return $this->withImportedReleases($projects);
         } catch (Throwable $error) {
             error_log('Project catalogue ORM fallback: ' . get_class($error));
 
-            return $this->applyFallbackOverrideGuard($base);
+            // The configured database is authoritative. Never re-publish an
+            // older curated description after an editorial correction.
         }
+        throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
     }
 
     /**
-     * Apply last-committed redacted editorial overrides when DB goes unavailable (N-DATA-04)
-     * so an editorial downgrade/correction is not silently undone by a DB outage.
+     * Release data is optional enrichment, never a reason to hide editorial content.
+     * Read cache rows and their completed receipt in the same SQL statement.
      *
-     * @param list<\App\Domain\Project> $base
+     * @param list<\App\Domain\Project> $projects
      * @return list<\App\Domain\Project>
      */
-    private function applyFallbackOverrideGuard(array $base): array
+    private function withImportedReleases(array $projects): array
     {
-        $guardFile = TMP . 'project-overrides-guard.json';
-        if (!is_file($guardFile) || is_link($guardFile)) {
-            return $base;
-        }
-        $raw = file_get_contents($guardFile);
-        if (!is_string($raw) || $raw === '') {
-            return $base;
-        }
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            return $base;
-        }
-
-        return array_map(static function (Project $project) use ($decoded): Project {
-            $override = $decoded[$project->slug] ?? null;
-            if (!is_array($override)) {
-                return $project;
+        try {
+            $db = ConnectionManager::get('default');
+            if (!$db instanceof Connection) {
+                return $projects;
             }
-            $summaryCs = $override['summary_cs'] ?? null;
-            $summaryEn = $override['summary_en'] ?? null;
-            $status = $override['status'] ?? null;
-            if (!is_string($summaryCs) || !is_string($summaryEn) || !is_string($status)) {
-                return $project;
+            $rows = $db->execute("SELECT g.repo_url, g.release_tag, g.release_published_at,
+                g.release_url, g.release_checked_at, receipt.completed_at
+                FROM github_public_repos g
+                CROSS JOIN (SELECT MAX(completed_at) AS completed_at FROM sync_runs WHERE source = 'github') receipt
+                WHERE g.release_checked_at IS NOT NULL AND receipt.completed_at >= g.release_checked_at")->fetchAll('assoc');
+            $approved = [];
+            foreach ($projects as $project) {
+                if (!$project->private && $project->repo !== '') {
+                    $approved[strtolower($project->repo)] = true;
+                }
             }
-            $problemCs = $override['problem_cs'] ?? null;
-            $problemEn = $override['problem_en'] ?? null;
-            $solutionCs = $override['solution_cs'] ?? null;
-            $solutionEn = $override['solution_en'] ?? null;
+            $releases = [];
+            $now = time();
+            $ttl = $this->publicGithubTtlHours() * 3600;
+            foreach ($rows as $row) {
+                if (!is_array($row) || !is_string($row['repo_url'] ?? null)) {
+                    continue;
+                }
+                $url = $row['repo_url'];
+                $key = strtolower($url);
+                if (!isset($approved[$key])) {
+                    continue;
+                }
+                try {
+                    $checkedAt = self::releaseTimestamp($row['release_checked_at'] ?? null);
+                    $completedAt = self::releaseTimestamp($row['completed_at'] ?? null);
+                    $checkedAge = GithubProvenance::ageSeconds($checkedAt, $now);
+                    $completedAge = GithubProvenance::ageSeconds($completedAt, $now);
+                    if ($checkedAge === null || $completedAge === null || $checkedAge > $ttl || $completedAge > $ttl) {
+                        continue;
+                    }
+                    $tag = $row['release_tag'] ?? null;
+                    $date = $row['release_published_at'] ?? null;
+                    $releaseUrl = $row['release_url'] ?? null;
+                    $release = $tag === null && $date === null && $releaseUrl === null
+                        ? null
+                        : PublicRelease::fromStored($tag, $date, $releaseUrl, $url);
+                    $releases[$key] = ['release' => $release, 'checked' => $checkedAt->format('Y-m-d H:i:s')];
+                } catch (InvalidArgumentException $error) {
+                    error_log('Invalid GitHub release cache row: ' . get_class($error));
+                }
+            }
 
-            return new Project(
-                $project->slug,
-                $project->name,
-                $project->category,
-                $status,
-                $project->featured,
-                $project->private,
-                $project->repo,
-                $project->demo,
-                $summaryCs,
-                $summaryEn,
-                is_string($problemCs) && $problemCs !== '' ? $problemCs : $project->problemCs,
-                is_string($problemEn) && $problemEn !== '' ? $problemEn : $project->problemEn,
-                is_string($solutionCs) && $solutionCs !== '' ? $solutionCs : $project->solutionCs,
-                is_string($solutionEn) && $solutionEn !== '' ? $solutionEn : $project->solutionEn,
-                $project->stack,
-                $project->features,
-                $project->year,
-                $project->featuresCs,
-                $project->latestPublicRelease,
-                $project->latestPublicReleaseDate,
-                $project->releaseUrl,
-            );
-        }, $base);
+            return array_map(static function (Project $project) use ($releases): Project {
+                $record = $releases[strtolower($project->repo)] ?? null;
+
+                return $project->private || $record === null
+                    ? $project
+                    : $project->withPublicRelease($record['release'], $record['checked']);
+            }, $projects);
+        } catch (Throwable $error) {
+            error_log('GitHub release metadata unavailable: ' . get_class($error));
+
+            return $projects;
+        }
+    }
+
+    /** Parse a stored release timestamp as UTC. */
+    private static function releaseTimestamp(mixed $value): DateTimeImmutable
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('Invalid release cache timestamp');
+        }
+        $canonical = GithubTimestamp::normalize(str_replace(' ', 'T', $value) . 'Z');
+
+        return new DateTimeImmutable($canonical, new DateTimeZone('UTC'));
     }
 
     /** @return list<array{slug:string,name:string,type:string}> */
@@ -252,71 +265,55 @@ final class ContentRepository
         return $this->catalog->evidence()->forProject($slug);
     }
 
-    /**
-     * Merged curated + published database journal entries with strict validation
-     * and deterministic UTC timestamp + stable-ID ordering (N-DATA-05, N-DATA-07).
+    /** @return list<array<string,mixed>> */
+    public function journal(): array
+    {
+        return $this->journalReader()->all();
+    }
+
+    /** Return one bounded page from the merged public journal. */
+    public function journalPage(JournalQuery $query): JournalPage
+    {
+        return $this->journalReader()->page($query);
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function recentJournal(int $limit): array
+    {
+        return $this->journalPage(new JournalQuery(size: $limit))->entries;
+    }
+
+    /** Featured notes are intentionally selected in reviewed source data.
      *
      * @return list<array<string,mixed>>
      */
-    public function journal(): array
+    public function featuredJournal(): array
     {
-        $rows = $this->catalog->journal();
-        if ($this->hasDatabase()) {
-            try {
-                $entities = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)
-                    ->find()
-                    ->where(['is_public' => true])
-                    ->orderByDesc('published_at')
-                    ->orderByDesc('id')
-                    ->limit(2000)
-                    ->all();
-                // Keep DB records separate until every row has been validated.
-                // A broken row must not publish a partially read journal.
-                $publishedRows = [];
-                foreach ($entities as $record) {
-                    $published = $record->get('published_at');
-                    $publishedAt = $published instanceof DateTimeInterface
-                        ? $published->format('Y-m-d H:i:s')
-                        : '';
-                    $titleCs = self::requiredNonEmptyUtf8($record->get('title_cs'), 'title_cs');
-                    $titleEn = self::requiredNonEmptyUtf8($record->get('title_en'), 'title_en');
-                    $bodyCs = self::requiredNonEmptyUtf8($record->get('body_cs'), 'body_cs');
-                    $bodyEn = self::requiredNonEmptyUtf8($record->get('body_en'), 'body_en');
-                    $category = self::requiredNonEmptyUtf8($record->get('category'), 'category');
-                    JournalFeed::parseUtcTimestamp($publishedAt);
+        $entries = array_values(array_filter(
+            $this->catalog->journal(),
+            static fn(array $entry): bool => ($entry['featured'] ?? false) === true,
+        ));
+        usort($entries, JournalQuery::newestFirst(...));
 
-                    $publishedRows[] = [
-                        'id' => self::requiredId($record->get('id')),
-                        'title_cs' => $titleCs,
-                        'title_en' => $titleEn,
-                        'body_cs' => $bodyCs,
-                        'body_en' => $bodyEn,
-                        'category' => $category,
-                        'source_url' => self::requiredString($record->get('source_url'), 'source_url'),
-                        'published_at' => $publishedAt,
-                    ];
-                }
-                $rows = array_merge($rows, $publishedRows);
-            } catch (Throwable $error) {
-                error_log('Journal ORM fallback: ' . get_class($error));
-            }
+        return $entries;
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function journalCandidates(string $entryId): array
+    {
+        if (preg_match('/^entry-db-([1-9][0-9]{0,17})$/D', $entryId, $match) === 1) {
+            $entry = $this->journalReader()->detail((int)$match[1]);
+
+            return $entry === null ? [] : [$entry];
         }
 
-        usort($rows, static function (array $a, array $b): int {
-            $tsA = is_string($a['published_at'] ?? null)
-                ? JournalFeed::parseUtcTimestamp($a['published_at'])
-                : 0;
-            $tsB = is_string($b['published_at'] ?? null)
-                ? JournalFeed::parseUtcTimestamp($b['published_at'])
-                : 0;
-            if ($tsA !== $tsB) {
-                return $tsB <=> $tsA;
-            }
+        return $this->catalog->journal();
+    }
 
-            return strcmp(JournalFeed::entryId($b), JournalFeed::entryId($a));
-        });
-
-        return $rows;
+    /** Create the journal reader using current database availability. */
+    private function journalReader(): JournalReadService
+    {
+        return new JournalReadService($this->catalog, $this->hasDatabase());
     }
 
     /**
@@ -337,20 +334,18 @@ final class ContentRepository
             );
         }
 
-        $connection = ConnectionManager::get('default');
+        $connection = null;
         $startedTransaction = false;
-        if ($connection instanceof Connection && !$connection->inTransaction()) {
-            try {
+        try {
+            $connection = ConnectionManager::get('default');
+            if (!$connection instanceof Connection) {
+                throw new UnexpectedValueException('Unsupported snapshot database');
+            }
+            if (!$connection->inTransaction()) {
                 $connection->execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
                 $connection->begin();
                 $startedTransaction = true;
-            } catch (Throwable $error) {
-                error_log('Snapshot transaction begin fallback: ' . get_class($error));
-                $startedTransaction = false;
             }
-        }
-
-        try {
             $run = TableRegistry::getTableLocator()->get(SyncRunsTable::class)
                 ->find()
                 ->where(['source' => 'github'])
@@ -366,19 +361,17 @@ final class ContentRepository
             }
 
             $time = $run->get('completed_at');
-            $lastSync = $time instanceof DateTimeInterface
-                ? $time->format('Y-m-d H:i:s') . ' UTC'
-                : null;
-            $ageHours = null;
-            $isStale = false;
-            $isExpired = false;
-            $maxTtlHours = $this->publicGithubTtlHours();
-            if ($time instanceof DateTimeInterface) {
-                $ageSeconds = time() - $time->getTimestamp();
-                $ageHours = max(0, intdiv($ageSeconds, 3600));
-                $isStale = $ageSeconds > GithubProvenance::STALE_AFTER_HOURS * 3600;
-                $isExpired = $ageSeconds > $maxTtlHours * 3600;
+            if (!$time instanceof DateTimeInterface) {
+                throw new UnexpectedValueException('Invalid GitHub import timestamp');
             }
+            $ageSeconds = GithubProvenance::ageSeconds($time, time());
+            if ($ageSeconds === null) {
+                throw new UnexpectedValueException('GitHub import timestamp is in the future');
+            }
+            $lastSync = $time->format('Y-m-d H:i:s') . ' UTC';
+            $ageHours = intdiv($ageSeconds, 3600);
+            $isStale = $ageSeconds > GithubProvenance::STALE_AFTER_HOURS * 3600;
+            $isExpired = $ageSeconds > $this->publicGithubTtlHours() * 3600;
             $runId = $run->get('id');
             $syncRunId = is_int($runId) ? $runId : (is_string($runId) && ctype_digit($runId) ? (int)$runId : null);
 
@@ -412,7 +405,7 @@ final class ContentRepository
                 [],
             );
         } finally {
-            if ($startedTransaction && $connection->inTransaction()) {
+            if ($startedTransaction && $connection instanceof Connection && $connection->inTransaction()) {
                 try {
                     $connection->commit();
                 } catch (Throwable) {
@@ -465,7 +458,7 @@ final class ContentRepository
     private function readDatabaseActivity(): array
     {
         $entities = TableRegistry::getTableLocator()->get(GithubActivityTable::class)
-            ->find()->orderByDesc('published_at')->limit(500)->all();
+            ->find()->orderByDesc('published_at')->orderByAsc('source_url')->all();
         $rows = [];
         foreach ($entities as $record) {
             $created = $record->get('published_at');
@@ -530,7 +523,7 @@ final class ContentRepository
     private function publicGithubTtlHours(): int
     {
         $raw = Environment::get('PUBLIC_GITHUB_TTL_HOURS');
-        if (is_string($raw) && ctype_digit($raw) && (int)$raw >= 48) {
+        if (is_string($raw) && ctype_digit($raw) && (int)$raw >= 48 && (int)$raw <= 168) {
             return (int)$raw;
         }
 
@@ -540,17 +533,18 @@ final class ContentRepository
     /**
      * @return list<array{
      *     id:int,category:string,title_cs:string,title_en:string,
-     *     body_cs:string,body_en:string,is_public:bool
+     *     body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int
      * }>
      */
-    public function editorialJournal(): array
+    public function editorialJournal(int $page = 1, string $search = ''): array
     {
         if (!$this->hasDatabase()) {
             return [];
         }
         try {
-            $entries = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)
-                ->find()->orderByDesc('id')->limit(30)->all();
+            $query = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find();
+            self::applyEditorialJournalSearch($query, $search);
+            $entries = $query->orderByDesc('id')->limit(30)->offset((max(1, $page) - 1) * 30)->all();
             $result = [];
             foreach ($entries as $entry) {
                 $result[] = [
@@ -560,7 +554,11 @@ final class ContentRepository
                     'title_en' => self::requiredString($entry->get('title_en'), 'title_en'),
                     'body_cs' => self::requiredString($entry->get('body_cs'), 'body_cs'),
                     'body_en' => self::requiredString($entry->get('body_en'), 'body_en'),
-                    'is_public' => $entry->get('is_public') === true || $entry->get('is_public') === 1,
+                    'is_public' => in_array($entry->get('is_public'), [true, 1, '1'], true),
+                    'project_slug' => self::requiredString($entry->get('project_slug'), 'project_slug'),
+                    'entry_type' => self::requiredString($entry->get('entry_type'), 'entry_type'),
+                    'source_url' => self::requiredString($entry->get('source_url'), 'source_url'),
+                    'revision' => self::requiredId($entry->get('revision')),
                 ];
             }
 
@@ -570,6 +568,70 @@ final class ContentRepository
 
             return [];
         }
+    }
+
+    /**
+     * Return a previous override for private review, never through public DTOs.
+     *
+     * @return array<string,string>
+     */
+    public function editorialOverride(string $slug): array
+    {
+        if (!$this->hasDatabase()) {
+            return [];
+        }
+        try {
+            $entry = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class)
+                ->find()->where(['slug' => $slug])->first();
+            if ($entry === null) {
+                return [];
+            }
+            $result = [];
+            foreach (['status', 'summary_cs', 'summary_en', 'problem_cs', 'problem_en', 'solution_cs', 'solution_en'] as $field) {
+                $value = $entry->get($field);
+                $result[$field] = is_string($value) ? $value : '';
+            }
+
+            return $result;
+        } catch (Throwable $error) {
+            error_log('Editorial override unavailable: ' . get_class($error));
+
+            return [];
+        }
+    }
+
+    /** Count all editorial notes so older entries remain manageable. */
+    public function editorialJournalCount(string $search = ''): int
+    {
+        if (!$this->hasDatabase()) {
+            return 0;
+        }
+        try {
+            $query = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find();
+            self::applyEditorialJournalSearch($query, $search);
+
+            return $query->count();
+        } catch (Throwable $error) {
+            error_log('Editorial journal count unavailable: ' . get_class($error));
+
+            return 0;
+        }
+    }
+
+    /** @param \Cake\ORM\Query\SelectQuery<\Cake\Datasource\EntityInterface|array<string, mixed>> $query */
+    private static function applyEditorialJournalSearch(SelectQuery $query, string $search): void
+    {
+        if ($search === '') {
+            return;
+        }
+        $pattern = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        $conditions = [];
+        foreach (['title_cs', 'title_en', 'body_cs', 'body_en', 'category', 'project_slug', 'entry_type', 'source_url'] as $index => $field) {
+            $parameter = ':journalSearch' . $index;
+            $conditions[] = $field . " LIKE $parameter ESCAPE '!'";
+            $query->bind($parameter, $pattern, 'string');
+        }
+        $query->where(implode(' OR ', $conditions));
     }
 
     /**
@@ -618,18 +680,6 @@ final class ContentRepository
     {
         if (!is_string($value)) {
             throw new UnexpectedValueException('Invalid persisted string: ' . $column);
-        }
-
-        return $value;
-    }
-
-    /**
-     * Extract a required non-empty UTF-8 string from a persisted database record.
-     */
-    private static function requiredNonEmptyUtf8(mixed $value, string $column): string
-    {
-        if (!is_string($value) || trim($value) === '' || !mb_check_encoding($value, 'UTF-8')) {
-            throw new UnexpectedValueException('Invalid persisted UTF-8 string: ' . $column);
         }
 
         return $value;

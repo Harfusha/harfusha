@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "Vyhledávání deníku rozumí diakritice",
+    "title_en": "Journal search handles diacritics",
+    "body_cs": "U vyhledávání deníku jsem sjednotil podobu hledaného textu i dotazu. Díky tomu najde například dotaz bez diakritiky české titulky a texty s diakritikou; hledání zahrnuje také anglické texty, kategorii a projekt.",
+    "body_en": "I aligned the normalized text used for journal search with the query. A query without diacritics can now find Czech titles and text that contain them; search also covers English text, category and project.",
+    "category": "Engineering",
+    "published_at": "2026-12-02 12:16:12",
+    "source_url": "/projects/harfusha-lab",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-journal-diacritic-search-20261202",
+    "type": "feature"
+  },
+  {
     "title_cs": "MutaUI 9.6: balíčky pro tři platformy",
     "title_en": "MutaUI 9.6: packages for three platforms",
     "body_cs": "Vydal jsem MutaUI 9.6.0 s instalátorem a přenosnou verzí pro Windows, balíčky pro Linux a DMG pro Intel i Apple Silicon. Ke stažení jsou také kontrolní součty a soupisy závislostí.",
@@ -8,7 +20,8 @@
     "published_at": "2026-11-30 21:07:03",
     "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.6.0",
     "project": "mutaui",
-    "stable_id": "entry-mutaui-v960-20261130"
+    "stable_id": "entry-mutaui-v960-20261130",
+    "type": "release"
   },
   {
     "title_cs": "Scan2CAD: rekonstrukce naváže na uložený krok",
@@ -85,7 +98,8 @@
     "published_at": "2026-11-28 22:02:49",
     "source_url": "https://github.com/Harfusha/MutaUI/commit/6d9c3838c83f4a35821b9319cdd5c4270ce3877e",
     "project": "mutaui",
-    "stable_id": "entry-mutaui-profile-migration-20261128"
+    "stable_id": "entry-mutaui-profile-migration-20261128",
+    "featured": true
   },
   {
     "title_cs": "Kontext vysvětluje i účel kódu",
@@ -107,7 +121,8 @@
     "published_at": "2026-11-28 18:09:00",
     "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.4.0",
     "project": "mutaui",
-    "stable_id": "entry-mutaui-v940-20261128"
+    "stable_id": "entry-mutaui-v940-20261128",
+    "type": "release"
   },
   {
     "title_cs": "Pravidla projektu přímo vedle kódu",
@@ -118,7 +133,8 @@
     "published_at": "2026-11-28 15:26:57",
     "source_url": "https://github.com/Harfusha/local-ai-hub/commit/0e0e6577bc9580e77594db40e44c0fa6a2c840d5",
     "project": "local-ai-hub",
-    "stable_id": "entry-local-ai-hub-git-memory-20261128"
+    "stable_id": "entry-local-ai-hub-git-memory-20261128",
+    "featured": true
   },
   {
     "title_cs": "Portfolio rozlišuje simulace, testy a běh aplikace",
@@ -206,7 +222,8 @@
     "published_at": "2026-11-22 17:52:18",
     "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.0.0",
     "project": "mutaui",
-    "stable_id": "entry-mutaui-v9-20261122"
+    "stable_id": "entry-mutaui-v9-20261122",
+    "type": "release"
   },
   {
     "title_cs": "Shpotify: původ dat jako součást tréninku",
@@ -635,7 +652,8 @@
     "published_at": "2025-10-10 12:00:00",
     "source_url": "https://github.com/cakephp/cakephp/pull/18957",
     "project": "open-source",
-    "stable_id": "entry-2b193e653bdea98e7a8f"
+    "stable_id": "entry-2b193e653bdea98e7a8f",
+    "featured": true
   },
   {
     "title_cs": "Kontext chyby patří do loggeru, ne do každého varování",

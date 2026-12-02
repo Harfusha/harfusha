@@ -24,3 +24,6 @@ __pycache__/
 /.audit-*.png
 /discord-*.png
 
+
+# Generated migration schema cache; migrations and reviewed schema SQL are authoritative.
+/config/Migrations/schema-dump-default.lock

@@ -9,13 +9,13 @@
 | `php bin/cake.php lab_health` | Private database/schema, storage and GitHub-cache readiness; exits 0 only when all three are `ok`. |
 | Authenticated `/admin` | The same coarse readiness information, plus editorial controls. |
 
-Readiness requires a reachable database, representative columns for the required schema, at least four migration-history rows in `cake_migrations` (or `phinxlog`), writable `tmp/`, `tmp/cache/` and `logs/`, and a completed GitHub sync no older than 48 hours. The source owners are [`OperationsService`](../src/Service/OperationsService.php) and [`OperationsStatus`](../src/Domain/OperationsStatus.php).
+Readiness requires a reachable database, representative columns for the required schema, all migration versions from the current `config/Migrations/` inventory recorded in `cake_migrations` (or `phinxlog`), writable `tmp/`, `tmp/cache/` and `logs/`, and a completed GitHub sync no older than 48 hours. The source owners are [`OperationsService`](../src/Service/OperationsService.php) and [`OperationsStatus`](../src/Domain/OperationsStatus.php).
 
 Possible component states are `ok`, `not-configured`, `unreachable`, `schema-incomplete`, `unwritable`, `not-synced`, `invalid-timestamp`, `stale` and `unknown`. A sync time more than five minutes in the future is invalid; the small tolerated clock skew reports age zero. CLI output includes the coarse states and, when available, the GitHub age in hours, without database credentials or driver exceptions.
 
 The public portfolio can still render reviewed static content with no configured database. Before a first sync, or more than 48 hours after a manual refresh, a nonzero readiness result is expected. Editorial writes depend on database/schema readiness; they are not disabled solely because GitHub data is stale.
 
-Dynamic GitHub publication has a separate expiry: `PUBLIC_GITHUB_TTL_HOURS` defaults to 720 hours (30 days), accepts a decimal integer of at least 48, and otherwise falls back to that default. After expiry the public snapshot contains no imported activity or repositories. This does not change the 48-hour readiness threshold or erase the database cache.
+Dynamic GitHub publication has a separate expiry: `PUBLIC_GITHUB_TTL_HOURS` defaults to 72 hours, accepts a decimal integer from 48 to 168, and otherwise falls back to that default. After expiry the public snapshot contains no imported activity or repositories. This does not change the 48-hour readiness threshold or erase the database cache.
 
 ## GitHub refresh
 
@@ -49,7 +49,11 @@ Application logs are private `logs/error.log` and `logs/debug.log`; handled edit
 
 ## Runtime files and maintenance
 
-`tmp/project-overrides-guard.json` preserves the last saved project text/status overrides for database-outage fallback outside testing. Keep it private and preserve it during a release-file swap.
+Migration 20261202000100 adds editorial revisions and journal metadata. It checks each column and index before adding it, so if MySQL applied some DDL before an error, fix the underlying cause and rerun the pending migration; do not drop the columns or restore override text manually. Existing override text is retained and marked stale until reviewed against the current curated source. Existing public notes keep their known publication date, and an already backfilled date is not overwritten on a retry. The audit lookup compares journal IDs as binary strings, so it is not affected by differing text collations.
+
+Migration 20261202000300 adds `journal_entries.search_text`, normalized by the immutable `JournalSearchTextV1` contract. Stop old application workers and scheduled writers, then enable maintenance mode before applying it: older writers do not take the editorial advisory lock or update this field. The migration takes the same lock as the new journal create/update paths, fills null rows in batches of 200, compares source fields byte-for-byte before each update, and makes the column non-null only after verifying no rows remain. Invalid UTF-8 or a changed source row aborts without skipping it; fix the source or stop remaining writers and rerun the pending migration. Partial columns and completed rows are retained and safely resumed. After migrations, clear CakePHP metadata with `php bin/cake.php schema_cache clear` before starting workers; persisted model schemas may otherwise omit the new column. Deploy the new writers only after migration and cache clear succeed; new create and content-edit transactions store content, normalized text, and audit receipt together. Readiness reports `schema-incomplete` if the column is missing or any null row remains.
+
+Run migrations before exposing the new application. When the configured editorial database is unavailable, project-dependent pages return HTTP 503; curated-only mode is used only when no database is configured. The former filesystem override snapshot is no longer read or written and can be removed after deploying this change.
 
 `tmp/auth/` contains active authentication data/lock files; testing uses `tmp/auth-test/`. Do not delete these while workers are handling login requests. `tmp/github-sync.lock` serializes imports with a nonblocking file lock; an existing pathname does not by itself mean an import is still running. GitHub success receipts are retained up to the latest 64 rows for that source; this is separate from editorial audit history.
 

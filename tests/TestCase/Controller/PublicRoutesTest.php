@@ -69,6 +69,11 @@ final class PublicRoutesTest extends HttpIntegrationTestCase
         $this->assertResponseOk();
         $this->assertResponseContains('<urlset');
         $this->assertResponseContains('/cs/projects/local-ai-hub');
+        $entries = (new ProjectCatalog(ROOT . '/data'))->journal();
+        self::assertNotEmpty($entries);
+        foreach (['cs', 'en'] as $locale) {
+            $this->assertResponseContains('/' . $locale . '/journal/' . JournalFeed::entryId($entries[0]));
+        }
         $this->assertResponseNotContains('/assets/img/scale-studio.webp');
         $this->assertResponseNotContains('/assets/img/tiskov-bambu-lab-a1.webp');
 
@@ -98,9 +103,11 @@ final class PublicRoutesTest extends HttpIntegrationTestCase
     {
         foreach (['cs', 'en'] as $locale) {
             $this->get('/' . $locale . '/journal/entry-51d69186b725db39e76d');
+            $this->assertResponseCode(301);
+            $this->assertRedirect('/' . $locale . '/journal/entry-2f8f16f83dea5cea4280');
+            $this->get('/' . $locale . '/journal/entry-2f8f16f83dea5cea4280');
             $this->assertResponseOk();
             $this->assertResponseContains('CharcoalProgression');
-            $this->assertResponseContains('entry-2f8f16f83dea5cea4280');
         }
     }
 

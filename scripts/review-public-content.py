@@ -56,7 +56,7 @@ def manifest(root: Path) -> dict[str, str]:
         results[f'data/{name}.json'] = hashlib.sha256(raw).hexdigest()
     # Public HTML and bundled visual assets must be reviewed, not just JSON.
     # These paths are optional in isolated unit-test fixtures, but present in a full project.
-    for folder in ('templates', 'webroot/assets', 'docs/screenshots'):
+    for folder in ('templates', 'webroot/assets', 'docs/screenshots', 'src/Controller', 'src/Domain', 'src/Service', 'src/Support'):
         directory = root / folder
         if not directory.exists():
             continue
@@ -68,6 +68,12 @@ def manifest(root: Path) -> dict[str, str]:
             if path.name.startswith('.'):
                 raise ValueError(f'Hidden file in publicly reviewed tree: {path}')
             results[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for name in ('webroot/manifest.webmanifest', 'webroot/robots.txt', 'config/routes.php'):
+        path = root / name
+        if path.is_symlink():
+            raise ValueError(f'Symlinked reviewed file is forbidden: {name}')
+        if path.is_file():
+            results[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     return results
 
 

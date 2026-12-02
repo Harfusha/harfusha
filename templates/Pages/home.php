@@ -54,18 +54,13 @@ use App\Support\Language;
     </div>
 </section>
 
-<?php if ($journal !== []): ?>
 <?php
-$homepageNoteIds = [
-    'entry-mutaui-profile-migration-20261128',
-    'entry-local-ai-hub-git-memory-20261128',
-    'entry-2b193e653bdea98e7a8f',
-];
-$homepageNotes = array_values(array_filter(
+$homepageNotes = array_slice(array_values(array_filter(
     $journal,
-    static fn(array $entry): bool => in_array(JournalFeed::entryId($entry), $homepageNoteIds, true),
-));
+    static fn(array $entry): bool => ($entry['featured'] ?? false) === true,
+)), 0, 3);
 ?>
+<?php if ($homepageNotes !== []): ?>
 <section class="section shell portfolio-section" aria-labelledby="portfolio-journal-title">
     <div class="section-heading">
         <div>

@@ -44,4 +44,12 @@ final class ApiControllerTest extends HttpIntegrationTestCase
         // A non-routed write endpoint should be absent (404), not an internal server failure.
         $this->assertResponseCode(404);
     }
+
+    public function testEvidenceRejectsMalformedProjectFilter(): void
+    {
+        $this->get('/api/v1/evidence?project%5B%5D=mutaui');
+        $this->assertResponseCode(400);
+        $this->get('/api/v1/evidence?project=bad%20slug');
+        $this->assertResponseCode(400);
+    }
 }

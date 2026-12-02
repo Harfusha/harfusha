@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Domain\JournalSearchTextV1;
 use App\Support\Html;
 use App\Test\Support\HttpIntegrationTestCase;
 use Cake\Database\Connection;
@@ -18,12 +19,12 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         $this->assertResponseOk();
         $this->assertResponseContains($css);
 
-        $this->session(['lab.admin' => true]);
+        $this->actingAsAdmin();
         $this->get('/admin');
         $this->assertResponseOk();
         $this->assertResponseContains($css);
-        $this->assertResponseContains(Html::versionedAsset('assets/js/app.js'));
-        $this->assertResponseContains(Html::versionedAsset('assets/js/lab-core.js'));
+        $this->assertResponseContains(Html::versionedAsset('assets/js/admin.js'));
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/lab-core.js'));
     }
 
     public function testLoginPageSetsNoStoreAndNoIndex(): void
@@ -36,7 +37,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
 
     public function testSaveConfirmationCannotBeForgedByQueryString(): void
     {
-        $this->session(['lab.admin' => true]);
+        $this->actingAsAdmin();
         $this->get('/admin?saved=1');
         $this->assertResponseOk();
         $this->assertResponseNotContains('Changes saved successfully.');
@@ -44,7 +45,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
 
     public function testSuccessfulSaveReceiptIsOnlyDisplayedOnce(): void
     {
-        $this->session(['lab.admin' => true, 'lab.saveConfirmed' => true]);
+        $this->actingAsAdmin(['lab.saveConfirmed' => true]);
         $this->get('/admin');
         $this->assertResponseOk();
         $this->assertResponseContains('role="status"');
@@ -66,17 +67,21 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         $title = 'Readiness gate editorial fixture';
         $connection->execute(
             'INSERT INTO journal_entries
-                (title_cs,title_en,body_cs,body_en,category,source_url,is_public,published_at)
-                VALUES (:title_cs,:title_en,:body_cs,:body_en,:category,:source_url,:is_public,UTC_TIMESTAMP())',
+                (title_cs,title_en,body_cs,body_en,category,source_url,is_public,published_at,search_text)
+                VALUES (:title_cs,:title_en,:body_cs,:body_en,:category,:source_url,:is_public,UTC_TIMESTAMP(),:search_text)',
             [
                 'title_cs' => 'Test připravenosti', 'title_en' => $title,
                 'body_cs' => 'Test', 'body_en' => 'Test', 'category' => 'Testing',
                 'source_url' => '', 'is_public' => 0,
+                'search_text' => JournalSearchTextV1::fromRecord([
+                    'title_cs' => 'Test připravenosti', 'title_en' => $title,
+                    'body_cs' => 'Test', 'body_en' => 'Test', 'category' => 'Testing', 'project_slug' => '',
+                ]),
             ],
         );
         try {
             $connection->execute('CREATE TEMPORARY TABLE editorial_audit (id BIGINT NOT NULL)');
-            $this->session(['lab.admin' => true]);
+            $this->actingAsAdmin();
             $this->get('/admin');
             $this->assertResponseOk();
             $this->assertResponseContains('Editorial changes are unavailable');
@@ -98,7 +103,7 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         }
         $connection->execute('CREATE TEMPORARY TABLE editorial_audit (id BIGINT NOT NULL)');
         try {
-            $this->session(['lab.admin' => true]);
+            $this->actingAsAdmin();
             $this->enableCsrfToken();
             $this->post('/admin/project', [
                 'slug' => 'local-ai-hub', 'status' => 'active',
@@ -136,5 +141,15 @@ final class AdminControllerTest extends HttpIntegrationTestCase
     {
         $this->get('/admin/invoke-any-method');
         $this->assertResponseCode(404);
+    }
+
+    public function testProjectSelectionRendersValuesWithoutJavaScript(): void
+    {
+        $this->actingAsAdmin();
+        $this->get('/admin?project=mutaui');
+        $this->assertResponseOk();
+        $this->assertResponseContains('name="slug" value="mutaui"');
+        $this->assertResponseContains('name="revision_token"');
+        $this->assertResponseContains('name="project_slug"');
     }
 }

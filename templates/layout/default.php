@@ -10,14 +10,19 @@ use App\Support\Language;
 $route = $route ?? '/';
 $otherLanguage = new Language($lang->code === 'en' ? 'cs' : 'en');
 $languageHref = $route === '/journal'
-    ? App\Domain\JournalFeed::filteredUrl($otherLanguage, $selectedYear ?? 'all', $selectedProject ?? 'all', $searchQuery ?? '', $journalPage ?? 1)
+    ? App\Domain\JournalFeed::filteredUrl($otherLanguage, $selectedYear ?? 'all', $selectedProject ?? 'all', $searchQuery ?? '', $journalPage ?? 1, $selectedType ?? 'all')
     : Html::path($otherLanguage->code, $route);
 $nav = [
     ['projects', $lang->value('Projekty', 'Projects')],
     ['open-source', $lang->value('Open-source příspěvky', 'Open source contributions')],
     ['about', $lang->value('O mně', 'About me')],
 ];
-$fullUrl = rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . $lang->path($route);
+$filteredJournal = $route === '/journal' && (
+    ($selectedYear ?? 'all') !== 'all' || ($selectedProject ?? 'all') !== 'all' || ($searchQuery ?? '') !== '' || ($selectedType ?? 'all') !== 'all'
+);
+$canonicalQuery = $route === '/journal' && !$filteredJournal && ($journalPage ?? 1) > 1
+    ? '?page=' . (int)$journalPage : '';
+$fullUrl = rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . $lang->path($route) . $canonicalQuery;
 $ogImage = $ogImage ?? null;
 
 if ($route === '/') {
@@ -156,6 +161,9 @@ $jsonLd = json_encode([
   <meta name="theme-color" content="#f4f0e6">
   <script src="<?= Html::escape(Html::versionedAsset('assets/js/theme-init.js')) ?>"></script>
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <?php if ($lang->code === 'cs'): ?>
+  <link rel="preload" href="/assets/fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <?php endif; ?>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="description" content="<?= Html::escape($description) ?>">
   <meta property="og:type" content="website">
@@ -177,16 +185,25 @@ $jsonLd = json_encode([
   <meta name="twitter:image" content="<?= Html::escape($fullOgImageUrl) ?>">
   <meta name="twitter:image:alt" content="<?= Html::escape((string)$ogImageAlt) ?>">
   <?php endif; ?>
+  <?php if ($filteredJournal): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
   <link rel="canonical" href="<?= Html::escape($fullUrl) ?>">
   <link rel="alternate" type="application/rss+xml" title="Harfusha Lab Journal" href="<?= $lang->path('/feed.xml') ?>">
-  <link rel="alternate" hreflang="cs" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route)) ?>">
-  <link rel="alternate" hreflang="en" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('en',$route)) ?>">
-  <link rel="alternate" hreflang="x-default" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route)) ?>">
+  <link rel="alternate" hreflang="cs" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route) . $canonicalQuery) ?>">
+  <link rel="alternate" hreflang="en" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('en',$route) . $canonicalQuery) ?>">
+  <link rel="alternate" hreflang="x-default" href="<?= Html::escape(rtrim((string)Cake\Core\Configure::read('App.fullBaseUrl', 'https://example.com'), '/') . Html::path('cs',$route) . $canonicalQuery) ?>">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/app.css')) ?>">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/portfolio.css')) ?>">
-  <script src="<?= Html::escape(Html::versionedAsset('assets/js/lab-core.js')) ?>" defer></script>
+  <?php if (in_array($route, ['/open-source', '/projects/local-ai-hub', '/projects/scan2cad', '/projects/harfusha-lab'], true)): ?>
+  <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/labs.css')) ?>">
+  <?php endif; ?>
   <script src="<?= Html::escape(Html::versionedAsset('assets/js/app.js')) ?>" defer></script>
+  <?php if ($route === '/homelab'): ?>
+  <script src="<?= Html::escape(Html::versionedAsset('assets/js/lab-core.js')) ?>" defer></script>
+  <script src="<?= Html::escape(Html::versionedAsset('assets/js/homelab.js')) ?>" defer></script>
+  <?php elseif (in_array($route, ['/open-source', '/projects/local-ai-hub', '/projects/scan2cad', '/projects/harfusha-lab'], true)): ?>
+  <script src="<?= Html::escape(Html::versionedAsset('assets/js/labs.js')) ?>" defer></script>
+  <?php endif; ?>
   <?php if ($jsonLd !== false): ?><script type="application/ld+json"><?= $jsonLd ?></script><?php endif; ?>
   <title><?= Html::escape($title) ?></title>
 </head>
@@ -224,6 +241,6 @@ $jsonLd = json_encode([
   <div><span class="eyebrow"><?= $lang->value('PROJEKTY A ARCHITEKTURA', 'PROJECTS & ARCHITECTURE') ?></span><a href="<?= $lang->path('/projects') ?>"><?= $lang->value('Katalog projektů', 'Project catalog') ?></a><a href="<?= $lang->path('/connections') ?>"><?= $lang->value('Projektové skupiny', 'Project groups') ?></a><a href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Technická rozhodnutí', 'Engineering decisions') ?></a><a href="<?= $lang->path('/homelab') ?>"><?= $lang->value('Model domácí sítě', 'Home network model') ?></a><a href="<?= $lang->path('/maker') ?>"><?= $lang->value('3D skenování a tisk', '3D scanning and printing') ?></a></div>
   <div><span class="eyebrow"><?= $lang->value('VÝVOJ A AKTIVITA', 'DEVELOPMENT & ACTIVITY') ?></span><a href="<?= $lang->path('/journal') ?>"><?= $lang->value('Vývojový deník', 'Development journal') ?></a><a href="<?= $lang->path('/now') ?>"><?= $lang->value('Poslední změny', 'Recent changes') ?></a><a href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Open-source příspěvky', 'Open source contributions') ?></a></div>
   <div><span class="eyebrow"><?= $lang->value('AUTOR A KONTAKT', 'AUTHOR & CONTACT') ?></span><a href="<?= $lang->path('/about') ?>"><?= $lang->value('O mně', 'About me') ?></a><a href="mailto:portfolio@adam-halfar.cz">portfolio@adam-halfar.cz</a><a href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer">GitHub @Harfusha <span aria-hidden="true">↗</span></a></div>
-  <div class="footer-aside">© <?= date('Y') ?> Adam Halfar</div>
+  <div class="footer-aside"><span>© <?= date('Y') ?> Adam Halfar</span> <button class="btn btn-ghost btn-sm" type="button" data-theme-reset hidden><?= $lang->value('Motiv podle systému', 'Use system theme') ?></button></div>
 </div></footer>
 </body></html>

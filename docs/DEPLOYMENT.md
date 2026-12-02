@@ -1,6 +1,6 @@
 # Deploying Harfusha Lab
 
-Use a production archive built from the revision you intend to publish. The [release guide](RELEASE.md) covers its checks and packaging; this guide covers the target host. Historical deployment notes describe their recorded revision, not the current contents of `master`.
+Use a production archive built from the revision you intend to publish. The builder requires a clean tracked worktree and Git, packages a pinned commit snapshot, rejects untracked or changed shippable inputs, and needs Python 3.12+ for safe archive extraction. The production PHP minimum is 8.5.12. Apache's application-root routing requires mod_rewrite; without it the root is denied. The [release guide](RELEASE.md) covers its checks and packaging; this guide covers the target host. Historical deployment notes describe their recorded revision, not the current contents of `master`.
 
 ## Runtime requirements
 

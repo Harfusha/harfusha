@@ -25,6 +25,7 @@ final class ProjectCatalog
      * @var array<string,list<array<string,mixed>>>
      */
     private array $datasetCache = [];
+    private ?EvidenceRegistry $evidenceCache = null;
 
     /**
      * Initialize the immutable domain model with validated inputs.
@@ -147,7 +148,19 @@ final class ProjectCatalog
      */
     public function evidence(): EvidenceRegistry
     {
-        return EvidenceRegistry::fromFile($this->directory . DIRECTORY_SEPARATOR . 'evidence.json');
+        if ($this->evidenceCache !== null) {
+            return $this->evidenceCache;
+        }
+        $claims = [];
+        foreach ($this->read('evidence.json') as $record) {
+            $claim = EngineeringClaim::fromArray($record);
+            if ($this->find($claim->projectId) === null) {
+                throw new UnexpectedValueException('Evidence references an unknown project');
+            }
+            $claims[] = $claim;
+        }
+
+        return $this->evidenceCache = new EvidenceRegistry($claims);
     }
 
     /** @return list<array<string,mixed>> */

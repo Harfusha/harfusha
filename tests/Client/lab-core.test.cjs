@@ -33,3 +33,10 @@ test('curated data paths use graph links and report the first unavailable hop', 
   assert.throws(() => core.traceFlow(graph, { id: 'invalid', path: ['clients', 'nas'] }, []));
   assert.throws(() => core.traceFlow(graph, { id: 'invalid', path: ['none', 'router'] }, []));
 });
+
+test('explicit failures and short-circuiting cannot conceal a cycle', () => {
+  const cyclic = [{ id: 'a', depends: ['b'] }, { id: 'b', depends: ['a'] }];
+  assert.throws(() => core.affectedNodes(cyclic, ['a']), /Cyclic graph/);
+  const hidden = [{ id: 'failed', depends: [] }, { id: 'a', depends: ['failed', 'b'] }, { id: 'b', depends: ['a'] }];
+  assert.throws(() => core.affectedNodes(hidden, ['failed']), /Cyclic graph/);
+});

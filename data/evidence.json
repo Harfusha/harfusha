@@ -20,9 +20,15 @@
         "method": "Public GitHub release v5.1.4 tag and assets",
         "method_cs": "Veřejné vydání GitHub v5.1.4 a jeho publikované soubory.",
         "method_en": "Public GitHub release v5.1.4 tag and published assets.",
-        "limitations": ["A newer release may appear; the release page is the current source."],
-        "limitations_cs": ["Může existovat novější vydání; odkaz vede na uvedenou stránku vydání."],
-        "limitations_en": ["A newer release may exist; the link points to the cited release page."]
+        "limitations": [
+          "A newer release may appear; the release page is the current source."
+        ],
+        "limitations_cs": [
+          "Může existovat novější vydání; odkaz vede na uvedenou stránku vydání."
+        ],
+        "limitations_en": [
+          "A newer release may exist; the link points to the cited release page."
+        ]
       },
       {
         "id": "hub.ast-symbol.test",
@@ -39,13 +45,16 @@
         "limitations": [
           "Lexical and AST index only; semantic embeddings are an optional local extension"
         ],
-        "limitations_cs": ["Index zahrnuje lexikální a AST část; sémantické embeddingy jsou volitelné lokální rozšíření."],
-        "limitations_en": ["The index covers lexical and AST data; semantic embeddings are an optional local extension."]
+        "limitations_cs": [
+          "Index zahrnuje lexikální a AST část; sémantické embeddingy jsou volitelné lokální rozšíření."
+        ],
+        "limitations_en": [
+          "The index covers lexical and AST data; semantic embeddings are an optional local extension."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "b2c9d1a4e6f8"
+      "state": "published"
     }
   },
   {
@@ -68,8 +77,12 @@
         "verified_at": "2026-11-30",
         "method": "Public GitHub release v9.6.0 and published Windows, Linux, and macOS package assets",
         "method_cs": "Veřejné vydání GitHub v9.6.0 a publikované balíčky pro Windows, Linux a macOS.",
-        "limitations": ["Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."],
-        "limitations_cs": ["Je vyžadován kompatibilní binární soubor Mutagen CLI; dostupnost balíčků sama nedokládá kompatibilitu za běhu."]
+        "limitations": [
+          "Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."
+        ],
+        "limitations_cs": [
+          "Je vyžadován kompatibilní binární soubor Mutagen CLI; dostupnost balíčků sama nedokládá kompatibilitu za běhu."
+        ]
       },
       {
         "id": "mutaui.state-machine.test",
@@ -85,12 +98,13 @@
         "limitations": [
           "GUI orchestrates Mutagen sessions; underlying transport is executed by Mutagen core"
         ],
-        "limitations_cs": ["Rozhraní řídí relace Mutagenu; samotný přenos zajišťuje jádro Mutagen."]
+        "limitations_cs": [
+          "Rozhraní řídí relace Mutagenu; samotný přenos zajišťuje jádro Mutagen."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "c7e3f9a2b1d5"
+      "state": "published"
     }
   },
   {
@@ -116,7 +130,9 @@
         "limitations": [
           "Private IP addresses, internal hostnames, and credentials redacted from public documentation"
         ],
-        "limitations_cs": ["Ve veřejné dokumentaci jsou skryté soukromé IP adresy, interní názvy hostů a přístupové údaje."]
+        "limitations_cs": [
+          "Ve veřejné dokumentaci jsou skryté soukromé IP adresy, interní názvy hostů a přístupové údaje."
+        ]
       },
       {
         "id": "infra.outage-model.interactive",
@@ -132,12 +148,13 @@
         "limitations": [
           "Curated educational topology; does not execute live network requests against home servers"
         ],
-        "limitations_cs": ["Jde o kurátorovaný výukový model; neodesílá síťové požadavky domácím serverům."]
+        "limitations_cs": [
+          "Jde o kurátorovaný výukový model; neodesílá síťové požadavky domácím serverům."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "d4a8e2c6f1b3"
+      "state": "published"
     }
   },
   {
@@ -151,40 +168,51 @@
     "evidence": [
       {
         "id": "lab.phpstan-max.strict",
-        "kind": "unit_test",
+        "kind": "source",
         "visibility": "public",
-        "verification_status": "unverified",
-        "revision": null,
-        "source_url": null,
+        "verification_status": "verified",
+        "revision": "00232282ec49f61ffb2ba658646a142dfce4379b",
+        "source_url": "https://github.com/Harfusha/harfusha/actions/runs/46761079917",
         "artifact_sha256": null,
-        "verified_at": null,
-        "method": "No immutable analysis receipt is linked for this claim.",
-        "method_cs": "K tomuto tvrzení není připojen neměnný záznam analýzy.",
+        "verified_at": "2026-12-01",
+        "method": "Successful PHPStan MAX and strict extensions step in GitHub Actions for the cited revision.",
+        "method_cs": "Úspěšný krok PHPStan MAX se striktními rozšířeními v GitHub Actions pro uvedenou revizi.",
         "limitations": [
-          "Applies to src/, tests/, and config/ PHP source files"
+          "Static analysis is not proof of runtime correctness; this run verifies only the cited revision."
         ],
-        "limitations_cs": ["Rozsah: PHP soubory ve src/, tests/ a config/."]
+        "limitations_cs": [
+          "Statická analýza nedokládá správnost za běhu; výsledek platí pouze pro uvedenou revizi."
+        ],
+        "method_en": "Successful PHPStan MAX and strict extensions step in GitHub Actions for the cited revision.",
+        "limitations_en": [
+          "Static analysis is not proof of runtime correctness; this run verifies only the cited revision."
+        ]
       },
       {
         "id": "lab.ssr-suite.offline",
         "kind": "integration_test",
         "visibility": "public",
-        "verification_status": "unverified",
-        "revision": null,
-        "source_url": null,
+        "verification_status": "verified",
+        "revision": "00232282ec49f61ffb2ba658646a142dfce4379b",
+        "source_url": "https://github.com/Harfusha/harfusha/actions/runs/46761079917",
         "artifact_sha256": null,
-        "verified_at": null,
-        "method": "Historical check summary has no immutable receipt attached to this record.",
-        "method_cs": "Historický souhrn kontrol nemá k tomuto záznamu připojený neměnný doklad.",
+        "verified_at": "2026-12-01",
+        "method": "Successful server HTTP/browser smoke and offline SSR regression steps in GitHub Actions.",
+        "method_cs": "Úspěšné HTTP/browser smoke testy a offline SSR regresní kontroly v GitHub Actions.",
         "limitations": [
-          "Tested with MariaDB 11.8 on local loopback interface"
+          "Chromium and disposable MySQL in CI; this is not a production hosting or performance measurement."
         ],
-        "limitations_cs": ["Kontrola proběhla na MariaDB 11.8 přes místní loopback rozhraní."]
+        "limitations_cs": [
+          "Chromium a testovací MySQL v CI; nejde o ověření produkčního hostingu ani měření výkonu."
+        ],
+        "method_en": "Successful server HTTP/browser smoke and offline SSR regression steps in GitHub Actions.",
+        "limitations_en": [
+          "Chromium and disposable MySQL in CI; this is not a production hosting or performance measurement."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "e9b1d3f5a7c2"
+      "state": "published"
     }
   },
   {
@@ -210,12 +238,13 @@
         "limitations": [
           "Beta prototype in private review; physical measurement certification not performed"
         ],
-        "limitations_cs": ["Prototyp v soukromém posouzení; certifikované fyzické měření neproběhlo."]
+        "limitations_cs": [
+          "Prototyp v soukromém posouzení; certifikované fyzické měření neproběhlo."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "f1a3c5e7b9d2"
+      "state": "published"
     }
   },
   {
@@ -241,12 +270,13 @@
         "limitations": [
           "Standalone engine prototype; full gameplay mechanics not in scope"
         ],
-        "limitations_cs": ["Samostatný prototyp herního enginu; úplné herní mechanismy nejsou součástí rozsahu."]
+        "limitations_cs": [
+          "Samostatný prototyp herního enginu; úplné herní mechanismy nejsou součástí rozsahu."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "a5c7e1f3d9b4"
+      "state": "published"
     }
   },
   {
@@ -272,12 +302,13 @@
         "limitations": [
           "Synthetic queue test; live Spotify Web API credentials excluded from test runner"
         ],
-        "limitations_cs": ["Test používá syntetickou frontu; přihlašovací údaje ke Spotify Web API nejsou v testovacím běhu použity."]
+        "limitations_cs": [
+          "Test používá syntetickou frontu; přihlašovací údaje ke Spotify Web API nejsou v testovacím běhu použity."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "b8d2f4a6c1e3"
+      "state": "published"
     }
   },
   {
@@ -303,12 +334,13 @@
         "limitations": [
           "Tested in headless test harness; requires Software Inc runtime for game integration"
         ],
-        "limitations_cs": ["Testováno v bezhlavém testovacím prostředí; integrace vyžaduje běžící hru Software Inc."]
+        "limitations_cs": [
+          "Testováno v bezhlavém testovacím prostředí; integrace vyžaduje běžící hru Software Inc."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "c1e5a7b3d9f2"
+      "state": "published"
     }
   },
   {
@@ -334,12 +366,13 @@
         "limitations": [
           "Proposal and architecture design; automated production slicing not implemented"
         ],
-        "limitations_cs": ["Jde o návrh architektury; automatické slicování produkčních úloh není implementováno."]
+        "limitations_cs": [
+          "Jde o návrh architektury; automatické slicování produkčních úloh není implementováno."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "d7b9f1a3c5e2"
+      "state": "published"
     }
   },
   {
@@ -365,12 +398,13 @@
         "limitations": [
           "Bot token, guild IDs, and private server names redacted from public documentation"
         ],
-        "limitations_cs": ["Z veřejné dokumentace jsou skryté token bota, ID serverů a soukromé názvy serverů."]
+        "limitations_cs": [
+          "Z veřejné dokumentace jsou skryté token bota, ID serverů a soukromé názvy serverů."
+        ]
       }
     ],
     "publication": {
-      "state": "published",
-      "approved_content_hash": "e3a5c7f1b9d4"
+      "state": "published"
     }
   }
 ]

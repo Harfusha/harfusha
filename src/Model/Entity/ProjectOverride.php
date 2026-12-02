@@ -14,6 +14,8 @@ use Cake\ORM\Entity;
  * @property ?string $solution_cs
  * @property ?string $solution_en
  * @property string $status
+ * @property string $base_revision
+ * @property int $revision
  */
 final class ProjectOverride extends Entity
 {
@@ -24,6 +26,6 @@ final class ProjectOverride extends Entity
         'slug' => true, 'summary_cs' => true, 'summary_en' => true,
         'problem_cs' => true, 'problem_en' => true,
         'solution_cs' => true, 'solution_en' => true,
-        'status' => true,
+        'status' => true, 'base_revision' => true, 'revision' => true,
     ];
 }

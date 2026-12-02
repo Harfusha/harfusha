@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 namespace App\Test\Unit;
 
+use App\Service\ContentRepository;
 use App\Service\GithubSyncService;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\TestSuite\HttpClientTrait;
 use Cake\TestSuite\TestCase;
 use InvalidArgumentException;
+use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -113,6 +116,12 @@ final class GithubSyncIntegrationTest extends TestCase
                     'https://github.com/Harfusha/stale', UTC_TIMESTAMP())");
 
             $this->mockValidSearches([self::repo()]);
+            $this->mockRelease(200, [
+                'tag_name' => 'v10.0.0', 'published_at' => '2026-11-12T12:00:00Z',
+                'html_url' => 'https://github.com/Harfusha/local-ai-hub/releases/tag/v10.0.0',
+                'draft' => false, 'prerelease' => false,
+                'body' => 'Unreviewed release description must not be stored',
+            ]);
             self::assertSame(
                 ['imported' => 2, 'merged' => 1, 'issues' => 1, 'repositories' => 1],
                 (new GithubSyncService())->synchronize(),
@@ -133,6 +142,10 @@ final class GithubSyncIntegrationTest extends TestCase
             ], $activity);
             $repos = $db->execute('SELECT repository FROM github_public_repos')->fetchAll('assoc');
             self::assertSame([['repository' => 'Harfusha/local-ai-hub']], $repos);
+            $project = (new ContentRepository())->findProject('local-ai-hub');
+            self::assertNotNull($project);
+            self::assertSame('v10.0.0', $project->latestPublicRelease);
+            self::assertNotNull($project->releaseCheckedAt);
             $runs = $db->execute(
                 'SELECT item_count FROM sync_runs WHERE source = :source ORDER BY id DESC LIMIT 1',
                 ['source' => 'github'],
@@ -181,6 +194,32 @@ final class GithubSyncIntegrationTest extends TestCase
         }
     }
 
+    /** @param array<string,mixed> $payload */
+    private function mockRelease(int $status, array $payload): void
+    {
+        $this->mockClientGet(
+            'https://api.github.com/repos/Harfusha/local-ai-hub/releases/latest',
+            $this->newClientResponse($status, ['Content-Type: application/json'], json_encode($payload, JSON_THROW_ON_ERROR)),
+        );
+    }
+
+    public function testMissingReleaseDoesNotResurrectReviewedRelease(): void
+    {
+        $db = self::db();
+        $db->begin();
+        try {
+            $this->mockValidSearches([self::repo()]);
+            $this->mockRelease(404, ['message' => 'Not Found']);
+            (new GithubSyncService())->synchronize();
+            $project = (new ContentRepository())->findProject('local-ai-hub');
+            self::assertNotNull($project);
+            self::assertSame('', $project->latestPublicRelease);
+            self::assertNotNull($project->releaseCheckedAt);
+        } finally {
+            $db->rollback();
+        }
+    }
+
     public function testOversizedResponseFailsBeforeJsonDecoding(): void
     {
         $url = 'https://api.github.com/search/issues?q=' . rawurlencode('is:pr author:Harfusha')
@@ -194,5 +233,18 @@ final class GithubSyncIntegrationTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('safe JSON size limit');
         (new GithubSyncService())->synchronize();
+    }
+
+    public function testRetryAttemptsConsumeTheRequestBudget(): void
+    {
+        $service = new GithubSyncService();
+        (new ReflectionProperty(GithubSyncService::class, 'deadline'))->setValue($service, time() + 60);
+        (new ReflectionProperty(GithubSyncService::class, 'requests'))->setValue($service, 59);
+        $url = 'https://api.github.com/search/issues?q=budget-check';
+        $this->mockClientGet($url, $this->newClientResponse(500, [], 'upstream failure'));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('request/time budget exceeded');
+        (new ReflectionMethod(GithubSyncService::class, 'get'))->invoke($service, $url);
     }
 }

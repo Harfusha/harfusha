@@ -287,4 +287,24 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->post('/cron/github');
         $this->assertResponseCode(403);
     }
+
+    public function testPageSpecificAssetsAreOnlyLoadedOnTheirOwningRoutes(): void
+    {
+        $this->get('/en/');
+        $this->assertResponseOk();
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/homelab.js'));
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/labs.js'));
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/admin.js'));
+
+        $this->get('/en/homelab');
+        $this->assertResponseOk();
+        $this->assertResponseContains(Html::versionedAsset('assets/js/lab-core.js'));
+        $this->assertResponseContains(Html::versionedAsset('assets/js/homelab.js'));
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/labs.js'));
+
+        $this->get('/en/projects/local-ai-hub');
+        $this->assertResponseOk();
+        $this->assertResponseContains(Html::versionedAsset('assets/js/labs.js'));
+        $this->assertResponseNotContains(Html::versionedAsset('assets/js/homelab.js'));
+    }
 }

@@ -7,7 +7,7 @@ Run checks from the repository root. This guide describes the current test setup
 - PHP 8.5 with `intl`, `mbstring`, `pdo_mysql`, `simplexml`, `openssl` and `iconv`, plus Composer 2 and the installed development dependencies. PHPUnit/PHPCS also require DOM, XMLWriter and the standard tokenizer/libxml/Phar extensions. Use PHP 8.5.12+ to match the production policy and PHPStan configuration.
 - MySQL 8.4 with a separate disposable schema and an account limited to that schema for PHPUnit and real HTTP tests.
 - Python 3.13 and Node.js 22 match the CI jobs.
-- TypeScript 5.8.3 for strict checking of the JavaScript core; Playwright 1.56.0 and its Chromium browser for browser tests.
+- TypeScript 5.8.3 for strict JSDoc checking of every browser JavaScript module; Playwright 1.56.0 and Chromium, Firefox and WebKit for browser tests.
 
 Install the committed Composer snapshot:
 
@@ -24,7 +24,7 @@ For browser tooling, use a Python environment outside the repository so its file
 python3 -m venv ../harfusha-test-tools
 . ../harfusha-test-tools/bin/activate
 python -m pip install playwright==1.56.0
-python -m playwright install --with-deps chromium
+python -m playwright install --with-deps chromium firefox webkit
 npm install --no-save --ignore-scripts --no-package-lock typescript@5.8.3
 ```
 
@@ -40,11 +40,9 @@ composer cs-check
 python3 scripts/audit-public.py
 python3 -m unittest discover -s tests/Python -v
 python3 scripts/audit-rendered.py
-node --check webroot/assets/js/app.js
-node --check webroot/assets/js/lab-core.js
-node --check webroot/assets/js/theme-init.js
+for asset in webroot/assets/js/*.js; do node --check "$asset"; done
 node --test tests/Client/*.test.cjs
-npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM webroot/assets/js/lab-core.js
+npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/*.js
 ```
 
 `tests/standalone.php` uses its own application autoloader and checks domain rules, content and selected templates without booting CakePHP. `audit-rendered.py` invokes the offline PHP renderer and checks the generated pages, links, fragments, RSS permalinks, metadata and assets. Neither exercises the actual HTTP middleware or MySQL.
@@ -58,6 +56,8 @@ PHPStan runs at `max` with CakeDC, strict rules, ShipMonk, PHPUnit and deprecati
 Create a local disposable database named `harfusha_lab_ci` and a dedicated account such as `lab_ci`, with privileges only on that schema. The example below assumes they already exist. Set `DB_PASS` to that test account’s password. Stop any development server occupying port 8765 first.
 
 [`tests/bootstrap.php`](../tests/bootstrap.php) validates the target **before loading `.env` or CakePHP**. The guard variables must be exported in the process environment. The bootstrap then configures the `test` datasource and runs the CakePHP migration test support. Tests may write, delete or replace rows and must not use development or production data.
+
+`JournalArchiveTest` inserts 1,005 records and checks normalized SQL search, literal `!%_`, counts, and pagination. `AddJournalSearchTextMigrationTest` uses connection-local temporary tables to verify UTF-8 backfill, failure on malformed bytes, partial rerun, lock release, idempotency, and rollback without touching the shared journal table.
 
 ```sh
 (
@@ -79,11 +79,13 @@ Create a local disposable database named `harfusha_lab_ci` and a dedicated accou
   lab_http_pid=$!
   trap 'kill "$lab_http_pid" 2>/dev/null || true' EXIT
   python3 scripts/http-smoke.py
-  python3 tests/Browser/server_smoke.py --base-url http://localhost:8765
+  python3 tests/Browser/server_smoke.py --base-url http://localhost:8765 --browser chromium --check-editor-errors
+  python3 tests/Browser/server_smoke.py --base-url http://localhost:8765 --browser firefox
+  python3 tests/Browser/server_smoke.py --base-url http://localhost:8765 --browser webkit
 )
 ```
 
-The subshell keeps test settings and temporary admin credentials out of the next development-server session. `http-smoke.py` waits for the local server, exercises cookies, CSRF, login/logout and rejected writes, and checks public routes and API responses. Its base URL is fixed to `http://localhost:8765`. `server_smoke.py` then checks browser behavior against real server-rendered pages, including locale/filter preservation, Homelab fragments, context/CAD initial state and fingerprinted asset responses.
+The subshell keeps test settings and temporary admin credentials out of the next development-server session. `http-smoke.py` waits for the local server, exercises cookies, CSRF, login/logout and rejected writes, and checks public routes and API responses. Its base URL is fixed to `http://localhost:8765`. `server_smoke.py` then checks browser behavior against real server-rendered pages, including locale/filter preservation, Homelab fragments, context/CAD initial state fingerprinted asset responses, persisted/system theme and no-JavaScript public navigation. Chromium also checks a deliberately rejected editor submission without publishing its text; that probe is limited to ephemeral local credentials and testing mode.
 
 `composer quality` expands to syntax, standalone checks, PHPStan, PHPUnit and PHPCS. Use `composer test` for the PHPUnit portion alone, with the same exported database settings. The default PHPUnit suite includes both `tests/Unit` and `tests/TestCase`; a test’s placement under `Unit` does not imply that it avoids MySQL. Skipping the normal bootstrap is not a substitute for the full suite.
 
@@ -108,7 +110,7 @@ The offline browser suite renders the current public pages, loads local assets, 
 python3 tests/Browser/smoke.py --screenshots --screenshot-dir tmp/browser-qa
 ```
 
-`smoke.py --chromium /path/to/chromium` can select a browser executable. `audit-a11y.py` and `server_smoke.py` use Playwright’s installed Chromium directly, so a system-browser override for the offline smoke does not replace that installation.
+`smoke.py --chromium /path/to/chromium` can select a browser executable. `audit-a11y.py` uses Playwright’s installed Chromium, while `server_smoke.py --browser` selects Chromium, Firefox or WebKit. A system-browser override for offline smoke does not replace those installations.
 
 The accessibility audit evaluates generated pages in light and dark themes with axe-core 4.10.2. If `tmp/axe.min.js` is missing, the script downloads it. It fails on critical, serious or moderate violations; an exit code of zero is not a claim that every accessibility rule passed or that a manual screen-reader review occurred. The scripts discover generated pages at runtime, including journal articles, so use their output for actual page counts.
 

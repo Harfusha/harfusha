@@ -32,6 +32,22 @@ $stackHeading = match ($project->slug) {
         </div>
         <h1><?= Html::escape($project->name) ?></h1>
         <p><?= Html::escape($project->summary($lang)) ?></p>
+        <?php if ($sourceHref !== null && $sourceHref !== '#'): ?>
+            <?php if ($project->latestPublicRelease !== '' && Html::safeUrl($project->releaseUrl) !== '#'): ?>
+                <p class="project-release-meta">
+                    <strong><?= $project->releaseCheckedAt !== null ? $lang->value('Poslední stabilní vydání při importu:', 'Latest stable release at import:') : $lang->value('Doložené vydání:', 'Reviewed release:') ?></strong>
+                    <a href="<?= Html::escape($project->releaseUrl) ?>" target="_blank" rel="noopener noreferrer"><?= Html::escape($project->latestPublicRelease) ?> ↗</a>
+                    · <time datetime="<?= Html::escape($project->latestPublicReleaseDate) ?>"><?= Html::escape($project->latestPublicReleaseDate) ?></time>
+                    <?php if ($project->releaseCheckedAt !== null): ?>
+                        · <?= $lang->value('Ověřeno', 'Checked') ?> <?= Html::escape($project->releaseCheckedAt) ?> UTC
+                    <?php else: ?>
+                        · <?= $lang->value('historický podklad', 'historical evidence') ?>
+                    <?php endif; ?>
+                </p>
+            <?php elseif ($project->releaseCheckedAt !== null): ?>
+                <p class="project-release-meta"><?= $lang->value('Při posledním importu nebylo dostupné stabilní vydání.', 'No stable release was available at the last import.') ?> <?= Html::escape($project->releaseCheckedAt) ?> UTC</p>
+            <?php endif; ?>
+        <?php endif; ?>
         <div class="detail-links">
             <?php if ($sourceHref !== null): ?>
                 <a class="btn btn-primary" href="<?= Html::escape($sourceHref) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít zdrojový kód', 'View source code') ?> <span aria-hidden="true">↗</span></a>

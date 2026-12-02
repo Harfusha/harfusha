@@ -21,7 +21,7 @@ final class EngineeringClaim
     /**
      * @param array{cs: string, en: string} $claim
      * @param list<\App\Domain\EngineeringEvidence> $evidence
-     * @param array{state: string, approved_content_hash: ?string} $publication
+     * @param array{state: string} $publication
      */
     public function __construct(
         public readonly int $schemaVersion,
@@ -65,9 +65,6 @@ final class EngineeringClaim
         if (!is_string($state)) {
             throw new InvalidArgumentException('Publication state must be string');
         }
-        $hash = isset($pubRaw['approved_content_hash']) && is_string($pubRaw['approved_content_hash']) && $pubRaw['approved_content_hash'] !== ''
-            ? $pubRaw['approved_content_hash']
-            : null;
 
         $evidenceList = [];
         foreach ($evidenceRaw as $item) {
@@ -84,7 +81,7 @@ final class EngineeringClaim
             $projectId,
             ['cs' => $cs, 'en' => $en],
             $evidenceList,
-            ['state' => $state, 'approved_content_hash' => $hash],
+            ['state' => $state],
         );
     }
 
@@ -96,6 +93,22 @@ final class EngineeringClaim
     public function isPublished(): bool
     {
         return $this->publication['state'] === 'published';
+    }
+
+    /** Return a public-only projection; internal items are never serialized or rendered. */
+    public function publicProjection(): self
+    {
+        return new self(
+            $this->schemaVersion,
+            $this->id,
+            $this->projectId,
+            $this->claim,
+            array_values(array_filter(
+                $this->evidence,
+                static fn(EngineeringEvidence $item): bool => $item->visibility !== 'internal',
+            )),
+            $this->publication,
+        );
     }
 
     /**

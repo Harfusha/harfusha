@@ -22,6 +22,7 @@ EXCLUDED_DIRS = {
     '.idea', '.vscode', '.serena', 'scratch', 'test-results', 'coverage',
 }
 EXCLUDED_FILES = {'sha256sums', '.ds_store', 'app_local.php', '.lab-content-approval.json',
+                  'schema-dump-default.lock',
                   'id_rsa', 'id_ed25519'}
 EXCLUDED_SUFFIXES = {'.key', '.pem', '.p12', '.pfx', '.sqlite', '.db', '.log', '.pyc'}
 ALLOW_ROOT_DOTFILES = {'.env.example', '.gitignore', '.htaccess'}
@@ -46,6 +47,8 @@ def included_files() -> list[Path]:
             continue
         rel = path.relative_to(ROOT)
         folded = tuple(part.lower() for part in rel.parts)
+        if folded[:2] == ('.local-ai-hub', 'local'):
+            continue
         if any(part in EXCLUDED_DIRS for part in folded) and rel.as_posix() not in RUNTIME_PLACEHOLDERS:
             continue
         if path.name.lower() in EXCLUDED_FILES or path.suffix.lower() in EXCLUDED_SUFFIXES:
@@ -81,6 +84,8 @@ def main() -> int:
             ['node', '--check', 'webroot/assets/js/lab-core.js'],
         ):
             subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        for asset in sorted((ROOT / 'webroot/assets/js').glob('*.js')):
+            subprocess.run(['node', '--check', str(asset)], cwd=ROOT, check=True)
         verify_client_tests(ROOT)
     files = included_files()
     archive_manifest: list[str] = []

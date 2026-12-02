@@ -75,9 +75,9 @@
             "Balíčky vydání v9.6.0 pro Windows, Linux a macOS (Intel i Apple Silicon)"
         ],
         "year": "2026",
-        "latest_public_release": "v9.6.0",
-        "latest_public_release_date": "2026-11-30",
-        "release_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.6.0"
+        "latest_public_release": "v9.7.0",
+        "latest_public_release_date": "2026-12-01",
+        "release_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.7.0"
     },
     {
         "slug": "home-infrastructure",

@@ -66,8 +66,11 @@ final class ApiController extends AppController
     public function evidence(ContentRepository $content): Response
     {
         $projectSlug = $this->request->getQuery('project');
+        if ($projectSlug !== null && (!is_string($projectSlug) || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $projectSlug) !== 1)) {
+            throw new BadRequestException('Invalid project filter');
+        }
         $registry = $content->evidence();
-        $claims = is_string($projectSlug) && $projectSlug !== ''
+        $claims = is_string($projectSlug)
             ? $registry->forProject($projectSlug)
             : $registry->all();
 

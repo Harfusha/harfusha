@@ -37,12 +37,12 @@ final class OperationsStatus
         $age = null;
         if ($databaseReachable && $lastGithubSync !== null) {
             // Reject timestamps from the future rather than showing a false fresh status.
-            $ageSeconds = $now->getTimestamp() - $lastGithubSync->getTimestamp();
-            if ($ageSeconds < -300) {
+            $ageSeconds = GithubProvenance::ageSeconds($lastGithubSync, $now->getTimestamp());
+            if ($ageSeconds === null) {
                 $github = 'invalid-timestamp';
             } else {
-                $age = max(0, intdiv($ageSeconds, 3600));
-                $github = $ageSeconds > 48 * 3600 ? 'stale' : 'ok';
+                $age = intdiv($ageSeconds, 3600);
+                $github = $ageSeconds > GithubProvenance::STALE_AFTER_HOURS * 3600 ? 'stale' : 'ok';
             }
         } elseif (!$databaseReachable) {
             $github = 'unknown';

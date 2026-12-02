@@ -14,8 +14,12 @@ class EditorialLogPrivacyTests(unittest.TestCase):
                 self.assertIn('get_class($error)', content)
 
     def test_public_data_reads_never_log_raw_database_exception_messages(self) -> None:
-        repository = (ROOT / 'src/Service/ContentRepository.php').read_text(encoding='utf-8')
+        repository = '\n'.join((ROOT / path).read_text(encoding='utf-8') for path in (
+            'src/Service/ContentRepository.php', 'src/Service/JournalReadService.php',
+        ))
         self.assertNotIn('$error->getMessage()', repository)
+        # CakePHP logs messages from every chained exception, including database errors.
+        self.assertNotIn('previous: $error', repository)
         self.assertGreaterEqual(repository.count('get_class($error)'), 7)
 
     def test_admin_never_logs_raw_database_exception_messages(self) -> None:
@@ -23,7 +27,11 @@ class EditorialLogPrivacyTests(unittest.TestCase):
         # CakePHP QueryException::getMessage() can include SQL bind values,
         # including private drafts and unpublished project descriptions.
         self.assertNotIn('$error->getMessage()', controller)
-        self.assertGreaterEqual(controller.count('get_class($error)'), 6)
+        handlers = controller.count('catch (Throwable $error)')
+        self.assertGreater(handlers, 0)
+        self.assertEqual(controller.count('get_class($error)'), handlers)
+        self.assertNotIn('strval($error)', controller)
+        self.assertNotIn('$error->getTraceAsString()', controller)
 
 
 if __name__ == '__main__':

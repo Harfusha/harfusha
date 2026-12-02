@@ -29,7 +29,8 @@ final class EditorialAuditTrail
     {
         if (
             !in_array($type, ['project', 'journal'], true) ||
-            !in_array($action, ['update', 'create', 'publish', 'unpublish'], true) ||
+            !in_array($action, ['update', 'create', 'publish', 'unpublish', 'reset'], true) ||
+            ($action === 'reset' && $type !== 'project') ||
             preg_match('/^[A-Za-z0-9-]{1,100}$/D', $key) !== 1
         ) {
             throw new InvalidArgumentException('Invalid editorial audit metadata');

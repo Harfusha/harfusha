@@ -51,7 +51,7 @@ final class EditorialInput
     }
 
     /**
-     * @return array{category:string,title_cs:string,title_en:string,body_cs:string,body_en:string}
+     * @return array{category:string,title_cs:string,title_en:string,body_cs:string,body_en:string,project_slug:string,entry_type:string,source_url:string}
      */
     public static function journal(mixed $payload): array
     {
@@ -61,8 +61,24 @@ final class EditorialInput
             throw new InvalidArgumentException('Invalid journal category');
         }
 
+        $project = self::field(['project_slug' => $data['project_slug'] ?? ''], 'project_slug', 80, false);
+        if ($project !== '' && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $project) !== 1) {
+            throw new InvalidArgumentException('Invalid journal project');
+        }
+        $type = self::field(['entry_type' => $data['entry_type'] ?? 'note'], 'entry_type', 20, true);
+        if (!in_array($type, JournalQuery::TYPES, true)) {
+            throw new InvalidArgumentException('Invalid journal entry type');
+        }
+        $source = self::field(['source_url' => $data['source_url'] ?? ''], 'source_url', 255, false);
+        if ($source !== '' && !JournalFeed::isSourceUrl($source)) {
+            throw new InvalidArgumentException('Invalid journal source URL');
+        }
+
         return [
             'category' => $category,
+            'project_slug' => $project,
+            'entry_type' => $type,
+            'source_url' => $source,
             'title_cs' => self::field($data, 'title_cs', 240, true),
             'title_en' => self::field($data, 'title_en', 240, true),
             'body_cs' => self::field($data, 'body_cs', 4000, true),

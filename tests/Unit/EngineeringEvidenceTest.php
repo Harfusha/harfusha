@@ -102,7 +102,7 @@ final class EngineeringEvidenceTest extends TestCase
             'test-proj',
             ['cs' => 'České tvrzení', 'en' => 'English claim'],
             [$evidence],
-            ['state' => 'published', 'approved_content_hash' => 'abc'],
+            ['state' => 'published'],
         );
 
         self::assertSame('claim.test.v1', $claim->id);
@@ -121,7 +121,7 @@ final class EngineeringEvidenceTest extends TestCase
             'test-proj',
             ['cs' => 'České', 'en' => 'English'],
             [],
-            ['state' => 'published', 'approved_content_hash' => null],
+            ['state' => 'published'],
         );
     }
 
@@ -165,5 +165,22 @@ final class EngineeringEvidenceTest extends TestCase
         $decoded = json_decode($raw, true);
         $this->expectNotToPerformAssertions();
         PublicContentValidator::validate('evidence.json', $decoded);
+    }
+
+    public function testPublicProjectionOmitsInternalEvidenceAndEmptyClaims(): void
+    {
+        $public = new EngineeringEvidence('public-item', 'design', 'public', 'unverified', null, null, null, null, 'Public method', []);
+        $internal = new EngineeringEvidence('internal-item', 'design', 'internal', 'unverified', null, null, null, null, 'Internal method', []);
+        $claim = new EngineeringClaim(1, 'mixed', 'demo', ['cs' => 'Ukázka', 'en' => 'Example'], [$public, $internal], ['state' => 'published']);
+        $hidden = new EngineeringClaim(1, 'hidden', 'demo', ['cs' => 'Ukázka', 'en' => 'Example'], [$internal], ['state' => 'published']);
+        $registry = new EvidenceRegistry([$claim, $hidden]);
+        $all = $registry->all();
+        $projectClaims = $registry->forProject('demo');
+        self::assertNotEmpty($all);
+        self::assertCount(1, $all);
+        self::assertNotEmpty($projectClaims);
+        self::assertSame([$public], $all[0]->evidence);
+        self::assertSame([$public], $projectClaims[0]->evidence);
+        self::assertCount(2, $registry->all(false));
     }
 }

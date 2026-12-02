@@ -8,6 +8,21 @@
     if (byId.size !== nodes.length || nodes.some(n => !Array.isArray(n.depends) || n.depends.some(d => !byId.has(d)))) {
       throw new TypeError('Invalid dependency graph');
     }
+    // Validate every edge before evaluating failures; a failed node must not hide a cycle.
+    const validated = new Set();
+    const checking = new Set();
+    /** @param {string} id */
+    function validate(id) {
+      if (checking.has(id)) throw new TypeError('Cyclic graph');
+      if (validated.has(id)) return;
+      const node = byId.get(id);
+      if (!node) throw new TypeError('Unknown graph node');
+      checking.add(id);
+      node.depends.forEach(validate);
+      checking.delete(id);
+      validated.add(id);
+    }
+    nodes.forEach(node => validate(node.id));
     const explicit = new Set(failedIds);
     if ([...explicit].some(id => !byId.has(id))) throw new TypeError('Unknown failed node');
     /** @type {Map<string,boolean>} */

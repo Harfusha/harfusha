@@ -52,8 +52,11 @@ class RecoveryCommandTests(TestCase):
                     mock.patch.object(RECOVERY, 'run_admin_mysql', return_value=''), \
                     mock.patch.object(RECOVERY, 'restore_backup', return_value=0.01), \
                     mock.patch.object(RECOVERY, 'run_mysql_cmd', side_effect=[
-                        '20261117000100 AddGithubActivityEventTimes',
+                        '20261117000100 AddGithubActivityEventTimes\n20261202000100 AddEditorialRevisions\n20261202000200 AddPublicReleaseMetadata',
                         'merged_at closed_at',
+                        'base_revision\nrevision',
+                        'project_slug\nentry_type\nrevision\nfirst_published_at\ncreated_at\nupdated_at',
+                        'release_tag\nrelease_published_at\nrelease_url\nrelease_checked_at',
                         'github_activity 1',
                     ]), redirect_stdout(output):
                 self.assertEqual(RECOVERY.main(), 0)
