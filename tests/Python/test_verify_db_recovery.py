@@ -14,9 +14,45 @@ SPEC = importlib.util.spec_from_file_location('verify_db_recovery', ROOT / 'scri
 assert SPEC is not None and SPEC.loader is not None
 RECOVERY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RECOVERY)
+MIGRATIONS = ('20261112000100 CreateLabTables\n'
+              '20261112000200 AddEditorialFields\n'
+              '20261113000100 AddEditorialAudit\n'
+              '20261117000100 AddGithubActivityEventTimes\n'
+              '20261202000100 AddEditorialRevisions\n'
+              '20261202000200 AddPublicReleaseMetadata\n'
+              '20261202000300 AddJournalSearchText\n')
 
 
 class RecoveryCommandTests(TestCase):
+    def test_incomplete_journal_search_restore_must_fail(self) -> None:
+        for missing in ('migration', 'old_migration', 'mismatched_name', 'column', 'backfill'):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                backup = Path(directory) / 'backup.sql'
+                backup.write_bytes(b'fixture')
+                env = {'HARFUSHA_RECOVERY_BACKUP_FILE': str(backup),
+                       'HARFUSHA_RECOVERY_ROOT_PASSWORD': 'test-root',
+                       'HARFUSHA_RECOVERY_PASSWORD': 'test-user'}
+                history = MIGRATIONS
+                if missing == 'migration':
+                    history = history.replace('20261202000300 AddJournalSearchText\n', '')
+                elif missing == 'old_migration':
+                    history = history.replace('20261112000100 CreateLabTables\n', '')
+                elif missing == 'mismatched_name':
+                    history = history.replace('20261112000100 CreateLabTables', '20261112000100 AddEditorialFields')
+                journal = 'project_slug\nentry_type\nrevision\nfirst_published_at\ncreated_at\nupdated_at\n'
+                if missing != 'column':
+                    journal += 'search_text\n'
+                with mock.patch.dict(os.environ, env, clear=False), \
+                        mock.patch.object(RECOVERY, 'run_admin_mysql', return_value=''), \
+                        mock.patch.object(RECOVERY, 'restore_backup', return_value=0.01), \
+                        mock.patch.object(RECOVERY, 'run_mysql_cmd', side_effect=[
+                            history, 'merged_at closed_at', 'base_revision\nrevision', journal,
+                            'release_tag\nrelease_published_at\nrelease_url\nrelease_checked_at',
+                            'missing_search_text\n1' if missing == 'backfill' else 'missing_search_text\n0',
+                            'github_activity 1',
+                        ]), redirect_stdout(io.StringIO()):
+                    self.assertEqual(RECOVERY.main(), 1)
+
     def test_mysql_environment_flag_precedes_container_for_every_exec(self) -> None:
         completed = mock.Mock(returncode=0, stdout='ok', stderr='')
         with mock.patch.object(RECOVERY.subprocess, 'run', return_value=completed) as run:
@@ -52,11 +88,12 @@ class RecoveryCommandTests(TestCase):
                     mock.patch.object(RECOVERY, 'run_admin_mysql', return_value=''), \
                     mock.patch.object(RECOVERY, 'restore_backup', return_value=0.01), \
                     mock.patch.object(RECOVERY, 'run_mysql_cmd', side_effect=[
-                        '20261117000100 AddGithubActivityEventTimes\n20261202000100 AddEditorialRevisions\n20261202000200 AddPublicReleaseMetadata',
+                        MIGRATIONS,
                         'merged_at closed_at',
                         'base_revision\nrevision',
-                        'project_slug\nentry_type\nrevision\nfirst_published_at\ncreated_at\nupdated_at',
+                        'project_slug\nentry_type\nrevision\nfirst_published_at\ncreated_at\nupdated_at\nsearch_text',
                         'release_tag\nrelease_published_at\nrelease_url\nrelease_checked_at',
+                        'missing_search_text\n0',
                         'github_activity 1',
                     ]), redirect_stdout(output):
                 self.assertEqual(RECOVERY.main(), 0)

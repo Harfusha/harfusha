@@ -194,6 +194,9 @@ $jsonLd = json_encode([
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/app.css')) ?>">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/portfolio.css')) ?>">
+  <?php if ($route === '/journal' || str_starts_with($route, '/journal/')): ?>
+  <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/journal.css')) ?>">
+  <?php endif; ?>
   <?php if (str_starts_with($route, '/projects/')): ?>
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/project-evidence.css')) ?>">
   <?php endif; ?>

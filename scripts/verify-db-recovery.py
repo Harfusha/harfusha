@@ -101,12 +101,14 @@ def main() -> int:
     print("3. Validating migration versions...")
     migrations_out = run_mysql_cmd(f"USE {TEST_DB}; SELECT id, version, migration_name FROM cake_migrations ORDER BY id;")
     print(migrations_out.strip())
-    for version, migration in (
-        ('20261117000100', 'AddGithubActivityEventTimes'),
-        ('20261202000100', 'AddEditorialRevisions'),
-        ('20261202000200', 'AddPublicReleaseMetadata'),
-    ):
-        if version not in migrations_out or migration not in migrations_out:
+    migration_files = sorted((Path(__file__).resolve().parents[1] / 'config' / 'Migrations').glob('[0-9]*_*.php'))
+    if not migration_files:
+        print('FAIL: No checked-in migration files found!', file=sys.stderr)
+        return 1
+    applied = {tuple(line.split()[-2:]) for line in migrations_out.splitlines() if len(line.split()) >= 2}
+    for path in migration_files:
+        version, migration = path.stem.split('_', 1)
+        if (version, migration) not in applied:
             print(f"FAIL: Migration {version} {migration} missing!", file=sys.stderr)
             return 1
 
@@ -120,7 +122,7 @@ def main() -> int:
 
     for table, required_columns in (
         ('project_overrides', ('base_revision', 'revision')),
-        ('journal_entries', ('project_slug', 'entry_type', 'revision', 'first_published_at', 'created_at', 'updated_at')),
+        ('journal_entries', ('project_slug', 'entry_type', 'revision', 'first_published_at', 'created_at', 'updated_at', 'search_text')),
         ('github_public_repos', ('release_tag', 'release_published_at', 'release_url', 'release_checked_at')),
     ):
         restored_columns = run_mysql_cmd(f"USE {TEST_DB}; SHOW COLUMNS FROM {table};")
@@ -129,6 +131,11 @@ def main() -> int:
         if not set(required_columns) <= names:
             print(f"FAIL: Missing required columns in {table}!", file=sys.stderr)
             return 1
+
+    missing_search = run_mysql_cmd(f"USE {TEST_DB}; SELECT COUNT(*) AS missing_search_text FROM journal_entries WHERE search_text IS NULL;")
+    if missing_search.strip().splitlines() != ['missing_search_text', '0']:
+        print('FAIL: Journal search index is incomplete or could not be verified!', file=sys.stderr)
+        return 1
 
     # Step 5: Verify record counts
     print("\n5. Checking restored key table counts...")

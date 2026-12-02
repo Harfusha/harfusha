@@ -122,7 +122,9 @@ final readonly class JournalReadService
             $entries = [];
             foreach ($ordered as $keyRow) {
                 $key = self::requiredString($keyRow['entry_key'] ?? null);
-                $entry = $databaseById[$key] ?? $curatedById[$key] ?? null;
+                $entry = ($keyRow['db_id'] ?? null) !== null
+                    ? ($databaseById[$key] ?? null)
+                    : ($curatedById[$key] ?? null);
                 if ($entry === null) {
                     $incomplete = true;
                     continue;
