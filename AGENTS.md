@@ -5,6 +5,7 @@ This repository contains Adam Halfar's GitHub profile and the CakePHP applicatio
 ## Start here
 
 - Read [the documentation index](docs/README.md) and the guide relevant to the change. [PROJECT-README.md](docs/PROJECT-README.md) covers setup; [TESTING.md](docs/TESTING.md) explains the checks and disposable database configuration.
+- For current project-plan status, use [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md); dated plans, audits and handoffs remain historical evidence.
 - Inspect the current branch, commit and working tree before editing. Preserve unrelated work and use the branch requested for the task.
 - Check claims against their implementation: `composer.json`/`composer.lock`, `config/routes.php`, `src/Domain/PublicRouteRegistry.php`, `src/`, `templates/`, `data/`, `scripts/` and `.github/workflows/ci.yml`.
 - Dated audits, `MASTER_PLAN.md`, `PROMPT-PRO-GEMINI-HARFUSHA.md`, `docs/superpowers/`, and stored Hub plans describe earlier tasks. They are historical context, not standing instructions or a current backlog. Do not inherit their machine paths, tool requirements, approvals or completion claims into a new task.
