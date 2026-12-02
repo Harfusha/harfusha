@@ -168,10 +168,15 @@ def main() -> None:
                         if width == 390:
                             menu = page.locator('details.mobile-menu')
                             summary = menu.locator('summary')
-                            summary.click()
+                            summary_label = 'Navigace' if site == 'cs' or site.startswith('cs/') else 'Navigation'
+                            assert summary.get_attribute('aria-label') == summary_label, (site, summary_label, summary.get_attribute('aria-label'))
+                            summary.focus()
+                            page.keyboard.press('Enter')
                             assert menu.get_attribute('open') is not None
+                            assert summary.get_attribute('aria-label') == summary_label
                             page.keyboard.press('Escape')
                             assert menu.get_attribute('open') is None
+                            assert summary.get_attribute('aria-label') == summary_label
                             assert page.evaluate('document.activeElement === document.querySelector("details.mobile-menu summary")')
                             summary.click()
                             page.set_viewport_size({'width': 1000, 'height': height})
