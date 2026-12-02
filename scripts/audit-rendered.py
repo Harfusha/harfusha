@@ -4,7 +4,7 @@ This complements, but does not replace, full browser or CakePHP runtime testing.
 """
 from __future__ import annotations
 from html.parser import HTMLParser
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse, unquote
 from xml.etree import ElementTree
 import subprocess
@@ -16,6 +16,11 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from preview_pages import preview_root, require_preview_pages
 PAGES=preview_root(ROOT)
+PUBLIC_PAGE_SIZE = int(subprocess.check_output(
+    ['php', '-r', r"require 'src/Domain/JournalQuery.php'; echo \App\Domain\JournalQuery::PUBLIC_PAGE_SIZE;"],
+    cwd=ROOT,
+    text=True,
+).strip())
 
 class Parse(HTMLParser):
     def __init__(self):
@@ -235,11 +240,22 @@ class JournalEntryChecker(HTMLParser):
             self.entries.append(self.current)
             self.in_entry = False
 
+expected_static_entries = len(json.loads((ROOT / 'data' / 'journal.json').read_text(encoding='utf-8')))
+expected_first_page_count = min(PUBLIC_PAGE_SIZE, expected_static_entries)
+has_second_page = expected_static_entries > PUBLIC_PAGE_SIZE
+
 for locale in ('cs', 'en'):
     checker = JournalEntryChecker(locale)
-    checker.feed((PAGES / locale / 'journal' / 'index.html').read_text(encoding='utf-8'))
-    if len(checker.entries) < 40:
-        errors.append(f'{locale}: too few journal entries ({len(checker.entries)})')
+    archive_html = (PAGES / locale / 'journal' / 'index.html').read_text(encoding='utf-8')
+    checker.feed(archive_html)
+    if len(checker.entries) != expected_first_page_count:
+        errors.append(f'{locale}: journal first page has {len(checker.entries)} entries, expected {expected_first_page_count}')
+    page_two_link = f'href="/{locale}/journal?page=2"' in archive_html
+    if page_two_link != has_second_page:
+        errors.append(f'{locale}: journal page 2 link presence does not match the archive size')
+    ids = [entry['id'] for entry in checker.entries]
+    if any(not entry_id for entry_id in ids) or len(set(ids)) != len(ids):
+        errors.append(f'{locale}: journal first page has missing or duplicate entry IDs')
     for e in checker.entries:
         if not e['project']:
             errors.append(f"{locale} journal entry {e['id']}: missing project")
@@ -247,6 +263,16 @@ for locale in ('cs', 'en'):
             errors.append(f"{locale} journal entry {e['id']}: missing date")
         if not e['has_source']:
             errors.append(f"{locale} journal entry {e['id']}: missing primary source link")
+
+for locale in ('cs', 'en'):
+    details = [
+        path for path in owned_pages
+        if len(PurePosixPath(path).parts) == 4
+        and path.startswith(f'{locale}/journal/')
+        and path.endswith('/index.html')
+    ]
+    if len(details) != expected_static_entries:
+        errors.append(f'{locale}: expected {expected_static_entries} static journal detail routes, found {len(details)}')
 
 if errors:
     print('Rendered HTML audit failed:',*errors,sep='\n - ')

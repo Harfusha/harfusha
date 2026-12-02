@@ -99,11 +99,14 @@ final class PagesControllerTest extends HttpIntegrationTestCase
     {
         $entries = (new ProjectCatalog(ROOT . '/data'))->journal();
         self::assertGreaterThanOrEqual(14, count($entries));
-        $this->get('/en/journal');
+        $this->get('/en/journal?q=6.1.0');
         $this->assertResponseOk();
         $this->assertResponseContains('6.1.0: release metadata has to match its source');
-        $this->assertResponseContains('Scan2CAD: scale before projection');
         $this->assertResponseContains('CHANGELOG.md');
+
+        $this->get('/en/journal?q=scale%20before%20projection');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Scan2CAD: scale before projection');
     }
 
     public function testDecisionCardsCompareAlternativesWithoutDeclaringThemInadequate(): void

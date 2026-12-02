@@ -16,9 +16,11 @@ namespace Cake\Core {
     }
 }
 namespace {
-    use App\Domain\Project;
     use App\Domain\JournalFeed;
+    use App\Domain\JournalQuery;
+    use App\Domain\Project;
     use App\Domain\ProjectCatalog;
+    use App\Service\JournalReadService;
     use App\Support\Language;
 
     // Browser preview can run without ext-mbstring; production CakePHP cannot.
@@ -127,6 +129,16 @@ namespace {
         throw new \ErrorException($message, 0, $level);
     });
     $catalog = new ProjectCatalog($root . '/data');
+    $journalArchive = (new JournalReadService($catalog, false))->page(
+        new JournalQuery(size: JournalQuery::PUBLIC_PAGE_SIZE),
+    );
+    $journalPage = [
+        'journal' => $journalArchive->entries,
+        'journalArchive' => $journalArchive,
+        'journalPage' => $journalArchive->page,
+        'journalTotalPages' => $journalArchive->pages,
+        'journalTotalCount' => $journalArchive->total,
+    ];
     $projects = $catalog->projects();
     $featured = array_values(array_filter($projects, static fn (Project $p): bool => $p->featured));
     $mergedPrCount = count(array_filter(
@@ -168,7 +180,7 @@ namespace {
             'activity' => $catalog->contributions(),
             'provenance' => $snapshotProvenance,
         ],
-        'journal' => ['journal' => $catalog->journal()],
+        'journal' => $journalPage,
         'now' => [
             'recentRepos' => [
                 [

@@ -36,7 +36,7 @@ Controllers receive services through CakePHP's container. There are no fallback 
 | `/admin` and its POST actions | Password-protected editorial interface. |
 | `/cron/github` | Authenticated POST trigger for a GitHub import. Its name does not install a scheduler. |
 
-Public read routes accept `GET` and `HEAD`. Journal filtering and pagination run on the server, so browsing notes works without JavaScript. Sitemap paths include the route registry, project catalogue and all currently published journal entries.
+Public read routes accept `GET` and `HEAD`. Journal filtering and pagination run on the server, showing up to 20 entries per page, so browsing notes works without JavaScript. Sitemap paths include the route registry, project catalogue and all currently published journal entries.
 
 [`JournalFeed::entryId()`](../src/Domain/JournalFeed.php) uses database IDs or a curated `stable_id`, with a title/date hash for records without either. Keep curated IDs stable when editing text. The article controller also resolves older title hashes and the explicitly mapped merged-entry alias, then permanently redirects an alias to the canonical entry URL.
 

@@ -14,8 +14,6 @@ use Cake\Http\Response;
 
 final class PagesController extends AppController
 {
-    private const int JOURNAL_PER_PAGE = 60;
-
     /**
      * Resolve the validated locale from the request.
      */
@@ -282,12 +280,12 @@ final class PagesController extends AppController
         $selectedType = is_string($typeParam) && in_array($typeParam, JournalQuery::TYPES, true) ? $typeParam : 'all';
         $requestedPage = is_string($pageParam) && ctype_digit($pageParam) ? max(1, (int)$pageParam) : 1;
         $archive = $content->journalPage(new JournalQuery(
-            $selectedYear,
-            $selectedProject,
-            $searchQuery,
-            $selectedType,
-            $requestedPage,
-            self::JOURNAL_PER_PAGE,
+            year: $selectedYear,
+            project: $selectedProject,
+            search: $searchQuery,
+            type: $selectedType,
+            page: $requestedPage,
+            size: JournalQuery::PUBLIC_PAGE_SIZE,
         ));
 
         return $this->show(
