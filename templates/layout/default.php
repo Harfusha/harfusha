@@ -191,6 +191,9 @@ $jsonLd = json_encode([
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/app.css')) ?>">
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/portfolio.css')) ?>">
+  <?php if ($route === '/connections'): ?>
+  <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/connections.css')) ?>">
+  <?php endif; ?>
   <?php if (in_array($route, ['/open-source', '/projects/local-ai-hub', '/projects/scan2cad', '/projects/harfusha-lab'], true)): ?>
   <link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/labs.css')) ?>">
   <?php endif; ?>
