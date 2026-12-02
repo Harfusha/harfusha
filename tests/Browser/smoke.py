@@ -75,6 +75,14 @@ def main() -> None:
                 for site in sites:
                     path = HTML / site / 'index.html'
                     markup = path.read_text(encoding='utf-8')
+                    font_preloads = re.findall(r'<link\b[^>]*rel="preload"[^>]*>', markup, re.IGNORECASE)
+                    latin_preloads = [tag for tag in font_preloads if '/assets/fonts/inter-latin.woff2' in tag]
+                    latin_ext_preloads = [tag for tag in font_preloads if '/assets/fonts/inter-latin-ext.woff2' in tag]
+                    assert len(latin_preloads) == 1, (site, 'expected one Latin font preload')
+                    assert bool(latin_ext_preloads) == site.startswith('cs'), (site, 'Latin-ext preload should be Czech-only')
+                    assert len(latin_ext_preloads) <= 1, (site, 'expected at most one Latin-ext preload')
+                    for tag in latin_preloads + latin_ext_preloads:
+                        assert 'as="font"' in tag and 'type="font/woff2"' in tag and re.search(r'\bcrossorigin(?:\s|=|>)', tag, re.IGNORECASE), (site, 'font preload must use the CSS font request mode')
                     scripts = script_contents(ROOT, markup)
                     css = '\n'.join(stylesheet_contents(ROOT, markup))
                     raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', markup)))

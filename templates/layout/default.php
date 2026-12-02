@@ -161,6 +161,9 @@ $jsonLd = json_encode([
   <meta name="theme-color" content="#f4f0e6">
   <script src="<?= Html::escape(Html::versionedAsset('assets/js/theme-init.js')) ?>"></script>
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <?php if ($lang->code === 'cs'): ?>
+  <link rel="preload" href="/assets/fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <?php endif; ?>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="description" content="<?= Html::escape($description) ?>">
   <meta property="og:type" content="website">
