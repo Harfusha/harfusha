@@ -114,7 +114,7 @@ final class SystemController extends AppController
         $xml = JournalFeed::render(
             $this->origin(),
             new Language($code),
-            $content->journal(),
+            $content->recentJournal(30),
         );
 
         return HttpConditionalResponder::respond(

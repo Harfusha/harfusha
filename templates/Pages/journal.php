@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Domain\JournalFeed;
+use App\Domain\JournalQuery;
 use App\Support\Html;
 use App\Support\Language;
 
@@ -14,6 +15,8 @@ use App\Support\Language;
 /** @var string|null $selectedYear */
 /** @var string|null $selectedProject */
 /** @var string|null $searchQuery */
+/** @var App\Domain\JournalPage|null $journalArchive */
+/** @var string|null $selectedType */
 
 $sourceForCounts = $allJournal ?? $journal;
 $journalPage = $journalPage ?? 1;
@@ -22,14 +25,19 @@ $journalTotalCount = $journalTotalCount ?? count($journal);
 $selectedYear = $selectedYear ?? 'all';
 $selectedProject = $selectedProject ?? 'all';
 $searchQuery = $searchQuery ?? '';
+$selectedType = $selectedType ?? 'all';
+$journalArchive = $journalArchive ?? null;
 
 $journalYears = [];
 $journalProjects = [];
+$journalTypes = [];
 foreach ($sourceForCounts as $entry) {
     $year = substr((string)($entry['published_at'] ?? ''), 0, 4);
     if (preg_match('/^\d{4}$/D', $year) === 1) {
         $journalYears[$year] = ($journalYears[$year] ?? 0) + 1;
     }
+    $type = JournalQuery::entryType($entry);
+    $journalTypes[$type] = ($journalTypes[$type] ?? 0) + 1;
     $proj = (string)($entry['project'] ?? '');
     if ($proj !== '') {
         $journalProjects[$proj] = ($journalProjects[$proj] ?? 0) + 1;
@@ -37,6 +45,10 @@ foreach ($sourceForCounts as $entry) {
 }
 krsort($journalYears, SORT_NUMERIC);
 ksort($journalProjects);
+$journalYears = $journalArchive?->years ?? $journalYears;
+$journalProjects = $journalArchive?->projects ?? $journalProjects;
+$journalTypes = $journalArchive?->types ?? $journalTypes;
+$allCount = $journalArchive?->allCount ?? count($sourceForCounts);
 ?>
 <section class="page-hero shell">
     <h1><?= $lang->value('Vývojový deník', 'Development journal') ?></h1>
@@ -49,6 +61,9 @@ ksort($journalProjects);
 <section class="section shell journal-layout" data-journal-filter aria-labelledby="journal-archive-title">
     <div class="journal-controls">
         <h2 id="journal-archive-title"><?= $lang->value('Archiv zápisků', 'Journal archive') ?></h2>
+        <?php if ($journalArchive?->incomplete === true): ?>
+        <p class="notice" role="status"><?= $lang->value('Některé uložené zápisky teď nejsou dostupné. Zobrazené výsledky mohou být neúplné.', 'Some stored notes are temporarily unavailable. The displayed results may be incomplete.') ?></p>
+        <?php endif; ?>
         <form class="journal-server-filter" method="get" action="<?= $lang->path('/journal') ?>">
             <label class="journal-search" data-journal-search-control>
                 <span><?= $lang->value('Hledat v zápiscích', 'Search entries') ?></span>
@@ -56,36 +71,34 @@ ksort($journalProjects);
             </label>
             <div class="journal-project-filter" data-journal-project-control>
                 <select name="project" data-journal-project aria-label="<?= $lang->value('Filtrovat podle projektu', 'Filter by project') ?>">
-                    <option value="all"<?= $selectedProject === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny projekty', 'All projects') ?> (<?= count($sourceForCounts) ?>)</option>
+                    <option value="all"<?= $selectedProject === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny projekty', 'All projects') ?> (<?= $allCount ?>)</option>
                     <?php foreach ($journalProjects as $pSlug => $pCount): ?>
                     <option value="<?= Html::escape($pSlug) ?>"<?= $selectedProject === $pSlug ? ' selected' : '' ?>><?= Html::escape($pSlug) ?> (<?= $pCount ?>)</option>
                     <?php endforeach; ?>
                 </select>
             </div>
+            <label>
+                <span><?= $lang->value('Typ změny', 'Change type') ?></span>
+                <select name="type">
+                    <option value="all"<?= $selectedType === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny typy', 'All types') ?></option>
+                    <?php foreach (JournalQuery::TYPES as $kind): ?>
+                    <?php if (($journalTypes[$kind] ?? 0) === 0 && $selectedType !== $kind) { continue; } ?>
+                    <option value="<?= Html::escape($kind) ?>"<?= $selectedType === $kind ? ' selected' : '' ?>><?= Html::escape(JournalFeed::typeLabel($kind, $lang)) ?> (<?= $journalTypes[$kind] ?? 0 ?>)</option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
             <?php if ($selectedYear !== 'all'): ?>
             <input type="hidden" name="year" value="<?= Html::escape($selectedYear) ?>">
             <?php endif; ?>
             <button class="btn btn-ghost btn-sm" type="submit"><?= $lang->value('Filtrovat', 'Filter') ?></button>
         </form>
         <?php
-        $journalYearUrl = static function (string $year) use ($lang, $selectedProject, $searchQuery): string {
-            $params = [];
-            if ($year !== 'all') {
-                $params['year'] = $year;
-            }
-            if ($selectedProject !== 'all') {
-                $params['project'] = $selectedProject;
-            }
-            if ($searchQuery !== '') {
-                $params['q'] = $searchQuery;
-            }
-            $query = http_build_query($params);
-
-            return $lang->path('/journal') . ($query !== '' ? '?' . $query : '');
-        };
+        $journalYearUrl = static fn(string $year): string => JournalFeed::filteredUrl(
+            $lang, $year, $selectedProject, $searchQuery, 1, $selectedType,
+        );
         ?>
         <div class="lab-tabs journal-year-filter" role="group" aria-label="<?= $lang->value('Filtrovat deník podle roku', 'Filter journal by year') ?>">
-            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?> <span><?= count($sourceForCounts) ?></span></a>
+            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?> <span><?= $allCount ?></span></a>
             <?php foreach ($journalYears as $year => $count): ?>
             <a class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
             <?php endforeach; ?>
@@ -117,6 +130,7 @@ ksort($journalProjects);
                 <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?> ↗</a>
                 <?php endif; ?>
                 <span class="category"><?= Html::escape($category) ?></span>
+                <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>
             </header>
             <div class="journal-title-row">
                 <h3><a href="<?= $lang->path('/journal/' . $entryId) ?>"><?= Html::escape((string)$entry['title_' . $lang->code]) ?></a></h3>
@@ -135,24 +149,9 @@ ksort($journalProjects);
 
         <?php if ($journalTotalPages > 1): ?>
         <?php
-        $journalPageUrl = static function (int $target) use ($lang, $selectedYear, $selectedProject, $searchQuery): string {
-            $params = [];
-            if ($selectedYear !== 'all') {
-                $params['year'] = $selectedYear;
-            }
-            if ($selectedProject !== 'all') {
-                $params['project'] = $selectedProject;
-            }
-            if ($searchQuery !== '') {
-                $params['q'] = $searchQuery;
-            }
-            if ($target > 1) {
-                $params['page'] = (string)$target;
-            }
-            $query = http_build_query($params);
-
-            return $lang->path('/journal') . ($query !== '' ? '?' . $query : '');
-        };
+        $journalPageUrl = static fn(int $target): string => JournalFeed::filteredUrl(
+            $lang, $selectedYear, $selectedProject, $searchQuery, $target, $selectedType,
+        );
         ?>
         <nav class="journal-pagination" aria-label="<?= $lang->value('Stránkování deníku', 'Journal pagination') ?>">
             <?php if ($journalPage > 1): ?>

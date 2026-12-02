@@ -10,7 +10,7 @@ use App\Support\Language;
 $route = $route ?? '/';
 $otherLanguage = new Language($lang->code === 'en' ? 'cs' : 'en');
 $languageHref = $route === '/journal'
-    ? App\Domain\JournalFeed::filteredUrl($otherLanguage, $selectedYear ?? 'all', $selectedProject ?? 'all', $searchQuery ?? '', $journalPage ?? 1)
+    ? App\Domain\JournalFeed::filteredUrl($otherLanguage, $selectedYear ?? 'all', $selectedProject ?? 'all', $searchQuery ?? '', $journalPage ?? 1, $selectedType ?? 'all')
     : Html::path($otherLanguage->code, $route);
 $nav = [
     ['projects', $lang->value('Projekty', 'Projects')],
@@ -18,7 +18,7 @@ $nav = [
     ['about', $lang->value('O mně', 'About me')],
 ];
 $filteredJournal = $route === '/journal' && (
-    ($selectedYear ?? 'all') !== 'all' || ($selectedProject ?? 'all') !== 'all' || ($searchQuery ?? '') !== ''
+    ($selectedYear ?? 'all') !== 'all' || ($selectedProject ?? 'all') !== 'all' || ($searchQuery ?? '') !== '' || ($selectedType ?? 'all') !== 'all'
 );
 $canonicalQuery = $route === '/journal' && !$filteredJournal && ($journalPage ?? 1) > 1
     ? '?page=' . (int)$journalPage : '';

@@ -14,7 +14,9 @@ class EditorialLogPrivacyTests(unittest.TestCase):
                 self.assertIn('get_class($error)', content)
 
     def test_public_data_reads_never_log_raw_database_exception_messages(self) -> None:
-        repository = (ROOT / 'src/Service/ContentRepository.php').read_text(encoding='utf-8')
+        repository = '\n'.join((ROOT / path).read_text(encoding='utf-8') for path in (
+            'src/Service/ContentRepository.php', 'src/Service/JournalReadService.php',
+        ))
         self.assertNotIn('$error->getMessage()', repository)
         self.assertGreaterEqual(repository.count('get_class($error)'), 7)
 

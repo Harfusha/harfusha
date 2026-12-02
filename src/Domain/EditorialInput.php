@@ -66,7 +66,7 @@ final class EditorialInput
             throw new InvalidArgumentException('Invalid journal project');
         }
         $type = self::field(['entry_type' => $data['entry_type'] ?? 'note'], 'entry_type', 20, true);
-        if (!in_array($type, ['note', 'feature', 'fix', 'release', 'decision', 'research'], true)) {
+        if (!in_array($type, JournalQuery::TYPES, true)) {
             throw new InvalidArgumentException('Invalid journal entry type');
         }
         $source = self::field(['source_url' => $data['source_url'] ?? ''], 'source_url', 255, false);

@@ -6,7 +6,8 @@ namespace App\Service;
 use App\Domain\EvidenceRegistry;
 use App\Domain\GithubProvenance;
 use App\Domain\GithubPublicSnapshot;
-use App\Domain\JournalFeed;
+use App\Domain\JournalPage;
+use App\Domain\JournalQuery;
 use App\Domain\Project;
 use App\Domain\ProjectCatalog;
 use App\Model\Table\GithubActivityTable;
@@ -174,72 +175,52 @@ final class ContentRepository
         return $this->catalog->evidence()->forProject($slug);
     }
 
-    /**
-     * Merged curated + published database journal entries with strict validation
-     * and deterministic UTC timestamp + stable-ID ordering (N-DATA-05, N-DATA-07).
-     *
-     * @return list<array<string,mixed>>
-     */
+    /** @return list<array<string,mixed>> */
     public function journal(): array
     {
-        $rows = $this->catalog->journal();
-        if ($this->hasDatabase()) {
-            try {
-                $entities = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)
-                    ->find()
-                    ->where(['is_public' => true])
-                    ->orderByDesc('published_at')
-                    ->orderByDesc('id')
-                    ->all();
-                // Keep DB records separate until every row has been validated.
-                // A broken row must not publish a partially read journal.
-                $publishedRows = [];
-                foreach ($entities as $record) {
-                    $published = $record->get('published_at');
-                    $publishedAt = $published instanceof DateTimeInterface
-                        ? $published->format('Y-m-d H:i:s')
-                        : '';
-                    $titleCs = self::requiredNonEmptyUtf8($record->get('title_cs'), 'title_cs');
-                    $titleEn = self::requiredNonEmptyUtf8($record->get('title_en'), 'title_en');
-                    $bodyCs = self::requiredNonEmptyUtf8($record->get('body_cs'), 'body_cs');
-                    $bodyEn = self::requiredNonEmptyUtf8($record->get('body_en'), 'body_en');
-                    $category = self::requiredNonEmptyUtf8($record->get('category'), 'category');
-                    JournalFeed::parseUtcTimestamp($publishedAt);
+        return $this->journalReader()->all();
+    }
 
-                    $publishedRows[] = [
-                        'id' => self::requiredId($record->get('id')),
-                        'title_cs' => $titleCs,
-                        'title_en' => $titleEn,
-                        'body_cs' => $bodyCs,
-                        'body_en' => $bodyEn,
-                        'category' => $category,
-                        'source_url' => self::requiredString($record->get('source_url'), 'source_url'),
-                        'project' => self::requiredString($record->get('project_slug'), 'project_slug'),
-                        'type' => self::requiredString($record->get('entry_type'), 'entry_type'),
-                        'published_at' => $publishedAt,
-                    ];
-                }
-                $rows = array_merge($rows, $publishedRows);
-            } catch (Throwable $error) {
-                error_log('Journal ORM fallback: ' . get_class($error));
-            }
+    public function journalPage(JournalQuery $query): JournalPage
+    {
+        return $this->journalReader()->page($query);
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function recentJournal(int $limit): array
+    {
+        return $this->journalPage(new JournalQuery(size: $limit))->entries;
+    }
+
+    /** Featured notes are intentionally selected in reviewed source data.
+     * @return list<array<string,mixed>>
+     */
+    public function featuredJournal(): array
+    {
+        $entries = array_values(array_filter(
+            $this->catalog->journal(),
+            static fn(array $entry): bool => ($entry['featured'] ?? false) === true,
+        ));
+        usort($entries, JournalQuery::newestFirst(...));
+
+        return $entries;
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function journalCandidates(string $entryId): array
+    {
+        if (preg_match('/^entry-db-([1-9][0-9]{0,17})$/D', $entryId, $match) === 1) {
+            $entry = $this->journalReader()->detail((int)$match[1]);
+
+            return $entry === null ? [] : [$entry];
         }
 
-        usort($rows, static function (array $a, array $b): int {
-            $tsA = is_string($a['published_at'] ?? null)
-                ? JournalFeed::parseUtcTimestamp($a['published_at'])
-                : 0;
-            $tsB = is_string($b['published_at'] ?? null)
-                ? JournalFeed::parseUtcTimestamp($b['published_at'])
-                : 0;
-            if ($tsA !== $tsB) {
-                return $tsB <=> $tsA;
-            }
+        return $this->catalog->journal();
+    }
 
-            return strcmp(JournalFeed::entryId($b), JournalFeed::entryId($a));
-        });
-
-        return $rows;
+    private function journalReader(): JournalReadService
+    {
+        return new JournalReadService($this->catalog, $this->hasDatabase());
     }
 
     /**
@@ -586,18 +567,6 @@ final class ContentRepository
     {
         if (!is_string($value)) {
             throw new UnexpectedValueException('Invalid persisted string: ' . $column);
-        }
-
-        return $value;
-    }
-
-    /**
-     * Extract a required non-empty UTF-8 string from a persisted database record.
-     */
-    private static function requiredNonEmptyUtf8(mixed $value, string $column): string
-    {
-        if (!is_string($value) || trim($value) === '' || !mb_check_encoding($value, 'UTF-8')) {
-            throw new UnexpectedValueException('Invalid persisted UTF-8 string: ' . $column);
         }
 
         return $value;

@@ -70,7 +70,7 @@ krsort($activityYears, SORT_NUMERIC);
         <?php if ($notes === []) { continue; } ?>
         <?php if ($index === 1): ?>
             <details class="now-note-archive">
-                <summary><?= $lang->value('Starší zápisky', 'Older notes') ?> (<?= count($notes) ?>)</summary>
+                <summary><?= $lang->value('Další nedávné zápisky', 'More recent notes') ?> (<?= count($notes) ?>)</summary>
         <?php endif; ?>
         <ol class="now-build-list">
             <?php foreach ($notes as $entry):

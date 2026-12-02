@@ -51,6 +51,19 @@ final class JournalFeed
         };
     }
 
+    /** Localized change type used by both archive and detail views. */
+    public static function typeLabel(string $type, Language $language): string
+    {
+        return match ($type) {
+            'feature' => $language->value('Nová funkce', 'Feature'),
+            'fix' => $language->value('Oprava', 'Fix'),
+            'release' => $language->value('Vydání', 'Release'),
+            'decision' => $language->value('Rozhodnutí', 'Decision'),
+            'research' => $language->value('Výzkum', 'Research'),
+            default => $language->value('Zápisek', 'Note'),
+        };
+    }
+
     /** Shared policy for curated and editorial journal sources. */
     public static function isSourceUrl(string $source): bool
     {
@@ -61,7 +74,7 @@ final class JournalFeed
     }
 
     /** Build a locale link from journal filters already validated by the controller. */
-    public static function filteredUrl(Language $language, string $year, string $project, string $query, int $page): string
+    public static function filteredUrl(Language $language, string $year, string $project, string $query, int $page, string $type = 'all'): string
     {
         $filters = [];
         if ($query !== '') {
@@ -72,6 +85,9 @@ final class JournalFeed
         }
         if ($year !== 'all') {
             $filters['year'] = $year;
+        }
+        if ($type !== 'all') {
+            $filters['type'] = $type;
         }
         if ($page > 1) {
             $filters['page'] = $page;

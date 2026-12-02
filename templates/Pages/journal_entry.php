@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Support\Html;
 use App\Support\Language;
 use App\Domain\JournalFeed;
+use App\Domain\JournalQuery;
 
 /** @var Language $lang */
 /** @var array<string,mixed> $entry */
@@ -20,6 +21,7 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
     <div class="detail-kicker">
         <time datetime="<?= Html::escape($date) ?>"><?= Html::escape($date) ?></time>
         <span class="category"><?= Html::escape($category) ?></span>
+        <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>
         <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
             <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?> ↗</a>
         <?php endif; ?>
