@@ -4,6 +4,8 @@ This repository has two roles: the [root README](../README.md) is Adam's GitHub 
 
 ## Current guides
 
+The single current reconciliation of project plans, specifications, audits and handoffs is [Project status](PROJECT-STATUS.md). Dated source records remain below as historical evidence; they are not parallel current backlogs.
+
 | I want to… | Read |
 | --- | --- |
 | Run the application and understand its features | [Project guide](PROJECT-README.md) · [Český rychlý start](../START-CZ.md) |
