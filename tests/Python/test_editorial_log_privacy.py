@@ -18,6 +18,8 @@ class EditorialLogPrivacyTests(unittest.TestCase):
             'src/Service/ContentRepository.php', 'src/Service/JournalReadService.php',
         ))
         self.assertNotIn('$error->getMessage()', repository)
+        # CakePHP logs messages from every chained exception, including database errors.
+        self.assertNotIn('previous: $error', repository)
         self.assertGreaterEqual(repository.count('get_class($error)'), 7)
 
     def test_admin_never_logs_raw_database_exception_messages(self) -> None:

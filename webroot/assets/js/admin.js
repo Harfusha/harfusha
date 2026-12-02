@@ -89,7 +89,7 @@
           update();
           const target = new URL('/admin', window.location.origin);
           const current = new URLSearchParams(window.location.search);
-          for (const key of ['project', 'journal_page']) {
+          for (const key of ['project', 'journal_page', 'journal_search']) {
             const value = current.get(key);
             if (value) target.searchParams.set(key, value);
           }

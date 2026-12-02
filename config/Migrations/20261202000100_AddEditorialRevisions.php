@@ -9,32 +9,54 @@ use Migrations\BaseMigration;
  */
 final class AddEditorialRevisions extends BaseMigration
 {
+    /** Backfill revision metadata without discarding existing editorial text. */
     public function up(): void
     {
-        $this->table('project_overrides')
-            ->addColumn('base_revision', 'string', ['limit' => 64, 'default' => ''])
-            ->addColumn('revision', 'integer', ['signed' => false, 'default' => 1])
-            ->update();
-        $this->table('journal_entries')
-            ->addColumn('project_slug', 'string', ['limit' => 80, 'default' => ''])
-            ->addColumn('entry_type', 'string', ['limit' => 20, 'default' => 'note'])
-            ->addColumn('revision', 'integer', ['signed' => false, 'default' => 1])
-            ->addColumn('first_published_at', 'datetime', ['null' => true])
-            ->addColumn('created_at', 'datetime', ['null' => true])
-            ->addColumn('updated_at', 'datetime', ['null' => true])
-            ->addIndex(['project_slug', 'is_public', 'published_at'])
-            ->update();
+        $overrides = $this->table('project_overrides');
+        if (!$overrides->hasColumn('base_revision')) {
+            $overrides->addColumn('base_revision', 'string', ['limit' => 64, 'default' => '']);
+        }
+        if (!$overrides->hasColumn('revision')) {
+            $overrides->addColumn('revision', 'integer', ['signed' => false, 'default' => 1]);
+        }
+        $overrides->update();
 
-        // Preserve the known date of notes that have already been public.
-        // Drafts that have never been published keep a null first-publication time.
-        $this->execute("UPDATE journal_entries j SET first_published_at = published_at
-            WHERE is_public = 1 OR EXISTS (
-                SELECT 1 FROM editorial_audit a
-                WHERE a.entity_type = 'journal' AND a.entity_key = CAST(j.id AS CHAR)
-                    AND a.action IN ('publish', 'unpublish')
-            )");
+        $journal = $this->table('journal_entries');
+        foreach (
+            [
+            'project_slug' => ['string', ['limit' => 80, 'default' => '']],
+            'entry_type' => ['string', ['limit' => 20, 'default' => 'note']],
+            'revision' => ['integer', ['signed' => false, 'default' => 1]],
+            'first_published_at' => ['datetime', ['null' => true]],
+            'created_at' => ['datetime', ['null' => true]],
+            'updated_at' => ['datetime', ['null' => true]],
+            ] as $column => [$type, $options]
+        ) {
+            if (!$journal->hasColumn($column)) {
+                $journal->addColumn($column, $type, $options);
+            }
+        }
+        if (!$journal->hasIndex(['project_slug', 'is_public', 'published_at'])) {
+            $journal->addIndex(['project_slug', 'is_public', 'published_at']);
+        }
+        $journal->update();
+
+        // An unaudited publication older than published_at cannot be reconstructed.
+        // Prefer an earlier publication receipt when legacy republishing moved published_at forward.
+        $this->execute("UPDATE journal_entries j
+            LEFT JOIN (
+                SELECT CAST(entity_key AS BINARY) AS entity_key,
+                    MIN(CASE WHEN action = 'publish' THEN occurred_at END) AS first_publish_at,
+                    SUM(action IN ('publish', 'unpublish')) AS publication_events
+                FROM editorial_audit
+                WHERE entity_type = 'journal'
+                GROUP BY CAST(entity_key AS BINARY)
+            ) a ON a.entity_key = CAST(CAST(j.id AS CHAR) AS BINARY)
+            SET j.first_published_at = COALESCE(LEAST(a.first_publish_at, j.published_at), j.published_at)
+            WHERE j.first_published_at IS NULL AND (j.is_public = 1 OR a.publication_events > 0)");
     }
 
+    /** @inheritDoc */
     public function down(): void
     {
         $this->table('journal_entries')

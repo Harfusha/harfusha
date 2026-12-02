@@ -7,7 +7,7 @@ Run checks from the repository root. This guide describes the current test setup
 - PHP 8.5 with `intl`, `mbstring`, `pdo_mysql`, `simplexml`, `openssl` and `iconv`, plus Composer 2 and the installed development dependencies. PHPUnit/PHPCS also require DOM, XMLWriter and the standard tokenizer/libxml/Phar extensions. Use PHP 8.5.12+ to match the production policy and PHPStan configuration.
 - MySQL 8.4 with a separate disposable schema and an account limited to that schema for PHPUnit and real HTTP tests.
 - Python 3.13 and Node.js 22 match the CI jobs.
-- TypeScript 5.8.3 for strict checking of the JavaScript core; Playwright 1.56.0 and Chromium, Firefox and WebKit for browser tests.
+- TypeScript 5.8.3 for strict JSDoc checking of every browser JavaScript module; Playwright 1.56.0 and Chromium, Firefox and WebKit for browser tests.
 
 Install the committed Composer snapshot:
 
@@ -40,11 +40,9 @@ composer cs-check
 python3 scripts/audit-public.py
 python3 -m unittest discover -s tests/Python -v
 python3 scripts/audit-rendered.py
-node --check webroot/assets/js/app.js
-node --check webroot/assets/js/lab-core.js
-node --check webroot/assets/js/theme-init.js
+for asset in webroot/assets/js/*.js; do node --check "$asset"; done
 node --test tests/Client/*.test.cjs
-npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM webroot/assets/js/lab-core.js
+npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/*.js
 ```
 
 `tests/standalone.php` uses its own application autoloader and checks domain rules, content and selected templates without booting CakePHP. `audit-rendered.py` invokes the offline PHP renderer and checks the generated pages, links, fragments, RSS permalinks, metadata and assets. Neither exercises the actual HTTP middleware or MySQL.
@@ -58,6 +56,8 @@ PHPStan runs at `max` with CakeDC, strict rules, ShipMonk, PHPUnit and deprecati
 Create a local disposable database named `harfusha_lab_ci` and a dedicated account such as `lab_ci`, with privileges only on that schema. The example below assumes they already exist. Set `DB_PASS` to that test account’s password. Stop any development server occupying port 8765 first.
 
 [`tests/bootstrap.php`](../tests/bootstrap.php) validates the target **before loading `.env` or CakePHP**. The guard variables must be exported in the process environment. The bootstrap then configures the `test` datasource and runs the CakePHP migration test support. Tests may write, delete or replace rows and must not use development or production data.
+
+`JournalArchiveTest` inserts 1,005 records and checks normalized SQL search, literal `!%_`, counts, and pagination. `AddJournalSearchTextMigrationTest` uses connection-local temporary tables to verify UTF-8 backfill, failure on malformed bytes, partial rerun, lock release, idempotency, and rollback without touching the shared journal table.
 
 ```sh
 (

@@ -33,7 +33,7 @@ final class OperationsService
                 // required by public rendering, import and editorial audit (including
                 // merged_at and closed_at from migration 20261117000100 for OPS05).
                 // Unlike a mere SELECT 1, incomplete installations cannot be ready.
-                $db->execute('SELECT p.problem_cs, p.solution_en, p.base_revision, p.revision, j.is_public, j.project_slug, j.entry_type, j.revision, j.first_published_at, a.content_digest,
+                $db->execute('SELECT p.problem_cs, p.solution_en, p.base_revision, p.revision, j.is_public, j.project_slug, j.entry_type, j.search_text, j.revision, j.first_published_at, a.content_digest,
                     ga.repository, ga.merged_at, ga.closed_at, gr.pushed_at, gr.release_tag, gr.release_published_at, gr.release_url, gr.release_checked_at, sr.completed_at
                     FROM project_overrides p, journal_entries j, editorial_audit a,
                     github_activity ga, github_public_repos gr, sync_runs sr
@@ -55,7 +55,8 @@ final class OperationsService
                         : '';
                 }
                 $required = [];
-                foreach (glob(CONFIG . 'Migrations' . DS . '*.php') ?: [] as $file) {
+                $migrationFiles = glob(CONFIG . 'Migrations' . DS . '*.php');
+                foreach (is_array($migrationFiles) ? $migrationFiles : [] as $file) {
                     if (preg_match('/^([0-9]{14})_/', basename($file), $matches) === 1) {
                         $required[] = $matches[1];
                     }
@@ -68,7 +69,10 @@ final class OperationsService
                         }
                     }
                 }
-                $schemaReady = $required !== [] && array_diff($required, $applied) === [];
+                $searchIndexRow = $db->execute('SELECT COUNT(*) AS missing FROM journal_entries WHERE search_text IS NULL')->fetch('assoc');
+                $searchIndexReady = is_array($searchIndexRow)
+                    && in_array($searchIndexRow['missing'] ?? null, [0, '0'], true);
+                $schemaReady = $required !== [] && array_diff($required, $applied) === [] && $searchIndexReady;
 
                 $row = $db->execute('SELECT MAX(completed_at) AS last_sync FROM sync_runs WHERE source = :source', [
                     'source' => 'github',

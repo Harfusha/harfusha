@@ -11,9 +11,11 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = ROOT / 'tmp/public-preview'
 AXE_PATH = ROOT / 'tmp/axe.min.js'
+sys.path.insert(0, str(ROOT / 'scripts'))
 from preview_assets import script_contents, stylesheet_contents
+from preview_pages import preview_root, require_preview_pages
+HTML = preview_root(ROOT)
 SCRIPTS = re.compile(r'<script\b[^>]+src="[^"]+"[^>]*></script>', re.IGNORECASE)
 STYLES = re.compile(r'<link\b[^>]+rel="stylesheet"[^>]*>', re.IGNORECASE)
 
@@ -28,7 +30,11 @@ def main() -> None:
     axe_script = AXE_PATH.read_text(encoding='utf-8')
     subprocess.run(['php', 'scripts/render-public-preview.php'], cwd=ROOT, check=True)
 
-    all_sites = [p.parent.relative_to(HTML).as_posix() for p in HTML.rglob('index.html')]
+    try:
+        pages = require_preview_pages(HTML)
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from exc
+    all_sites = [p.parent.relative_to(HTML).as_posix() for p in pages]
     sites = sorted(site + '/' if site in ('cs', 'en') else site for site in all_sites)
 
     total_violations = 0

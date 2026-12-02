@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Domain\EditorialInput;
+use App\Domain\JournalSearchTextV1;
 use App\Domain\Project;
 use App\Domain\ProjectCatalog;
 use App\Model\Table\JournalEntriesTable;
@@ -19,6 +20,7 @@ use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Response;
 use Cake\ORM\TableRegistry;
+use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -181,17 +183,20 @@ final class AdminController extends AppController
                 break;
             }
         }
-        $totalNotes = $content->editorialJournalCount();
+        $requestedSearch = $this->request->getQuery('journal_search', '');
+        $journalSearch = is_string($requestedSearch) ? mb_substr(trim($requestedSearch), 0, 100, 'UTF-8') : '';
+        $totalNotes = $content->editorialJournalCount($journalSearch);
         $totalPages = max(1, (int)ceil($totalNotes / 30));
         $requestedPage = $this->request->getQuery('journal_page', '1');
         $journalPage = is_string($requestedPage) && ctype_digit($requestedPage)
             ? max(1, min($totalPages, (int)$requestedPage))
             : 1;
-        $journalEntries = $content->editorialJournal($journalPage);
+        $journalEntries = $content->editorialJournal($journalPage, $journalSearch);
         $this->set('selectedProject', $selectedProject);
         $this->set('staleOverride', $selectedProject !== null && $selectedProject->editorialStale
             ? $content->editorialOverride($selectedProject->slug) : []);
         $this->set('journalPage', $journalPage);
+        $this->set('journalSearch', $journalSearch);
         $this->set('journalTotalPages', $totalPages);
         $this->set('journalTotalCount', $totalNotes);
         $journalTokens = [];
@@ -262,10 +267,23 @@ final class AdminController extends AppController
         if (!$this->authenticated()) {
             return $this->response->withStatus(403)->withStringBody('Forbidden');
         }
-        try {
-            $data = EditorialInput::project($this->request->getData());
-        } catch (InvalidArgumentException) {
+        $operation = $this->request->getData('operation');
+        if ($operation !== null && $operation !== 'reset') {
+            return $this->response->withStatus(422)->withStringBody('Invalid project operation');
+        }
+        if ($operation === 'reset' && $this->request->getData('confirm_reset') !== 'yes') {
+            return $this->response->withStatus(422)->withStringBody('Confirm project reset');
+        }
+        $slug = $this->request->getData('slug');
+        if (!is_string($slug) || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug) !== 1) {
             return $this->response->withStatus(422)->withStringBody('Invalid project update');
+        }
+        if ($operation !== 'reset') {
+            try {
+                $data = EditorialInput::project($this->request->getData());
+            } catch (InvalidArgumentException) {
+                return $this->response->withStatus(422)->withStringBody('Invalid project update');
+            }
         }
         if (!$this->editableDatabase($operations)) {
             return $this->response->withStatus(503)->withStringBody('Editorial storage unavailable');
@@ -281,8 +299,8 @@ final class AdminController extends AppController
                 // All editorial updates use the same database-scoped lock. The
                 // read and revision check must happen after acquiring it, even
                 // for a project that has no override row yet.
-                $currentProject = $content->findProject($data['slug']);
-                $sourceProject = $catalog->find($data['slug']);
+                $currentProject = $content->findProject($slug);
+                $sourceProject = $catalog->find($slug);
                 if ($currentProject === null || $sourceProject === null) {
                     return $this->response->withStatus(422)->withStringBody('Unknown project');
                 }
@@ -292,13 +310,22 @@ final class AdminController extends AppController
                     );
                 }
                 $table = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class);
-                $record = $table->find()->where(['slug' => $data['slug']])->first() ?? $table->newEmptyEntity();
+                if ($operation === 'reset') {
+                    $data = [
+                        'slug' => $slug, 'status' => $sourceProject->status,
+                        'summary_cs' => $sourceProject->summaryCs, 'summary_en' => $sourceProject->summaryEn,
+                        'problem_cs' => $sourceProject->problemCs, 'problem_en' => $sourceProject->problemEn,
+                        'solution_cs' => $sourceProject->solutionCs, 'solution_en' => $sourceProject->solutionEn,
+                    ];
+                }
+                $record = $table->find()->where(['slug' => $slug])->first() ?? $table->newEmptyEntity();
                 $revision = $currentProject->editorialRevision + 1;
                 $updated = [...$data, 'base_revision' => $sourceProject->editorialContentRevision(), 'revision' => $revision];
-                $db->transactional(
-                    static function (Connection $connection) use ($table, $record, $updated): void {
+                self::inEditorialTransaction(
+                    $db,
+                    static function (Connection $connection) use ($table, $record, $updated, $operation): void {
                         $table->saveOrFail($table->patchEntity($record, $updated));
-                        EditorialAuditTrail::record($connection, 'project', $updated['slug'], 'update', $updated);
+                        EditorialAuditTrail::record($connection, 'project', $updated['slug'], $operation === 'reset' ? 'reset' : 'update', $updated);
                     },
                 );
             } finally {
@@ -345,28 +372,35 @@ final class AdminController extends AppController
                 'revision' => 1,
                 'is_public' => $isPublic,
             ]);
+            // Derived field stays outside request mass assignment and is always present for NOT NULL storage.
+            $record->set('search_text', JournalSearchTextV1::fromRecord($values));
             $db = ConnectionManager::get('default');
             if (!$db instanceof Connection) {
                 throw new RuntimeException('Invalid editorial database');
             }
-            $committed = $db->transactional(
-                static function (Connection $connection) use ($table, $record, $values, $isPublic): bool {
-                    try {
-                        $table->saveOrFail($record);
-                        $id = $record->get('id');
-                        if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+            self::acquireEditorialLock($db);
+            try {
+                $committed = $db->transactional(
+                    static function (Connection $connection) use ($table, $record, $values, $isPublic): bool {
+                        try {
+                            $table->saveOrFail($record);
+                            $id = $record->get('id');
+                            if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+                                return false;
+                            }
+                            EditorialAuditTrail::record($connection, 'journal', (string)$id, 'create', [...$values, 'is_public' => $isPublic]);
+
+                            return true;
+                        } catch (Throwable $error) {
+                            error_log('Journal transaction rollback: ' . get_class($error));
+
                             return false;
                         }
-                        EditorialAuditTrail::record($connection, 'journal', (string)$id, 'create', [...$values, 'is_public' => $isPublic]);
-
-                        return true;
-                    } catch (Throwable $error) {
-                        error_log('Journal transaction rollback: ' . get_class($error));
-
-                        return false;
-                    }
-                },
-            );
+                    },
+                );
+            } finally {
+                self::releaseEditorialLock($db);
+            }
             if ($committed !== true) {
                 throw new RuntimeException('Journal transaction failed');
             }
@@ -448,6 +482,7 @@ final class AdminController extends AppController
                         return $this->response->withStatus(422)->withStringBody('Invalid entry content');
                     }
                     $entry = $table->patchEntity($entry, $values);
+                    $entry->set('search_text', JournalSearchTextV1::fromRecord($values));
                     $auditValues = $values;
                 } else {
                     $status = $action === 'publish';
@@ -460,7 +495,8 @@ final class AdminController extends AppController
                 }
                 $entry->set('revision', $revision + 1);
                 $entry->set('updated_at', new DateTimeImmutable('now'));
-                $db->transactional(
+                self::inEditorialTransaction(
+                    $db,
                     static function (Connection $connection) use ($table, $entry, $id, $action, $auditValues): void {
                         $table->saveOrFail($entry);
                         EditorialAuditTrail::record(
@@ -525,7 +561,16 @@ final class AdminController extends AppController
             $db->execute("SELECT RELEASE_LOCK(SHA2(CONCAT(DATABASE(), ':harfusha:editorial'), 256))");
         } catch (Throwable $error) {
             error_log('Editorial lock release failed: ' . get_class($error));
-            $db->disconnect();
+            $db->getDriver()->disconnect();
         }
+    }
+
+    /**
+     * @param-immediately-invoked-callable $callback
+     * @param \Closure(\Cake\Database\Connection):void $callback
+     */
+    private static function inEditorialTransaction(Connection $db, Closure $callback): void
+    {
+        $db->transactional($callback);
     }
 }

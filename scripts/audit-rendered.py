@@ -9,12 +9,13 @@ from urllib.parse import urlparse, unquote
 from xml.etree import ElementTree
 import subprocess
 import sys
-import os
 import re
 import json
 
 ROOT=Path(__file__).resolve().parents[1]
-PAGES=Path(os.environ.get('HAFRUSHA_PREVIEW_DIR', str(ROOT/'tmp/public-preview')))
+sys.path.insert(0, str(ROOT/'scripts'))
+from preview_pages import preview_root, require_preview_pages
+PAGES=preview_root(ROOT)
 
 class Parse(HTMLParser):
     def __init__(self):
@@ -36,7 +37,12 @@ class Parse(HTMLParser):
         if any(k.lower().startswith('on') for k in a): self.errors.append('inline event handler')
 
 subprocess.run(['php',str(ROOT/'scripts/render-public-preview.php')],cwd=ROOT,check=True)
-htmls=sorted(PAGES.glob('cs/**/*.html'))+sorted(PAGES.glob('en/**/*.html'))
+try:
+    htmls=require_preview_pages(PAGES)
+except RuntimeError as exc:
+    print(f'Rendered HTML audit failed: {exc}')
+    sys.exit(1)
+owned_pages={html.relative_to(PAGES).as_posix() for html in htmls}
 errors=[]
 rendered_pages=[]
 system_controller=(ROOT/'src/Controller/SystemController.php').read_text(encoding='utf-8')
@@ -165,7 +171,10 @@ for html in htmls:
         target=unquote(parsed.path)
         if '/..' in target or '\\' in target: errors.append(f'{rel}: unsafe internal URL {href}');continue
         f=PAGES/target.lstrip('/')
-        if not (f.is_file() or (f/'index.html').is_file()):
+        relative=Path(target.lstrip('/')).as_posix()
+        is_page=relative in owned_pages or f'{relative.rstrip("/")}/index.html' in owned_pages
+        is_asset=f.is_file() and (relative.split('/',1)[0] not in ('cs','en') or f.suffix != '.html')
+        if not (is_page or is_asset):
             errors.append(f'{rel}: broken link or missing asset {href}')
 # Check fragments only after every locale page and its IDs are known.
 routes={}
@@ -197,8 +206,8 @@ for locale in ('cs', 'en'):
         link = entry.findtext('link') or ''
         guid = entry.find('guid')
         url = urlparse(link)
-        detail = PAGES / unquote(url.path).lstrip('/') / 'index.html'
-        if url.path.rsplit('/', 1)[0] != f'/{locale}/journal' or not detail.is_file():
+        detail = f"{unquote(url.path).lstrip('/')}/index.html"
+        if url.path.rsplit('/', 1)[0] != f'/{locale}/journal' or detail not in owned_pages:
             errors.append(f'{locale}: RSS permalink lacks a matching journal detail page')
         if guid is None or guid.get('isPermaLink') != 'true' or guid.text != link:
             errors.append(f'{locale}: RSS GUID does not match its permanent article URL')

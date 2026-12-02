@@ -1,8 +1,11 @@
 (() => {
   'use strict';
-  const $ = (selector, parent = document) => parent.querySelector(selector);
-  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  /** @param {string} selector @param {ParentNode} [parent] @returns {HTMLElement|null} */
+  const $ = (selector, parent = document) => /** @type {HTMLElement|null} */ (parent.querySelector(selector));
+  /** @param {string} selector @param {ParentNode} [parent] @returns {HTMLElement[]} */
+  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector)).filter((item) => item instanceof HTMLElement);
   const language = document.body.dataset.language === 'en' ? 'en' : 'cs';
+  /** @param {string} cs @param {string} en */
   const local = (cs, en) => language === 'en' ? en : cs;
 
   function initLifecycleLab() {
@@ -38,8 +41,8 @@
 
     const tabs = $$('[data-concurrency-tab]', root);
     const panels = $$('[data-concurrency-panel]', root);
-    const prevBtn = $('[data-concurrency-step-prev]', root);
-    const nextBtn = $('[data-concurrency-step-next]', root);
+    const prevBtn = /** @type {HTMLButtonElement|null} */ ($('[data-concurrency-step-prev]', root));
+    const nextBtn = /** @type {HTMLButtonElement|null} */ ($('[data-concurrency-step-next]', root));
     const resetBtn = $('[data-concurrency-reset]', root);
 
     let activeScenarioId = tabs.find(t => t.classList.contains('active'))?.dataset.concurrencyTab || scenarios[0].id;
@@ -167,6 +170,7 @@
   function initContextLab() {
     const root = $('[data-context-lab]');
     if (!root) return;
+    /** @type {Record<string, {query:string,result:string,files:Array<{path:string,code:string}>}>} */
     const scenarios = {
       'symbol-def': {
         query: local('Najdi definici LoginLimiter', 'Find the LoginLimiter definition'),
@@ -237,6 +241,8 @@ final class LoginLimiterTest extends TestCase
     const query = $('[data-context-query]', root);
     const result = $('[data-context-result]', root);
     const results = $('[data-context-results]', root);
+    if (!query || !result || !results) return;
+    /** @param {{query:string,result:string,files:Array<{path:string,code:string}>}} data */
     const render = data => {
       query.textContent = data.query;
       result.textContent = data.result;
@@ -267,7 +273,7 @@ final class LoginLimiterTest extends TestCase
     const tabs = $$('[data-context-scenario]', root);
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
-        const scenarioKey = tab.dataset.contextScenario;
+        const scenarioKey = tab.dataset.contextScenario || '';
         const data = scenarios[scenarioKey];
         if (!data) return;
 
@@ -285,6 +291,7 @@ final class LoginLimiterTest extends TestCase
   function initMesh2CadLab() {
     const root = $('[data-mesh2cad-lab]');
     if (!root) return;
+    /** @type {Record<string, {format:string,entities:string,accuracy:string,editability:string,desc:string}>} */
     const stages = {
       'raw-scan': {
         format: 'STL / OBJ (Mesh)',
@@ -310,10 +317,10 @@ final class LoginLimiterTest extends TestCase
     };
 
     const tabs = $$('[data-cad-stage]', root);
-    const layers = $$('[data-layer]', root);
+    const layers = Array.from(root.querySelectorAll('[data-layer]'));
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
-        const stageKey = tab.dataset.cadStage;
+        const stageKey = tab.dataset.cadStage || '';
         const data = stages[stageKey];
         if (!data) return;
 
@@ -324,7 +331,7 @@ final class LoginLimiterTest extends TestCase
         });
 
         layers.forEach(layer => {
-          layer.classList.toggle('hidden', layer.dataset.layer !== stageKey);
+          layer.classList.toggle('hidden', layer.getAttribute('data-layer') !== stageKey);
         });
 
         const formatEl = $('[data-cad-format]', root);

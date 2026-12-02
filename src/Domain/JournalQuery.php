@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Domain;
 
 use InvalidArgumentException;
-use Normalizer;
 
 /** One validated public archive query, shared by the curated and SQL readers. */
 final readonly class JournalQuery
@@ -12,6 +11,7 @@ final readonly class JournalQuery
     /** @var list<string> */
     public const array TYPES = ['note', 'feature', 'fix', 'release', 'decision', 'research'];
 
+    /** Validated filter and page values. */
     public function __construct(
         public string $year = 'all',
         public string $project = 'all',
@@ -45,12 +45,8 @@ final readonly class JournalQuery
         if ($this->search === '') {
             return true;
         }
-        $parts = [];
-        foreach (['title_cs', 'title_en', 'body_cs', 'body_en', 'category', 'project'] as $field) {
-            $parts[] = self::text($record, $field);
-        }
 
-        return str_contains(self::fold(implode(' ', $parts)), self::fold($this->search));
+        return str_contains(JournalSearchTextV1::fromRecord($record), JournalSearchTextV1::normalize($this->search));
     }
 
     /** @param array<string,mixed> $record */
@@ -79,13 +75,5 @@ final readonly class JournalQuery
             <=> JournalFeed::parseUtcTimestamp(self::text($a, 'published_at'));
 
         return $order !== 0 ? $order : strcmp(JournalFeed::entryId($b), JournalFeed::entryId($a));
-    }
-
-    private static function fold(string $value): string
-    {
-        $decomposed = Normalizer::normalize($value, Normalizer::FORM_D);
-        $plain = is_string($decomposed) ? preg_replace('/\p{Mn}+/u', '', $decomposed) : $value;
-
-        return mb_strtolower(is_string($plain) ? $plain : $value, 'UTF-8');
     }
 }

@@ -90,8 +90,9 @@ final class EvidenceRegistry
         return self::publishedProjections($list);
     }
 
-    /** @param list<EngineeringClaim> $claims
-     * @return list<EngineeringClaim>
+    /**
+     * @param list<\App\Domain\EngineeringClaim> $claims
+     * @return list<\App\Domain\EngineeringClaim>
      */
     private static function publishedProjections(array $claims): array
     {

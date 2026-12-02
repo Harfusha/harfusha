@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\Controller;
 
+use App\Domain\JournalSearchTextV1;
 use App\Support\Html;
 use App\Test\Support\HttpIntegrationTestCase;
 use Cake\Database\Connection;
@@ -66,12 +67,16 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         $title = 'Readiness gate editorial fixture';
         $connection->execute(
             'INSERT INTO journal_entries
-                (title_cs,title_en,body_cs,body_en,category,source_url,is_public,published_at)
-                VALUES (:title_cs,:title_en,:body_cs,:body_en,:category,:source_url,:is_public,UTC_TIMESTAMP())',
+                (title_cs,title_en,body_cs,body_en,category,source_url,is_public,published_at,search_text)
+                VALUES (:title_cs,:title_en,:body_cs,:body_en,:category,:source_url,:is_public,UTC_TIMESTAMP(),:search_text)',
             [
                 'title_cs' => 'Test připravenosti', 'title_en' => $title,
                 'body_cs' => 'Test', 'body_en' => 'Test', 'category' => 'Testing',
                 'source_url' => '', 'is_public' => 0,
+                'search_text' => JournalSearchTextV1::fromRecord([
+                    'title_cs' => 'Test připravenosti', 'title_en' => $title,
+                    'body_cs' => 'Test', 'body_en' => 'Test', 'category' => 'Testing', 'project_slug' => '',
+                ]),
             ],
         );
         try {

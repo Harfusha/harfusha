@@ -74,6 +74,21 @@ class SourceArchivePrivacyTests(unittest.TestCase):
                 included = {path.relative_to(root).as_posix() for path in BUILDER.included_files()}
             self.assertEqual({'.env.example', 'src/Example.php'}, included)
 
+    def test_excludes_local_hub_state_but_keeps_repository_plans(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cases = {
+                '.local-ai-hub/local/session.json': '{"private":true}',
+                '.local-ai-hub/plans/release.plan.json': '{"owned":true}',
+            }
+            for name, text in cases.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding='utf-8')
+            with patch.object(BUILDER, 'ROOT', root):
+                included = {path.relative_to(root).as_posix() for path in BUILDER.included_files()}
+            self.assertEqual({'.local-ai-hub/plans/release.plan.json'}, included)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -10,16 +10,16 @@ import argparse
 import base64
 import json
 import mimetypes
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-HTML = Path(os.environ.get('HAFRUSHA_PREVIEW_DIR', str(ROOT / 'tmp' / 'public-preview')))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from preview_assets import script_contents, stylesheet_contents
+from preview_pages import preview_root, require_preview_pages
+HTML = preview_root(ROOT)
 EVIDENCE = json.loads((ROOT / 'data/evidence.json').read_text(encoding='utf-8'))
 SCRIPTS = re.compile(r'<script\b[^>]+src="[^"]+"[^>]*></script>', re.IGNORECASE)
 STYLES = re.compile(r'<link\b[^>]+rel="stylesheet"[^>]*>', re.IGNORECASE)
@@ -53,7 +53,10 @@ def main() -> None:
         raise SystemExit('Playwright is required: pip install playwright && python -m playwright install chromium') from exc
 
     subprocess.run(['php', 'scripts/render-public-preview.php'], cwd=ROOT, check=True)
-    pages = sorted(HTML.glob('cs/**/*.html')) + sorted(HTML.glob('en/**/*.html'))
+    try:
+        pages = require_preview_pages(HTML)
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from exc
     all_sites = ['cs', 'en'] + [page.parent.relative_to(HTML).as_posix() for page in pages]
     core_sites = ['cs/', 'en/', 'cs/connections', 'en/connections', 'cs/homelab', 'en/homelab',
                   'cs/projects', 'cs/maker', 'cs/open-source', 'en/open-source',
@@ -88,6 +91,15 @@ def main() -> None:
                     images.evaluate_all('items => items.forEach(image => image.loading = "eager")')
                     assert images.evaluate_all('items => items.every(image => image.complete && image.naturalWidth > 0)'), (site, 'an image did not load')
                     assert page.locator('h1').count() == 1, (width, site, 'expected one H1')
+                    if site in ('cs/journal', 'en/journal'):
+                        timeline = page.locator('.journal-layout .journal-timeline')
+                        assert timeline.count() == 1 and timeline.evaluate("node => getComputedStyle(node).display") == 'grid', (width, site, 'journal archive timeline should remain a grid')
+                    if re.fullmatch(r'(?:cs|en)/journal/[^/]+', site):
+                        article = page.locator('.journal-single-body > .timeline-item')
+                        assert article.count() == 1, (width, site, 'expected one journal article')
+                        text_width = page.locator('.journal-single-body > .timeline-item > p').evaluate('node => node.getBoundingClientRect().width')
+                        min_text_width = width * (.7 if width <= 640 else .4)
+                        assert text_width >= min_text_width, (width, site, 'journal article text is too narrow', text_width, min_text_width)
                     if site.startswith('en/'):
                         text = page.locator('body').inner_text()
                         assert not re.search(r'[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]', text), (site, 'Czech text leaked into the English page')
@@ -193,7 +205,7 @@ def main() -> None:
                             evidence_text = page.locator('.case-evidence').inner_text()
                             assert 'INTEGRATION_TEST' not in evidence_text
                             assert 'No immutable analysis receipt' not in evidence_text
-                            assert 'Rozsah: PHP soubory' in evidence_text
+                            assert 'Veřejné stránky portfolio jsou vykreslené v CakePHP 5' in evidence_text
                         labels = page.locator('[data-lifecycle-tab] .tab-slug').all_text_contents()
                         expected_labels = (['Successful request', 'Unknown address', 'Invalid CSRF', 'Unavailable data']
                                            if site.startswith('en/') else

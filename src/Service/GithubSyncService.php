@@ -181,8 +181,8 @@ final class GithubSyncService
     }
 
     /**
-     * @param list<PublicRepository> $repositories
-     * @return array<string,PublicRelease|null>
+     * @param list<\App\Domain\PublicRepository> $repositories
+     * @return array<string,\App\Domain\PublicRelease|null>
      */
     private function collectReleases(array $repositories): array
     {

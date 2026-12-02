@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "Vyhledávání deníku rozumí diakritice",
+    "title_en": "Journal search handles diacritics",
+    "body_cs": "U vyhledávání deníku jsem sjednotil podobu hledaného textu i dotazu. Díky tomu najde například dotaz bez diakritiky české titulky a texty s diakritikou; hledání zahrnuje také anglické texty, kategorii a projekt.",
+    "body_en": "I aligned the normalized text used for journal search with the query. A query without diacritics can now find Czech titles and text that contain them; search also covers English text, category and project.",
+    "category": "Engineering",
+    "published_at": "2026-12-02 12:16:12",
+    "source_url": "/projects/harfusha-lab",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-journal-diacritic-search-20261202",
+    "type": "feature"
+  },
+  {
     "title_cs": "MutaUI 9.6: balíčky pro tři platformy",
     "title_en": "MutaUI 9.6: packages for three platforms",
     "body_cs": "Vydal jsem MutaUI 9.6.0 s instalátorem a přenosnou verzí pro Windows, balíčky pro Linux a DMG pro Intel i Apple Silicon. Ke stažení jsou také kontrolní součty a soupisy závislostí.",

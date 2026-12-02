@@ -1,16 +1,21 @@
 (() => {
   'use strict';
   document.documentElement.classList.add('js');
-  const $ = (selector, parent = document) => parent.querySelector(selector);
-  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  /** @param {string} selector @param {ParentNode} [parent] @returns {HTMLElement|null} */
+  const $ = (selector, parent = document) => /** @type {HTMLElement|null} */ (parent.querySelector(selector));
+  /** @param {string} selector @param {ParentNode} [parent] @returns {HTMLElement[]} */
+  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector)).filter((item) => item instanceof HTMLElement);
   const language = document.body.dataset.language === 'en' ? 'en' : 'cs';
+  /** @param {string} cs @param {string} en */
   const local = (cs, en) => language === 'en' ? en : cs;
   // Match Czech and English text even when visitors omit accents.
+  /** @param {string} value */
   const normalizeSearch = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
 
+  /** @param {HTMLElement|null} root @param {string} itemSelector @param {Array<[string, string]>} [extraFilters] */
   function initFilter(root, itemSelector, extraFilters = []) {
     if (!root) return;
-    const input = $('[data-search]', root);
+    const input = /** @type {HTMLInputElement|null} */ ($('[data-search]', root));
     const count = $('[data-count]', root);
     const empty = $('[data-empty]', root);
     const items = $$(itemSelector, root);
@@ -18,7 +23,7 @@
     // Search text comes from immutable server-rendered cards: normalize once,
     // rather than repeating Unicode decomposition on every keystroke.
     const indexed = items.map(item => ({item, text: normalizeSearch(item.dataset.searchText || '')}));
-    const filters = extraFilters.map(([selector, attr]) => ({ element: $(selector, root), attr }));
+    const filters = extraFilters.map(([selector, attr]) => ({ element: /** @type {HTMLSelectElement|null} */ ($(selector, root)), attr }));
     const run = () => {
       const q = normalizeSearch((input?.value ?? '').trim());
       let visible = 0;
@@ -59,9 +64,9 @@
       text: normalizeSearch(card.dataset.search || card.textContent || ''),
     }));
     const domains = $$('[data-map-domain]', root);
-    const search = $('[data-map-search]', root);
-    const theme = $('[data-map-category]', root);
-    const state = $('[data-map-state]', root);
+    const search = /** @type {HTMLInputElement|null} */ ($('[data-map-search]', root));
+    const theme = /** @type {HTMLSelectElement|null} */ ($('[data-map-category]', root));
+    const state = /** @type {HTMLSelectElement|null} */ ($('[data-map-state]', root));
     const status = $('[data-map-status]', root);
     const empty = $('[data-map-empty]', root);
     const reset = $('[data-filter-reset]', root);
@@ -120,6 +125,7 @@
     const filters = $$('[data-evidence-filter]', root);
     const count = $('[data-evidence-count]', root);
     const empty = $('[data-evidence-empty]', root);
+    /** @param {string} stage */
     const render = stage => {
       let visible = 0;
       cards.forEach(card => {
@@ -147,6 +153,7 @@
   const themeResets = $$('[data-theme-reset]');
   if (themeToggles.length || themeResets.length) {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
+    /** @type {'light'|'dark'|null} */
     let preference = null;
     try {
       const stored = localStorage.getItem('theme');
@@ -187,6 +194,7 @@
   // A denied Clipboard API must never navigate away or claim success.
   $$('[data-copy-anchor]').forEach(button => {
     const originalTitle = button.getAttribute('title') || '';
+    /** @type {ReturnType<typeof setTimeout>|undefined} */
     let resetTimer;
     button.addEventListener('click', async (e) => {
       e.preventDefault();
@@ -216,7 +224,7 @@
 
 
   function initMobileMenu() {
-    const menu = document.querySelector('details.mobile-menu');
+    const menu = /** @type {HTMLDetailsElement|null} */ (document.querySelector('details.mobile-menu'));
     if (!menu) return;
     const summary = menu.querySelector('summary');
     document.addEventListener('keydown', (e) => {
@@ -235,8 +243,7 @@
       const restoreFocus = menu.contains(document.activeElement);
       menu.open = false;
       if (restoreFocus) {
-        (document.querySelector('.desktop-nav a[aria-current="page"]')
-          || document.querySelector('.desktop-nav a'))?.focus();
+        ($('.desktop-nav a[aria-current="page"]') || $('.desktop-nav a'))?.focus();
       }
     });
   }

@@ -10,6 +10,8 @@ use Cake\Datasource\ConnectionManager;
 use Cake\Http\TestSuite\HttpClientTrait;
 use Cake\TestSuite\TestCase;
 use InvalidArgumentException;
+use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -231,5 +233,18 @@ final class GithubSyncIntegrationTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('safe JSON size limit');
         (new GithubSyncService())->synchronize();
+    }
+
+    public function testRetryAttemptsConsumeTheRequestBudget(): void
+    {
+        $service = new GithubSyncService();
+        (new ReflectionProperty(GithubSyncService::class, 'deadline'))->setValue($service, time() + 60);
+        (new ReflectionProperty(GithubSyncService::class, 'requests'))->setValue($service, 59);
+        $url = 'https://api.github.com/search/issues?q=budget-check';
+        $this->mockClientGet($url, $this->newClientResponse(500, [], 'upstream failure'));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('request/time budget exceeded');
+        (new ReflectionMethod(GithubSyncService::class, 'get'))->invoke($service, $url);
     }
 }

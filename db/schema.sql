@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS journal_entries (
   published_at DATETIME NOT NULL,
   project_slug VARCHAR(80) NOT NULL DEFAULT '',
   entry_type VARCHAR(20) NOT NULL DEFAULT 'note',
+  search_text MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   revision INT UNSIGNED NOT NULL DEFAULT 1,
   first_published_at DATETIME NULL,
   created_at DATETIME NULL,

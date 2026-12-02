@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use App\Security\TestDatabaseGuard;
+use Cake\Database\Connection;
+use Cake\Database\SchemaCache;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\ConnectionHelper;
 use Migrations\TestSuite\Migrator;
@@ -32,3 +34,14 @@ if (!is_array($testConfig)) {
 ConnectionManager::setConfig('test', $testConfig);
 ConnectionHelper::addTestAliases();
 (new Migrator())->run();
+$defaultConnection = ConnectionManager::get('default');
+if (!$defaultConnection instanceof Connection) {
+    throw new RuntimeException('Default test database connection is missing');
+}
+// Test bootstrap migrations can change columns while persistent model metadata is stale.
+(new SchemaCache($defaultConnection))->clear();
+$testConnection = ConnectionManager::get('test');
+if (!$testConnection instanceof Connection) {
+    throw new RuntimeException('Test database connection is missing');
+}
+(new SchemaCache($testConnection))->clear();

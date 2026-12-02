@@ -5,6 +5,7 @@ namespace App\Test\Unit;
 
 use App\Domain\PublicRelease;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PublicReleaseTest extends TestCase
@@ -26,19 +27,21 @@ final class PublicReleaseTest extends TestCase
         self::assertSame('2026-12-01 10:00:00', $release->publishedAt);
     }
 
-    public function testRejectDraftPrereleaseWrongRepositoryAndInvalidDate(): void
+    /** @return iterable<string,array{array<string,mixed>}> */
+    public static function invalidReleases(): iterable
     {
-        foreach ([
-            ['draft' => true], ['prerelease' => true],
-            ['html_url' => 'https://github.com/elsewhere/project/releases/tag/v1.2.3'],
-            ['tag_name' => '../private'], ['published_at' => '2026-02-31T10:00:00Z'],
-        ] as $invalid) {
-            try {
-                PublicRelease::fromGithub(array_replace(self::release(), $invalid), 'https://github.com/Harfusha/MutaUI');
-                self::fail('Unsafe release metadata accepted');
-            } catch (InvalidArgumentException) {
-                self::assertTrue(true);
-            }
-        }
+        yield 'draft' => [['draft' => true]];
+        yield 'prerelease' => [['prerelease' => true]];
+        yield 'repository' => [['html_url' => 'https://github.com/elsewhere/project/releases/tag/v1.2.3']];
+        yield 'tag' => [['tag_name' => '../private']];
+        yield 'date' => [['published_at' => '2026-02-31T10:00:00Z']];
+    }
+
+    /** @param array<string,mixed> $invalid */
+    #[DataProvider('invalidReleases')]
+    public function testRejectDraftPrereleaseWrongRepositoryAndInvalidDate(array $invalid): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        PublicRelease::fromGithub(array_replace(self::release(), $invalid), 'https://github.com/Harfusha/MutaUI');
     }
 }

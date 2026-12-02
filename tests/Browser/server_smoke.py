@@ -6,9 +6,9 @@ import argparse
 import hashlib
 import os
 import re
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 FILTERED_JOURNAL = '/cs/journal?q=Chronos&project=open-source&year=2024'
@@ -104,7 +104,45 @@ def assert_theme_preference(page, base_url: str) -> None:
     page.locator('[data-theme-reset]').click()
     assert page.locator('html').get_attribute('data-theme') == 'dark'
     page.emulate_media(color_scheme='light')
-    page.wait_for_function("document.documentElement.dataset.theme === 'light'")
+    expect(page.locator('html')).to_have_attribute('data-theme', 'light')
+
+
+def assert_admin_theme(page, base_url: str) -> None:
+    page.goto(base_url + '/admin')
+    toggle = page.locator('[data-theme-toggle]')
+    reset = page.locator('[data-theme-reset]')
+    expect(toggle).to_have_count(1)
+    page.emulate_media(color_scheme='light')
+    expect(page.locator('html')).to_have_attribute('data-theme', 'light')
+    toggle.click()
+    expect(page.locator('html')).to_have_attribute('data-theme', 'dark')
+    expect(reset).to_be_visible()
+    page.emulate_media(color_scheme='dark')
+    reset.click()
+    expect(page.locator('html')).to_have_attribute('data-theme', 'dark')
+    expect(page.locator('.admin-login-card')).to_have_css('background-color', 'rgb(17, 34, 43)')
+    expect(page.locator('.admin-login input[type=password]')).to_have_css('background-color', 'rgb(16, 33, 43)')
+    toggle.click()
+    expect(page.locator('html')).to_have_attribute('data-theme', 'light')
+    expect(page.locator('.admin-login-card')).to_have_css('background-color', 'rgb(255, 255, 255)')
+    expect(page.locator('.admin-login input[type=password]')).to_have_css('background-color', 'rgb(255, 255, 255)')
+    page.reload()
+    expect(page.locator('html')).to_have_attribute('data-theme', 'light')
+    expect(page.locator('.admin-login-card')).to_have_css('background-color', 'rgb(255, 255, 255)')
+
+
+def assert_admin_project_picker(page) -> None:
+    picker = page.locator('form.admin-project-picker')
+    hidden = picker.locator('input[type=hidden]')
+    for viewport in ({'width': 1365, 'height': 900}, {'width': 390, 'height': 844}):
+        page.set_viewport_size(viewport)
+        expect(picker).to_have_css('flex-direction', 'row')
+        expect(hidden).to_have_count(2)
+        for index in range(2):
+            expect(hidden.nth(index)).to_have_css('display', 'none')
+        label = picker.locator('label').bounding_box()
+        assert label is not None and label['height'] < 100, label
+    page.set_viewport_size({'width': 1365, 'height': 900})
 
 
 def assert_rejected_editor_save(page, base_url: str) -> None:
@@ -113,51 +151,15 @@ def assert_rejected_editor_save(page, base_url: str) -> None:
     password = os.environ.get('LAB_SMOKE_ADMIN_PASSWORD', '')
     if origin.scheme != 'http' or origin.hostname not in ('localhost', '127.0.0.1') or os.environ.get('APP_ENV') != 'testing' or len(password) < 20:
         raise RuntimeError('Editor browser smoke requires a local test server and ephemeral credentials')
+
     page.goto(base_url + '/admin')
     page.locator('input[name=password]').fill(password)
     page.locator('form[action="/admin/login"] button[type=submit]').click()
-    page.wait_for_url(re.compile(r'/admin
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--base-url', required=True, help='Portfolio origin, for example https://adam-halfar.cz')
-    parser.add_argument('--browser', choices=('chromium', 'firefox', 'webkit'), default='chromium')
-    parser.add_argument('--check-editor-errors', action='store_true', help='Exercise rejected form submission on a disposable local test server')
-    args = parser.parse_args()
-    base_url = args.base_url.rstrip('/')
-
-    with sync_playwright() as playwright:
-        engine = {'chromium': playwright.chromium, 'firefox': playwright.firefox, 'webkit': playwright.webkit}[args.browser]
-        browser = engine.launch(headless=True)
-        page = browser.new_page(viewport={'width': 1365, 'height': 900})
-        page_errors: list[str] = []
-        page.on('pageerror', lambda error: page_errors.append(str(error)))
-        response = page.goto(base_url + FILTERED_JOURNAL)
-        assert response is not None and response.status == 200, (
-            page.url, None if response is None else response.status
-        )
-        has_language_toggle = page.locator('.header-actions .lang-toggle').count() == 1
-        assert has_language_toggle, (page.url, page.title(), page.locator('body').inner_text()[:400])
-        assert_journal_filters(page, 'en')
-        assert_journal_filters(page, 'cs')
-        assert_home_infrastructure_fragment(page, base_url)
-        assert_initial_playgrounds(page, base_url)
-        assert_rendered_assets(page)
-        assert_theme_preference(page, base_url)
-        assert_progressive_enhancement(browser, base_url)
-        if args.check_editor_errors:
-            assert_rejected_editor_save(page, base_url)
-        assert not page_errors, page_errors
-        browser.close()
-
-    pattern = re.compile(r'^entry-(?:[a-z0-9-]{6,64}|db-[1-9][0-9]{0,18})$')
-    for entry_id in ('entry-db-1', 'entry-db-42', 'entry-db-99', 'entry-db-100', 'entry-a1b2c3'):
-        assert pattern.fullmatch(entry_id), entry_id
-    print(f'{args.browser} server browser smoke passed: assets, filters, Homelab, labs, theme, progressive enhancement, RSS ids' + (', rejected editor write' if args.check_editor_errors else ''))
-
-
-if __name__ == '__main__':
-    main()
-))
-    form = page.locator('form[action="/admin/project"]')
+    page.wait_for_url(re.compile(r'/admin(?:\?.*)?$'))
+    assert_admin_project_picker(page)
+    expect(page.locator('.admin-panel').first).to_have_css('background-color', 'rgb(255, 255, 255)')
+    expect(page.locator('.admin-panel input').first).to_have_css('background-color', 'rgb(255, 255, 255)')
+    form = page.locator('form[action="/admin/project"][data-dirty-guard]')
     field = form.locator('textarea[name=summary_en]')
     original = field.input_value()
     token = form.locator('input[name=revision_token]')
@@ -175,6 +177,31 @@ if __name__ == '__main__':
     field.fill(original)
     page.reload()
     assert page.locator('form[action="/admin/project"] textarea[name=summary_en]').input_value() == original
+
+    search = 'editor-save-search-preserved'
+    page.goto(base_url + '/admin?' + urlencode({
+        'project': 'local-ai-hub', 'journal_page': '2', 'journal_search': search,
+    }))
+    page.evaluate("window.fetch = async () => ({status: 303, type: 'basic'});")
+    filtered_form = page.locator('form[action="/admin/project"][data-dirty-guard]')
+    filtered_form.locator('textarea[name=summary_en]').fill(original + ' temporary browser check')
+    filtered_form.locator('button[type=submit].btn-primary').click()
+    page.wait_for_url(re.compile(r'/admin\?.*saved=1'))
+    query = parse_qs(urlparse(page.url).query)
+    assert query.get('journal_search') == [search], query
+    assert query.get('journal_page') == ['2'], query
+    assert query.get('saved') == ['1'], query
+
+    editor_form = page.locator('form[action="/admin/project"][data-dirty-guard]')
+    editor_field = editor_form.locator('textarea[name=summary_en]')
+    editor_field.fill('Unsaved editor text must survive a rejected reset')
+    page.evaluate("window.fetch = async () => ({status: 409, type: 'basic'});")
+    reset_form = page.locator('form[action="/admin/project"]:has(input[name="operation"][value="reset"])')
+    reset_form.locator('input[name=confirm_reset]').check()
+    reset_form.locator('button[type=submit]').click()
+    reset_form.locator('[data-editor-error]').wait_for()
+    assert 'changed since you opened it' in reset_form.locator('[data-editor-error]').inner_text()
+    assert editor_field.input_value() == 'Unsaved editor text must survive a rejected reset'
     page.locator('form[action="/admin/logout"] button[type=submit]').click()
     page.locator('input[name=password]').wait_for()
 
@@ -182,29 +209,42 @@ if __name__ == '__main__':
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', required=True, help='Portfolio origin, for example https://adam-halfar.cz')
+    parser.add_argument('--browser', choices=('chromium', 'firefox', 'webkit'), default='chromium')
+    parser.add_argument('--check-editor-errors', action='store_true', help='Exercise rejected editor saves on a disposable local test server')
     args = parser.parse_args()
     base_url = args.base_url.rstrip('/')
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
-        page = browser.new_page()
-        response = page.goto(base_url + FILTERED_JOURNAL)
-        assert response is not None and response.status == 200, (
-            page.url, None if response is None else response.status
-        )
-        has_language_toggle = page.locator('.header-actions .lang-toggle').count() == 1
-        assert has_language_toggle, (page.url, page.title(), page.locator('body').inner_text()[:400])
-        assert_journal_filters(page, 'en')
-        assert_journal_filters(page, 'cs')
-        assert_home_infrastructure_fragment(page, base_url)
-        assert_initial_playgrounds(page, base_url)
-        assert_rendered_assets(page)
-        browser.close()
+        engine = {'chromium': playwright.chromium, 'firefox': playwright.firefox, 'webkit': playwright.webkit}[args.browser]
+        browser = engine.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={'width': 1365, 'height': 900})
+            page_errors: list[str] = []
+            page.on('pageerror', lambda error: page_errors.append(str(error)))
+            response = page.goto(base_url + FILTERED_JOURNAL)
+            assert response is not None and response.status == 200, (
+                page.url, None if response is None else response.status
+            )
+            has_language_toggle = page.locator('.header-actions .lang-toggle').count() == 1
+            assert has_language_toggle, (page.url, page.title(), page.locator('body').inner_text()[:400])
+            assert_journal_filters(page, 'en')
+            assert_journal_filters(page, 'cs')
+            assert_home_infrastructure_fragment(page, base_url)
+            assert_initial_playgrounds(page, base_url)
+            assert_rendered_assets(page)
+            assert_theme_preference(page, base_url)
+            assert_admin_theme(page, base_url)
+            assert_progressive_enhancement(browser, base_url)
+            if args.check_editor_errors:
+                assert_rejected_editor_save(page, base_url)
+            assert not page_errors, page_errors
+        finally:
+            browser.close()
 
     pattern = re.compile(r'^entry-(?:[a-z0-9-]{6,64}|db-[1-9][0-9]{0,18})$')
     for entry_id in ('entry-db-1', 'entry-db-42', 'entry-db-99', 'entry-db-100', 'entry-a1b2c3'):
         assert pattern.fullmatch(entry_id), entry_id
-    print('Server browser smoke: rendered assets, journal locale filters, Homelab fragment, Context/CAD state, RSS ids passed')
+    print(f'{args.browser} server browser smoke passed: assets, filters, Homelab, labs, theme, progressive enhancement, RSS ids' + (', rejected editor save and search preservation' if args.check_editor_errors else ''))
 
 
 if __name__ == '__main__':

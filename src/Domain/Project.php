@@ -62,18 +62,30 @@ final readonly class Project
     public function withEditorialState(int $revision, bool $stale, ?array $fields = null): self
     {
         return new self(
-            $this->slug, $this->name, $this->category,
+            $this->slug,
+            $this->name,
+            $this->category,
             $fields['status'] ?? $this->status,
-            $this->featured, $this->private, $this->repo, $this->demo,
+            $this->featured,
+            $this->private,
+            $this->repo,
+            $this->demo,
             $fields['summary_cs'] ?? $this->summaryCs,
             $fields['summary_en'] ?? $this->summaryEn,
             $fields['problem_cs'] ?? $this->problemCs,
             $fields['problem_en'] ?? $this->problemEn,
             $fields['solution_cs'] ?? $this->solutionCs,
             $fields['solution_en'] ?? $this->solutionEn,
-            $this->stack, $this->features, $this->year, $this->featuresCs,
-            $this->latestPublicRelease, $this->latestPublicReleaseDate, $this->releaseUrl,
-            $revision, $stale, $this->releaseCheckedAt,
+            $this->stack,
+            $this->features,
+            $this->year,
+            $this->featuresCs,
+            $this->latestPublicRelease,
+            $this->latestPublicReleaseDate,
+            $this->releaseUrl,
+            $revision,
+            $stale,
+            $this->releaseCheckedAt,
         );
     }
 
@@ -81,13 +93,30 @@ final readonly class Project
     public function withPublicRelease(?PublicRelease $release, string $checkedAt): self
     {
         return new self(
-            $this->slug, $this->name, $this->category, $this->status,
-            $this->featured, $this->private, $this->repo, $this->demo,
-            $this->summaryCs, $this->summaryEn, $this->problemCs, $this->problemEn,
-            $this->solutionCs, $this->solutionEn, $this->stack, $this->features,
-            $this->year, $this->featuresCs,
-            $release?->tag ?? '', $release === null ? '' : substr($release->publishedAt, 0, 10),
-            $release?->url ?? '', $this->editorialRevision, $this->editorialStale, $checkedAt,
+            $this->slug,
+            $this->name,
+            $this->category,
+            $this->status,
+            $this->featured,
+            $this->private,
+            $this->repo,
+            $this->demo,
+            $this->summaryCs,
+            $this->summaryEn,
+            $this->problemCs,
+            $this->problemEn,
+            $this->solutionCs,
+            $this->solutionEn,
+            $this->stack,
+            $this->features,
+            $this->year,
+            $this->featuresCs,
+            $release->tag ?? '',
+            $release === null ? '' : substr($release->publishedAt, 0, 10),
+            $release->url ?? '',
+            $this->editorialRevision,
+            $this->editorialStale,
+            $checkedAt,
         );
     }
 

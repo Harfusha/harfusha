@@ -6,12 +6,12 @@ namespace App\Service;
 use App\Domain\EvidenceRegistry;
 use App\Domain\GithubProvenance;
 use App\Domain\GithubPublicSnapshot;
+use App\Domain\GithubTimestamp;
 use App\Domain\JournalPage;
 use App\Domain\JournalQuery;
 use App\Domain\Project;
 use App\Domain\ProjectCatalog;
 use App\Domain\PublicRelease;
-use App\Domain\GithubTimestamp;
 use App\Model\Table\GithubActivityTable;
 use App\Model\Table\GithubPublicReposTable;
 use App\Model\Table\JournalEntriesTable;
@@ -22,6 +22,7 @@ use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Exception\ServiceUnavailableException;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\TableRegistry;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -86,23 +87,23 @@ final class ContentRepository
                     'solution_en' => self::requiredString($override->get('solution_en'), 'solution_en'),
                 ]);
             }, $base);
+
+            return $this->withImportedReleases($projects);
         } catch (Throwable $error) {
             error_log('Project catalogue ORM fallback: ' . get_class($error));
 
             // The configured database is authoritative. Never re-publish an
             // older curated description after an editorial correction.
-            throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
         }
-
-        return $this->withImportedReleases($projects);
+        throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
     }
 
     /**
      * Release data is optional enrichment, never a reason to hide editorial content.
      * Read cache rows and their completed receipt in the same SQL statement.
      *
-     * @param list<Project> $projects
-     * @return list<Project>
+     * @param list<\App\Domain\Project> $projects
+     * @return list<\App\Domain\Project>
      */
     private function withImportedReleases(array $projects): array
     {
@@ -168,6 +169,7 @@ final class ContentRepository
         }
     }
 
+    /** Parse a stored release timestamp as UTC. */
     private static function releaseTimestamp(mixed $value): DateTimeImmutable
     {
         if (!is_string($value)) {
@@ -269,6 +271,7 @@ final class ContentRepository
         return $this->journalReader()->all();
     }
 
+    /** Return one bounded page from the merged public journal. */
     public function journalPage(JournalQuery $query): JournalPage
     {
         return $this->journalReader()->page($query);
@@ -281,6 +284,7 @@ final class ContentRepository
     }
 
     /** Featured notes are intentionally selected in reviewed source data.
+     *
      * @return list<array<string,mixed>>
      */
     public function featuredJournal(): array
@@ -306,6 +310,7 @@ final class ContentRepository
         return $this->catalog->journal();
     }
 
+    /** Create the journal reader using current database availability. */
     private function journalReader(): JournalReadService
     {
         return new JournalReadService($this->catalog, $this->hasDatabase());
@@ -531,14 +536,15 @@ final class ContentRepository
      *     body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int
      * }>
      */
-    public function editorialJournal(int $page = 1): array
+    public function editorialJournal(int $page = 1, string $search = ''): array
     {
         if (!$this->hasDatabase()) {
             return [];
         }
         try {
-            $entries = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)
-                ->find()->orderByDesc('id')->limit(30)->offset((max(1, $page) - 1) * 30)->all();
+            $query = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find();
+            self::applyEditorialJournalSearch($query, $search);
+            $entries = $query->orderByDesc('id')->limit(30)->offset((max(1, $page) - 1) * 30)->all();
             $result = [];
             foreach ($entries as $entry) {
                 $result[] = [
@@ -595,18 +601,37 @@ final class ContentRepository
     }
 
     /** Count all editorial notes so older entries remain manageable. */
-    public function editorialJournalCount(): int
+    public function editorialJournalCount(string $search = ''): int
     {
         if (!$this->hasDatabase()) {
             return 0;
         }
         try {
-            return TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find()->count();
+            $query = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find();
+            self::applyEditorialJournalSearch($query, $search);
+
+            return $query->count();
         } catch (Throwable $error) {
             error_log('Editorial journal count unavailable: ' . get_class($error));
 
             return 0;
         }
+    }
+
+    /** @param \Cake\ORM\Query\SelectQuery<\Cake\Datasource\EntityInterface|array<string, mixed>> $query */
+    private static function applyEditorialJournalSearch(SelectQuery $query, string $search): void
+    {
+        if ($search === '') {
+            return;
+        }
+        $pattern = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        $conditions = [];
+        foreach (['title_cs', 'title_en', 'body_cs', 'body_en', 'category', 'project_slug', 'entry_type', 'source_url'] as $index => $field) {
+            $parameter = ':journalSearch' . $index;
+            $conditions[] = $field . " LIKE $parameter ESCAPE '!'";
+            $query->bind($parameter, $pattern, 'string');
+        }
+        $query->where(implode(' OR ', $conditions));
     }
 
     /**

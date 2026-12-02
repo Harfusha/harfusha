@@ -3,9 +3,14 @@ declare(strict_types=1);
 
 namespace App\Test\Unit;
 
+use App\Model\Table\GithubActivityTable;
+use App\Model\Table\GithubPublicReposTable;
+use App\Model\Table\SyncRunsTable;
 use App\Service\ContentRepository;
 use Cake\Database\Connection;
+use Cake\Database\SchemaCache;
 use Cake\Datasource\ConnectionManager;
+use Cake\ORM\TableRegistry;
 use Cake\TestSuite\TestCase;
 use RuntimeException;
 
@@ -15,12 +20,28 @@ use RuntimeException;
  */
 final class GithubSnapshotFallbackTest extends TestCase
 {
+    private static function clearGithubTableMetadata(Connection $connection): void
+    {
+        $tables = [
+            GithubActivityTable::class => 'github_activity',
+            GithubPublicReposTable::class => 'github_public_repos',
+            SyncRunsTable::class => 'sync_runs',
+        ];
+        $locator = TableRegistry::getTableLocator();
+        $schemaCache = new SchemaCache($connection);
+        foreach ($tables as $alias => $table) {
+            $locator->remove($alias);
+            $schemaCache->clear($table);
+        }
+    }
+
     public function testFailedGithubCacheReadsNeverResurrectHistoricActivity(): void
     {
         $connection = ConnectionManager::get('default');
         if (!$connection instanceof Connection) {
             throw new RuntimeException('Test requires the disposable MySQL database');
         }
+        self::clearGithubTableMetadata($connection);
         // Temporary tables shadow the real cache without modifying production
         // data or relying on an actual database outage during CI.
         $connection->execute('CREATE TEMPORARY TABLE github_activity (id BIGINT NOT NULL)');
@@ -39,6 +60,7 @@ final class GithubSnapshotFallbackTest extends TestCase
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS sync_runs');
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS github_activity');
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS github_public_repos');
+            self::clearGithubTableMetadata($connection);
         }
     }
 
@@ -48,6 +70,7 @@ final class GithubSnapshotFallbackTest extends TestCase
         if (!$connection instanceof Connection) {
             throw new RuntimeException('Test requires the disposable MySQL database');
         }
+        self::clearGithubTableMetadata($connection);
         // Both cache tables are readable but empty; the receipt is corrupted.
         // An unknown import state must not be mistaken for "not yet imported".
         $connection->execute('CREATE TEMPORARY TABLE github_activity (
@@ -68,6 +91,7 @@ final class GithubSnapshotFallbackTest extends TestCase
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS sync_runs');
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS github_activity');
             $connection->execute('DROP TEMPORARY TABLE IF EXISTS github_public_repos');
+            self::clearGithubTableMetadata($connection);
         }
     }
 

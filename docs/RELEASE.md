@@ -57,7 +57,7 @@ python3 scripts/verify_archive.py ../harfusha-lab-deploy.zip --variant productio
 [`scripts/build-release.py`](../scripts/build-release.py) performs these steps in order:
 
 1. Check installed Composer files, PHP branch/extensions and build tools; validate Composer metadata and audit the locked dependencies.
-2. Validate the disposable DB settings, apply migrations and run `composer quality` (syntax, standalone checks, PHPStan, PHPUnit and PHPCS).
+2. Validate the disposable DB settings. Before applying migrations, stop old application workers and scheduled writers and enable maintenance mode; migration `20261202000300` backfills normalized journal search data under the new editorial lock, which old writers do not take. Apply migrations, then clear CakePHP's persistent schema metadata (`php bin/cake.php schema_cache clear`) before deploying or restarting workers. This refreshes metadata such as `journal_entries.search_text`; workers holding old metadata must not resume. Deploy the matching application, then run `composer quality` (syntax, standalone checks, PHPStan, PHPUnit and PHPCS).
 3. Start a temporary CakePHP HTTP server with ephemeral admin credentials; run HTTP/session/CSRF smoke, all three server browser engines, and a local-only rejected-editor-save regression, then stop the server.
 4. Run the public-data audit and Python tests; verify the content receipt; run offline HTML and accessibility audits.
 5. Run syntax checks for every JavaScript asset, every client test, offline browser smoke and strict JSDoc/TypeScript checking of `lab-core.js` and `admin.js`.

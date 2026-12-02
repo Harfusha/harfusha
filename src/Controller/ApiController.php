@@ -70,7 +70,7 @@ final class ApiController extends AppController
             throw new BadRequestException('Invalid project filter');
         }
         $registry = $content->evidence();
-        $claims = is_string($projectSlug) && $projectSlug !== ''
+        $claims = is_string($projectSlug)
             ? $registry->forProject($projectSlug)
             : $registry->all();
 

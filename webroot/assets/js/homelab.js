@@ -1,22 +1,33 @@
 (() => {
   'use strict';
-  const $ = (selector, parent = document) => parent.querySelector(selector);
-  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  /** @param {string} selector @param {ParentNode} [parent] @returns {HTMLElement|null} */
+  const $ = (selector, parent = document) => /** @type {HTMLElement|null} */ (parent.querySelector(selector));
+  /** @param {string} selector @param {ParentNode} [parent] @returns {HTMLElement[]} */
+  const $$ = (selector, parent = document) => Array.from(parent.querySelectorAll(selector)).filter((item) => item instanceof HTMLElement);
   const language = document.body.dataset.language === 'en' ? 'en' : 'cs';
+  /** @param {string} cs @param {string} en */
   const local = (cs, en) => language === 'en' ? en : cs;
-  const core = window.HarfushaLabCore;
+  /** @typedef {{id:string,name:string,x:number,y:number,kind:string,depends?:string[],services?:string[],tech?:string[],description_cs?:string,description_en?:string}} LabNode */
+  /** @typedef {{id:string,path:string[],title_cs:string,title_en:string,description_cs:string,description_en:string,steps_cs:string[],steps_en:string[]}} LabFlow */
+  /** @typedef {{available:boolean,firstFailed:string|null,steps:Array<{id:string,available:boolean}>}} FlowStatus */
+  /** @type {{affectedNodes:(nodes:LabNode[],failedIds:string[])=>string[],traceFlow:(nodes:LabNode[],flow:LabFlow,failedIds:string[])=>FlowStatus}|undefined} */
+  const core = /** @type {Window & {HarfushaLabCore?: {affectedNodes:(nodes:LabNode[],failedIds:string[])=>string[],traceFlow:(nodes:LabNode[],flow:LabFlow,failedIds:string[])=>FlowStatus}}} */ (window).HarfushaLabCore;
 
   function initHomelab() {
     const root = $('[data-homelab]'), json = $('#topology-data'), flowsJson = $('#topology-flows');
     if (!root || !json || !flowsJson || !core) return;
-    let nodes, flows;
-    try { nodes = JSON.parse(json.textContent); flows = JSON.parse(flowsJson.textContent); } catch { return; }
+    /** @type {LabNode[]} */
+    let nodes;
+    /** @type {LabFlow[]} */
+    let flows;
+    try { nodes = JSON.parse(json.textContent || 'null'); flows = JSON.parse(flowsJson.textContent || 'null'); } catch { return; }
     if (!Array.isArray(nodes) || nodes.length < 2 || !Array.isArray(flows) || !flows.length) return;
-    const devices = $('[data-lab-devices]', root), modeButtons = $$('[data-lab-view]', root), failureMode = $('[data-failure-mode]', root);
+    const devices = $('[data-lab-devices]', root), modeButtons = $$('[data-lab-view]', root), failureMode = /** @type {HTMLInputElement|null} */ ($('[data-failure-mode]', root));
     const inspectorName = $('[data-lab-name]', root), description = $('[data-lab-description]', root), tech = $('[data-lab-tech]', root), services = $('[data-lab-services]', root), note = $('[data-lab-note]', root), index = $('[data-lab-index]', root);
-    const flowToolbar = $('[data-flow-toolbar]', root), flowSelect = $('[data-flow-select]', root);
+    const flowToolbar = $('[data-flow-toolbar]', root), flowSelect = /** @type {HTMLSelectElement|null} */ ($('[data-flow-select]', root));
     const flowInspector = $('[data-flow-inspector]', root), flowTitle = $('[data-flow-title]', root);
     const flowDescription = $('[data-flow-description]', root), flowSteps = $('[data-flow-steps]', root), flowResult = $('[data-flow-result]', root);
+    if (!devices || !failureMode || !inspectorName || !description || !tech || !services || !note || !index || !flowToolbar || !flowSelect || !flowInspector || !flowTitle || !flowDescription || !flowSteps || !flowResult) return;
     let currentFlow = flows[0];
     let selected = 'pi', view = 'services';
     const knockedOut = new Set();
@@ -25,6 +36,7 @@
     if (initialLabHash && nodeMap.has(initialLabHash)) {
       selected = initialLabHash;
     }
+    if (!nodeMap.has(selected)) return;
     window.addEventListener('hashchange', () => {
       const h = window.location.hash.replace(/^#node-/, '').replace(/^#/, '');
       if (h && nodeMap.has(h) && selected !== h) {
@@ -36,27 +48,31 @@
     edgeSvg.setAttribute('viewBox', '0 0 1000 600');
     edgeSvg.setAttribute('preserveAspectRatio', 'none');
     edgeSvg.setAttribute('aria-hidden', 'true');
+    /** @type {Array<{line:SVGLineElement,parentId:string,nodeId:string}>} */
     const edges = [];
     nodes.forEach(node => (node.depends || []).forEach(parentId => {
       const parent = nodeMap.get(parentId);
       if (!parent) return;
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', parent.x);
-      line.setAttribute('y1', parent.y);
-      line.setAttribute('x2', node.x);
-      line.setAttribute('y2', node.y);
+      line.setAttribute('x1', String(parent.x));
+      line.setAttribute('y1', String(parent.y));
+      line.setAttribute('x2', String(node.x));
+      line.setAttribute('y2', String(node.y));
       edgeSvg.append(line);
       edges.push({ line, parentId, nodeId: node.id });
     }));
+    /** @param {number} count @param {string[]} cs @param {string[]} en */
     const countLabel = (count, cs, en) => language === 'en'
       ? `${count} ${count === 1 ? en[0] : en[1]}`
       : `${count} ${count === 1 ? cs[0] : count < 5 && count > 1 ? cs[1] : cs[2]}`;
     const unavailable = () => new Set(core.affectedNodes(nodes, [...knockedOut]));
     const render = () => {
       const down = unavailable();
+      /** @param {string} id */
       const up = id => !down.has(id);
       const flowStatus = core.traceFlow(nodes, currentFlow, [...knockedOut]);
       const selectedNode = nodeMap.get(selected);
+      if (!selectedNode) return;
       edges.forEach(({line, parentId, nodeId}) => {
         const onFlow = view === 'flows' && currentFlow.path.includes(parentId) && currentFlow.path.includes(nodeId);
         const related = view === 'dependencies' && (selected === parentId || selected === nodeId);
@@ -116,6 +132,7 @@
         return button;
       }));
       const node = nodeMap.get(selected);
+      if (!node) return;
       inspectorName.textContent = node.name;
       description.textContent = (language === 'en' ? node.description_en : node.description_cs) || '';
       index.textContent = String(nodes.indexOf(node)+1).padStart(2,'0');
@@ -203,7 +220,7 @@
         flowStatus.steps.forEach((step, i) => {
           const li = document.createElement('li');
           li.className = step.available ? 'available' : 'unavailable';
-          const name = nodeMap.get(step.id).name;
+          const name = nodeMap.get(step.id)?.name || step.id;
           const description = language === 'en' ? currentFlow.steps_en[i] : currentFlow.steps_cs[i];
           const state = step.available ? local('dostupný','available') : local('nedostupný','unavailable');
           li.textContent = `${name}: ${description} (${state})`;
@@ -211,11 +228,12 @@
         });
         flowResult.textContent = flowStatus.available
           ? local('Modelová cesta je dostupná.','Modeled path is available.')
-          : local(`Cesta přerušena: ${nodeMap.get(flowStatus.firstFailed).name}.`, `Path interrupted: ${nodeMap.get(flowStatus.firstFailed).name}.`);
+          : local(`Cesta přerušena: ${nodeMap.get(flowStatus.firstFailed || '')?.name || ''}.`, `Path interrupted: ${nodeMap.get(flowStatus.firstFailed || '')?.name || ''}.`);
         flowResult.classList.toggle('blocked', !flowStatus.available);
       }
       modeButtons.forEach(b=>{const active=b.dataset.labView===view;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     };
+    /** @param {string} id */
     const selectNode = id => {
       if (!nodeMap.has(id)) return;
       selected = id;
@@ -225,9 +243,9 @@
       }
       window.dispatchEvent(new Event('portfolio:locationchange'));
       render();
-      devices.querySelector(`[data-lab-node-id="${id}"]`)?.focus();
+      /** @type {HTMLElement|null} */ (devices.querySelector(`[data-lab-node-id="${id}"]`))?.focus();
     };
-    modeButtons.forEach(btn=>btn.addEventListener('click',()=>{view=btn.dataset.labView;render();}));
+    modeButtons.forEach(btn=>btn.addEventListener('click',()=>{view=btn.dataset.labView || 'services';render();}));
     flowSelect.addEventListener('change', () => {currentFlow=flows.find(flow=>flow.id===flowSelect.value) || flows[0];render();});
     const scenarioGroup = $('[data-lab-scenarios]', root);
     if (scenarioGroup) {
@@ -243,7 +261,7 @@
         view = 'flows';
         flowSelect.value = flow.id;
         failureMode.checked = true;
-        selectNode(failedNodes[0]);
+        selectNode(failedNodes[0] || '');
         flowResult.focus();
       }));
     }

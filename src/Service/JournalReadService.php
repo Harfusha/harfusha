@@ -6,6 +6,7 @@ namespace App\Service;
 use App\Domain\JournalFeed;
 use App\Domain\JournalPage;
 use App\Domain\JournalQuery;
+use App\Domain\JournalSearchTextV1;
 use App\Domain\ProjectCatalog;
 use App\Domain\PublicText;
 use Cake\Database\Connection;
@@ -23,12 +24,14 @@ use UnexpectedValueException;
 final readonly class JournalReadService
 {
     private const string COLUMNS = 'id, title_cs, title_en, body_cs, body_en, category, source_url, project_slug, entry_type, published_at';
-    private const string VISIBLE = "is_public = 1 AND id > 0 AND published_at >= '1000-01-01' AND TRIM(title_cs) <> '' AND TRIM(title_en) <> '' AND TRIM(body_cs) <> '' AND TRIM(body_en) <> '' AND TRIM(category) <> ''";
+    private const string VISIBLE = "is_public = 1 AND id > 0 AND published_at >= '1000-01-01' AND REGEXP_LIKE(title_cs, :non_trim_title_cs, 'c') AND REGEXP_LIKE(title_en, :non_trim_title_en, 'c') AND REGEXP_LIKE(body_cs, :non_trim_body_cs, 'c') AND REGEXP_LIKE(body_en, :non_trim_body_en, 'c') AND REGEXP_LIKE(category, :non_trim_category, 'c') AND REGEXP_LIKE(CONCAT(title_cs, title_en, body_cs, body_en, category, source_url, project_slug, entry_type), :invalid_text_pattern, 'c') = 0 AND (CAST(source_url AS BINARY) = CAST('' AS BINARY) OR REGEXP_LIKE(source_url, :source_pattern, 'c')) AND ((CAST(project_slug AS BINARY) = CAST('' AS BINARY)) OR (CAST(project_slug AS BINARY) = CAST('open-source' AS BINARY)) OR CAST(project_slug AS BINARY) IN (%s)) AND CAST(entry_type AS BINARY) IN (CAST('note' AS BINARY), CAST('feature' AS BINARY), CAST('fix' AS BINARY), CAST('release' AS BINARY), CAST('decision' AS BINARY), CAST('research' AS BINARY))";
 
+    /** Configure curated fallback and database availability. */
     public function __construct(private ProjectCatalog $catalog, private bool $databaseEnabled)
     {
     }
 
+    /** Read one page and its matching counts from a consistent snapshot. */
     public function page(JournalQuery $query): JournalPage
     {
         $curated = $this->catalog->journal();
@@ -48,11 +51,16 @@ final readonly class JournalReadService
                 $db->begin();
                 $started = true;
             }
+            // JournalQuery uses the same normalized byte substring as SQL's escaped binary LIKE.
+            $databaseSelected = $selected;
 
             // Counts do not transfer the text of every database note.
             $databaseFacets = $facets;
-            foreach (self::rows($db, 'SELECT YEAR(published_at) AS journal_year, project_slug, entry_type, COUNT(*) AS n
-                FROM journal_entries WHERE ' . self::VISIBLE . ' GROUP BY YEAR(published_at), project_slug, entry_type') as $group) {
+            $facetParameters = $this->visibleParameters('facet');
+            foreach (
+                self::rows($db, 'SELECT YEAR(published_at) AS journal_year, project_slug, entry_type, COUNT(*) AS n
+                FROM journal_entries WHERE ' . $this->visibleWhere('facet') . ' GROUP BY YEAR(published_at), project_slug, entry_type', $facetParameters) as $group
+            ) {
                 $year = self::number($group['journal_year'] ?? null);
                 $count = self::number($group['n'] ?? null);
                 $project = self::requiredString($group['project_slug'] ?? null);
@@ -60,33 +68,28 @@ final readonly class JournalReadService
                 self::addFacet($databaseFacets, $year, $project, $type, $count);
             }
 
-            [$where, $parameters] = self::filter($query);
+            [$where, $parameters] = $this->filter($query);
+            $curatedById = [];
+            foreach ($databaseSelected as $entry) {
+                $key = JournalFeed::entryId($entry);
+                $curatedById[$key] = $entry;
+            }
             $counts = self::rows($db, 'SELECT COUNT(*) AS n FROM journal_entries WHERE ' . $where, $parameters);
-            $total = count($selected) + self::number($counts[0]['n'] ?? null);
+            $total = count($databaseSelected) + self::number($counts[0]['n'] ?? null);
             $pages = max(1, (int)ceil($total / $query->size));
             $page = min($query->page, $pages);
             $offset = ($page - 1) * $query->size;
-
             $parts = ["SELECT CONCAT('entry-db-', id) AS entry_key, published_at, id AS db_id FROM journal_entries WHERE " . $where];
-            $curatedById = [];
-            foreach ($selected as $index => $entry) {
-                $key = JournalFeed::entryId($entry);
-                $curatedById[$key] = $entry;
-                $parameters['curated_key_' . $index] = $key;
+            foreach ($databaseSelected as $index => $entry) {
+                $parameters['curated_key_' . $index] = JournalFeed::entryId($entry);
                 $parameters['curated_date_' . $index] = gmdate(
                     'Y-m-d H:i:s',
                     JournalFeed::parseUtcTimestamp(JournalQuery::text($entry, 'published_at')),
                 );
                 $parts[] = 'SELECT :curated_key_' . $index . ', CAST(:curated_date_' . $index . ' AS DATETIME), NULL';
             }
-            // Only trusted, computed integer limits and fixed SQL fragments
-            // are interpolated. Every filter and curated value is bound.
-            $ordered = self::rows(
-                $db,
-                'SELECT entry_key, db_id FROM (' . implode(' UNION ALL ', $parts) . ') AS archive
-                    ORDER BY published_at DESC, BINARY entry_key DESC LIMIT ' . $query->size . ' OFFSET ' . $offset,
-                $parameters,
-            );
+            $ordered = self::rows($db, 'SELECT entry_key, published_at, db_id FROM (' . implode(' UNION ALL ', $parts) . ') AS archive
+                ORDER BY published_at DESC, CAST(entry_key AS BINARY) DESC LIMIT ' . $query->size . ' OFFSET ' . $offset, $parameters);
             $ids = [];
             foreach ($ordered as $keyRow) {
                 $id = $keyRow['db_id'] ?? null;
@@ -143,6 +146,7 @@ final readonly class JournalReadService
     }
 
     /** Read a single public database note by primary key, not by scanning history.
+     *
      * @return array<string,mixed>|null
      */
     public function detail(int $id): ?array
@@ -163,11 +167,12 @@ final readonly class JournalReadService
             return null;
         } catch (Throwable $error) {
             error_log('Journal detail unavailable: ' . get_class($error));
-            throw new ServiceUnavailableException('Editorial journal temporarily unavailable');
         }
+        throw new ServiceUnavailableException('Editorial journal temporarily unavailable');
     }
 
     /** All validated entries, used for sitemap generation and offline verification.
+     *
      * @return list<array<string,mixed>>
      */
     public function all(): array
@@ -192,30 +197,62 @@ final readonly class JournalReadService
     }
 
     /** @return array{string,array<string,int|string>} */
-    private static function filter(JournalQuery $query): array
+    private function filter(JournalQuery $query): array
     {
-        $where = self::VISIBLE;
-        $parameters = [];
+        $where = $this->visibleWhere('filter');
+        $parameters = $this->visibleParameters('filter');
         if ($query->year !== 'all') {
             $where .= ' AND YEAR(published_at) = :year';
             $parameters['year'] = (int)$query->year;
         }
         if ($query->project !== 'all') {
-            $where .= ' AND project_slug = :project';
+            $where .= ' AND CAST(project_slug AS BINARY) = CAST(:project AS BINARY)';
             $parameters['project'] = $query->project;
         }
         if ($query->type !== 'all') {
-            $where .= ' AND entry_type = :entry_type';
+            $where .= ' AND CAST(entry_type AS BINARY) = CAST(:entry_type AS BINARY)';
             $parameters['entry_type'] = $query->type;
         }
         if ($query->search !== '') {
-            // LOCATE uses literal text: % and _ do not become wildcards.
-            $where .= " AND LOCATE(CONVERT(:needle USING utf8mb4) COLLATE utf8mb4_unicode_ci,
-                CONVERT(CONCAT_WS(' ', title_cs, title_en, body_cs, body_en, category, project_slug) USING utf8mb4) COLLATE utf8mb4_unicode_ci) > 0";
-            $parameters['needle'] = $query->search;
+            // The persisted NFD/lowercase field matches JournalQuery's exact semantics.
+            $where .= " AND CAST(search_text AS BINARY) LIKE CAST(:needle AS BINARY) ESCAPE '!'";
+            $parameters['needle'] = '%' . strtr(JournalSearchTextV1::normalize($query->search), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
         }
 
         return [$where, $parameters];
+    }
+
+    /** Build the SQL predicate equivalent of the publication metadata checks. */
+    private function visibleWhere(string $prefix): string
+    {
+        $projectParameters = array_map(static fn(int $index): string => 'CAST(:' . $prefix . '_project_' . $index . ' AS BINARY)', array_keys($this->catalog->projects()));
+
+        $where = sprintf(self::VISIBLE, implode(', ', $projectParameters));
+
+        return str_replace(
+            [':source_pattern', ':invalid_text_pattern', ':non_trim_title_cs', ':non_trim_title_en', ':non_trim_body_cs', ':non_trim_body_en', ':non_trim_category'],
+            [':' . $prefix . '_source_pattern', ':' . $prefix . '_invalid_text_pattern', ':' . $prefix . '_non_trim_title_cs', ':' . $prefix . '_non_trim_title_en', ':' . $prefix . '_non_trim_body_cs', ':' . $prefix . '_non_trim_body_en', ':' . $prefix . '_non_trim_category'],
+            $where,
+        );
+    }
+
+    /** @return array<string,string> */
+    private function visibleParameters(string $prefix): array
+    {
+        $parameters = [
+            $prefix . '_source_pattern' => '^(https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./%-]+)?|/projects/[a-z0-9-]+)$',
+            $prefix . '_invalid_text_pattern' => '[\\x{0000}-\\x{0008}\\x{000B}\\x{000C}\\x{000E}-\\x{001F}\\x{FFFE}\\x{FFFF}]',
+            $prefix . '_non_trim_title_cs' => '[^ \\t\\n\\r]',
+            $prefix . '_non_trim_title_en' => '[^ \\t\\n\\r]',
+            $prefix . '_non_trim_body_cs' => '[^ \\t\\n\\r]',
+            $prefix . '_non_trim_body_en' => '[^ \\t\\n\\r]',
+            $prefix . '_non_trim_category' => '[^ \\t\\n\\r]',
+        ];
+        foreach ($this->catalog->projects() as $index => $project) {
+            $parameters[$prefix . '_project_' . $index] = $project->slug;
+        }
+
+        return $parameters;
     }
 
     /** @param array<string,mixed> $row
@@ -301,6 +338,7 @@ final readonly class JournalReadService
         return new JournalPage($entries, $page, $pages, $total, $facets['all'], $facets['years'], $facets['projects'], $facets['types'], $incomplete);
     }
 
+    /** Get the configured database connection. */
     private static function connection(): Connection
     {
         $db = ConnectionManager::get('default');
@@ -328,6 +366,7 @@ final readonly class JournalReadService
         return $rows;
     }
 
+    /** Parse a nonnegative integer returned by MySQL. */
     private static function number(mixed $value): int
     {
         if (is_int($value) && $value >= 0) {
@@ -340,6 +379,7 @@ final readonly class JournalReadService
         throw new UnexpectedValueException('Invalid journal database integer');
     }
 
+    /** Validate text returned by MySQL for public rendering. */
     private static function requiredString(mixed $value): string
     {
         if (!is_string($value)) {

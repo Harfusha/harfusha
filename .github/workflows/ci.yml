@@ -130,7 +130,7 @@ jobs:
       - name: Browser-side syntax, strict JSDoc typing, and deterministic tests
         run: |
           for asset in webroot/assets/js/*.js; do node --check "$asset"; done
-          npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/lab-core.js webroot/assets/js/admin.js
+          npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/*.js
           node --test tests/Client/*.test.cjs
       - name: Install and validate isolated production-only Composer dependencies (not a deployable release)
         run: |
@@ -167,6 +167,8 @@ jobs:
         run: node --test tests/Client/*.test.cjs
       - name: Public-data privacy heuristic
         run: python3 scripts/audit-public.py
+      - name: Check Python script syntax
+        run: python3 -m compileall -q scripts tests
       - name: Editorial, archive and HTTP smoke harness unit tests (not human approval)
         run: python3 -m unittest discover -s tests/Python -v
       - name: Reproducible source ZIP and independent SHA256 verification

@@ -70,6 +70,7 @@ final class PublicRoutesTest extends HttpIntegrationTestCase
         $this->assertResponseContains('<urlset');
         $this->assertResponseContains('/cs/projects/local-ai-hub');
         $entries = (new ProjectCatalog(ROOT . '/data'))->journal();
+        self::assertNotEmpty($entries);
         foreach (['cs', 'en'] as $locale) {
             $this->assertResponseContains('/' . $locale . '/journal/' . JournalFeed::entryId($entries[0]));
         }

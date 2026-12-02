@@ -28,9 +28,64 @@ namespace {
     $root = dirname(__DIR__);
     $_SERVER['DOCUMENT_ROOT'] = realpath($root . '/webroot') ?: $root . '/webroot';
     $previewDir = getenv('HAFRUSHA_PREVIEW_DIR');
+    $previewDirIsAbsolute = $previewDir !== false && (str_starts_with($previewDir, DIRECTORY_SEPARATOR)
+        || preg_match('~^[A-Za-z]:[\\\\/]~', $previewDir) === 1 || str_starts_with($previewDir, '\\\\'));
     $out = $previewDir === false || $previewDir === ''
         ? $root . '/tmp/public-preview'
-        : (str_starts_with($previewDir, DIRECTORY_SEPARATOR) ? $previewDir : $root . '/' . $previewDir);
+        : ($previewDirIsAbsolute ? $previewDir : $root . '/' . $previewDir);
+    $assertNoSymlinkPath = static function (string $path): void {
+        $cursor = $path;
+        while (true) {
+            if (is_link($cursor)) {
+                throw new \RuntimeException('Refusing preview path with symlink: ' . $cursor);
+            }
+            $parent = dirname($cursor);
+            if ($parent === $cursor) {
+                break;
+            }
+            $cursor = $parent;
+        }
+    };
+    $assertNoHardlink = static function (string $path): void {
+        clearstatcache(true, $path);
+        $stats = is_file($path) ? stat($path) : false;
+        if ($stats !== false && ($stats['nlink'] ?? 1) > 1) {
+            throw new \RuntimeException('Refusing to overwrite hardlinked preview file: ' . $path);
+        }
+    };
+    $ensureDirectory = static function (string $directory) use ($assertNoSymlinkPath): void {
+        $assertNoSymlinkPath($directory);
+        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+            throw new \RuntimeException('Cannot create preview directory');
+        }
+        $assertNoSymlinkPath($directory);
+    };
+    $writeFile = static function (string $path, string $contents) use ($ensureDirectory, $assertNoSymlinkPath, $assertNoHardlink): void {
+        $ensureDirectory(dirname($path));
+        $assertNoSymlinkPath($path);
+        $assertNoHardlink($path);
+        if (is_dir($path) || file_put_contents($path, $contents) === false) {
+            throw new \RuntimeException('Cannot write preview file: ' . $path);
+        }
+    };
+    $copyFile = static function (string $source, string $target) use ($ensureDirectory, $assertNoSymlinkPath, $assertNoHardlink): void {
+        $ensureDirectory(dirname($target));
+        $assertNoSymlinkPath($target);
+        $assertNoHardlink($target);
+        if (is_dir($target) || !copy($source, $target)) {
+            throw new \RuntimeException('Cannot copy preview file: ' . $target);
+        }
+    };
+    $ensureDirectory($out);
+    $manifestPath = $out . '/.harfusha-preview-manifest.json';
+    $previousManifest = is_file($manifestPath) ? json_decode((string)file_get_contents($manifestPath), true) : null;
+    $manifestOwned = !is_link($manifestPath) && is_array($previousManifest)
+        && ($previousManifest['generator'] ?? null) === 'harfusha-public-preview-v1'
+        && is_array($previousManifest['pages'] ?? null);
+    $previousPages = $manifestOwned && !array_is_list($previousManifest['pages']) ? $previousManifest['pages'] : [];
+    $writeManifest = (!file_exists($manifestPath) && !is_link($manifestPath)) || $manifestOwned;
+    $generatedPages = [];
+    $relativePagePath = static fn (string $path): string => preg_replace('~/+~', '/', str_replace('\\', '/', ltrim(substr($path, strlen($out)), '/\\'))) ?? '';
     spl_autoload_register(static function (string $class) use ($root): void {
         if (!str_starts_with($class, 'App\\')) {
             return;
@@ -73,15 +128,6 @@ namespace {
     });
     $catalog = new ProjectCatalog($root . '/data');
     $projects = $catalog->projects();
-    $validProjectSlugs = array_fill_keys(array_map(static fn (Project $project): string => $project->slug, $projects), true);
-    foreach (['cs', 'en'] as $code) {
-        $projectDir = $out . '/' . $code . '/projects';
-        foreach (glob($projectDir . '/*/index.html') ?: [] as $page) {
-            if (!isset($validProjectSlugs[basename(dirname($page))])) {
-                unlink($page);
-            }
-        }
-    }
     $featured = array_values(array_filter($projects, static fn (Project $p): bool => $p->featured));
     $mergedPrCount = count(array_filter(
         $catalog->contributions(),
@@ -156,24 +202,21 @@ namespace {
         foreach ($fixtures as $template => $data) {
             $route = $template === 'home' ? '/' : '/' . $template;
             $dir = $out . '/' . $code . '/' . ($template === 'home' ? '' : $template);
-            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-                throw new \RuntimeException('Cannot create preview directory');
-            }
+            $ensureDirectory($dir);
             $html = (new OfflineView())->build($root . '/templates/Pages/' . ($template === 'open-source' ? 'open_source' : $template) . '.php', [
                 'lang' => $language, 'route' => $route,
                 'title' => $language->value(...$metadata[$template][0]),
                 'description' => $language->value(...$metadata[$template][1]), ...$data,
             ]);
-            file_put_contents($dir . '/index.html', $html);
+            $writeFile($dir . '/index.html', $html);
+            $generatedPages[$relativePagePath($dir . '/index.html')] = hash('sha256', $html);
             $count++;
         }
-        file_put_contents($out . '/' . $code . '/feed.xml', JournalFeed::render('https://portfolio.invalid', $language, $catalog->journal()));
+        $writeFile($out . '/' . $code . '/feed.xml', JournalFeed::render('https://portfolio.invalid', $language, $catalog->journal()));
         foreach ($catalog->journal() as $entry) {
             $entryId = JournalFeed::entryId($entry);
             $dir = $out . '/' . $code . '/journal/' . $entryId;
-            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-                throw new \RuntimeException('Cannot create journal entry preview directory');
-            }
+            $ensureDirectory($dir);
             $html = (new OfflineView())->build($root . '/templates/Pages/journal_entry.php', [
                 'lang' => $language,
                 'route' => '/journal/' . $entryId,
@@ -182,14 +225,13 @@ namespace {
                 'entry' => $entry,
                 'entryId' => $entryId,
             ]);
-            file_put_contents($dir . '/index.html', $html);
+            $writeFile($dir . '/index.html', $html);
+            $generatedPages[$relativePagePath($dir . '/index.html')] = hash('sha256', $html);
             $count++;
         }
         foreach ($projects as $project) {
             $dir = $out . '/' . $code . '/projects/' . $project->slug;
-            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-                throw new \RuntimeException('Cannot create project preview directory');
-            }
+            $ensureDirectory($dir);
             $relations = [];
             foreach ($catalog->connections() as $edge) {
                 if ($edge['from'] !== $project->slug && $edge['to'] !== $project->slug) {
@@ -209,7 +251,8 @@ namespace {
                     static fn (\App\Domain\EngineeringDecision $entry): bool => $entry->project === $project->slug)),
                 'evidence' => $catalog->evidence()->forProject($project->slug),
             ]);
-            file_put_contents($dir . '/index.html', $html);
+            $writeFile($dir . '/index.html', $html);
+            $generatedPages[$relativePagePath($dir . '/index.html')] = hash('sha256', $html);
             $count++;
         }
     }
@@ -222,20 +265,46 @@ namespace {
         }
         $relative = substr($entry->getPathname(), strlen($static) + 1);
         $target = $out . '/assets/' . $relative;
-        if (!is_dir(dirname($target))) {
-            mkdir(dirname($target), 0775, true);
-        }
-        copy($entry->getPathname(), $target);
+        $copyFile($entry->getPathname(), $target);
         if (in_array(strtolower($entry->getExtension()), ['css', 'js'], true)) {
             $fingerprinted = dirname($target) . '/' . pathinfo($target, PATHINFO_FILENAME) . '.'
                 . substr(hash_file('sha256', $entry->getPathname()), 0, 12) . '.' . $entry->getExtension();
-            copy($entry->getPathname(), $fingerprinted);
+            $copyFile($entry->getPathname(), $fingerprinted);
         }
     }
     foreach (['manifest.webmanifest', 'robots.txt'] as $topFile) {
         if (is_file($root . '/webroot/' . $topFile)) {
-            copy($root . '/webroot/' . $topFile, $out . '/' . $topFile);
+            $copyFile($root . '/webroot/' . $topFile, $out . '/' . $topFile);
         }
+    }
+    $currentPages = array_fill_keys(array_keys($generatedPages), true);
+    $realOut = realpath($out);
+    $outPrefix = rtrim((string)$realOut, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    foreach ($previousPages as $relative => $previousHash) {
+        if (!is_string($relative) || !is_string($previousHash)
+            || !preg_match('~^[0-9a-f]{64}$~D', $previousHash)
+            || !preg_match('~^(?:cs|en)/(?:[A-Za-z0-9_-]+/)*index\.html$~D', $relative)
+            || isset($currentPages[$relative])) {
+            continue;
+        }
+        $stalePage = $out . '/' . $relative;
+        $realParent = realpath(dirname($stalePage));
+        try {
+            $assertNoSymlinkPath($stalePage);
+        } catch (\RuntimeException) {
+            continue;
+        }
+        if (is_file($stalePage) && $realParent !== false
+            && str_starts_with($realParent . DIRECTORY_SEPARATOR, $outPrefix)
+            && hash_file('sha256', $stalePage) === $previousHash) {
+            unlink($stalePage);
+        }
+    }
+    if ($writeManifest) {
+        $writeFile($manifestPath, json_encode([
+            'generator' => 'harfusha-public-preview-v1',
+            'pages' => $generatedPages,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
     }
     restore_error_handler();
     printf("Offline preview: %d public pages rendered to %s\n", $count, $out);

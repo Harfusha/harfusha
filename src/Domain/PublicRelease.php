@@ -8,6 +8,7 @@ use InvalidArgumentException;
 /** Only the public release identity and date; never its description or assets. */
 final readonly class PublicRelease
 {
+    /** Store only validated public release identity and date. */
     private function __construct(
         public string $tag,
         public string $publishedAt,
@@ -30,6 +31,7 @@ final readonly class PublicRelease
         );
     }
 
+    /** Rebuild a release after verifying it still belongs to the curated repository. */
     public static function fromStored(mixed $tag, mixed $publishedAt, mixed $url, string $repositoryUrl): self
     {
         if (

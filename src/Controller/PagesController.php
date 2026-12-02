@@ -365,5 +365,4 @@ final class PagesController extends AppController
             '/about',
         );
     }
-
 }

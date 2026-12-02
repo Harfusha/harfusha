@@ -46,6 +46,8 @@ def included_files() -> list[Path]:
             continue
         rel = path.relative_to(ROOT)
         folded = tuple(part.lower() for part in rel.parts)
+        if folded[:2] == ('.local-ai-hub', 'local'):
+            continue
         if any(part in EXCLUDED_DIRS for part in folded) and rel.as_posix() not in RUNTIME_PLACEHOLDERS:
             continue
         if path.name.lower() in EXCLUDED_FILES or path.suffix.lower() in EXCLUDED_SUFFIXES:

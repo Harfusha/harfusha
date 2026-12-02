@@ -176,8 +176,8 @@ final class EngineeringEvidenceTest extends TestCase
         $registry = new EvidenceRegistry([$claim, $hidden]);
         $all = $registry->all();
         $projectClaims = $registry->forProject('demo');
-        self::assertCount(1, $all);
         self::assertNotEmpty($all);
+        self::assertCount(1, $all);
         self::assertNotEmpty($projectClaims);
         self::assertSame([$public], $all[0]->evidence);
         self::assertSame([$public], $projectClaims[0]->evidence);
