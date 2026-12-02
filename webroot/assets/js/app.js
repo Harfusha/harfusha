@@ -20,21 +20,39 @@
     const empty = $('[data-empty]', root);
     const items = $$(itemSelector, root);
     const groups = $$('[data-filter-group]', root);
+    const groupIndexes = new Map(groups.map((group, index) => [group, index]));
     // Search text comes from immutable server-rendered cards: normalize once,
     // rather than repeating Unicode decomposition on every keystroke.
-    const indexed = items.map(item => ({item, text: normalizeSearch(item.dataset.searchText || '')}));
+    const indexed = items.map(item => {
+      /** @type {number[]} */
+      const itemGroups = [];
+      if (groups.length) {
+        let group = item.closest('[data-filter-group]');
+        while (group instanceof HTMLElement) {
+          const index = groupIndexes.get(group);
+          if (index !== undefined) itemGroups.push(index);
+          const parentGroup = group.parentElement?.closest('[data-filter-group]');
+          group = parentGroup instanceof HTMLElement ? parentGroup : null;
+        }
+      }
+      return {item, text: normalizeSearch(item.dataset.searchText || ''), groups: itemGroups};
+    });
     const filters = extraFilters.map(([selector, attr]) => ({ element: /** @type {HTMLSelectElement|null} */ ($(selector, root)), attr }));
     const run = () => {
       const q = normalizeSearch((input?.value ?? '').trim());
       let visible = 0;
-      for (const {item, text} of indexed) {
+      const visibleByGroup = new Uint32Array(groups.length);
+      for (const {item, text, groups: itemGroups} of indexed) {
         const matched = text.includes(q) && filters.every(({element, attr}) => !element || element.value === 'all' || item.dataset[attr] === element.value);
         item.classList.toggle('hidden', !matched);
-        if (matched) visible++;
+        if (matched) {
+          visible++;
+          itemGroups.forEach(index => { visibleByGroup[index]++; });
+        }
       }
       if (count) count.textContent = `${local('Počet záznamů:', 'Results:')} ${visible}`;
       empty?.classList.toggle('hidden', visible > 0);
-      groups.forEach(group => { group.hidden = !$$(`${itemSelector}:not(.hidden)`, group).length; });
+      groups.forEach((group, index) => { group.hidden = visibleByGroup[index] === 0; });
     };
     input?.addEventListener('input', run);
     filters.forEach(({element}) => element?.addEventListener('change', run));
