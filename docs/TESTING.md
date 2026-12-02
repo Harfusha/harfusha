@@ -59,6 +59,8 @@ Create a local disposable database named `harfusha_lab_ci` and a dedicated accou
 
 `JournalArchiveTest` inserts 1,005 records and checks normalized SQL search, literal `!%_`, counts, and pagination. `AddJournalSearchTextMigrationTest` uses connection-local temporary tables to verify UTF-8 backfill, failure on malformed bytes, partial rerun, lock release, idempotency, and rollback without touching the shared journal table.
 
+The CI `application` job also runs `tests/Python/backup_round_trip.py` after migrations. It inserts a uniquely named project override, a journal draft, and a published journal row with `first_published_at` into `harfusha_lab_ci`, runs `mysqldump`, restores the dump into a separately named `harfusha_recovery_ci` schema on that job's disposable MySQL service, and compares the stored values. The script requires the GitHub Actions flag, that job's MySQL service container ID, the fixed test schema confirmation, and the `lab_ci` account; it refuses to target an existing recovery schema. It drops only the schema it created in a `finally` cleanup. This verifies a real database dump/import and selected editorial data on the CI commit; it is not a production backup, restore, or deployment proof.
+
 ```sh
 (
   set -e
