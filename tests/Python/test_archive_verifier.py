@@ -101,6 +101,16 @@ class ArchiveVerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(ArchiveVerificationError, 'Duplicate'):
             verify_archive(self.archive, variant='source')
 
+    def test_rejects_case_insensitive_file_directory_collision(self) -> None:
+        self.make(files={**self.files, 'assets': b'file', 'ASSETS/app.js': b'child'})
+        with self.assertRaisesRegex(ArchiveVerificationError, 'collision'):
+            verify_archive(self.archive, variant='source')
+
+    def test_source_rejects_vendor_directory_case_insensitively(self) -> None:
+        self.make(files={**self.files, 'Vendor/autoload.php': b'<?php'})
+        with self.assertRaisesRegex(ArchiveVerificationError, 'vendor'):
+            verify_archive(self.archive, variant='source')
+
     def test_rejects_symlink(self) -> None:
         self.make(symlink=True)
         with self.assertRaisesRegex(ArchiveVerificationError, 'Non-regular'):
