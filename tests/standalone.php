@@ -583,10 +583,10 @@ verify(str_contains($renderedNow, 'Dokončeno') && str_contains($renderedNow, 'U
 verify(str_contains($renderedNow, '<option value="2025">2025 · 2</option>'), 'now template renders populated year filter options');
 $renderedJournalPaged = $renderer->render($root . '/templates/Pages/journal.php', [
     'lang' => new Language('cs'),
-    'journal' => array_slice($catalog->journal(), 0, 10),
+    'journal' => array_slice($catalog->journal(), 20, 20),
     'allJournal' => $catalog->journal(),
     'journalPage' => 2,
-    'journalTotalPages' => 3,
+    'journalTotalPages' => (int)ceil(count($catalog->journal()) / 20),
     'journalTotalCount' => count($catalog->journal()),
     'selectedYear' => '2026',
     'selectedProject' => 'local-ai-hub',
@@ -596,8 +596,10 @@ verify(
     str_contains($renderedJournalPaged, 'year=2026')
     && str_contains($renderedJournalPaged, 'project=local-ai-hub')
     && str_contains($renderedJournalPaged, 'page=3')
+    && str_contains($renderedJournalPaged, 'href="/cs/journal?q=test&amp;project=local-ai-hub&amp;year=2026"')
+    && substr_count($renderedJournalPaged, 'data-journal-entry') === 20
     && preg_match('/data-journal-year="2026" aria-current="page"/', $renderedJournalPaged) === 1,
-    'journal pagination preserves filter query parameters',
+    'journal 20-entry page preserves no-JS pagination and filter parameters',
 );
 verify(
     Project::categoryLabel('Backend Architecture & Web', new Language('cs')) === 'Backendová architektura a webové aplikace',

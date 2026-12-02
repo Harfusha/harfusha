@@ -14,7 +14,7 @@ use Cake\Http\Response;
 
 final class PagesController extends AppController
 {
-    private const int JOURNAL_PER_PAGE = 60;
+    private const int JOURNAL_PER_PAGE = 20;
 
     /**
      * Resolve the validated locale from the request.

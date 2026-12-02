@@ -81,6 +81,17 @@ def assert_progressive_enhancement(browser, base_url: str) -> None:
     context = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 844})
     try:
         page = context.new_page()
+        for locale in ('cs', 'en'):
+            page.goto(f'{base_url}/{locale}/journal')
+            first_ids = page.locator('[data-journal-entry]').evaluate_all('nodes => nodes.map(node => node.id)')
+            assert len(first_ids) == 20, (locale, len(first_ids))
+            assert all(first_ids) and len(set(first_ids)) == 20, (locale, first_ids)
+            page.locator('.journal-pagination a[href*="page=2"]').click()
+            page.wait_for_url(re.compile(rf'/{locale}/journal\?page=2$'))
+            second_ids = page.locator('[data-journal-entry]').evaluate_all('nodes => nodes.map(node => node.id)')
+            assert len(second_ids) == 20, (locale, len(second_ids))
+            assert all(second_ids) and len(set(second_ids)) == 20, (locale, second_ids)
+            assert set(first_ids).isdisjoint(second_ids), locale
         page.goto(base_url + FILTERED_JOURNAL)
         assert page.locator('[data-journal-count]').inner_text().startswith('1 ')
         assert page.locator('article').count() > 0

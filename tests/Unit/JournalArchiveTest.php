@@ -187,18 +187,20 @@ final class JournalArchiveTest extends TestCase
             $id = JournalFeed::entryId($last->entries[0]);
             self::assertSame([$last->entries[0]], $content->journalCandidates($id));
 
-            $all = $content->journalPage(new JournalQuery(size: 100));
-            self::assertFalse($all->incomplete);
-            self::assertSame($curatedTotal + 1006, $all->total);
-            self::assertSame($curatedTotal + 1006, $all->allCount);
-            $allIds = [];
-            for ($page = 1; $page <= $all->pages; $page++) {
-                $allIds = array_merge($allIds, array_map(
-                    JournalFeed::entryId(...),
-                    $content->journalPage(new JournalQuery(page: $page, size: 100))->entries,
-                ));
+            foreach ([20, 100] as $pageSize) {
+                $all = $content->journalPage(new JournalQuery(size: $pageSize));
+                self::assertFalse($all->incomplete);
+                self::assertSame($curatedTotal + 1006, $all->total);
+                self::assertSame($curatedTotal + 1006, $all->allCount);
+                $allIds = [];
+                for ($page = 1; $page <= $all->pages; $page++) {
+                    $pageEntries = $content->journalPage(new JournalQuery(page: $page, size: $pageSize))->entries;
+                    self::assertLessThanOrEqual($pageSize, count($pageEntries));
+                    $allIds = array_merge($allIds, array_map(JournalFeed::entryId(...), $pageEntries));
+                }
+                self::assertCount($all->total, array_unique($allIds));
+                self::assertContains('entry-mutaui-v960-20261130', $allIds);
             }
-            self::assertContains('entry-mutaui-v960-20261130', $allIds);
         } finally {
             $db->rollback();
         }
