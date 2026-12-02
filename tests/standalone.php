@@ -33,6 +33,7 @@ use App\Domain\GithubRepositoryPageCollector;
 use App\Domain\GithubSearchPageCollector;
 use App\Domain\GithubSnapshot;
 use App\Domain\JournalFeed;
+use App\Domain\JournalQuery;
 use App\Domain\NetworkFlow;
 use App\Domain\OperationsStatus;
 use App\Domain\ProjectCatalog;
@@ -48,6 +49,7 @@ use App\Security\DeploymentPolicy;
 use App\Security\LoginLimiter;
 use App\Security\TestDatabaseGuard;
 use App\Service\EditorialAuditTrail;
+use App\Service\JournalReadService;
 use App\Support\Html;
 use App\Support\Language;
 
@@ -531,6 +533,10 @@ $mergedPrCount = count(array_filter(
     static fn(array $entry): bool => ($entry['kind'] ?? null) === 'pr'
         && ($entry['state'] ?? null) === 'merged',
 ));
+$journalReader = new JournalReadService($catalog, false);
+$journalPageSize = JournalQuery::PUBLIC_PAGE_SIZE;
+$journalFirstPage = $journalReader->page(new JournalQuery(size: $journalPageSize));
+$journalSecondPage = $journalReader->page(new JournalQuery(page: 2, size: $journalPageSize));
 $fixtures = [
     'home' => [
         'projects' => array_slice($projects, 0, 4),
@@ -549,7 +555,13 @@ $fixtures = [
     'maker' => ['projects' => $projects],
     'open-source' => ['activity' => $catalog->contributions(),
         'provenance' => ['source' => 'reviewed-snapshot', 'last_sync' => null]],
-    'journal' => ['journal' => $catalog->journal()],
+    'journal' => [
+        'journal' => $journalFirstPage->entries,
+        'journalArchive' => $journalFirstPage,
+        'journalPage' => $journalFirstPage->page,
+        'journalTotalPages' => $journalFirstPage->pages,
+        'journalTotalCount' => $journalFirstPage->total,
+    ],
     'now' => ['recentRepos' => [['repository' => 'Harfusha/MutaUI','description' => 'Snapshot','repo_url' => 'https://github.com/Harfusha/MutaUI','pushed_at' => '2026-11-12 18:53:55']], 'journalEntries' => $catalog->journal(), 'activity' => $catalog->contributions(), 'provenance' => ['source' => 'reviewed-snapshot','last_sync' => null]],
     'about' => [],
 ];
@@ -558,6 +570,37 @@ foreach (['cs','en'] as $code) {
     foreach ($fixtures as $name => $variables) {
         $html = $renderer->render($root . '/templates/Pages/' . ($name === 'open-source' ? 'open_source' : $name) . '.php', ['lang' => $lang, 'route' => '/' . $name, ...$variables]);
         verify(strlen($html) > 100 && str_contains($html, 'class='), "SSR template {$code}/{$name}");
+        if ($name === 'journal') {
+            preg_match_all('/<article\b[^>]*\bid="([^"]+)"[^>]*\bdata-journal-entry\b/', $html, $renderedIds);
+            $expectedIds = array_map(JournalFeed::entryId(...), $journalFirstPage->entries);
+            $facetsMatch = preg_match('/<option value="all"[^>]*>[^<]*\(' . $journalFirstPage->allCount . '\)<\/option>/', $html) === 1;
+            foreach ($journalFirstPage->years as $year => $count) {
+                $facetsMatch = $facetsMatch && preg_match(
+                    '/data-journal-year="' . preg_quote((string)$year, '/') . '"[^>]*>.*?<span>' . $count . '<\/span>/s',
+                    $html,
+                ) === 1;
+            }
+            foreach ($journalFirstPage->projects as $project => $count) {
+                $facetsMatch = $facetsMatch && preg_match(
+                    '/<option value="' . preg_quote($project, '/') . '"[^>]*>[^<]*\(' . $count . '\)<\/option>/',
+                    $html,
+                ) === 1;
+            }
+            foreach ($journalFirstPage->types as $type => $count) {
+                $facetsMatch = $facetsMatch && preg_match(
+                    '/<option value="' . preg_quote($type, '/') . '"[^>]*>[^<]*\(' . $count . '\)<\/option>/',
+                    $html,
+                ) === 1;
+            }
+            verify(
+                $expectedIds === $renderedIds[1]
+                && count($renderedIds[1]) === $journalPageSize
+                && str_contains($html, JournalFeed::entryCountLabel($journalFirstPage->total, $lang))
+                && $facetsMatch
+                && str_contains($html, 'href="' . $lang->path('/journal') . '?page=2"'),
+                "SSR journal {$code} matches the no-DB first-page archive, facets and pagination",
+            );
+        }
     }
 }
 $renderedOpenSource = $renderer->render($root . '/templates/Pages/open_source.php', [
@@ -583,11 +626,11 @@ verify(str_contains($renderedNow, 'Dokončeno') && str_contains($renderedNow, 'U
 verify(str_contains($renderedNow, '<option value="2025">2025 · 2</option>'), 'now template renders populated year filter options');
 $renderedJournalPaged = $renderer->render($root . '/templates/Pages/journal.php', [
     'lang' => new Language('cs'),
-    'journal' => array_slice($catalog->journal(), 20, 20),
-    'allJournal' => $catalog->journal(),
-    'journalPage' => 2,
-    'journalTotalPages' => (int)ceil(count($catalog->journal()) / 20),
-    'journalTotalCount' => count($catalog->journal()),
+    'journal' => $journalSecondPage->entries,
+    'journalArchive' => $journalSecondPage,
+    'journalPage' => $journalSecondPage->page,
+    'journalTotalPages' => $journalSecondPage->pages,
+    'journalTotalCount' => $journalSecondPage->total,
     'selectedYear' => '2026',
     'selectedProject' => 'local-ai-hub',
     'searchQuery' => 'test',
@@ -597,9 +640,9 @@ verify(
     && str_contains($renderedJournalPaged, 'project=local-ai-hub')
     && str_contains($renderedJournalPaged, 'page=3')
     && str_contains($renderedJournalPaged, 'href="/cs/journal?q=test&amp;project=local-ai-hub&amp;year=2026"')
-    && substr_count($renderedJournalPaged, 'data-journal-entry') === 20
+    && substr_count($renderedJournalPaged, 'data-journal-entry') === $journalPageSize
     && preg_match('/data-journal-year="2026" aria-current="page"/', $renderedJournalPaged) === 1,
-    'journal 20-entry page preserves no-JS pagination and filter parameters',
+    'journal public page preserves no-JS pagination and filter parameters',
 );
 verify(
     Project::categoryLabel('Backend Architecture & Web', new Language('cs')) === 'Backendová architektura a webové aplikace',

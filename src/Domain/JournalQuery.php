@@ -8,6 +8,8 @@ use InvalidArgumentException;
 /** One validated public archive query, shared by the curated and SQL readers. */
 final readonly class JournalQuery
 {
+    public const int PUBLIC_PAGE_SIZE = 20;
+
     /** @var list<string> */
     public const array TYPES = ['note', 'feature', 'fix', 'release', 'decision', 'research'];
 
