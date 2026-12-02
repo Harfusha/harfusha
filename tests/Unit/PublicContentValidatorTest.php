@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\Unit;
 
+use App\Domain\JournalFeed;
 use App\Domain\PublicContentValidator;
 use Cake\TestSuite\TestCase;
 use InvalidArgumentException;
@@ -98,6 +99,56 @@ final class PublicContentValidatorTest extends TestCase
         }
         $entry = $entries[0];
         $entry['stable_id'] = 'entry-db-123';
+
+        $this->expectException(InvalidArgumentException::class);
+        PublicContentValidator::validate('journal.json', [$entry]);
+    }
+
+    public function testJournalCanonicalIdCannotShadowAnotherEntriesLegacyLink(): void
+    {
+        $first = [
+            'category' => 'Development', 'title_cs' => 'První', 'title_en' => 'First',
+            'body_cs' => 'Text', 'body_en' => 'Text', 'source_url' => '',
+            'published_at' => '2026-11-12', 'stable_id' => 'entry-original-first',
+        ];
+        $second = [...$first, 'title_cs' => 'Druhý', 'title_en' => 'Second',
+            'stable_id' => JournalFeed::legacyTitleHashId($first)];
+
+        $this->expectException(InvalidArgumentException::class);
+        PublicContentValidator::validate('journal.json', [$first, $second]);
+    }
+
+    public function testCuratedJournalCannotInjectDatabaseId(): void
+    {
+        $entry = [
+            'category' => 'Development', 'title_cs' => 'Změna', 'title_en' => 'Change',
+            'body_cs' => 'Text', 'body_en' => 'Text', 'source_url' => '',
+            'published_at' => '2026-11-12', 'id' => 123,
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        PublicContentValidator::validate('journal.json', [$entry]);
+    }
+
+    public function testJournalRecordsCannotShareLegacyLink(): void
+    {
+        $entry = [
+            'category' => 'Development', 'title_cs' => 'Změna', 'title_en' => 'Change',
+            'body_cs' => 'Text', 'body_en' => 'Text', 'source_url' => '',
+            'published_at' => '2026-11-12', 'stable_id' => 'entry-original-first',
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        PublicContentValidator::validate('journal.json', [$entry, [...$entry, 'stable_id' => 'entry-original-second']]);
+    }
+
+    public function testCuratedJournalCannotReuseMergedEntryAlias(): void
+    {
+        $entry = [
+            'category' => 'Development', 'title_cs' => 'Změna', 'title_en' => 'Change',
+            'body_cs' => 'Text', 'body_en' => 'Text', 'source_url' => '',
+            'published_at' => '2026-11-12', 'stable_id' => 'entry-51d69186b725db39e76d',
+        ];
 
         $this->expectException(InvalidArgumentException::class);
         PublicContentValidator::validate('journal.json', [$entry]);
