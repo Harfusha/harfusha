@@ -13,9 +13,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / 'tmp/public-preview'
 AXE_PATH = ROOT / 'tmp/axe.min.js'
-from preview_assets import script_contents
-CSS = "\n".join((ROOT / 'webroot/assets/css' / name).read_text(encoding='utf-8')
-                for name in ('app.css', 'portfolio.css'))
+from preview_assets import script_contents, stylesheet_contents
 SCRIPTS = re.compile(r'<script\b[^>]+src="[^"]+"[^>]*></script>', re.IGNORECASE)
 STYLES = re.compile(r'<link\b[^>]+rel="stylesheet"[^>]*>', re.IGNORECASE)
 
@@ -42,7 +40,8 @@ def main() -> None:
         for site in sites:
             path = HTML / site / 'index.html' if site.endswith('/') else HTML / f'{site}/index.html'
             raw = path.read_text(encoding='utf-8')
-            raw = STYLES.sub('', raw).replace('</head>', f'<style>{CSS}</style></head>')
+            css = '\n'.join(stylesheet_contents(ROOT, raw))
+            raw = STYLES.sub('', raw).replace('</head>', f'<style>{css}</style></head>')
             scripts = ''.join(f'<script>{source}</script>' for source in script_contents(ROOT, raw))
             raw = SCRIPTS.sub('', raw).replace('</body>', scripts + '</body>')
             for theme in ('light', 'dark'):

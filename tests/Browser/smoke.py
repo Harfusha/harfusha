@@ -19,9 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HTML = Path(os.environ.get('HAFRUSHA_PREVIEW_DIR', str(ROOT / 'tmp' / 'public-preview')))
 sys.path.insert(0, str(ROOT / 'scripts'))
-from preview_assets import script_contents
-CSS = "\n".join((ROOT / 'webroot/assets/css' / name).read_text(encoding='utf-8')
-                for name in ('app.css', 'portfolio.css'))
+from preview_assets import script_contents, stylesheet_contents
 EVIDENCE = json.loads((ROOT / 'data/evidence.json').read_text(encoding='utf-8'))
 SCRIPTS = re.compile(r'<script\b[^>]+src="[^"]+"[^>]*></script>', re.IGNORECASE)
 STYLES = re.compile(r'<link\b[^>]+rel="stylesheet"[^>]*>', re.IGNORECASE)
@@ -75,6 +73,7 @@ def main() -> None:
                     path = HTML / site / 'index.html'
                     markup = path.read_text(encoding='utf-8')
                     scripts = script_contents(ROOT, markup)
+                    css = '\n'.join(stylesheet_contents(ROOT, markup))
                     raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', markup)))
                     page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1)
                     errors: list[str] = []
@@ -82,7 +81,7 @@ def main() -> None:
                     page.route('http://portfolio.test/**', lambda route: route.fulfill(
                         status=200, content_type='text/html; charset=utf-8', body=raw))
                     page.goto(f'http://portfolio.test/{site}', wait_until='domcontentloaded')
-                    page.add_style_tag(content=CSS)
+                    page.add_style_tag(content=css)
                     for script in scripts:
                         page.add_script_tag(content=script)
                     images = page.locator('img')
@@ -328,17 +327,19 @@ def main() -> None:
             for locale, slug in [('cs', 'local-ai-hub'), ('cs', 'mutaui')]:
                 site = f'{locale}/projects/{slug}'
                 path = HTML / site / 'index.html'
-                raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', path.read_text(encoding='utf-8'))))
+                markup = path.read_text(encoding='utf-8')
+                css = '\n'.join(stylesheet_contents(ROOT, markup))
+                raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', markup)))
                 for theme in ('light', 'dark'):
                     page = browser.new_page(viewport={'width': 1707, 'height': 817}, device_scale_factor=1)
                     page.route('http://portfolio.test/**', lambda route, request, body=raw: route.fulfill(
                         status=200, content_type='text/html; charset=utf-8', body=body))
                     page.goto(f'http://portfolio.test/{site}', wait_until='domcontentloaded')
-                    page.add_style_tag(content=CSS)
+                    page.add_style_tag(content=css)
                     page.locator('html').evaluate('(node, value) => { node.dataset.theme = value; }', theme)
                     hero = page.locator('.project-detail-hero')
                     heading = hero.locator('h1').bounding_box()
-                    summary = hero.locator('.case-intro > p').bounding_box()
+                    summary = hero.locator('.case-intro > p').first.bounding_box()
                     action = hero.locator('.detail-links a').first.bounding_box()
                     overview = page.locator('.project-case').bounding_box()
                     sidebar = page.locator('.case-sidebar').bounding_box()

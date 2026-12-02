@@ -29,7 +29,7 @@ final class JournalDatabaseReadTest extends TestCase
             body_cs TEXT NOT NULL, body_en TEXT NOT NULL,
             category VARCHAR(40) NOT NULL, source_url VARCHAR(255) NOT NULL,
             is_public TINYINT(1) NOT NULL, published_at DATETIME NOT NULL,
-            project_slug VARCHAR(80) NOT NULL DEFAULT '', entry_type VARCHAR(20) NOT NULL DEFAULT 'note',
+            project_slug VARCHAR(80) NOT NULL DEFAULT \'\', entry_type VARCHAR(20) NOT NULL DEFAULT \'note\',
             revision INT UNSIGNED NOT NULL DEFAULT 1
         )');
         try {

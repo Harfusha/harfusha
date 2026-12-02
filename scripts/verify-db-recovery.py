@@ -104,6 +104,7 @@ def main() -> int:
     for version, migration in (
         ('20261117000100', 'AddGithubActivityEventTimes'),
         ('20261202000100', 'AddEditorialRevisions'),
+        ('20261202000200', 'AddPublicReleaseMetadata'),
     ):
         if version not in migrations_out or migration not in migrations_out:
             print(f"FAIL: Migration {version} {migration} missing!", file=sys.stderr)
@@ -120,12 +121,13 @@ def main() -> int:
     for table, required_columns in (
         ('project_overrides', ('base_revision', 'revision')),
         ('journal_entries', ('project_slug', 'entry_type', 'revision', 'first_published_at', 'created_at', 'updated_at')),
+        ('github_public_repos', ('release_tag', 'release_published_at', 'release_url', 'release_checked_at')),
     ):
         restored_columns = run_mysql_cmd(f"USE {TEST_DB}; SHOW COLUMNS FROM {table};")
         print(restored_columns.strip())
         names = {line.split()[0] for line in restored_columns.splitlines() if line.strip()}
         if not set(required_columns) <= names:
-            print(f"FAIL: Missing editorial columns in {table}!", file=sys.stderr)
+            print(f"FAIL: Missing required columns in {table}!", file=sys.stderr)
             return 1
 
     # Step 5: Verify record counts
