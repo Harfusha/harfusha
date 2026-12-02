@@ -323,7 +323,7 @@ final class PublicContentValidator
         }
         if (isset($row['stable_id'])) {
             $stableId = self::string($row, 'stable_id', $label, 6, 70);
-            if (preg_match('/^entry-[a-z0-9-]{6,64}$/D', $stableId) !== 1) {
+            if (preg_match('/^entry-[a-z0-9-]{6,64}$/D', $stableId) !== 1 || preg_match('/^entry-db-[1-9][0-9]*$/D', $stableId) === 1) {
                 throw new InvalidArgumentException('Invalid journal stable_id: ' . $label);
             }
 

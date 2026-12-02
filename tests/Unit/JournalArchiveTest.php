@@ -6,6 +6,7 @@ namespace App\Test\Unit;
 use App\Domain\JournalFeed;
 use App\Domain\JournalQuery;
 use App\Domain\JournalSearchTextV1;
+use App\Domain\ProjectCatalog;
 use App\Service\ContentRepository;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
@@ -25,6 +26,7 @@ final class JournalArchiveTest extends TestCase
             $db->execute('DELETE FROM journal_entries');
             $content = new ContentRepository();
             $curatedTotal = $content->journalPage(new JournalQuery())->total;
+            $tieDate = JournalQuery::text((new ProjectCatalog(ROOT . '/data'))->journal()[0], 'published_at');
             for ($i = 1; $i <= 1005; $i++) {
                 $db->execute('INSERT INTO journal_entries
                     (title_cs,title_en,body_cs,body_en,category,source_url,is_public,published_at,project_slug,entry_type,search_text)
@@ -35,7 +37,7 @@ final class JournalArchiveTest extends TestCase
                     'body_en' => 'Literal 100% mark',
                     'category' => 'Test',
                     'source' => '',
-                    'date' => '2026-12-01 12:00:00',
+                    'date' => $tieDate,
                     'project' => 'harfusha-lab',
                     'type' => 'fix',
                     'search_text' => JournalSearchTextV1::fromRecord([
@@ -193,12 +195,21 @@ final class JournalArchiveTest extends TestCase
                 self::assertSame($curatedTotal + 1006, $all->total);
                 self::assertSame($curatedTotal + 1006, $all->allCount);
                 $allIds = [];
+                $allEntries = [];
                 for ($page = 1; $page <= $all->pages; $page++) {
                     $pageEntries = $content->journalPage(new JournalQuery(page: $page, size: $pageSize))->entries;
                     self::assertLessThanOrEqual($pageSize, count($pageEntries));
                     $allIds = array_merge($allIds, array_map(JournalFeed::entryId(...), $pageEntries));
+                    $allEntries = array_merge($allEntries, $pageEntries);
                 }
                 self::assertCount($all->total, array_unique($allIds));
+                $orderedEntries = $allEntries;
+                usort($orderedEntries, JournalQuery::newestFirst(...));
+                self::assertSame(
+                    array_map(JournalFeed::entryId(...), $orderedEntries),
+                    $allIds,
+                    'Mixed SQL/JSON ties keep the public entry ID order across pages',
+                );
                 self::assertContains('entry-mutaui-v960-20261130', $allIds);
             }
         } finally {

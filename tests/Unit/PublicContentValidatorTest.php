@@ -88,6 +88,17 @@ final class PublicContentValidatorTest extends TestCase
         PublicContentValidator::validate('journal.json', [$entries[0],$entries[0]]);
     }
 
+    public function testDatabaseEntryNamespaceIsReservedForCuratedIds(): void
+    {
+        $bytes = file_get_contents(ROOT . '/data/journal.json');
+        self::assertIsString($bytes);
+        $entries = json_decode($bytes, true, 512, JSON_THROW_ON_ERROR);
+        $entries[0]['stable_id'] = 'entry-db-123';
+
+        $this->expectException(InvalidArgumentException::class);
+        PublicContentValidator::validate('journal.json', [$entries[0]]);
+    }
+
     /** @return list<array<string, mixed>> */
     private static function rows(mixed $value): array
     {
