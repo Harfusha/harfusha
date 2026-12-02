@@ -82,6 +82,14 @@ def main() -> None:
                     is_project_detail = re.fullmatch(r'(?:cs|en)/projects/[^/]+', site) is not None
                     evidence_stylesheets = [url for url in stylesheet_urls if '/project-evidence.' in url]
                     assert len(evidence_stylesheets) == int(is_project_detail), (site, 'project evidence CSS should load only on case-study pages')
+                    is_journal_page = re.fullmatch(r'(?:cs|en)/journal(?:/[^/]+)?', site) is not None
+                    journal_stylesheets = [url for url in stylesheet_urls if '/journal.' in url]
+                    assert len(journal_stylesheets) == int(is_journal_page), (site, 'journal CSS should load only on journal pages')
+                    if is_journal_page:
+                        assert re.search(r'/journal\.[a-f0-9]{12}\.css$', journal_stylesheets[0]), (site, 'journal CSS must use its content fingerprint')
+                        assert stylesheet_urls.index(journal_stylesheets[0]) > next(
+                            index for index, url in enumerate(stylesheet_urls) if '/portfolio.' in url
+                        ), (site, 'journal CSS must follow portfolio CSS')
                     if is_project_detail:
                         assert stylesheet_urls.index(evidence_stylesheets[0]) > next(
                             index for index, url in enumerate(stylesheet_urls) if '/portfolio.' in url
