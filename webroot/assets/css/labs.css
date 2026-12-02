@@ -344,13 +344,6 @@
 }
 
 /* Type Safety Lab Elements */
-.ts-comparison-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
 .diagnostic-box {
   border-radius: 6px;
   padding: 1rem;
@@ -404,17 +397,6 @@
   margin-top: 0.75rem;
 }
 
-.ts-meta-footer {
-  margin-top: 1.5rem;
-  border-top: 1px solid var(--stroke);
-  padding-top: 1rem;
-}
-
-.ts-upstream-link {
-  font-size: 0.85rem;
-  margin-bottom: 0.5rem;
-}
-
 .ts-caveat {
   font-size: 0.8rem;
   color: var(--sub);
@@ -426,8 +408,7 @@
   .lifecycle-scenario-header,
   .concurrency-intro,
   .lifecycle-response-details,
-  .step-actors-grid,
-  .ts-comparison-grid {
+  .step-actors-grid {
     grid-template-columns: 1fr;
     flex-direction: column;
   }
