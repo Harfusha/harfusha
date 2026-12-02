@@ -20,7 +20,7 @@ final readonly class PublicProjectView
     }
 
     /**
-     * @return array{slug:string,name:string,category:string,status:string,featured:bool,summary:string,problem:string,solution:string,stack:list<string>,features:list<string>,year:string,repository:?string,demo:?string,latest_release:?string,latest_release_date:?string,release_url:?string}
+     * @return array{slug:string,name:string,category:string,status:string,featured:bool,summary:string,problem:string,solution:string,stack:list<string>,features:list<string>,year:string,repository:?string,demo:?string,latest_release:?string,latest_release_date:?string,release_url:?string,release_source:?string,release_checked_at:?string}
      */
     public function toArray(Language $language): array
     {
@@ -47,6 +47,8 @@ final readonly class PublicProjectView
             'latest_release' => $repository !== null && $this->project->latestPublicRelease !== '' ? $this->project->latestPublicRelease : null,
             'latest_release_date' => $repository !== null && $this->project->latestPublicReleaseDate !== '' ? $this->project->latestPublicReleaseDate : null,
             'release_url' => $repository !== null && Html::safeUrl($this->project->releaseUrl) !== '#' ? $this->project->releaseUrl : null,
+            'release_source' => $repository === null ? null : ($this->project->releaseCheckedAt !== null ? 'github-public-api' : ($this->project->latestPublicRelease !== '' ? 'reviewed-snapshot' : null)),
+            'release_checked_at' => $repository !== null ? $this->project->releaseCheckedAt : null,
         ];
     }
 }

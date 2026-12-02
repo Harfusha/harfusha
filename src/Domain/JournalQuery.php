@@ -69,7 +69,10 @@ final readonly class JournalQuery
         return in_array($type, self::TYPES, true) ? $type : 'note';
     }
 
-    /** @param array<string,mixed> $a @param array<string,mixed> $b */
+    /**
+     * @param array<string,mixed> $a
+     * @param array<string,mixed> $b
+     */
     public static function newestFirst(array $a, array $b): int
     {
         $order = JournalFeed::parseUtcTimestamp(self::text($b, 'published_at'))

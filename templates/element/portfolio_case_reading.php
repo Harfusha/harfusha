@@ -11,7 +11,7 @@ $caseReading = match ($project->slug) {
         $lang->value('Dohledat kontext v repozitáři bez plýtvání tokeny', 'Retrieve repository context without wasting token budget'),
         $lang->value('Nejdřív deterministický index, potom širší kontext', 'Query the deterministic index first, expand context only when needed'),
         $lang->value('Architektura a veřejný kód', 'Architecture and public source'),
-        $lang->value('Poslední veřejné vydání v5.1.4 vyšlo 7. 11. 2026. Aktuální stav ověř na GitHub Releases.', 'The latest public release, v5.1.4, was published on 7 Nov 2026. Check GitHub Releases for the current status.'),
+        $lang->value('Historické podklady jsou vázané na konkrétní revize. Aktuální vydání a jeho původ jsou uvedené nahoře.', 'Historical evidence is tied to specific revisions. Release information and its provenance are shown above.'),
     ],
     'mutaui' => [
         $lang->value('Zobrazit stav relací bez přepínání mezi příkazy', 'See session status without switching between commands'),

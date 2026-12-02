@@ -10,6 +10,8 @@ use App\Domain\JournalPage;
 use App\Domain\JournalQuery;
 use App\Domain\Project;
 use App\Domain\ProjectCatalog;
+use App\Domain\PublicRelease;
+use App\Domain\GithubTimestamp;
 use App\Model\Table\GithubActivityTable;
 use App\Model\Table\GithubPublicReposTable;
 use App\Model\Table\JournalEntriesTable;
@@ -21,7 +23,10 @@ use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Exception\ServiceUnavailableException;
 use Cake\ORM\TableRegistry;
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
+use InvalidArgumentException;
 use Throwable;
 use UnexpectedValueException;
 
@@ -58,7 +63,7 @@ final class ContentRepository
                 }
             }
 
-            return array_map(static function (Project $project) use ($overrides): Project {
+            $projects = array_map(static function (Project $project) use ($overrides): Project {
                 $override = $overrides[$project->slug] ?? null;
                 if ($override === null) {
                     return $project;
@@ -88,6 +93,89 @@ final class ContentRepository
             // older curated description after an editorial correction.
             throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
         }
+
+        return $this->withImportedReleases($projects);
+    }
+
+    /**
+     * Release data is optional enrichment, never a reason to hide editorial content.
+     * Read cache rows and their completed receipt in the same SQL statement.
+     *
+     * @param list<Project> $projects
+     * @return list<Project>
+     */
+    private function withImportedReleases(array $projects): array
+    {
+        try {
+            $db = ConnectionManager::get('default');
+            if (!$db instanceof Connection) {
+                return $projects;
+            }
+            $rows = $db->execute("SELECT g.repo_url, g.release_tag, g.release_published_at,
+                g.release_url, g.release_checked_at, receipt.completed_at
+                FROM github_public_repos g
+                CROSS JOIN (SELECT MAX(completed_at) AS completed_at FROM sync_runs WHERE source = 'github') receipt
+                WHERE g.release_checked_at IS NOT NULL AND receipt.completed_at >= g.release_checked_at")->fetchAll('assoc');
+            $approved = [];
+            foreach ($projects as $project) {
+                if (!$project->private && $project->repo !== '') {
+                    $approved[strtolower($project->repo)] = true;
+                }
+            }
+            $releases = [];
+            $now = time();
+            $ttl = $this->publicGithubTtlHours() * 3600;
+            foreach ($rows as $row) {
+                if (!is_array($row) || !is_string($row['repo_url'] ?? null)) {
+                    continue;
+                }
+                $url = $row['repo_url'];
+                $key = strtolower($url);
+                if (!isset($approved[$key])) {
+                    continue;
+                }
+                try {
+                    $checkedAt = self::releaseTimestamp($row['release_checked_at'] ?? null);
+                    $completedAt = self::releaseTimestamp($row['completed_at'] ?? null);
+                    $checkedAge = GithubProvenance::ageSeconds($checkedAt, $now);
+                    $completedAge = GithubProvenance::ageSeconds($completedAt, $now);
+                    if ($checkedAge === null || $completedAge === null || $checkedAge > $ttl || $completedAge > $ttl) {
+                        continue;
+                    }
+                    $tag = $row['release_tag'] ?? null;
+                    $date = $row['release_published_at'] ?? null;
+                    $releaseUrl = $row['release_url'] ?? null;
+                    $release = $tag === null && $date === null && $releaseUrl === null
+                        ? null
+                        : PublicRelease::fromStored($tag, $date, $releaseUrl, $url);
+                    $releases[$key] = ['release' => $release, 'checked' => $checkedAt->format('Y-m-d H:i:s')];
+                } catch (InvalidArgumentException $error) {
+                    error_log('Invalid GitHub release cache row: ' . get_class($error));
+                }
+            }
+
+            return array_map(static function (Project $project) use ($releases): Project {
+                $record = $releases[strtolower($project->repo)] ?? null;
+
+                return $project->private || $record === null
+                    ? $project
+                    : $project->withPublicRelease($record['release'], $record['checked']);
+            }, $projects);
+        } catch (Throwable $error) {
+            error_log('GitHub release metadata unavailable: ' . get_class($error));
+
+            return $projects;
+        }
+    }
+
+    private static function releaseTimestamp(mixed $value): DateTimeImmutable
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('Invalid release cache timestamp');
+        }
+        $canonical = GithubTimestamp::normalize(str_replace(' ', 'T', $value) . 'Z');
+
+        return new DateTimeImmutable($canonical, new DateTimeZone('UTC'));
     }
 
     /** @return list<array{slug:string,name:string,type:string}> */

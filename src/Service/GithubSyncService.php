@@ -7,6 +7,8 @@ use App\Domain\GithubImportSummary;
 use App\Domain\GithubRepositoryPageCollector;
 use App\Domain\GithubSearchPageCollector;
 use App\Domain\GithubSnapshot;
+use App\Domain\ProjectCatalog;
+use App\Domain\PublicRelease;
 use App\Domain\PublicRepository;
 use App\Support\Environment;
 use Cake\Database\Connection;
@@ -89,13 +91,15 @@ final class GithubSyncService
         $repos = $repositoryPages->complete();
         // Validate the complete remote listing before starting a destructive refresh.
         $publicRepos = PublicRepository::fromGithub($repos, $this->author);
+        // Only reviewed public catalog projects are eligible for release enrichment.
+        $releases = $this->collectReleases($publicRepos);
         $db = ConnectionManager::get('default');
         if (!$db instanceof Connection) {
             throw new RuntimeException('Unexpected database driver');
         }
         // Atomic full replacement prevents stale records from surviving privacy/status changes.
         // Never start the transaction until *all* remote searches have completed.
-        $db->transactional(function (Connection $connection) use ($records, $publicRepos): void {
+        $db->transactional(function (Connection $connection) use ($records, $publicRepos, $releases): void {
             $connection->execute('DELETE FROM github_activity');
             $connection->execute('DELETE FROM github_public_repos');
             foreach ($records as $event) {
@@ -109,10 +113,15 @@ final class GithubSyncService
                     ]);
             }
             foreach ($publicRepos as $repo) {
-                $connection->execute('INSERT INTO github_public_repos (repository,description,repo_url,pushed_at)
-                    VALUES (:repo,:description,:url,:pushed)', [
+                $release = $releases[$repo->name] ?? null;
+                $connection->execute('INSERT INTO github_public_repos
+                    (repository,description,repo_url,pushed_at,release_tag,release_published_at,release_url,release_checked_at)
+                    VALUES (:repo,:description,:url,:pushed,:tag,:published,:release_url,:checked)', [
                         'repo' => $repo->name, 'description' => $repo->description,
                         'url' => $repo->url, 'pushed' => $repo->pushedAt,
+                        'tag' => $release?->tag, 'published' => $release?->publishedAt,
+                        'release_url' => $release?->url,
+                        'checked' => array_key_exists($repo->name, $releases) ? gmdate('Y-m-d H:i:s') : null,
                     ]);
             }
             $connection->execute(
@@ -171,8 +180,34 @@ final class GithubSyncService
         return $pages->complete();
     }
 
-    /** @return list<array<string, mixed>>|array<string, mixed>*/
-    private function get(string $url): array
+    /**
+     * @param list<PublicRepository> $repositories
+     * @return array<string,PublicRelease|null>
+     */
+    private function collectReleases(array $repositories): array
+    {
+        $approved = [];
+        foreach ((new ProjectCatalog(ROOT . '/data'))->projects() as $project) {
+            if (!$project->private && $project->repo !== '') {
+                $approved[strtolower($project->repo)] = true;
+            }
+        }
+        $releases = [];
+        foreach ($repositories as $repo) {
+            if (!isset($approved[strtolower($repo->url)])) {
+                continue;
+            }
+            $data = $this->get('https://api.github.com/repos/' . $repo->name . '/releases/latest', true);
+            // 404 means no stable release is currently available. All other
+            // upstream failures abort before the atomic snapshot replacement.
+            $releases[$repo->name] = $data === [] ? null : PublicRelease::fromGithub($data, $repo->url);
+        }
+
+        return $releases;
+    }
+
+    /** @return list<array<string,mixed>>|array<string,mixed> */
+    private function get(string $url, bool $missingReleaseAllowed = false): array
     {
         if (!str_starts_with($url, 'https://api.github.com/')) {
             throw new RuntimeException('API origin rejected');
@@ -216,6 +251,9 @@ final class GithubSyncService
             $reset = $response->getHeaderLine('x-ratelimit-reset');
             throw new RuntimeException('GitHub rate limit exceeded' . ($reset !== '' ? ' until ' . $reset : ''));
         }
+        if ($status === 404 && $missingReleaseAllowed) {
+            return [];
+        }
         if ($status !== 200) {
             throw new RuntimeException('GitHub request failed with HTTP ' . $status);
         }
@@ -229,6 +267,9 @@ final class GithubSyncService
             throw new RuntimeException('Invalid API response');
         }
         if (array_is_list($json)) {
+            if ($missingReleaseAllowed) {
+                throw new RuntimeException('Invalid release API response');
+            }
             $records = [];
             foreach ($json as $record) {
                 if (!is_array($record)) {

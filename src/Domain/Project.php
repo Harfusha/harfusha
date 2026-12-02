@@ -37,6 +37,7 @@ final readonly class Project
         public string $releaseUrl = '',
         public int $editorialRevision = 0,
         public bool $editorialStale = false,
+        public ?string $releaseCheckedAt = null,
     ) {
         if (ProjectStatus::tryFrom($status) === null) {
             throw new InvalidArgumentException('Invalid project status');
@@ -72,7 +73,21 @@ final readonly class Project
             $fields['solution_en'] ?? $this->solutionEn,
             $this->stack, $this->features, $this->year, $this->featuresCs,
             $this->latestPublicRelease, $this->latestPublicReleaseDate, $this->releaseUrl,
-            $revision, $stale,
+            $revision, $stale, $this->releaseCheckedAt,
+        );
+    }
+
+    /** Project copy enriched by a completed, unexpired public GitHub import. */
+    public function withPublicRelease(?PublicRelease $release, string $checkedAt): self
+    {
+        return new self(
+            $this->slug, $this->name, $this->category, $this->status,
+            $this->featured, $this->private, $this->repo, $this->demo,
+            $this->summaryCs, $this->summaryEn, $this->problemCs, $this->problemEn,
+            $this->solutionCs, $this->solutionEn, $this->stack, $this->features,
+            $this->year, $this->featuresCs,
+            $release?->tag ?? '', $release === null ? '' : substr($release->publishedAt, 0, 10),
+            $release?->url ?? '', $this->editorialRevision, $this->editorialStale, $checkedAt,
         );
     }
 

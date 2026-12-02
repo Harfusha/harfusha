@@ -235,7 +235,7 @@ final readonly class JournalReadService
             }
             $record[$field] = $text;
         }
-        JournalFeed::parseUtcTimestamp(self::requiredString($record['published_at']));
+        JournalFeed::parseUtcTimestamp(self::requiredString($row['published_at'] ?? null));
         $source = self::requiredString($row['source_url'] ?? null);
         $project = self::requiredString($row['project_slug'] ?? null);
         $type = self::requiredString($row['entry_type'] ?? null);

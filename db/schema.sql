@@ -60,6 +60,10 @@ CREATE TABLE IF NOT EXISTS github_public_repos (
   description VARCHAR(350) NOT NULL DEFAULT '',
   repo_url VARCHAR(255) NOT NULL,
   pushed_at DATETIME NOT NULL,
+  release_tag VARCHAR(100) NULL,
+  release_published_at DATETIME NULL,
+  release_url VARCHAR(512) NULL,
+  release_checked_at DATETIME NULL,
   INDEX idx_public_pushed (pushed_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

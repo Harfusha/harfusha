@@ -14,7 +14,7 @@ All listed endpoints accept `GET` and `HEAD`. `HEAD` returns the same status and
 | `/api/v1/evidence` | All published engineering claims, including both language texts. |
 | `/api/v1/evidence?project={slug}` | Published claims for one project; no matches return an empty list with HTTP 200. Malformed or array-valued filters return HTTP 400. Internal evidence is excluded. |
 
-For project endpoints, `lang` must be the string `cs` or `en`; unsupported values, including array-shaped query input, return HTTP 400. The evidence endpoint does not localize its response or validate `lang`. Its `project` filter applies only to a nonempty string; an omitted, empty or non-string value returns the unfiltered published list.
+For project endpoints, `lang` must be the string `cs` or `en`; unsupported values, including array-shaped query input, return HTTP 400. The evidence endpoint does not localize its response or validate `lang`. An omitted `project` filter returns all published public projections. Empty, malformed and non-string filters return HTTP 400.
 
 Examples against the development server:
 
@@ -43,10 +43,13 @@ Each project is serialized by [`PublicProjectView::toArray()`](../src/Domain/Pub
 | `year` | String. |
 | `repository` | Validated public URL, or `null` for a private project or an unsafe/missing URL. |
 | `demo` | `/{lang}/homelab` when the catalog's demo ID is `homelab`; otherwise `null`. |
+| `latest_release`, `latest_release_date`, `release_url` | Nullable public stable release metadata; reviewed historical metadata when fresh imported data is unavailable. |
+| `release_source` | `github-public-api`, `reviewed-snapshot` or `null`. |
+| `release_checked_at` | Nullable UTC date-time of the completed release lookup. A fresh 404 has no release tag but retains this date. |
 
 The `demo` field only identifies the network model. It does not enumerate every illustrative block in the project's HTML page. A private repository flag hides the repository URL, not the public case study.
 
-The DTO does not serialize private flags, ORM entities, editor state, journal drafts or server configuration. It also omits project release metadata and evidence records; consumers can query evidence separately.
+The DTO does not serialize private flags, ORM entities, editor state, journal drafts or server configuration. It omits evidence records; consumers can query evidence separately. Release metadata is never emitted for private repositories.
 
 ## Evidence response
 
@@ -58,11 +61,11 @@ The evidence envelope contains `version: "1"`, `count` and `evidence`. The array
 | `id`, `project_id` | Claim identifier and related project identifier. |
 | `claim` | Object containing `cs` and `en` strings. |
 | `evidence` | Supporting record array. |
-| `publication` | Object containing `state` and nullable `approved_content_hash`. Only claims with state `published` are returned. |
+| `publication` | Object containing `state`. Only published claims with public supporting records are returned. |
 
 Each supporting record has `id`, `kind`, `visibility`, `verification_status`, nullable `revision`, `source_url`, `artifact_sha256`, `verified_at`, plus `method` and `limitations`. Optional `method_cs`, `method_en`, `limitations_cs` and `limitations_en` are emitted when present. Accepted values are defined in [`EngineeringEvidence`](../src/Domain/EngineeringEvidence.php).
 
-Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters the **claim publication state** only. It does not remove records marked `internal` or filter by verification status. `approved_content_hash` is serialized metadata rather than a runtime approval check. Review every field before publishing a claim; these labels do not conceal a private URL or text. The release-content receipt is a separate mechanism described in [CONTENT-APPROVAL.md](CONTENT-APPROVAL.md).
+Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters claim publication state and removes internal records, omitting claims that have no public supporting records. Verification status is preserved rather than misrepresented as approval. Review every remaining public field before publishing. The release-content receipt is a separate mechanism described in [CONTENT-APPROVAL.md](CONTENT-APPROVAL.md).
 
 ## Headers and conditional requests
 
