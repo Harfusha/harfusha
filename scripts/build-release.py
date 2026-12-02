@@ -41,6 +41,14 @@ def verify_client_tests(root: Path) -> None:
     require(['node', '--test', *client_test_files(root)])
 
 
+def verify_client_types(root: Path, tsc: str) -> None:
+    assets = sorted((root / 'webroot/assets/js').glob('*.js'))
+    if not assets or any(asset.is_symlink() or not asset.is_file() for asset in assets):
+        raise RuntimeError('No JavaScript modules or unsafe JavaScript asset')
+    require(['node', tsc, '--noEmit', '--allowJs', '--checkJs', '--strict', '--target', 'ES2022',
+             '--lib', 'ES2022,DOM,DOM.Iterable', *(str(asset) for asset in assets)])
+
+
 def main() -> None:
     parser=argparse.ArgumentParser(description='Verify, build and archive the production PHP 8.5 application')
     parser.add_argument('--output',type=Path,required=True)
@@ -112,12 +120,11 @@ def main() -> None:
     verify_client_tests(ROOT)
     # Real Chromium DOM smoke (renders offline templates, not CakePHP HTTP E2E).
     require([python,'tests/Browser/smoke.py'] + (['--chromium', os.environ['CHROMIUM_PATH']] if os.environ.get('CHROMIUM_PATH') else []))
-    # Optional TypeScript checker is a required release gate, not hosted code.
-    tsc=ROOT/('node_modules/.bin/tsc.cmd' if os.name == 'nt' else 'node_modules/.bin/tsc')
+    # TypeScript is a required release gate, not hosted code.
+    tsc=ROOT/'node_modules/typescript/bin/tsc'
     if not tsc.is_file():
-        raise SystemExit('Install typescript@5.8.3 on build machine for strict client-core check')
-    require([str(tsc),'--noEmit','--allowJs','--checkJs','--strict','--target','ES2022',
-             '--lib','ES2022,DOM,DOM.Iterable','webroot/assets/js/lab-core.js','webroot/assets/js/admin.js'])
+        raise SystemExit('Install typescript@5.8.3 on build machine for strict JavaScript checks')
+    verify_client_types(ROOT, str(tsc))
     require([python,'scripts/review-public-content.py','--verify'])
     out=args.output.resolve()
     if out.is_relative_to(ROOT):
