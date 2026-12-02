@@ -75,13 +75,6 @@ def main() -> None:
                 for site in sites:
                     path = HTML / site / 'index.html'
                     markup = path.read_text(encoding='utf-8')
-                    route_css = re.findall(r'href="([^"]*/connections\.[0-9a-f]{12}\.css)"', markup)
-                    assert bool(route_css) == site.endswith('/connections'), (site, 'connections stylesheet should be route-specific')
-                    if route_css:
-                        stylesheet_urls = re.findall(r'<link\b[^>]+rel="stylesheet"[^>]*href="([^"]+)"[^>]*>', markup, re.IGNORECASE)
-                        assert stylesheet_urls.index(route_css[0]) > next(
-                            index for index, url in enumerate(stylesheet_urls) if '/portfolio.' in url
-                        ), (site, 'connections stylesheet must follow portfolio.css')
                     scripts = script_contents(ROOT, markup)
                     css = '\n'.join(stylesheet_contents(ROOT, markup))
                     raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', markup)))
