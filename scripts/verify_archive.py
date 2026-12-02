@@ -58,6 +58,8 @@ def verify_archive(path: Path, *, variant: str) -> int:
         names = [info.filename for info in entries]
         if len(names) != len(set(names)):
             raise ArchiveVerificationError('Duplicate archive paths')
+        if len(names) != len({name.casefold() for name in names}):
+            raise ArchiveVerificationError('Duplicate archive paths (case-insensitive)')
         if 'SHA256SUMS' not in names:
             raise ArchiveVerificationError('Missing SHA256SUMS')
         total = 0

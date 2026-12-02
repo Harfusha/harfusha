@@ -96,6 +96,11 @@ class ArchiveVerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(ArchiveVerificationError, 'Duplicate'):
             verify_archive(self.archive, variant='source')
 
+    def test_rejects_case_insensitive_duplicate_paths(self) -> None:
+        self.make(files={**self.files, 'readme.md': b'# Shadow'})
+        with self.assertRaisesRegex(ArchiveVerificationError, 'Duplicate'):
+            verify_archive(self.archive, variant='source')
+
     def test_rejects_symlink(self) -> None:
         self.make(symlink=True)
         with self.assertRaisesRegex(ArchiveVerificationError, 'Non-regular'):
