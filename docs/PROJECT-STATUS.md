@@ -25,6 +25,10 @@ Toto je jediný aktuální soupis stavů plánů, specifikací, auditů a handof
 - **Uzavření plánů Local AI Hub:** pracovní metadata níže si proti novějšímu zdrojovému kódu odporují nebo čekají na externí bránu. Výpis plánů 2. 12. 2026 potvrdil pět uložených plánů, nikoli správnost jejich dílčích stavů vůči aktuálnímu zdroji. Soubory plánů nebyly touto prací upraveny.
 - **Produkční preflight:** aktuální Hub release plán uvádí, že hosting vrací PHP 8.5.13, ale příkazy z FTP/SSH nelze spustit; čeká se na výstup `scripts/preflight.php` přes hostingový CRON nebo panel. Přístupové údaje do panelu nejsou k dispozici. Jde o historický záznam v pracovním plánu, nikoli nově ověřený stav hostingu.
 
+## Navazující přezkum obnovy
+
+Při navazujícím přezkumu `OPS03`, `OPS06` a `N-OPS-03` bylo zjištěno, že jejich historický stav `VERIFIED` nedokládá současnou obnovu ani všechny jejich požadavky. Recovery skript navíc dříve nevyžadoval migraci deníkového indexu. Nyní ověřuje všechny migrační soubory aktuálního checkoutu, požadované sloupce a chybějící hodnoty indexu; regresní Python testy používají simulované výstupy. Skutečná obnova, porovnání obnovených dat se zálohou, hostingový postup a RPO/RTO zůstávají neověřené. Původní řádky ledgeru zůstávají historickým záznamem, nikoli novým důkazem.
+
 ## Auditní opravy sloučené v PR #3 (2. 12. 2026)
 
 PR #3 byl sloučen do `master` merge commitem `d3713758ec6cb376e2a419b232995bcae07ab0ec`; commit PR je `044453f791d0615013fc2b9fb68ac0285823f4ff`. GitHub Actions API potvrzuje 6/6 úspěšných jobů pro PR commit (3 v běhu `pull_request`, 3 v běhu `push`) a 3/3 pro merge commit na `master`. Tyto výsledky ověřují uvedené commity; případné pozdější změny nejsou tímto ověřené. Nejde o potvrzení produkčního nasazení.
