@@ -84,6 +84,15 @@ class EditorialReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'changed'):
             module.check(self.root)
 
+    def test_public_source_derived_output_changes_invalidate_approval(self):
+        domain = self.root / 'src/Domain'
+        domain.mkdir(parents=True)
+        (domain / 'PublicProjection.php').write_text('<?php // reviewed public projection', encoding='utf-8')
+        module.create(self.root, 'Reviewer', confirmed=True)
+        (domain / 'PublicProjection.php').write_text('<?php // changed public projection', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            module.check(self.root)
+
     def test_corrupt_receipt_rejected(self):
         (self.root / module.RECEIPT).write_text('null')
         with self.assertRaisesRegex(ValueError, 'schema'):

@@ -25,6 +25,21 @@ Toto je jediný aktuální soupis stavů plánů, specifikací, auditů a handof
 - **Uzavření plánů Local AI Hub:** pracovní metadata níže si proti novějšímu zdrojovému kódu odporují nebo čekají na externí bránu. Hub nástroje v této relaci nebyly dostupné; soubory plánů nebyly upraveny a jejich dnešní stav proto není potvrzen.
 - **Produkční preflight:** aktuální Hub release plán uvádí, že hosting vrací PHP 8.5.13, ale příkazy z FTP/SSH nelze spustit; čeká se na výstup `scripts/preflight.php` přes hostingový CRON nebo panel. Přístupové údaje do panelu nejsou k dispozici. Jde o historický záznam v pracovním plánu, nikoli nově ověřený stav hostingu.
 
+## Auditní opravy v PR #3 (2. 12. 2026)
+
+Rozpracovaná větev vychází také z nového masteru `2f957a0c0c2c0482c290de81aae4102dc5c8c250`; dokumentační změny z něj jsou zachovány. Níže uvedené implementační změny nejsou potvrzením úspěšného CI ani produkčního nasazení.
+
+| Oblast | Implementováno v PR | Zbývající ověření |
+| --- | --- | --- |
+| Redakce | Revize a zámky, ochrana session, validace, audit, stránkování administrace, zachování formuláře při zamítnutí | MySQL, PHPStan, PHPUnit, skutečný browser smoke |
+| Veřejná data | Veřejné projekce evidence, zdrojové revize, jazykové a URL opravy, stabilní release cache s původem a expirací | CI a kontrola dynamického importu; externí podklady musí zůstat skutečné |
+| Deník | SQL filtrování a stránkování společné časové osy, typy, souhrnné počty, stabilní permalink, přímé DB načtení | Integrační MySQL testy a reálné měření výkonu |
+| Frontend | Samostatné moduly pro Homelab, labs a editor; lab CSS podle trasy; systémový motiv a progresivní ovládání; přesné fingerprinty při QA | Vizuální a přístupnostní kontrola, důkladný refactoring zbývajícího společného CSS |
+| Import a provoz | Kompletní atomický snapshot, adaptivní stránkování, časové limity, kontrola stárnutí, přesná sada migrací a kontrola obnovy | Skutečný import na cílovém hostingu, naplánovaný hostingový CRON |
+| Release | Čistý zdrojový commit, přesná shoda balených souborů, rozšířený rozsah review receipt, Chromium/Firefox/WebKit server smoke | Čerstvý průchod všech bran, schválení vlastníkem, staging, rollback a preflight |
+
+Aktuální CI musí proběhnout nad přesným konečným HEAD PR. Dřívější běh `46774385457` byl zrušen po další změně; jeho statická úloha našla křehký test počtu logovacích větví. Test byl přepracován na kontrolu sanitizovaných obslužných větví. Výsledek nové revize nelze odvodit z předchozích běhů. V tomto pracovním prostředí nebyl k dispozici funkční kompletní PHP 8.5/MySQL checkout ani produkční hosting. Nasazení, sloučení do masteru, schválení veřejného obsahu a benchmarky nejsou deklarovány jako hotové.
+
 ## Jednotný seznam dalších kroků
 
 - [~] **Částečně hotovo — release:** připravit aktuální veřejný obsah a získat schválení jeho přesných hashů.

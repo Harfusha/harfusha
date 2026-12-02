@@ -16,12 +16,12 @@ Output paths must be outside the source tree. `build-source.py --skip-tests` ski
 
 Use the exact checkout and reviewed `composer.lock` intended for release. Production targets require **PHP 8.5.12+ within the 8.5 branch**; see [deployment](DEPLOYMENT.md). The release builder's initial PHP check accepts the 8.5 branch and is not itself proof of the target web worker's patch level.
 
-The build machine needs Composer 2, required PHP extensions, Python, Node.js, TypeScript 5.8.3, Playwright 1.56.0 and Chromium. Install the development Composer packages with `composer install`, then use the [isolated Python environment from TESTING.md](TESTING.md#tools) to prepare the client tools:
+The build machine needs Composer 2, required PHP extensions, Python, Node.js, TypeScript 5.8.3, Playwright 1.56.0 with Chromium, Firefox and WebKit. Install the development Composer packages with `composer install`, then use the [isolated Python environment from TESTING.md](TESTING.md#tools) to prepare the client tools:
 
 ```sh
 npm install --no-save --ignore-scripts --no-package-lock typescript@5.8.3
 python -m pip install playwright==1.56.0
-python -m playwright install --with-deps chromium
+python -m playwright install --with-deps chromium firefox webkit
 ```
 
 The accessibility script fetches axe-core 4.10.2 if `tmp/axe.min.js` is absent. Allow that build-time download or provision the same file in advance. These tools are not dependencies of the hosted application.
@@ -58,9 +58,9 @@ python3 scripts/verify_archive.py ../harfusha-lab-deploy.zip --variant productio
 
 1. Check installed Composer files, PHP branch/extensions and build tools; validate Composer metadata and audit the locked dependencies.
 2. Validate the disposable DB settings, apply migrations and run `composer quality` (syntax, standalone checks, PHPStan, PHPUnit and PHPCS).
-3. Start a temporary CakePHP HTTP server with ephemeral admin credentials; run HTTP/session/CSRF smoke and the server browser smoke, then stop the server.
+3. Start a temporary CakePHP HTTP server with ephemeral admin credentials; run HTTP/session/CSRF smoke, all three server browser engines, and a local-only rejected-editor-save regression, then stop the server.
 4. Run the public-data audit and Python tests; verify the content receipt; run offline HTML and accessibility audits.
-5. Run both JavaScript syntax checks, every client test, offline browser smoke and strict JSDoc/TypeScript checking of `lab-core.js`.
+5. Run syntax checks for every JavaScript asset, every client test, offline browser smoke and strict JSDoc/TypeScript checking of `lab-core.js` and `admin.js`.
 6. Verify the content receipt again, copy allowlisted application files into a temporary staging directory, generate physical fingerprinted CSS/JS copies, and install Composer dependencies with `--no-dev` **in that directory**.
 7. Check production platform requirements and write the ZIP with `SHA256SUMS`; the packager verifies the archive before returning its file count and SHA-256 hash.
 

@@ -89,8 +89,11 @@ def main() -> None:
             cwd=ROOT, env=smoke_env, stdout=log, stderr=subprocess.STDOUT)
         try:
             subprocess.run([python, 'scripts/http-smoke.py'], cwd=ROOT, env=smoke_env, check=True)
-            subprocess.run([python, 'tests/Browser/server_smoke.py', '--base-url', 'http://localhost:8765'],
-                           cwd=ROOT, env=smoke_env, check=True)
+            for browser in ('chromium', 'firefox', 'webkit'):
+                command = [python, 'tests/Browser/server_smoke.py', '--base-url', 'http://localhost:8765', '--browser', browser]
+                if browser == 'chromium':
+                    command.append('--check-editor-errors')
+                subprocess.run(command, cwd=ROOT, env=smoke_env, check=True)
         finally:
             server.terminate()
             try:

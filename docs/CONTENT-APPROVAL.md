@@ -8,7 +8,7 @@ The production builder requires a recorded review of the exact public snapshot. 
 
 `connections`, `contributions`, `decisions`, `evidence`, `flows`, `journal`, `maker`, `projects` and `topology` under `data/`.
 
-It also hashes every file under `templates/`, `webroot/assets/` and `docs/screenshots/` when those directories exist. Unexpected added/missing data files, symlinked data/assets, and hidden files in the reviewed asset/template trees are rejected. The receipt does not cover every PHP source file, private environment setting or server configuration; those have their own code and deployment checks.
+It also hashes every file under `templates/`, `webroot/assets/`, `docs/screenshots/`, `src/Controller/`, `src/Domain/`, `src/Service/` and `src/Support/` when those directories exist, together with the public manifest, robots directives and route configuration. This binds source-derived public copy, projections and rendering rules, not just JSON and templates. Unexpected added/missing data files, symlinked data/assets, and hidden files in the reviewed asset/template trees are rejected. The receipt does not cover every PHP source file, private environment setting or server configuration; those have their own code and deployment checks.
 
 ## Review and approve
 

@@ -63,7 +63,7 @@ jobs:
       - name: Install pinned server browser smoke tools
         run: |
           python -m pip install playwright==1.56.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium firefox webkit
       - name: Require reproducible dependency lockfile
         run: |
           test -f composer.lock || { echo 'composer.lock is required: resolve on PHP 8.5, review, commit'; exit 1; }
@@ -92,11 +92,15 @@ jobs:
             tail -n 120 /tmp/harfusha-http.log
             exit 1
           fi
-          if ! python3 tests/Browser/server_smoke.py --base-url http://localhost:8765; then
-            echo 'Rendered-server browser smoke failed; last server log lines:'
-            tail -n 120 /tmp/harfusha-http.log
-            exit 1
-          fi
+          for browser in chromium firefox webkit; do
+            extra=()
+            if [ "$browser" = chromium ]; then extra=(--check-editor-errors); fi
+            if ! python3 tests/Browser/server_smoke.py --base-url http://localhost:8765 --browser "$browser" "${extra[@]}"; then
+              echo "Rendered-server $browser smoke failed; last server log lines:"
+              tail -n 120 /tmp/harfusha-http.log
+              exit 1
+            fi
+          done
       - name: Max PHPStan + all configured strict extensions
         run: composer stan
       - name: PHPUnit including CakePHP HTTP integration
