@@ -41,6 +41,7 @@ final class Html
         $allowed = [
             'assets/css/app.css',
             'assets/css/portfolio.css',
+            'assets/css/project-evidence.css',
             'assets/css/labs.css',
             'assets/js/app.js',
             'assets/js/lab-core.js',

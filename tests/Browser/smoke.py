@@ -75,6 +75,17 @@ def main() -> None:
                 for site in sites:
                     path = HTML / site / 'index.html'
                     markup = path.read_text(encoding='utf-8')
+                    stylesheet_urls = [
+                        re.search(r'\bhref="([^"]+)"', tag).group(1)
+                        for tag in STYLES.findall(markup)
+                    ]
+                    is_project_detail = re.fullmatch(r'(?:cs|en)/projects/[^/]+', site) is not None
+                    evidence_stylesheets = [url for url in stylesheet_urls if '/project-evidence.' in url]
+                    assert len(evidence_stylesheets) == int(is_project_detail), (site, 'project evidence CSS should load only on case-study pages')
+                    if is_project_detail:
+                        assert stylesheet_urls.index(evidence_stylesheets[0]) > next(
+                            index for index, url in enumerate(stylesheet_urls) if '/portfolio.' in url
+                        ), (site, 'project evidence CSS must follow shared portfolio CSS')
                     font_preloads = re.findall(r'<link\b[^>]*rel="preload"[^>]*>', markup, re.IGNORECASE)
                     latin_preloads = [tag for tag in font_preloads if '/assets/fonts/inter-latin.woff2' in tag]
                     latin_ext_preloads = [tag for tag in font_preloads if '/assets/fonts/inter-latin-ext.woff2' in tag]
@@ -194,6 +205,8 @@ def main() -> None:
                     if site.startswith(('cs/projects/', 'en/projects/')):
                         assert page.locator('.case-evidence').count() == 1, (site, 'missing evidence and limits')
                         assert page.locator('.case-followup').count() == 0, (site, 'obsolete generic follow-up remains')
+                        evidence_record = page.locator('.evidence-record').first
+                        assert evidence_record.evaluate("node => getComputedStyle(node).paddingTop") == '20px', (site, 'project evidence CSS should style ledger records')
                         page.locator('.case-evidence-details > summary').click()
                         slug = site.rsplit('/', 1)[-1]
                         for claim in (row for row in EVIDENCE if row['project_id'] == slug):
