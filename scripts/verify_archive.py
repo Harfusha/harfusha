@@ -58,6 +58,11 @@ def verify_archive(path: Path, *, variant: str) -> int:
         names = [info.filename for info in entries]
         if len(names) != len(set(names)):
             raise ArchiveVerificationError('Duplicate archive paths')
+        if len(names) != len({name.casefold() for name in names}):
+            raise ArchiveVerificationError('Duplicate archive paths (case-insensitive)')
+        folded_paths = {tuple(part.casefold() for part in PurePosixPath(name).parts) for name in names}
+        if any(path[:index] in folded_paths for path in folded_paths for index in range(1, len(path))):
+            raise ArchiveVerificationError('File/directory path collision')
         if 'SHA256SUMS' not in names:
             raise ArchiveVerificationError('Missing SHA256SUMS')
         total = 0
@@ -88,7 +93,7 @@ def verify_archive(path: Path, *, variant: str) -> int:
                 raise ArchiveVerificationError('Composer public CA bundle hash mismatch')
             if any(name.lower().startswith(('tests/', '.github/')) or name.lower().endswith('.env.example') for name in actual):
                 raise ArchiveVerificationError(f'Development files in {variant} bundle')
-        elif any(name.startswith('vendor/') for name in actual):
+        elif any(name.casefold().startswith('vendor/') for name in actual):
             raise ArchiveVerificationError('Source package must not ship vendor dependencies')
         manifest = archive.read('SHA256SUMS')
         if len(manifest) > 2 * 1024 * 1024:

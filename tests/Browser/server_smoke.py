@@ -140,6 +140,8 @@ def assert_admin_theme(page, base_url: str) -> None:
     page.reload()
     expect(page.locator('html')).to_have_attribute('data-theme', 'light')
     expect(page.locator('.admin-login-card')).to_have_css('background-color', 'rgb(255, 255, 255)')
+    page.goto(base_url + '/admin?error=1')
+    expect(page.get_by_text('Sign in failed. Check the password and try again.')).to_have_attribute('role', 'alert')
 
 
 def assert_admin_project_picker(page) -> None:
