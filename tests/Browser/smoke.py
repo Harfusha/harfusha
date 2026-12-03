@@ -45,6 +45,7 @@ def inline_local_images(markup: str) -> str:
 def journal_detail_meta_checks(browser) -> int:
     entry_ids = (
         'entry-437f60d3afdfd6c822dd',
+        'entry-harfusha-admin-db-read-failure-20261203',
         'entry-harfusha-journal-diacritic-search-20261202',
         'entry-mutaui-v940-20261128',
     )
