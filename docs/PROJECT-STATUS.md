@@ -31,6 +31,8 @@ Na revizi `58d876e1c8820c0fbaec5cbba99805b0f1e531dd` mechanická kontrola 247 ř
 
 Například `LOG01` dnes používá `src/Service/ContentRepository.php` a `JournalFeed`: všech 67 kurátorovaných zápisků má `stable_id`, databázové záznamy používají vlastní ID a controller obsahuje přesměrování starých ID. Test `PublicRoutesTest` pokrývá konkrétní sloučený alias; tento dílčí přezkum nenahrazuje ověření všech historických odkazů. U `OWN-05` je aktuální test v `tests/Unit/PublicContentValidatorTest.php`, nikoli v historicky uvedené cestě. Žádné označení `VERIFIED` nebylo touto kontrolou znovu potvrzeno; úplný přezkum kritérií zůstává otevřený.
 
+U `N-OPS-02` historická položka požaduje alert, recovery event a runbook, ale jako řešení uvádí migrace; citované testy proto samy nesvědčí o splnění monitorovacího scénáře. U `N-SEC-11` požadavek zahrnuje autorovo schválení konkrétního redigovaného artefaktu a jeho hashe, které citované automatické kontroly nedokládají. Tyto nesoulady dokazují nedostatečnost původních důkazů, nikoli samy o sobě nepřítomnost implementace nebo schválení.
+
 ## Navazující přezkum obnovy
 
 Při navazujícím přezkumu `OPS03`, `OPS06` a `N-OPS-03` bylo zjištěno, že jejich historický stav `VERIFIED` nedokládá současnou obnovu ani všechny jejich požadavky. Recovery skript navíc dříve nevyžadoval migraci deníkového indexu. Nyní ověřuje všechny migrační soubory aktuálního checkoutu, požadované sloupce a chybějící hodnoty indexu; jeho regresní Python testy používají simulované výstupy. Původní řádky ledgeru zůstávají historickým záznamem, nikoli novým důkazem.
