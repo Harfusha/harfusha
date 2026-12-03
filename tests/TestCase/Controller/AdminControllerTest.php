@@ -143,8 +143,24 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         // Empty connection-local shadows preserve the real database and keep
         // the complete production schema visible to readiness checks.
         try {
-            $connection->execute('CREATE TEMPORARY TABLE journal_entries LIKE journal_entries');
-            $connection->execute('CREATE TEMPORARY TABLE editorial_audit LIKE editorial_audit');
+            $connection->execute('CREATE TEMPORARY TABLE journal_entries (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                title_cs VARCHAR(240) NOT NULL, title_en VARCHAR(240) NOT NULL,
+                body_cs TEXT NOT NULL, body_en TEXT NOT NULL,
+                category VARCHAR(40) NOT NULL, source_url VARCHAR(255) NOT NULL DEFAULT \'\',
+                is_public TINYINT(1) NOT NULL DEFAULT 1, published_at DATETIME NOT NULL,
+                project_slug VARCHAR(80) NOT NULL DEFAULT \'\',
+                entry_type VARCHAR(20) NOT NULL DEFAULT \'note\',
+                revision INT UNSIGNED NOT NULL DEFAULT 1,
+                first_published_at DATETIME NULL, created_at DATETIME NULL, updated_at DATETIME NULL,
+                search_text MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL
+            )');
+            $connection->execute('CREATE TEMPORARY TABLE editorial_audit (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                entity_type VARCHAR(32) NOT NULL, entity_key VARCHAR(100) NOT NULL,
+                action VARCHAR(32) NOT NULL, content_digest VARCHAR(64) NOT NULL,
+                occurred_at DATETIME NOT NULL
+            )');
             $this->actingAsAdmin();
             $this->get('/admin');
             $this->assertResponseOk();
@@ -164,11 +180,21 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         if (!$connection instanceof Connection) {
             throw new RuntimeException('Expected disposable MySQL test database');
         }
-        // Shadow the real table on this connection only. COUNT remains valid,
-        // but the required title value makes journal DTO hydration fail.
         try {
-            $connection->execute('CREATE TEMPORARY TABLE journal_entries LIKE journal_entries');
-            $connection->execute('ALTER TABLE journal_entries MODIFY title_en VARCHAR(240) NULL');
+            // Shadow the real table on this connection only. COUNT remains valid,
+            // but the required title value makes journal DTO hydration fail.
+            $connection->execute('CREATE TEMPORARY TABLE journal_entries (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                title_cs VARCHAR(240) NOT NULL, title_en VARCHAR(240) NULL,
+                body_cs TEXT NOT NULL, body_en TEXT NOT NULL,
+                category VARCHAR(40) NOT NULL, source_url VARCHAR(255) NOT NULL DEFAULT \'\',
+                is_public TINYINT(1) NOT NULL DEFAULT 1, published_at DATETIME NOT NULL,
+                project_slug VARCHAR(80) NOT NULL DEFAULT \'\',
+                entry_type VARCHAR(20) NOT NULL DEFAULT \'note\',
+                revision INT UNSIGNED NOT NULL DEFAULT 1,
+                first_published_at DATETIME NULL, created_at DATETIME NULL, updated_at DATETIME NULL,
+                search_text MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL
+            )');
             $connection->execute('INSERT INTO journal_entries
                 (title_cs, title_en, body_cs, body_en, category, source_url, is_public,
                  published_at, project_slug, entry_type, revision, search_text)
