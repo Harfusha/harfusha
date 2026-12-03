@@ -17,7 +17,7 @@ $caseReading = match ($project->slug) {
         $lang->value('Zobrazit stav relací bez přepínání mezi příkazy', 'See session status without switching between commands'),
         $lang->value('MutaUI ovládá relace přes Mutagen CLI; samotný přenos zajišťuje Mutagen.', 'MutaUI manages sessions through the Mutagen CLI; Mutagen performs the transfer.'),
         $lang->value('Desktopové rozhraní a profily', 'Desktop interface and profiles'),
-        $lang->value('Rozhraní v Pythonu a PySide6 spravuje profily Mutagen CLI a diagnostiku démona. Vydání v9.7.0 z 1. 12. 2026 nabízí balíčky pro Windows, Linux a macOS.', 'The Python and PySide6 interface manages Mutagen CLI profiles and daemon diagnostics. Release v9.7.0, published on 1 Dec 2026, provides packages for Windows, Linux, and macOS.'),
+        $lang->value('MutaUI spravuje profily; synchronizaci a přesměrování portů zajišťuje Mutagen CLI.', 'MutaUI manages profiles; Mutagen CLI handles synchronization and port forwarding.'),
     ],
     'home-infrastructure' => [
         $lang->value('Zjistit, které služby závisejí na jednom hostu', 'See which services depend on a single host'),

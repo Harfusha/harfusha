@@ -66,13 +66,13 @@
             "Real-time overview of sync profiles and port-forwarding sessions",
             "Profile creation and editing with Mutagen CLI argument validation",
             "Local daemon diagnostics and system resource monitoring",
-            "Release v9.7.0 packages for Windows, Linux, and macOS (ARM64 and x86_64)"
+            "Published packages for Windows, Linux, and macOS (ARM64 and x86_64)"
         ],
         "features_cs": [
             "Přehled synchronizačních profilů a přesměrování portů v reálném čase",
             "Vytváření a úprava profilů s validací parametrů Mutagen CLI",
             "Diagnostika lokálního démona a monitorování systémových prostředků",
-            "Balíčky vydání v9.7.0 pro Windows, Linux a macOS (ARM64 a x86_64)"
+            "Publikované balíčky pro Windows, Linux a macOS (ARM64 a x86_64)"
         ],
         "year": "2026",
         "latest_public_release": "v9.7.0",
