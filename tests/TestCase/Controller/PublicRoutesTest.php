@@ -31,15 +31,23 @@ final class PublicRoutesTest extends HttpIntegrationTestCase
         $this->assertResponseCode(404);
     }
 
-    public function testClientErrorTemplateNeverClaimsAnIncorrectStatusCode(): void
+    public function testClientErrorTemplateUsesStatusSpecificLocalizedCopy(): void
     {
-        $this->get('/fr/projects');
-        $this->assertResponseCode(404);
-        $this->assertResponseNotContains('404 / CLIENT ERROR');
+        foreach (
+            [
+                '/fr/projects' => 'Tahle stránka se nenašla',
+                '/en/projects/not-a-real-project' => 'Page not found',
+            ] as $path => $title
+        ) {
+            $this->get($path);
+            $this->assertResponseCode(404);
+            $this->assertResponseContains($title);
+        }
 
         $this->get('/api/v1/projects?lang=fr');
         $this->assertResponseCode(400);
-        $this->assertResponseNotContains('404 / CLIENT ERROR');
+        $this->assertResponseContains('Požadavek nelze zpracovat');
+        $this->assertResponseNotContains('Tahle stránka se nenašla');
     }
 
     public function testUnknownLanguageIs404(): void
