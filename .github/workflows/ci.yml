@@ -69,6 +69,8 @@ jobs:
         run: |
           test -f composer.lock || { echo 'composer.lock is required: resolve on PHP 8.5, review, commit'; exit 1; }
           composer install --no-interaction --prefer-dist --no-progress
+      - name: Verify database outage recovery links without a database
+        run: python3 tests/Browser/outage_smoke.py
       - name: Validate Composer metadata and vulnerabilities
         run: |
           composer validate --strict
