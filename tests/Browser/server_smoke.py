@@ -118,6 +118,28 @@ def assert_theme_preference(page, base_url: str) -> None:
     expect(page.locator('html')).to_have_attribute('data-theme', 'light')
 
 
+def assert_error_theme_preference(browser, base_url: str) -> None:
+    for saved_theme, system_theme in (('dark', 'light'), ('light', 'dark')):
+        context = browser.new_context(color_scheme=system_theme)
+        context.add_init_script(f"localStorage.setItem('theme', '{saved_theme}')")
+        page = context.new_page()
+        response = page.goto(base_url + '/en/not-a-real-page')
+        assert response is not None and response.status == 404
+        expect(page.locator('html')).to_have_attribute('data-theme', saved_theme)
+        expected_color = 'rgb(9, 10, 15)' if saved_theme == 'dark' else 'rgb(244, 240, 230)'
+        expect(page.locator('body')).to_have_css('background-color', expected_color)
+        context.close()
+
+    for system_theme, expected_color in (('dark', 'rgb(9, 10, 15)'), ('light', 'rgb(248, 250, 252)')):
+        context = browser.new_context(java_script_enabled=False, color_scheme=system_theme)
+        page = context.new_page()
+        response = page.goto(base_url + '/en/not-a-real-page')
+        assert response is not None and response.status == 404
+        assert page.locator('html').get_attribute('data-theme') is None
+        expect(page.locator('body')).to_have_css('background-color', expected_color)
+        context.close()
+
+
 def assert_admin_theme(page, base_url: str) -> None:
     page.goto(base_url + '/admin')
     toggle = page.locator('[data-theme-toggle]')
@@ -246,6 +268,7 @@ def main() -> None:
             assert_initial_playgrounds(page, base_url)
             assert_rendered_assets(page)
             assert_theme_preference(page, base_url)
+            assert_error_theme_preference(browser, base_url)
             assert_admin_theme(page, base_url)
             assert_progressive_enhancement(browser, base_url)
             if args.check_editor_errors:
