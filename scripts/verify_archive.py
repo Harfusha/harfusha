@@ -12,6 +12,7 @@ from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import unicodedata
 import zipfile
 
 ALLOWED_VARIANTS = ('source', 'production', 'rollback')
@@ -47,6 +48,11 @@ def _safe_name(name: str, *, variant: str = 'production') -> bool:
     return name == CA_BUNDLE or PurePosixPath(name).suffix.lower() not in PROHIBITED_SUFFIXES
 
 
+def _collision_key(name: str) -> tuple[str, ...]:
+    return tuple(unicodedata.normalize('NFD', unicodedata.normalize('NFD', part).casefold())
+                 for part in PurePosixPath(name).parts)
+
+
 def verify_archive(path: Path, *, variant: str) -> int:
     """Raise on any failed assertion; return the count of hashed application files."""
     if variant not in ALLOWED_VARIANTS:
@@ -58,11 +64,11 @@ def verify_archive(path: Path, *, variant: str) -> int:
         names = [info.filename for info in entries]
         if len(names) != len(set(names)):
             raise ArchiveVerificationError('Duplicate archive paths')
-        if len(names) != len({name.casefold() for name in names}):
-            raise ArchiveVerificationError('Duplicate archive paths (case-insensitive)')
-        folded_paths = {tuple(part.casefold() for part in PurePosixPath(name).parts) for name in names}
+        if len(names) != len({_collision_key(name) for name in names}):
+            raise ArchiveVerificationError('Duplicate archive paths (case- and normalization-insensitive)')
+        folded_paths = {_collision_key(name) for name in names}
         if any(path[:index] in folded_paths for path in folded_paths for index in range(1, len(path))):
-            raise ArchiveVerificationError('File/directory path collision')
+            raise ArchiveVerificationError('File/directory path collision (case- and normalization-insensitive)')
         if 'SHA256SUMS' not in names:
             raise ArchiveVerificationError('Missing SHA256SUMS')
         total = 0
