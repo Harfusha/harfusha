@@ -91,6 +91,8 @@ The subshell keeps test settings and temporary admin credentials out of the next
 
 `composer quality` expands to syntax, standalone checks, PHPStan, PHPUnit and PHPCS. Use `composer test` for the PHPUnit portion alone, with the same exported database settings. The default PHPUnit suite includes both `tests/Unit` and `tests/TestCase`; a test’s placement under `Unit` does not imply that it avoids MySQL. Skipping the normal bootstrap is not a substitute for the full suite.
 
+The application CI job also runs `python3 tests/Browser/outage_smoke.py`. It starts CakePHP with an isolated testing environment and a reserved, non-listening local database port, then checks that Czech and English 503 recovery links return HTTP 200 and that ordinary 404 pages retain their project-catalog and home destinations. It does not start or connect to MySQL. The script refuses to run when `config/app_local.php` exists because bootstrap loads that override after the test environment.
+
 ### Database guard rules
 
 [`TestDatabaseGuard`](../src/Security/TestDatabaseGuard.php) requires `APP_ENV=testing`, explicit host/database settings and a non-administrative database user. For local/container hosts (`localhost`, `127.0.0.1`, `::1`, `db`), the schema must satisfy its lowercase-name rule and end in `_test`, `_testing` or `_ci`, with `LAB_TEST_DB_CONFIRM` equal to `DB_NAME`.
@@ -120,7 +122,7 @@ The accessibility audit evaluates generated pages in light and dark themes with 
 
 | Job | Main checks |
 | --- | --- |
-| `application` | Locked Composer install and audit; PHP syntax, standalone and rendered-content checks; MySQL migrations; real HTTP/auth and server-browser smoke; PHPStan, PHPUnit and PHPCS; JS syntax, strict core typing and Node tests; isolated production-dependency installation |
+| `application` | Locked Composer install and audit; PHP syntax, standalone and rendered-content checks; isolated database-outage recovery smoke; MySQL migrations; real HTTP/auth and server-browser smoke; PHPStan, PHPUnit and PHPCS; JS syntax, strict core typing and Node tests; isolated production-dependency installation |
 | `static` | Node core tests, public-data audit, Python test suite, source archive creation and independent manifest verification |
 | `browser-offline` | Offline DOM/layout/keyboard smoke and axe accessibility audit |
 
