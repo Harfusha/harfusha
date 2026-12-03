@@ -166,6 +166,62 @@ final class LoginLimiterTest extends TestCase
         unlink($path);
     }
 
+    public function testEmptyShardFailsClosed(): void
+    {
+        $dir = $this->directory();
+        $address = '192.0.2.6';
+        $limiter = new LoginLimiter($dir);
+        self::assertTrue($limiter->consume($address));
+        $files = glob($dir . '/*.json');
+        self::assertIsArray($files);
+        self::assertCount(1, $files);
+        file_put_contents($files[0], '');
+
+        self::assertFalse($limiter->consume($address));
+        self::assertFalse($limiter->clear($address));
+        self::assertSame('', file_get_contents($files[0]));
+    }
+
+    public function testOrphanedPartialTemporaryFileDoesNotResetLockout(): void
+    {
+        $dir = $this->directory();
+        $address = '192.0.2.7';
+        $limiter = new LoginLimiter($dir);
+        for ($i = 0; $i < 5; $i++) {
+            self::assertTrue($limiter->consume($address));
+        }
+        $files = glob($dir . '/*.json');
+        self::assertIsArray($files);
+        self::assertCount(1, $files);
+        $activeShard = file_get_contents($files[0]);
+        self::assertIsString($activeShard);
+        self::assertFalse($limiter->consume($address));
+
+        $temporaryFile = dirname($files[0]) . '/' . basename($files[0], '.json') . '.tmp.' . str_repeat('a', 16);
+        self::assertNotFalse(file_put_contents($temporaryFile, '{"partial":'));
+
+        self::assertFalse($limiter->consume($address));
+        self::assertSame($activeShard, file_get_contents($files[0]));
+    }
+
+    public function testConfiguredHmacKeyPseudonymizesStoredIdentity(): void
+    {
+        $dir = $this->directory();
+        $address = '192.0.2.8';
+        $key = 'test-only-hmac-key';
+        $limiter = new LoginLimiter($dir, null, 512, $key);
+
+        self::assertTrue($limiter->consume($address));
+        $files = glob($dir . '/*.json');
+        self::assertIsArray($files);
+        self::assertCount(1, $files);
+        $shard = file_get_contents($files[0]);
+        self::assertIsString($shard);
+        self::assertStringContainsString(hash_hmac('sha256', $address, $key), $shard);
+        self::assertStringNotContainsString($address, $shard);
+        self::assertTrue($limiter->consume($address));
+    }
+
     public function testOversizedFileAndSymlinkAreRejectedWithoutFollowingTarget(): void
     {
         $this->requirePosixModeBits();
