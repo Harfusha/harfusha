@@ -410,7 +410,9 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
 
     private static function journalToken(int $id): string
     {
-        foreach ((new ContentRepository())->editorialJournal() as $entry) {
+        $entries = (new ContentRepository())->editorialJournal();
+        self::assertNotNull($entries);
+        foreach ($entries as $entry) {
             if ($entry['id'] === $id) {
                 return AdminController::journalRevisionToken($entry);
             }
