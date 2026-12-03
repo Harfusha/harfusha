@@ -98,6 +98,98 @@ final class AdminControllerTest extends HttpIntegrationTestCase
         }
     }
 
+    public function testAuditReadFailureIsNotRenderedAsAnEmptyHistory(): void
+    {
+        $connection = ConnectionManager::get('default');
+        if (!$connection instanceof Connection) {
+            throw new RuntimeException('Expected disposable MySQL test database');
+        }
+        // Keep every readiness-probed column present. A malformed stored value
+        // fails only audit DTO hydration, after the schema readiness gate passes.
+        try {
+            $connection->execute('CREATE TEMPORARY TABLE editorial_audit (
+                id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                entity_type VARCHAR(32) NULL,
+                entity_key VARCHAR(100) NOT NULL,
+                action VARCHAR(32) NOT NULL,
+                content_digest CHAR(64) NOT NULL,
+                occurred_at DATETIME NOT NULL
+            )');
+            $connection->execute("INSERT INTO editorial_audit
+                (entity_type, entity_key, action, content_digest, occurred_at)
+                VALUES (NULL, 'fixture', 'update', REPEAT('a', 64), UTC_TIMESTAMP())");
+            $this->actingAsAdmin();
+            $this->get('/admin');
+            $this->assertResponseOk();
+            $this->assertResponseNotContains('Editorial changes are unavailable');
+            $this->assertResponseContains('Audited changes could not be loaded. Try again later.');
+            $this->assertResponseNotContains('No audited changes available.');
+            $this->assertResponseNotContains('Invalid persisted string');
+            $row = $connection->execute('SELECT COUNT(*) AS total FROM editorial_audit')
+                ->fetch('assoc');
+            self::assertIsArray($row);
+            self::assertContains($row['total'] ?? null, [1, '1']);
+        } finally {
+            $connection->execute('DROP TEMPORARY TABLE IF EXISTS editorial_audit');
+        }
+    }
+
+    public function testEmptyEditorialReadsRemainValidWhenQueriesSucceed(): void
+    {
+        $connection = ConnectionManager::get('default');
+        if (!$connection instanceof Connection) {
+            throw new RuntimeException('Expected disposable MySQL test database');
+        }
+        // Empty connection-local shadows preserve the real database and keep
+        // the complete production schema visible to readiness checks.
+        try {
+            $connection->execute('CREATE TEMPORARY TABLE journal_entries LIKE journal_entries');
+            $connection->execute('CREATE TEMPORARY TABLE editorial_audit LIKE editorial_audit');
+            $this->actingAsAdmin();
+            $this->get('/admin');
+            $this->assertResponseOk();
+            $this->assertResponseNotContains('Editorial changes are unavailable');
+            $this->assertResponseContains('No database journal entries yet.');
+            $this->assertResponseContains('No audited changes available.');
+            $this->assertResponseNotContains('could not be loaded');
+        } finally {
+            $connection->execute('DROP TEMPORARY TABLE IF EXISTS editorial_audit');
+            $connection->execute('DROP TEMPORARY TABLE IF EXISTS journal_entries');
+        }
+    }
+
+    public function testJournalReadFailureDoesNotMasqueradeAsEmptyPage(): void
+    {
+        $connection = ConnectionManager::get('default');
+        if (!$connection instanceof Connection) {
+            throw new RuntimeException('Expected disposable MySQL test database');
+        }
+        // Shadow the real table on this connection only. COUNT remains valid,
+        // but the required title value makes journal DTO hydration fail.
+        try {
+            $connection->execute('CREATE TEMPORARY TABLE journal_entries LIKE journal_entries');
+            $connection->execute('ALTER TABLE journal_entries MODIFY title_en VARCHAR(240) NULL');
+            $connection->execute('INSERT INTO journal_entries
+                (title_cs, title_en, body_cs, body_en, category, source_url, is_public,
+                 published_at, project_slug, entry_type, revision, search_text)
+                VALUES (\'Zápis testu\', NULL, \'Obsah\', \'Body\', \'Testing\', \'\', 0,
+                 UTC_TIMESTAMP(), \'\', \'note\', 1, \'fixture\')');
+            $this->actingAsAdmin();
+            $this->get('/admin?journal_page=1');
+            $this->assertResponseOk();
+            $this->assertResponseNotContains('Editorial changes are unavailable');
+            $this->assertResponseContains('Journal entries could not be loaded. Try again later.');
+            $this->assertResponseNotContains('No database journal entries yet.');
+            $this->assertResponseNotContains('No journal entries match this search.');
+            $row = $connection->execute('SELECT COUNT(*) AS total FROM journal_entries')
+                ->fetch('assoc');
+            self::assertIsArray($row);
+            self::assertContains($row['total'] ?? null, [1, '1']);
+        } finally {
+            $connection->execute('DROP TEMPORARY TABLE IF EXISTS journal_entries');
+        }
+    }
+
     public function testIncompleteDatabaseSchemaRejectsEveryEditorialWrite(): void
     {
         $connection = ConnectionManager::get('default');

@@ -10,11 +10,11 @@ use App\Support\Html;
 /** @var ?App\Domain\Project $selectedProject */
 /** @var array<string,string> $staleOverride */
 /** @var int $journalPage */
-/** @var int $journalTotalPages */
-/** @var int $journalTotalCount */
-/** @var list<array{id:int,category:string,title_cs:string,title_en:string,body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int}> $journalEntries */
+/** @var ?int $journalTotalPages */
+/** @var ?int $journalTotalCount */
+/** @var ?list<array{id:int,category:string,title_cs:string,title_en:string,body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int}> $journalEntries */
 /** @var array<int,string> $journalTokens */
-/** @var list<array{type:string,key:string,action:string,date:string,digest:string}> $auditEntries */
+/** @var ?list<array{type:string,key:string,action:string,date:string,digest:string}> $auditEntries */
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#0d1019"><script src="<?= Html::escape(Html::versionedAsset('assets/js/theme-init.js')) ?>"></script><title>Control Panel | Harfusha Lab</title><link rel="stylesheet" href="<?= Html::escape(Html::versionedAsset('assets/css/app.css')) ?>"><script src="<?= Html::escape(Html::versionedAsset('assets/js/app.js')) ?>" defer></script><script src="<?= Html::escape(Html::versionedAsset('assets/js/admin.js')) ?>" defer></script></head><body class="admin-body"><div class="shell admin-shell"><header class="admin-header"><a class="brand" href="/cs/">HARFUSHA<span class="brand-light">/LAB</span></a><span class="eyebrow">EDITORIAL CONTROL PANEL</span><div class="admin-header-actions"><button class="btn btn-ghost btn-sm" type="button" data-theme-toggle aria-label="Toggle color theme" title="Toggle light / dark mode"><span class="theme-toggle-icon" aria-hidden="true">◐</span></button><button class="btn btn-ghost btn-sm" type="button" data-theme-reset hidden>Use system theme</button><form action="/admin/logout" method="post"><input type="hidden" name="_csrfToken" value="<?= Html::escape($csrf) ?>"><button class="mini-button" type="submit">Sign out</button></form></div></header><div class="page-hero admin-intro"><h1>Workshop control.</h1><?php if ($saveConfirmed): ?><p class="notice note-info" role="status" aria-live="polite">Changes saved successfully.</p><?php endif; ?><p>Curated content overrides are stored in MySQL. Private repository code is never imported or exposed.</p><?php if (!$dbEnabled): ?><p class="notice" role="alert">Editorial changes are unavailable: check MySQL connectivity and run all required migrations. See the readiness diagnostics below.</p><?php endif; ?></div><div class="admin-two-col">
 <section class="admin-panel">
     <span class="eyebrow">PROJECT CONTENT</span>
@@ -87,9 +87,10 @@ use App\Support\Html;
 <button class="btn btn-ghost" type="submit">Search</button>
 <?php if ($journalSearch !== ''): ?><a class="btn btn-ghost" href="<?= Html::escape('/admin?' . http_build_query(['project' => $selectedProject?->slug ?? '']) . '#manage-notes') ?>">Clear</a><?php endif; ?>
 </form>
-<?php if (!$dbEnabled): ?><p class="muted" role="status">Journal entries are unavailable until the database and migrations are ready.</p><?php elseif ($journalEntries === []): ?><p class="muted"><?= $journalSearch === '' ? 'No database journal entries yet.' : 'No journal entries match this search.' ?></p><?php endif; ?>
+<?php if (!$dbEnabled): ?><p class="muted" role="status">Journal entries are unavailable until the database and migrations are ready.</p><?php elseif ($journalEntries === null): ?><p class="muted" role="status">Journal entries could not be loaded. Try again later.</p><?php elseif ($journalEntries === [] && $journalTotalCount !== null): ?><p class="muted"><?= $journalSearch === '' ? 'No database journal entries yet.' : 'No journal entries match this search.' ?></p><?php endif; ?>
+<?php if ($dbEnabled && $journalTotalCount === null): ?><p class="muted" role="status">Journal count and pagination could not be loaded. Try again later.</p><?php endif; ?>
 <div class="editorial-history">
-<?php foreach ($journalEntries as $entry): ?>
+<?php foreach ($journalEntries ?? [] as $entry): ?>
 <details class="editorial-entry"><summary><?= Html::escape($entry['title_en']) ?> <span class="status <?= $entry['is_public'] ? 'active' : 'prototype' ?>"><?= $entry['is_public'] ? 'Public' : 'Draft' ?></span></summary>
 <form action="/admin/journal/update" method="post" data-dirty-guard><input type="hidden" name="_csrfToken" value="<?= Html::escape($csrf) ?>"><input type="hidden" name="id" value="<?= $entry['id'] ?>"><input type="hidden" name="revision_token" value="<?= Html::escape($journalTokens[$entry['id']] ?? '') ?>"><input type="hidden" name="operation" value="save">
 <label>Category<input name="category" value="<?= Html::escape($entry['category']) ?>" required maxlength="40"></label>
@@ -104,7 +105,7 @@ use App\Support\Html;
 </details>
 <?php endforeach; ?>
 </div>
-<?php if ($journalTotalPages > 1): ?>
+<?php if ($journalEntries !== null && $journalTotalPages !== null && $journalTotalPages > 1): ?>
 <nav class="admin-pagination" aria-label="Editorial journal pages">
     <span><?= $journalTotalCount ?> notes · Page <?= $journalPage ?> of <?= $journalTotalPages ?></span>
     <?php if ($journalPage > 1): ?><a class="btn btn-ghost btn-sm" href="<?= Html::escape('/admin?' . http_build_query(['project' => $selectedProject?->slug ?? '', 'journal_search' => $journalSearch, 'journal_page' => $journalPage - 1]) . '#manage-notes') ?>">Previous</a><?php endif; ?>
@@ -113,7 +114,7 @@ use App\Support\Html;
 <?php endif; ?>
 </section><section class="admin-panel admin-help"><span class="eyebrow">CHANGE RECEIPTS</span>
 <h2>Editorial audit</h2><p>Last 30 changes with timestamps and SHA-256 fingerprints. Full private text is never copied into the audit log.</p>
-<?php if (!$dbEnabled): ?><p class="muted" role="status">Audited changes are unavailable until the database and migrations are ready.</p><?php elseif ($auditEntries === []): ?><p class="muted">No audited changes available.</p><?php else: ?>
+<?php if (!$dbEnabled): ?><p class="muted" role="status">Audited changes are unavailable until the database and migrations are ready.</p><?php elseif ($auditEntries === null): ?><p class="muted" role="status">Audited changes could not be loaded. Try again later.</p><?php elseif ($auditEntries === []): ?><p class="muted">No audited changes available.</p><?php else: ?>
 <ol class="audit-list"><?php foreach ($auditEntries as $audit): ?><li><span class="audit-event"><?= Html::escape($audit['type'].' / '.$audit['key']) ?> <strong><?= Html::escape($audit['action']) ?></strong></span>
 <time><?= Html::escape($audit['date']) ?> UTC</time> <code title="SHA-256 of normalized update payload"><?= Html::escape(substr($audit['digest'], 0, 12)) ?>&hellip;</code></li><?php endforeach; ?></ol>
 <?php endif; ?>

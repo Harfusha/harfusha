@@ -534,12 +534,12 @@ final class ContentRepository
      * @return list<array{
      *     id:int,category:string,title_cs:string,title_en:string,
      *     body_cs:string,body_en:string,is_public:bool,project_slug:string,entry_type:string,source_url:string,revision:int
-     * }>
+     * }>|null
      */
-    public function editorialJournal(int $page = 1, string $search = ''): array
+    public function editorialJournal(int $page = 1, string $search = ''): ?array
     {
         if (!$this->hasDatabase()) {
-            return [];
+            return null;
         }
         try {
             $query = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find();
@@ -566,7 +566,7 @@ final class ContentRepository
         } catch (Throwable $error) {
             error_log('Editorial journal could not be listed: ' . get_class($error));
 
-            return [];
+            return null;
         }
     }
 
@@ -601,10 +601,10 @@ final class ContentRepository
     }
 
     /** Count all editorial notes so older entries remain manageable. */
-    public function editorialJournalCount(string $search = ''): int
+    public function editorialJournalCount(string $search = ''): ?int
     {
         if (!$this->hasDatabase()) {
-            return 0;
+            return null;
         }
         try {
             $query = TableRegistry::getTableLocator()->get(JournalEntriesTable::class)->find();
@@ -614,7 +614,7 @@ final class ContentRepository
         } catch (Throwable $error) {
             error_log('Editorial journal count unavailable: ' . get_class($error));
 
-            return 0;
+            return null;
         }
     }
 
@@ -637,12 +637,12 @@ final class ContentRepository
     /**
      * Redacted, append-only editorial change receipts; content is never duplicated.
      *
-     * @return list<array{type:string,key:string,action:string,date:string,digest:string}>
+     * @return list<array{type:string,key:string,action:string,date:string,digest:string}>|null
      */
-    public function editorialAudit(): array
+    public function editorialAudit(): ?array
     {
         if (!$this->hasDatabase()) {
-            return [];
+            return null;
         }
         try {
             $db = ConnectionManager::get('default');
@@ -669,7 +669,7 @@ final class ContentRepository
         } catch (Throwable $error) {
             error_log('Editorial audit history unavailable: ' . get_class($error));
 
-            return [];
+            return null;
         }
     }
 

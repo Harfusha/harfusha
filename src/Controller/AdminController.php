@@ -186,11 +186,12 @@ final class AdminController extends AppController
         $requestedSearch = $this->request->getQuery('journal_search', '');
         $journalSearch = is_string($requestedSearch) ? mb_substr(trim($requestedSearch), 0, 100, 'UTF-8') : '';
         $totalNotes = $content->editorialJournalCount($journalSearch);
-        $totalPages = max(1, (int)ceil($totalNotes / 30));
+        $totalPages = $totalNotes === null ? null : max(1, (int)ceil($totalNotes / 30));
         $requestedPage = $this->request->getQuery('journal_page', '1');
-        $journalPage = is_string($requestedPage) && ctype_digit($requestedPage)
-            ? max(1, min($totalPages, (int)$requestedPage))
+        $requestedPage = is_string($requestedPage) && ctype_digit($requestedPage)
+            ? max(1, (int)$requestedPage)
             : 1;
+        $journalPage = $totalPages === null ? $requestedPage : min($totalPages, $requestedPage);
         $journalEntries = $content->editorialJournal($journalPage, $journalSearch);
         $this->set('selectedProject', $selectedProject);
         $this->set('staleOverride', $selectedProject !== null && $selectedProject->editorialStale
@@ -200,7 +201,7 @@ final class AdminController extends AppController
         $this->set('journalTotalPages', $totalPages);
         $this->set('journalTotalCount', $totalNotes);
         $journalTokens = [];
-        foreach ($journalEntries as $entry) {
+        foreach ($journalEntries ?? [] as $entry) {
             $journalTokens[$entry['id']] = self::journalRevisionToken($entry);
         }
         $this->set('projects', $projects);
