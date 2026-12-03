@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -39,6 +40,66 @@ def inline_local_images(markup: str) -> str:
         return f'{match.group("prefix")}data:{mime};base64,{encoded}"'
 
     return IMAGE_SRC.sub(inline, markup)
+
+
+def journal_detail_meta_checks(browser) -> int:
+    entry_ids = (
+        'entry-437f60d3afdfd6c822dd',
+        'entry-harfusha-journal-diacritic-search-20261202',
+        'entry-mutaui-v940-20261128',
+    )
+    checked = 0
+    for width, height in ((320, 780), (390, 844)):
+        for locale in ('cs', 'en'):
+            for entry_id in entry_ids:
+                site = f'{locale}/journal/{entry_id}'
+                markup = (HTML / site / 'index.html').read_text(encoding='utf-8')
+                css = '\n'.join(stylesheet_contents(ROOT, markup)).replace('../fonts/', '/assets/fonts/')
+                raw = inline_local_images(STYLES.sub('', SCRIPTS.sub('', markup)))
+                for theme in ('light', 'dark'):
+                    page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1)
+                    font_assets = set()
+
+                    def serve_preview(route, request, body=raw, fonts=font_assets):
+                        asset_path = urlparse(request.url).path.lstrip('/')
+                        asset = ROOT / 'webroot' / asset_path
+                        if asset.is_file():
+                            if asset_path.startswith('assets/fonts/'):
+                                fonts.add(asset_path)
+                            route.fulfill(path=str(asset))
+                        else:
+                            route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
+
+                    page.route('http://portfolio.test/**', serve_preview)
+                    page.goto(f'http://portfolio.test/{site}', wait_until='domcontentloaded')
+                    page.add_style_tag(content=css)
+                    page.locator('html').evaluate('(node, value) => { node.dataset.theme = value; }', theme)
+                    page.evaluate('document.fonts.ready')
+                    metrics = page.locator('.detail-kicker').evaluate("""node => {
+                        const time = node.querySelector('time');
+                        const range = document.createRange();
+                        range.selectNodeContents(time);
+                        const rects = [...range.getClientRects()];
+                        return {
+                            wrap: getComputedStyle(node).flexWrap,
+                            dateRects: rects.length,
+                            scrollWidth: node.scrollWidth,
+                            clientWidth: node.clientWidth,
+                            pageWidth: document.documentElement.scrollWidth,
+                            viewportWidth: innerWidth,
+                        };
+                    }""")
+                    assert 'assets/fonts/inter-latin.woff2' in font_assets, (width, site, theme, 'local Latin font was not served', font_assets)
+                    assert page.evaluate("document.fonts.check('16px Inter')"), (width, site, theme, 'local Inter font did not load')
+                    if locale == 'cs':
+                        assert 'assets/fonts/inter-latin-ext.woff2' in font_assets, (width, site, theme, 'local Latin-ext font was not served', font_assets)
+                    assert metrics['wrap'] == 'wrap', (width, site, theme, 'metadata items must wrap', metrics)
+                    assert metrics['dateRects'] == 1, (width, site, theme, 'date must stay on one line', metrics)
+                    assert metrics['scrollWidth'] <= metrics['clientWidth'] + 1, (width, site, theme, 'metadata overflow', metrics)
+                    assert metrics['pageWidth'] <= metrics['viewportWidth'], (width, site, theme, 'page horizontal overflow', metrics)
+                    page.close()
+                    checked += 1
+    return checked
 
 
 def main() -> None:
@@ -398,6 +459,7 @@ def main() -> None:
                     assert sidebar['x'] + sidebar['width'] <= 1707 and sidebar['y'] >= overview['y']
                     page.close()
                     checked += 1
+            checked += journal_detail_meta_checks(browser)
         finally:
             browser.close()
     print(f'Portfolio browser smoke passed: {checked} page/viewport checks, project filters and network interactions.')
