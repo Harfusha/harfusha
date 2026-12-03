@@ -27,7 +27,9 @@ Toto je jediný aktuální soupis stavů plánů, specifikací, auditů a handof
 
 ## Navazující přezkum obnovy
 
-Při navazujícím přezkumu `OPS03`, `OPS06` a `N-OPS-03` bylo zjištěno, že jejich historický stav `VERIFIED` nedokládá současnou obnovu ani všechny jejich požadavky. Recovery skript navíc dříve nevyžadoval migraci deníkového indexu. Nyní ověřuje všechny migrační soubory aktuálního checkoutu, požadované sloupce a chybějící hodnoty indexu; regresní Python testy používají simulované výstupy. Skutečná obnova, porovnání obnovených dat se zálohou, hostingový postup a RPO/RTO zůstávají neověřené. Původní řádky ledgeru zůstávají historickým záznamem, nikoli novým důkazem.
+Při navazujícím přezkumu `OPS03`, `OPS06` a `N-OPS-03` bylo zjištěno, že jejich historický stav `VERIFIED` nedokládá současnou obnovu ani všechny jejich požadavky. Recovery skript navíc dříve nevyžadoval migraci deníkového indexu. Nyní ověřuje všechny migrační soubory aktuálního checkoutu, požadované sloupce a chybějící hodnoty indexu; jeho regresní Python testy používají simulované výstupy. Původní řádky ledgeru zůstávají historickým záznamem, nikoli novým důkazem.
+
+CI commitu PR #10 `dfd719a2e12f7d18f0b9090d7097421ffbca776e` provedla skutečný dump a import do odděleného schématu jednorázové MySQL služby. Porovnala vybrané hodnoty projektového override, konceptu a publikovaného zápisku včetně data prvního zveřejnění. Jde o testovací data, nikoli produkční zálohu; obnova produkční zálohy, úplná integrita všech dat, hostingový postup a RPO/RTO zůstávají neověřené.
 
 ## Auditní opravy sloučené v PR #3 (2. 12. 2026)
 
