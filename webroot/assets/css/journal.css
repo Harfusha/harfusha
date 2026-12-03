@@ -50,6 +50,8 @@
 .journal-single-body > .timeline-item { display: block; padding-bottom: 0; }
 .journal-single-body > .timeline-item::before { content: none; }
 .journal-single-body > .timeline-item p { max-width: 76ch; }
+.page-hero .detail-kicker { flex-wrap: wrap; }
+.page-hero .detail-kicker time { white-space: nowrap; }
 .journal-project-filter { margin-bottom: .85rem; }
 .journal-project-filter select {
   min-width: 0;

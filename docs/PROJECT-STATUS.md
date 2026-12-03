@@ -31,6 +31,10 @@ Při navazujícím přezkumu `OPS03`, `OPS06` a `N-OPS-03` bylo zjištěno, že 
 
 CI commitu PR #10 `dfd719a2e12f7d18f0b9090d7097421ffbca776e` provedla skutečný dump a import do odděleného schématu jednorázové MySQL služby. Porovnala vybrané hodnoty projektového override, konceptu a publikovaného zápisku včetně data prvního zveřejnění. Jde o testovací data, nikoli produkční zálohu; obnova produkční zálohy, úplná integrita všech dat, hostingový postup a RPO/RTO zůstávají neověřené.
 
+## Vizuální průchod veřejných stránek
+
+Na základu `2eed59c2896a8159c14472ebeb66b737b81721fb` vznikl lokální offline náhled z kurátorovaných dat bez databáze. Pro 40 hlavních lokalizovaných tras (včetně deseti případových studií v obou jazycích) byly pořízeny celostránkové Chromium snímky v šířkách 390 a 1365 px, ve světlém i tmavém motivu. Snímky byly prohlédnuty v kontaktních listech; u MutaUI byl samostatně opraven způsob načtení lokálního posteru pro náhled a výsledek znovu zkontrolován. Při tomto přehledovém průchodu nebyla nalezena zjevná plošná chyba rozvržení. Nešlo o kontrolu každého detailu deníku, administrace, fyzického zařízení, čtečky obrazovky, dynamických DB override ani produkčního hostingu; zmenšené kontaktní listy nejsou důkazem čitelnosti každého textu.
+
 ## Auditní opravy sloučené v PR #3 (2. 12. 2026)
 
 PR #3 byl sloučen do `master` merge commitem `d3713758ec6cb376e2a419b232995bcae07ab0ec`; commit PR je `044453f791d0615013fc2b9fb68ac0285823f4ff`. GitHub Actions API potvrzuje 6/6 úspěšných jobů pro PR commit (3 v běhu `pull_request`, 3 v běhu `push`) a 3/3 pro merge commit na `master`. Tyto výsledky ověřují uvedené commity; případné pozdější změny nejsou tímto ověřené. Nejde o potvrzení produkčního nasazení.

@@ -5,6 +5,7 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
+import unicodedata
 import unittest
 import warnings
 import zipfile
@@ -99,6 +100,20 @@ class ArchiveVerifierTests(unittest.TestCase):
     def test_rejects_case_insensitive_duplicate_paths(self) -> None:
         self.make(files={**self.files, 'readme.md': b'# Shadow'})
         with self.assertRaisesRegex(ArchiveVerificationError, 'Duplicate'):
+            verify_archive(self.archive, variant='source')
+
+    def test_rejects_unicode_normalization_duplicate_paths(self) -> None:
+        composed = 'data/caf' + unicodedata.normalize('NFC', 'e\u0301') + '.txt'
+        decomposed = 'data/caf' + unicodedata.normalize('NFD', 'e\u0301') + '.txt'
+        self.make(files={**self.files, composed: b'first', decomposed: b'second'})
+        with self.assertRaisesRegex(ArchiveVerificationError, 'Duplicate'):
+            verify_archive(self.archive, variant='source')
+
+    def test_rejects_unicode_normalization_file_directory_collision(self) -> None:
+        composed = 'data/caf' + unicodedata.normalize('NFC', 'e\u0301')
+        decomposed_child = 'data/caf' + unicodedata.normalize('NFD', 'e\u0301') + '/child.txt'
+        self.make(files={**self.files, composed: b'file', decomposed_child: b'child'})
+        with self.assertRaisesRegex(ArchiveVerificationError, 'collision.*normalization'):
             verify_archive(self.archive, variant='source')
 
     def test_rejects_case_insensitive_file_directory_collision(self) -> None:
