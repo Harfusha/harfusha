@@ -48,3 +48,4 @@ html[data-theme="light"] body.admin-body .notice{background:var(--bg2);border-co
 
 .editor-save-error{overflow-wrap:anywhere;white-space:normal}
 form[aria-busy="true"] button[type="submit"]{cursor:wait}
+.admin-panel .admin-reset-confirmation{flex-direction:row;align-items:center}.admin-panel input[type=checkbox]{width:16px;height:16px;min-height:16px;padding:0;flex:0 0 16px}
