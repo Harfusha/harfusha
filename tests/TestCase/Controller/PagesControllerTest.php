@@ -22,6 +22,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->get('/en/projects/not-a-real-project');
         $this->assertResponseCode(404);
         $this->assertResponseContains($css);
+        $this->assertResponseContains(Html::versionedAsset('assets/js/theme-init.js'));
     }
 
     public function testHomeShowsSelectedWorkWithoutUnsupportedSitewideCounters(): void
