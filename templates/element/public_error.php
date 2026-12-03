@@ -26,7 +26,7 @@ $this->assign('title', $title . ' | Adam Halfar');
             ? $lang->value('Požadovaná adresa neexistuje nebo byla přesunuta. Pokračujte do katalogu veřejných projektů nebo na úvod.', 'The requested address does not exist or has been moved. Continue to the public project catalog or home.')
             : $lang->value('Zkontrolujte zadané údaje a zkuste to znovu.', 'Check the submitted details and try again.')) ?></p>
     <div class="hero-buttons">
-        <a class="btn btn-primary" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Katalog projektů', 'Project catalog') ?></a>
-        <a class="btn btn-ghost" href="<?= $lang->path() ?>"><?= $lang->value('Úvodní stránka', 'Home') ?></a>
+        <a class="btn btn-primary" href="<?= $lang->path($serverError ? '/about' : '/projects') ?>"><?= $serverError ? $lang->value('O mně', 'About me') : $lang->value('Katalog projektů', 'Project catalog') ?></a>
+        <a class="btn btn-ghost" href="<?= $lang->path($serverError ? '/journal' : '') ?>"><?= $serverError ? $lang->value('Deník', 'Journal') : $lang->value('Úvodní stránka', 'Home') ?></a>
     </div>
 </section>
