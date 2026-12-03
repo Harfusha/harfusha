@@ -72,7 +72,7 @@ use App\Support\Html;
             <input type="hidden" name="slug" value="<?= Html::escape($selectedProject->slug) ?>">
             <input type="hidden" name="revision_token" value="<?= Html::escape($projectTokens[$selectedProject->slug] ?? '') ?>">
             <input type="hidden" name="operation" value="reset">
-            <label><input type="checkbox" name="confirm_reset" value="yes" required> Replace saved project text with the current curated content.</label>
+            <label class="admin-reset-confirmation"><input type="checkbox" name="confirm_reset" value="yes" required> Replace saved project text with the current curated content.</label>
             <button class="btn btn-ghost" type="submit" <?= !$dbEnabled ? 'disabled' : '' ?>>Restore curated project content</button>
         </form>
     <?php endif; ?>
@@ -87,7 +87,7 @@ use App\Support\Html;
 <button class="btn btn-ghost" type="submit">Search</button>
 <?php if ($journalSearch !== ''): ?><a class="btn btn-ghost" href="<?= Html::escape('/admin?' . http_build_query(['project' => $selectedProject?->slug ?? '']) . '#manage-notes') ?>">Clear</a><?php endif; ?>
 </form>
-<?php if ($journalEntries === []): ?><p class="muted"><?= $journalSearch === '' ? 'No database journal entries yet.' : 'No journal entries match this search.' ?></p><?php endif; ?>
+<?php if (!$dbEnabled): ?><p class="muted" role="status">Journal entries are unavailable until the database and migrations are ready.</p><?php elseif ($journalEntries === []): ?><p class="muted"><?= $journalSearch === '' ? 'No database journal entries yet.' : 'No journal entries match this search.' ?></p><?php endif; ?>
 <div class="editorial-history">
 <?php foreach ($journalEntries as $entry): ?>
 <details class="editorial-entry"><summary><?= Html::escape($entry['title_en']) ?> <span class="status <?= $entry['is_public'] ? 'active' : 'prototype' ?>"><?= $entry['is_public'] ? 'Public' : 'Draft' ?></span></summary>
@@ -113,7 +113,7 @@ use App\Support\Html;
 <?php endif; ?>
 </section><section class="admin-panel admin-help"><span class="eyebrow">CHANGE RECEIPTS</span>
 <h2>Editorial audit</h2><p>Last 30 changes with timestamps and SHA-256 fingerprints. Full private text is never copied into the audit log.</p>
-<?php if ($auditEntries === []): ?><p class="muted">No audited changes available.</p><?php else: ?>
+<?php if (!$dbEnabled): ?><p class="muted" role="status">Audited changes are unavailable until the database and migrations are ready.</p><?php elseif ($auditEntries === []): ?><p class="muted">No audited changes available.</p><?php else: ?>
 <ol class="audit-list"><?php foreach ($auditEntries as $audit): ?><li><span class="audit-event"><?= Html::escape($audit['type'].' / '.$audit['key']) ?> <strong><?= Html::escape($audit['action']) ?></strong></span>
 <time><?= Html::escape($audit['date']) ?> UTC</time> <code title="SHA-256 of normalized update payload"><?= Html::escape(substr($audit['digest'], 0, 12)) ?>&hellip;</code></li><?php endforeach; ?></ol>
 <?php endif; ?>

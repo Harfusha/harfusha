@@ -85,6 +85,9 @@ final class AdminControllerTest extends HttpIntegrationTestCase
             $this->get('/admin');
             $this->assertResponseOk();
             $this->assertResponseContains('Editorial changes are unavailable');
+            $this->assertResponseContains('Journal entries are unavailable until the database and migrations are ready.');
+            $this->assertResponseContains('Audited changes are unavailable until the database and migrations are ready.');
+            $this->assertResponseNotContains('No audited changes available.');
             $this->assertResponseContains('type="submit" disabled>Save project</button>');
             $this->assertResponseContains('type="submit" disabled>Save journal note</button>');
             $this->assertResponseContains('type="submit" disabled>Save changes</button>');
