@@ -5,11 +5,15 @@ use App\Support\Language;
 
 /** @var \Cake\View\View $this */
 /** @var bool $serverError */
+/** @var int $code */
 $path = $this->getRequest()->getUri()->getPath();
 $lang = new Language(preg_match('~^/en(?:/|$)~', $path) === 1 ? 'en' : 'cs');
+$notFound = $code === 404;
 $title = $serverError
     ? $lang->value('Služba je dočasně nedostupná', 'Service temporarily unavailable')
-    : $lang->value('Tahle stránka se nenašla', 'Page not found');
+    : ($notFound
+        ? $lang->value('Tahle stránka se nenašla', 'Page not found')
+        : $lang->value('Požadavek nelze zpracovat', 'Request could not be processed'));
 $this->setLayout('error');
 $this->assign('language', $lang->code);
 $this->assign('title', $title . ' | Adam Halfar');
@@ -18,7 +22,9 @@ $this->assign('title', $title . ' | Adam Halfar');
     <h1 id="error-title"><?= $title ?></h1>
     <p><?= $serverError
         ? $lang->value('Požadavek se nepodařilo dokončit. Zkuste stránku načíst později.', 'The request could not be completed. Try loading the page again later.')
-        : $lang->value('Požadovaná adresa neexistuje nebo byla přesunuta. Pokračujte do katalogu veřejných projektů nebo na úvod.', 'The requested address does not exist or has been moved. Continue to the public project catalog or home.') ?></p>
+        : ($notFound
+            ? $lang->value('Požadovaná adresa neexistuje nebo byla přesunuta. Pokračujte do katalogu veřejných projektů nebo na úvod.', 'The requested address does not exist or has been moved. Continue to the public project catalog or home.')
+            : $lang->value('Zkontrolujte zadané údaje a zkuste to znovu.', 'Check the submitted details and try again.')) ?></p>
     <div class="hero-buttons">
         <a class="btn btn-primary" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Katalog projektů', 'Project catalog') ?></a>
         <a class="btn btn-ghost" href="<?= $lang->path() ?>"><?= $lang->value('Úvodní stránka', 'Home') ?></a>
