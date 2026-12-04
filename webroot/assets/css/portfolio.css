@@ -2271,7 +2271,15 @@ body[data-language] .anchor-copy-btn.is-copied {
 
 body[data-language] .portfolio-home-hero {
   grid-template-columns: minmax(0, 1fr);
+  padding-block: clamp(2rem, 3vw, 3rem) 1.5rem;
 }
+
+.portfolio-home-hero .workbench-text-link {
+  display: inline-block;
+  margin-top: .75rem;
+}
+
+.portfolio-home-hero + .portfolio-activity { padding-top: 1.5rem; }
 
 body[data-language] .portfolio-home-hero .workbench-cover img {
   aspect-ratio: 23 / 15;
