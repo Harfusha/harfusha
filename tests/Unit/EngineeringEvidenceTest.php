@@ -6,6 +6,7 @@ namespace App\Test\Unit;
 use App\Domain\EngineeringClaim;
 use App\Domain\EngineeringEvidence;
 use App\Domain\EvidenceRegistry;
+use App\Domain\ProjectCatalog;
 use App\Domain\PublicContentValidator;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -144,14 +145,21 @@ final class EngineeringEvidenceTest extends TestCase
         self::assertNotEmpty($hubClaims);
         self::assertSame('hub.symbol-retrieval.v1', $hubClaims[0]->id);
 
-        $primary = $hubClaims[0]->primaryEvidence();
-        self::assertNotNull($primary);
-        self::assertSame('release', $primary->kind);
-        self::assertSame('v5.1.4', $primary->revision);
-
-        $mutaClaims = $registry->forProject('mutaui');
-        self::assertNotEmpty($mutaClaims);
-        self::assertSame('v9.7.0', $mutaClaims[0]->primaryEvidence()?->revision);
+        $catalog = new ProjectCatalog(ROOT . '/data');
+        foreach (['local-ai-hub', 'mutaui'] as $slug) {
+            $project = $catalog->find($slug);
+            self::assertNotNull($project);
+            self::assertMatchesRegularExpression('/^v\d+\.\d+\.\d+$/D', $project->latestPublicRelease);
+            self::assertSame($project->repo . '/releases/tag/' . $project->latestPublicRelease, $project->releaseUrl);
+            $claims = $registry->forProject($slug);
+            self::assertNotEmpty($claims);
+            $primary = $claims[0]->primaryEvidence();
+            self::assertNotNull($primary);
+            self::assertSame('release', $primary->kind);
+            self::assertSame('verified', $primary->verificationStatus);
+            self::assertSame($project->latestPublicRelease, $primary->revision);
+            self::assertSame($project->releaseUrl, $primary->sourceUrl);
+        }
 
         $harfushaClaims = $registry->forProject('harfusha-lab');
         self::assertNotEmpty($harfushaClaims);

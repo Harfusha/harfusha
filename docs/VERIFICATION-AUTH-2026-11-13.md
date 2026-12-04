@@ -52,4 +52,4 @@ record does not silently mark them complete.
 - Human review of private project descriptions and network abstraction.
 
 The archive is a **source candidate**, not a vendor-inclusive production build.
-`docs/MASTER_PLAN.md` remains the canonical acceptance and release checklist.
+The then-current [master plan](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md) recorded these checklist items; the [current project plan](PROJECT-STATUS.md) is the live backlog.

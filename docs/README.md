@@ -4,7 +4,7 @@ This repository has two roles: the [root README](../README.md) is Adam's GitHub 
 
 ## Current guides
 
-The single current reconciliation of project plans, specifications, audits and handoffs is [Project status](PROJECT-STATUS.md). Dated source records remain below as historical evidence; they are not parallel current backlogs.
+The [project plan](PROJECT-STATUS.md) is the only live backlog; update it with the relevant guides in the same commit. Completed work and replaced audit/specification records remain in Git history.
 
 | I want to… | Read |
 | --- | --- |
@@ -38,30 +38,9 @@ When a guide and the implementation disagree, inspect the owner below and update
 
 Avoid copying live project versions, route totals or test counts into several guides. Route totals depend on the catalog and journal entries; test results belong to a dated run on a specific revision.
 
-## Historical records
+## Release and historical evidence
 
-The documents below are retained to explain earlier decisions and observations. They are not current setup instructions, a standing task assignment, or proof that the present revision is complete. An unchecked task may have been implemented later; a checked task only records its original scope and evidence. Recheck the relevant code before continuing any of these tasks.
-
-### Audits and implementation records
-
-- [Portfolio audit, 24 November](AUDIT-PORTFOLIA-2026-11-24.md) and [full audit](AUDIT-PORTFOLIA-KOMPLETNI-2026-11-24.md).
-- [Original audit implementation matrix](REALIZACE-AUDITU-PORTFOLIA.md) and [follow-up implementation/verification ledger](IMPLEMENTATION-AND-VERIFICATION.md). Their recorded statuses refer to the revisions identified in each document.
-- [Original Gemini task prompt](PROMPT-PRO-GEMINI-HARFUSHA.md). Its Windows paths, audit IDs and workflow instructions belong to that assignment. Current instructions are in [AGENTS.md](../AGENTS.md).
-- [Earlier master plan and release snapshots](MASTER_PLAN.md), [17 November handoff](HANDOFF-REMAINING-WORK-2026-11-17.md), and [historical release notes](../RELEASE-NOTES.md).
-
-The dated audit files keep their original content so the audit hashes recorded in the old prompt and implementation matrix remain meaningful.
-
-### Research and design
-
-- [Project research](PROJECT-RESEARCH-2026-11-16.md), [source reconciliation](PROJECT-EVIDENCE-RECONCILIATION-2026-11-16.md), [alternatives research](PROJECT-ALTERNATIVES-RESEARCH-2026-11-16.md), and [project experience specification](PROJECT-EXPERIENCE-SPEC-2026-11-16.md), all from 16 November.
-- [Personal portfolio design](DESIGN-OSOBITEJSI-WEB.md) and [its implementation plan](superpowers/plans/2026-11-16-osobitejsi-web.md).
-- [Engineering-depth redesign plan](superpowers/plans/2026-11-20-engineering-depth-redesign.md), [portfolio credibility design](superpowers/specs/portfolio-credibility-design.md), and [credibility plan](superpowers/plans/2026-11-20-portfolio-credibility.md).
-- [30 November review design](superpowers/specs/2026-11-30-portfolio-review-fixes-design.md) and [implementation plan](superpowers/plans/2026-11-30-portfolio-review-fixes.md).
-- [Repository-owned Hub workspace](../.local-ai-hub/README.md), containing task and plan records from earlier work.
-
-### Verification snapshots
-
-- 13 November: [initial checks](VERIFICATION-2026-11-13.md), [follow-up](VERIFICATION-CONTINUED-2026-11-13.md), [authentication](VERIFICATION-AUTH-2026-11-13.md).
-- 14 November: [data paths](VERIFICATION-2026-11-14.md), [GitHub import](VERIFICATION-IMPORT-2026-11-14.md), [hardening](VERIFICATION-HARDENING-2026-11-14.md), [archive/authentication](VERIFICATION-ARCHIVE-AUTH-2026-11-14.md), and [release-hardening notes](RELEASE-HARDENING-2026-11-14.md).
-
-For a new verification run, follow [TESTING.md](TESTING.md) and report the actual result in the PR. Keep the old receipts tied to their original dates and revisions.
+- [Release notes](../RELEASE-NOTES.md) and [release hardening](RELEASE-HARDENING-2026-11-14.md) record dated release/source verification, not current backlog or production authorization.
+- Verification receipts: [initial](VERIFICATION-2026-11-13.md), [follow-up](VERIFICATION-CONTINUED-2026-11-13.md), [authentication](VERIFICATION-AUTH-2026-11-13.md), [data paths](VERIFICATION-2026-11-14.md), [GitHub import](VERIFICATION-IMPORT-2026-11-14.md), [hardening](VERIFICATION-HARDENING-2026-11-14.md), [archive/authentication](VERIFICATION-ARCHIVE-AUTH-2026-11-14.md).
+- [Previous audit and plan reconciliation](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md), [original 247-item ledger](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/IMPLEMENTATION-AND-VERIFICATION.md) and [source tree](https://github.com/Harfusha/harfusha/tree/8cea79505e5fcb6252f5740e26294a9af5216791/docs) remain available at the immutable pre-consolidation commit. Do not use them as current instructions.
+- [.local-ai-hub](../.local-ai-hub/README.md) preserves machine plan/task state; the project plan above is the human maintenance backlog.

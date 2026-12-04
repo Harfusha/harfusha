@@ -1,6 +1,6 @@
 # Harfusha
 
-This repo serves Adam's English-only GitHub profile (`README.md`) and the bilingual CakePHP portfolio. Start from the [docs index](docs/README.md) or the current [project status](docs/PROJECT-STATUS.md); historical audits and Hub plans are context, not mandatory workflows.
+This repo serves Adam's English-only GitHub profile (`README.md`) and the bilingual CakePHP portfolio. Start from the [docs index](docs/README.md) or the [only live project plan](docs/PROJECT-STATUS.md). Update it and affected technical docs/content in the same commit; remove verified done items instead of creating parallel plans, audits or handoffs. History belongs in Git; real release evidence belongs in `RELEASE-NOTES.md`.
 
 - Preserve other work. Use PHP 8.5 / CakePHP 5.4, the committed Composer lock, PHPStan max and existing architecture. Controllers orchestrate; domain, services and templates own their responsibilities. Keep explicit routes, sitemap, docs and asset fingerprinting (`App\Support\Html`) consistent. Never create broad static-analysis exclusions.
 - Keep public copy concise, concrete, honest and bilingual (CS/EN), including accessibility labels; keep the profile English and personal. Edit curated `data/` files or the owning implementation, preserve journal IDs, distinguish prototypes from real results, link evidence and never disclose credentials, internal addresses or unpublished private source links.

@@ -25,7 +25,7 @@ All three GitHub Actions jobs passed on PHP 8.5 and MySQL 8.4 in [run #436489990
 - **Tests:** 141 standalone PHP assertions, 13 deterministic JS tests, PHP syntax pass on 86 files, 48 offline rendered pages, and 50 actual Chromium checks across 320/390/768/1365/1920px.
 - **Actual runtime gates prepared:** PHPUnit CakePHP HTTP integration tests, `scripts/http-smoke.py`, and a lockfile-only CI. These cannot be executed here without Composer/CakePHP/PHP 8.5/MySQL.
 - Fixed a real mobile layout bug in the Open Source page at 320px.
-- Added real desktop/mobile screenshots of the Engineering Decisions page, updated architecture and release documentation, retained the detailed `docs/MASTER_PLAN.md`.
+- Added real desktop/mobile screenshots of the Engineering Decisions page, updated architecture and release documentation, retained the detailed [then-current master plan](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md).
 
 ## Executed successfully in the authoring container
 
@@ -40,7 +40,7 @@ All three GitHub Actions jobs passed on PHP 8.5 and MySQL 8.4 in [run #436489990
 - Staging on the actual shared host, backup/restore and rollback, authenticated admin operation and real GitHub cron.
 - Manual privacy review of descriptions of private projects, source images, proof-backed benchmark metrics and project-level visual assets.
 
-**Classification: FULL SOURCE CANDIDATE; NOT PRODUCTION-VERIFIED.** The ZIP is not a runnable vendor-inclusive build. `docs/MASTER_PLAN.md` lists the outstanding release blockers and exact acceptance criteria.
+**Classification: FULL SOURCE CANDIDATE; NOT PRODUCTION-VERIFIED.** The ZIP is not a runnable vendor-inclusive build. The [then-current master plan](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md) recorded the outstanding release blockers; use the [live project plan](docs/PROJECT-STATUS.md) today.
 
 ## Additional iteration — private operational readiness and persistence coverage
 
@@ -110,3 +110,21 @@ Detailed execution record: `docs/VERIFICATION-HARDENING-2026-11-14.md`. This is 
   plus an automated source ZIP integrity check in CI.
 - PHP 8.5 / Composer / MySQL remain unavailable in this container. These changes
   must still pass the actual framework and static analysis gates on PHP 8.5.12+.
+
+## 2026-11-18 to 20 — historical production release receipts
+
+- 18 November: approved content snapshot `00da4212b880ee7c528acd69d12d0de2b11f4b5cd3538a6592d1884f96558fe1`; production archive SHA-256 `bb0d784db9990b41382125e197f6084b5a58505cb19932bb26aecba0152d8616` (1,450 hashed files), package independently verified. Pre-deployment restore of 1,457 files and seven database tables was recorded; SQL backup SHA-256 `ab6f2a7a6af56106d25c0d27c0de7c920b0a882554e0b528ab9325e324724f6b`. FTPS hashes matched, four migrations including the GitHub timestamps migration were recorded, 45 read-only HTTPS checks passed, and one authorized import returned 127 activities in three public repositories. PHP-FPM 8.5.12 was observed. TLS encryption was verified, but DB certificate hostname validation was not established.
+- The subsequent 1,460-entry production archive `579ab10f0ed091aded15287ff390e6a4c3e9b2bb9e6c2b76c900b28c1542dc9b` was verified on PHP 8.5.12 and deployed with 40 updated file hashes matched; its preimage backup contained 1,461 files and DB dump SHA-256 `8f15fa85053f94c4962c57f39ef6687e91398baaf50000e7c9a181aa61ca40c6`. Recorded restore matched all seven table counts; 46 HTTPS checks and an authorized import were successful.
+- 20 November: production archive `9981cc2483849ea325b3c36ac168ee410da297458f0d970af13e734ede0094ba` (1,460 entries), pre-deployment backup of 1,470 files and DB dump `f79f9bce9e38a1939e25bdf56c44ffdc6b9aab0224db1eb98201443495a1a396`; 14 changed files verified via FTPS, private configuration preserved, staging smoke and 46/46 HTTPS GET checks passed. Authorized import reported 127 activities and three repositories.
+
+The [historical release record](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md) contains detailed original receipts. These events are not evidence of the current deployed revision or approval for another release.
+
+## 2026-12-02 to 04 — exact-source verification receipts (no new production deployment)
+
+- PR #3 `044453f791d0615013fc2b9fb68ac0285823f4ff` passed six PR/push CI jobs; merge `d3713758ec6cb376e2a419b232995bcae07ab0ec` passed all three master jobs. Source-only archive of `12df9ee4cccfdb79f5640caafd4bdca10eced432` had 353 files and identical SHA-256 in two builds: `4867b02d37f856d146933678ed8294ab6f7ded93a11b4be21c94b2101dba7cd5`. This was not a deployable archive.
+- PR #10 candidate `dfd719a2e12f7d18f0b9090d7097421ffbca776e` verified dump/restore of test project override, journal draft and first publication into another disposable CI schema; no production database restore was performed.
+- PR #20 candidate `7079fc209a4500c54fb3c9da2a39965d1f104de1` passed six CI jobs; merge `d95ed56a6f50cb891c9256254211592144376cf9` passed [three checks](https://github.com/Harfusha/harfusha/actions/runs/47088227026).
+- PR #21 candidate `67194ff9de461c68eaa02974a48a47a28496104c` passed six CI jobs; merge `4405d331b40dc8f715429aec9f66efe4181f036e` passed [three checks](https://github.com/Harfusha/harfusha/actions/runs/47103057697). Its local evidence included 176 rendered pages, 418 browser checks, axe across both themes, 79 Python tests (5 skipped), eight Node checks and PHP syntax. The local PHP version was below the production minimum.
+- `5c9ed74f55c30de13277b493cc5505d1bbeb5a15` updated the portfolio to MutaUI v9.8.0 based on the public release API. Offline browser smoke checked 422 combinations/behaviors; [hosted CI](https://github.com/Harfusha/harfusha/actions/runs/47240850660) failed one obsolete hardcoded release-tag assertion. `8cea79505e5fcb6252f5740e26294a9af5216791` streamlined CI; [its application job](https://github.com/Harfusha/harfusha/actions/runs/47319235066) independently reproduced that assertion failure after successful MySQL backup/restore, actual server browser smoke, and PHPStan. These are not green final-release receipts.
+
+Detailed preceding source/audit results, local browser and performance method/limits, and the historical release checks are preserved at the [immutable preceding status and evidence snapshot](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md). The current [project plan](docs/PROJECT-STATUS.md) tracks remaining acceptance.

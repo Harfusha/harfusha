@@ -4,7 +4,7 @@
 
 This is a follow-up to `VERIFICATION-2026-11-13.md`. It reports tests actually
 executed in the current authoring container. It does **not** supersede the
-unverified release blockers in `MASTER_PLAN.md`.
+unverified release blockers recorded in the [then-current master plan](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md).
 
 ## Confirmed passes
 
@@ -40,4 +40,4 @@ sandbox has PHP 8.4 rather than the mandated PHP 8.5.12+, no Composer and no
 MySQL driver/server. Consequently PHPStan max, CakePHP PHPUnit, Migrations,
 PDO transaction behavior, exact HTTP middleware behavior and host staging
 remain **unverified**. Do not claim `production-ready` on the strength of the
-above passes alone. Consult `docs/MASTER_PLAN.md` for the acceptance list.
+above passes alone. The [then-current master plan](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md) recorded this acceptance list.

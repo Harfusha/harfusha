@@ -7,4 +7,4 @@ This directory contains repository-owned project plans and task records from Loc
 - `agent-os/tasks/`: Repository-owned task records and evidence references.
 - `local/`: Machine-local cache, durable intents, and runtime session bindings (ignored by Git).
 
-For new work, start with [AGENTS.md](../AGENTS.md) and the [documentation index](../docs/README.md). Reconcile a stored plan with the current request and source before resuming it. Preserve historical results and use the available Hub tooling for plan lifecycle changes; do not mark a task complete simply because documentation was updated.
+For new work, use [AGENTS.md](../AGENTS.md) and the single [live project plan](../docs/PROJECT-STATUS.md). Stored machine-owned plan/task snapshots can include stale states, and links to retired historical Markdown can be read at the [pre-consolidation revision](https://github.com/Harfusha/harfusha/tree/8cea79505e5fcb6252f5740e26294a9af5216791/docs). Reconcile records through supported Hub lifecycle APIs only; do not edit or delete their JSON directly or mark a task complete based only on documentation.

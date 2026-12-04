@@ -2,7 +2,7 @@
 
 > **Historical verification record.** Results apply only to the revision and environment recorded below. Current procedures: [Testing](TESTING.md) and [Release](RELEASE.md); [documentation index](README.md).
 
-Tento soubor zachycuje **skutečně provedené testy** u zdrojového balíčku. Nenahrazuje externí CI, runtime CakePHP, audit PHPStanu ani staging na sdíleném hostingu. Podrobný seznam práce a přejímacích podmínek obsahuje `MASTER_PLAN.md`.
+Tento soubor zachycuje **skutečně provedené testy** u zdrojového balíčku. Nenahrazuje externí CI, runtime CakePHP, audit PHPStanu ani staging na sdíleném hostingu. Podrobný seznam práce a přejímacích podmínek obsahuje [tehdejší master plán](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/MASTER_PLAN.md).
 
 | Oblast | Výsledek v autorském prostředí | Příkaz / důkaz |
 |---|---|---|
