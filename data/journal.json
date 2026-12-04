@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "MutaUI 9.8.0 opravuje obnovu a ukládání stavu",
+    "title_en": "MutaUI 9.8.0 improves recovery and persistence",
+    "body_cs": "Vydal jsem MutaUI v9.8.0 s opravami obnovy, ukládání stavu a bezpečnosti za běhu po auditu. Vydání obsahuje balíčky pro Windows, Linux a macOS. Samotná dostupnost balíčků ale nepotvrzuje jejich instalaci ani běh na cílovém zařízení.",
+    "body_en": "I released MutaUI v9.8.0 with post-audit fixes to recovery, persistence, and runtime safety. The release includes packages for Windows, Linux, and macOS. Package availability alone does not confirm installation or runtime behavior on a target device.",
+    "category": "Desktop",
+    "published_at": "2026-12-03 22:27:55",
+    "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.8.0",
+    "project": "mutaui",
+    "stable_id": "entry-mutaui-v980-20261203",
+    "type": "release"
+  },
+  {
     "title_cs": "Administrace odlišuje výpadek databáze od prázdného deníku",
     "title_en": "Admin distinguishes database failures from an empty journal",
     "body_cs": "Při čtení administračního deníku a auditní historie jsem rozlišil chybu databázového dotazu od skutečně prázdného výsledku. Při výpadku se záznamy ani jejich počet nevydávají za nulu; prázdný seznam se zobrazí jen po úspěšném čtení. Regresní testy prošly CI nad sloučeným masterem.",

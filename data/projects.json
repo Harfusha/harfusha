@@ -75,9 +75,9 @@
             "Publikované balíčky pro Windows, Linux a macOS (ARM64 a x86_64)"
         ],
         "year": "2026",
-        "latest_public_release": "v9.7.0",
-        "latest_public_release_date": "2026-12-01",
-        "release_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.7.0"
+        "latest_public_release": "v9.8.0",
+        "latest_public_release_date": "2026-12-03",
+        "release_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.8.0"
     },
     {
         "slug": "home-infrastructure",
