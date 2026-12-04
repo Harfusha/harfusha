@@ -2,7 +2,7 @@
   "default_target_ref": "refs/heads/master",
   "description": "Cíl: zmapovat aplikaci, opravit pouze doložené vady, cíleně ověřit změny a nastavit Hub. Kritéria: pokrýt zdroj, testy, skripty, konfiguraci a bezpečnostní hranice; každou změnu doložit a ověřit; Hub zná projekt a preprocessing běží bez force-refresh; uzavírat jen ověřené části.",
   "id": "plan_ae87b942e337",
-  "lifecycle": "completed",
+  "lifecycle": "archived",
   "schema_version": 1,
   "spec_refs": [],
   "tasks": {

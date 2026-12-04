@@ -2,7 +2,7 @@
   "default_target_ref": "refs/heads/master",
   "description": "Kompletní oprava, Local AI Hub konfigurace, release, nasazení a provozní ověření na adam-halfar.cz",
   "id": "plan_9402b7153ee4",
-  "lifecycle": "completed",
+  "lifecycle": "archived",
   "schema_version": 1,
   "spec_refs": [],
   "tasks": {

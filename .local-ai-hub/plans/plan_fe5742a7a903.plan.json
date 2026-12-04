@@ -2,7 +2,7 @@
   "default_target_ref": "refs/heads/master",
   "description": "Výzkum, přepracování obsahu a vizuálního zážitku, ověření a nasazení dle nového cíle.",
   "id": "plan_fe5742a7a903",
-  "lifecycle": "completed",
+  "lifecycle": "archived",
   "schema_version": 1,
   "spec_refs": [],
   "tasks": {
