@@ -80,8 +80,6 @@ def main() -> int:
             ['python3', 'scripts/audit-public.py'],
             ['python3', '-m', 'unittest', 'discover', '-s', 'tests/Python'],
             ['python3', 'scripts/audit-rendered.py'],
-            ['node', '--check', 'webroot/assets/js/app.js'],
-            ['node', '--check', 'webroot/assets/js/lab-core.js'],
         ):
             subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
         for asset in sorted((ROOT / 'webroot/assets/js').glob('*.js')):

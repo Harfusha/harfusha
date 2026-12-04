@@ -128,7 +128,7 @@ The full suite needs Composer development dependencies, browser tools and a disp
 
 [`ci.yml`](../.github/workflows/ci.yml) defines `application`, `static` and `browser-offline` jobs. Use the [Actions history](https://github.com/Harfusha/harfusha/actions) for the result of the commit being reviewed. Dated verification documents describe their recorded revisions, not the current branch or deployment.
 
-For distribution, use the supported [release process](RELEASE.md): a source ZIP omits `vendor/`; a production ZIP includes production dependencies and requires the release checks and public-content review. The normal push/PR workflow validates the code without publishing a release. Shared-host layouts, fingerprinted assets and post-deployment checks are covered in [deployment](DEPLOYMENT.md).
+For distribution, use the supported [release process](RELEASE.md): a source ZIP omits `vendor/`; a production ZIP includes production dependencies and requires the release checks and public-content review. The PR and `master` push workflow validates code without publishing a release; topic-only pushes are checkpoints. Shared-host layouts, fingerprinted assets and post-deployment checks are covered in [deployment](DEPLOYMENT.md).
 
 ## More documentation
 

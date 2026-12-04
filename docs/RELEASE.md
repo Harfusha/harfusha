@@ -14,7 +14,7 @@ Output paths must be outside the source tree. `build-source.py --skip-tests` ski
 
 ## Prepare a production build
 
-Use the exact checkout and reviewed `composer.lock` intended for release. Production targets require **PHP 8.5.12+ within the 8.5 branch**; see [deployment](DEPLOYMENT.md). The release builder's initial PHP check accepts the 8.5 branch and is not itself proof of the target web worker's patch level.
+Use the exact checkout and reviewed `composer.lock` intended for release. Production targets require **PHP 8.5.12+ within the 8.5 branch**; see [deployment](DEPLOYMENT.md). The builder enforces that minimum, but it does not verify the target web worker’s PHP version.
 
 The build machine needs Composer 2, required PHP extensions, Python, Node.js, TypeScript 5.8.3, Playwright 1.56.0 with Chromium, Firefox and WebKit. Install the development Composer packages with `composer install`, then use the [isolated Python environment from TESTING.md](TESTING.md#tools) to prepare the client tools:
 
@@ -57,7 +57,7 @@ python3 scripts/verify_archive.py ../harfusha-lab-deploy.zip --variant productio
 [`scripts/build-release.py`](../scripts/build-release.py) performs these steps in order:
 
 1. Check installed Composer files, PHP branch/extensions and build tools; validate Composer metadata and audit the locked dependencies.
-2. Validate the disposable DB settings. Before applying migrations, stop old application workers and scheduled writers and enable maintenance mode; migration `20261202000300` backfills normalized journal search data under the new editorial lock, which old writers do not take. Apply migrations, then clear CakePHP's persistent schema metadata (`php bin/cake.php schema_cache clear`) before deploying or restarting workers. This refreshes metadata such as `journal_entries.search_text`; workers holding old metadata must not resume. Deploy the matching application, then run `composer quality` (syntax, standalone checks, PHPStan, PHPUnit and PHPCS).
+2. Require the disposable local test database, apply its migrations and run `composer quality` (syntax, standalone checks, PHPStan, PHPUnit and PHPCS). Production worker shutdown, maintenance mode and schema-cache refresh are separate deployment steps in [DEPLOYMENT.md](DEPLOYMENT.md#initialize-or-upgrade-the-database).
 3. Start a temporary CakePHP HTTP server with ephemeral admin credentials; run HTTP/session/CSRF smoke, all three server browser engines, and a local-only rejected-editor-save regression, then stop the server.
 4. Run the public-data audit and Python tests; verify the content receipt; run offline HTML and accessibility audits.
 5. Run syntax and strict JSDoc/TypeScript checks for every JavaScript module in `webroot/assets/js`, every client test and offline browser smoke. The TypeScript CLI runs through Node on all platforms.
@@ -72,9 +72,9 @@ The locked `composer/ca-bundle` public CA file is an explicit exception to the a
 
 ## CI and release evidence
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has three jobs: `application`, `static` and `browser-offline`. Push and PR events run verification and production dependency installation in staging, but do not build the deployable release artifact.
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) verifies PRs and pushes to `master`; topic branch pushes can preserve unfinished checkpoints. Ordinary runs include staged production-dependency verification but never build a deployable archive.
 
-A manual `workflow_dispatch` with the exact public-content approval input runs the production archive step in the application job and uploads its artifact. It does **not** deploy to hosting. Require the complete run to finish successfully, including the other jobs, before treating that revision as a release candidate.
+A manual `workflow_dispatch` with the exact public-content approval input runs `build-release.py` in the application job and uploads its verified artifact. The builder already runs the full quality, client, browser, Python and packaging checks; CI does not repeat them. The unique CI-only outage, MySQL backup/restore, Python syntax and source archive checks still run. Require the complete run to succeed before treating that revision as a release candidate. This never deploys to hosting.
 
 Record the source commit, [Actions run](https://github.com/Harfusha/harfusha/actions), archive SHA-256, content review, target-host checks and rollback point for each release. `SHA256SUMS` binds packaged files; it does not embed a CI result or prove a live rollout. Older verification documents remain evidence for their stated revision only.
 

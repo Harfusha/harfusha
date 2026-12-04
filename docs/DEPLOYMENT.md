@@ -64,11 +64,14 @@ Keep salts and credentials separate between development, testing and production.
 
 ## Initialize or upgrade the database
 
-Back up the database before an upgrade, then apply the versioned migrations from the private application directory:
+Back up the database before an upgrade. Stop old application workers and scheduled writers, enable maintenance mode and apply the versioned migrations from the private application directory. Clear persisted schema metadata before starting the matching new application:
 
 ```sh
 php bin/cake.php migrations migrate
+php bin/cake.php schema_cache clear
 ```
+
+For the journal search index migration `20261202000300`, old writers lack the editorial lock and do not update the new field; use the [operations guide](OPERATIONS.md) for its recovery procedure if migration fails. Resume traffic only after successful migration, cache clear and deployment checks.
 
 [`config/Migrations/`](../config/Migrations/) is the installation and upgrade source of truth. `db/schema.sql` is a reference snapshot; importing it does not register migration history and is not a substitute for the migration command. Readiness checks inspect required columns and migration history as well as connectivity.
 

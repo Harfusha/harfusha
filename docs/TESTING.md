@@ -122,11 +122,11 @@ The accessibility audit evaluates generated pages in light and dark themes with 
 
 | Job | Main checks |
 | --- | --- |
-| `application` | Locked Composer install and audit; PHP syntax, standalone and rendered-content checks; isolated database-outage recovery smoke; MySQL migrations; real HTTP/auth and server-browser smoke; PHPStan, PHPUnit and PHPCS; JS syntax, strict core typing and Node tests; isolated production-dependency installation |
-| `static` | Node core tests, public-data audit, Python test suite, source archive creation and independent manifest verification |
+| `application` | Locked Composer install and audit; PHP syntax, standalone and rendered-content checks; isolated database-outage recovery smoke; MySQL migrations and backup/restore; real HTTP/auth and server-browser smoke; PHPStan, PHPUnit and PHPCS; JS syntax and strict typing; isolated production-dependency installation |
+| `static` | Node client tests, public-data audit, Python syntax/test suite, source archive creation and independent manifest verification |
 | `browser-offline` | Offline DOM/layout/keyboard smoke and axe accessibility audit |
 
-All jobs run on the runner version pinned in the workflow. Normal push and pull-request runs do not publish a deployment archive. A manual workflow run has a separate public-content approval input and release steps; see [release process](RELEASE.md).
+Topic branch pushes are checkpoints; use a PR to trigger the full check matrix. Pushes to `master` always verify the integrated revision. Neither event packages a deployable release. A manual workflow run calls the release builder once, which runs all of the quality gates listed in [RELEASE.md](RELEASE.md); the CI-only outage/backup tests and source archive checks still run. It does not deploy. No need to repeat the full local suite for a documentation-only change or checkpoint; report what you actually verified.
 
 The static job creates the source ZIP with `--skip-tests` because checks run in the surrounding workflow. That flag bypasses the source builder’s test stage; it does not represent a successful standalone validation run.
 
