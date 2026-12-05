@@ -95,7 +95,7 @@ All three GitHub Actions jobs passed on PHP 8.5 and MySQL 8.4 in [run #436489990
 - Added six Python archive/staging tests, PHPUnit guard test with data provider and six standalone guard assertions. Updated deployment and release documentation.
 - Executed checks: 99 PHP syntax, 198 standalone assertions, 15 Python unit tests, 15 Node client tests, strict JS JSDoc/type checks, 48 HTML pages and 50 real Chromium offline checks. **Composer, PHPStan, MySQL, CakePHP/PHPUnit and production hosting still unverified.**
 
-Detailed execution record: `docs/VERIFICATION-HARDENING-2026-11-14.md`. This is a source candidate, not a validated production build.
+Detailed execution record: [historical verification](https://github.com/Harfusha/harfusha/blob/0489b011b52ee61b728e87af9439b6bdfe2d2521/docs/VERIFICATION-HARDENING-2026-11-14.md). This is a source candidate, not a validated production build.
 
 
 ## 2026-11-14 — HTTP auth integration assertions and independent package checks

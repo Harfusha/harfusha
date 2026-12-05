@@ -40,7 +40,6 @@ Avoid copying live project versions, route totals or test counts into several gu
 
 ## Release and historical evidence
 
-- [Release notes](../RELEASE-NOTES.md) and [release hardening](RELEASE-HARDENING-2026-11-14.md) record dated release/source verification, not current backlog or production authorization.
-- Verification receipts: [initial](VERIFICATION-2026-11-13.md), [follow-up](VERIFICATION-CONTINUED-2026-11-13.md), [authentication](VERIFICATION-AUTH-2026-11-13.md), [data paths](VERIFICATION-2026-11-14.md), [GitHub import](VERIFICATION-IMPORT-2026-11-14.md), [hardening](VERIFICATION-HARDENING-2026-11-14.md), [archive/authentication](VERIFICATION-ARCHIVE-AUTH-2026-11-14.md).
+- [Release notes](../RELEASE-NOTES.md) keep release evidence. [Dated verification and hardening records](https://github.com/Harfusha/harfusha/tree/0489b011b52ee61b728e87af9439b6bdfe2d2521/docs) remain in Git history; they describe old revisions, not current release authorization.
 - [Previous audit and plan reconciliation](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md), [original 247-item ledger](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/IMPLEMENTATION-AND-VERIFICATION.md) and [source tree](https://github.com/Harfusha/harfusha/tree/8cea79505e5fcb6252f5740e26294a9af5216791/docs) remain available at the immutable pre-consolidation commit. Do not use them as current instructions.
 - [.local-ai-hub](../.local-ai-hub/README.md) preserves machine plan/task state; the project plan above is the human maintenance backlog.
