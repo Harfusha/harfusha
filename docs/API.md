@@ -65,7 +65,7 @@ The evidence envelope contains `version: "1"`, `count` and `evidence`. The array
 
 Each supporting record has `id`, `kind`, `visibility`, `verification_status`, nullable `revision`, `source_url`, `artifact_sha256`, `verified_at`, plus `method` and `limitations`. Optional `method_cs`, `method_en`, `limitations_cs` and `limitations_en` are emitted when present. Accepted values are defined in [`EngineeringEvidence`](../src/Domain/EngineeringEvidence.php).
 
-Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters claim publication state and removes internal records, omitting claims that have no public supporting records. Verification status is preserved rather than misrepresented as approval. Review every remaining public field before publishing. The release-content receipt is a separate mechanism described in [CONTENT-APPROVAL.md](CONTENT-APPROVAL.md).
+Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters claim publication state and removes internal records, omitting claims that have no public supporting records. Verification status is preserved rather than misrepresented as approval. Review every remaining public field before publishing. The release-content receipt is a separate mechanism described in [CONTENT-APPROVAL.md](SECURITY.md#reviewing-public-content-for-a-release).
 
 ## Headers and conditional requests
 

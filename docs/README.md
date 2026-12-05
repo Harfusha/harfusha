@@ -12,12 +12,12 @@ The [project plan](PROJECT-STATUS.md) is the only live backlog; update it with t
 | Make a change in the repository | [Agent and contributor instructions](../AGENTS.md) |
 | Understand routes, content and application boundaries | [Architecture](ARCHITECTURE.md) |
 | Use the public JSON endpoints | [API](API.md) |
-| Work on the homelab's curated network paths | [Data paths](DATA-PATHS.md) |
+| Work on the homelab's curated network paths | [Data paths](ARCHITECTURE.md#home-network-model-and-data-paths) |
 | Run the appropriate checks | [Testing](TESTING.md) |
 | Build and verify an archive | [Release process](RELEASE.md) |
 | Configure Apache or shared hosting | [Deployment](DEPLOYMENT.md) |
-| Check service health or refresh GitHub data | [Operations](OPERATIONS.md) · [GitHub import integrity](GITHUB-IMPORT-INTEGRITY.md) |
-| Understand authentication and public-content controls | [Security](SECURITY.md) · [Login throttling](AUTH-THROTTLE.md) · [Content approval](CONTENT-APPROVAL.md) |
+| Check service health or refresh GitHub data | [Operations](OPERATIONS.md) · [GitHub import integrity](OPERATIONS.md#github-import-integrity) |
+| Understand authentication and public-content controls | [Security](SECURITY.md) · [Login throttling](SECURITY.md#authentication-throttling) · [Content approval](SECURITY.md#reviewing-public-content-for-a-release) |
 
 These guides describe the checked-in application. They do not establish what is deployed on a particular host. Use the commit's [GitHub Actions results](https://github.com/Harfusha/harfusha/actions) for CI and a deployment record for the exact archive and host.
 

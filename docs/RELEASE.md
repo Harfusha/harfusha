@@ -45,7 +45,7 @@ Create that database/account before running the builder. The DB name must end in
 
 On Windows, set `COMPOSER_PHAR` to the installed `composer.phar`; the builder invokes it through PHP. See [testing](TESTING.md) for the component checks and environment setup.
 
-Review the public snapshot using [the content-approval workflow](CONTENT-APPROVAL.md), then run:
+Review the public snapshot using [the content-approval workflow](SECURITY.md#reviewing-public-content-for-a-release), then run:
 
 ```sh
 python3 scripts/build-release.py --output ../harfusha-lab-deploy.zip

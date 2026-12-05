@@ -58,7 +58,7 @@ Start from [`.env.example`](../.env.example) in the source checkout. Neither `.e
 | `TRUSTED_PROXY_IPS` | Optional comma-separated **exact IP addresses** of trusted reverse proxies; omit for direct hosting |
 | `PUBLIC_GITHUB_TTL_HOURS` | Optional dynamic GitHub publication limit in hours; an integer at least 48, default 720 (30 days) |
 
-The sample environment includes a password-hash generation command that preserves the password's exact bytes. `TRUSTED_PROXY_IPS` and `PUBLIC_GITHUB_TTL_HOURS` are implemented options not listed in the sample. `TrustedProxy` reads the proxy setting. It accepts IPs, not CIDR ranges or hostnames. Only an allowlisted direct peer may supply forwarded client/protocol information; see [authentication throttling](AUTH-THROTTLE.md).
+The sample environment includes a password-hash generation command that preserves the password's exact bytes. `TRUSTED_PROXY_IPS` and `PUBLIC_GITHUB_TTL_HOURS` are implemented options not listed in the sample. `TrustedProxy` reads the proxy setting. It accepts IPs, not CIDR ranges or hostnames. Only an allowlisted direct peer may supply forwarded client/protocol information; see [authentication throttling](SECURITY.md#authentication-throttling).
 
 Keep salts and credentials separate between development, testing and production. Confirm the web worker can read `.env` and write the runtime directories without making the whole checkout world-writable.
 
