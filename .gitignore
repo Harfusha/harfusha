@@ -27,3 +27,8 @@ __pycache__/
 
 # Generated migration schema cache; migrations and reviewed schema SQL are authoritative.
 /config/Migrations/schema-dump-default.lock
+
+# Generated local packages and build output; publish through release storage only.
+/harfusha-lab-*.zip
+/dist/
+/build/
