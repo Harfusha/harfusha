@@ -398,6 +398,16 @@ $graph = new TopologyGraph($nodes);
 verify(count($graph->affectedBy('router')) === 6, 'Router failure impacts all dependent nodes');
 verify($graph->affectedBy('nas') === ['nas'], 'NAS failure isolated in model');
 verify(count($catalog->contributions()) >= 10, 'Upstream contribution snapshot');
+$upstreamUrls = array_column($catalog->contributions(), 'source_url');
+$selectedContributionUrls = [
+    'https://github.com/dereuromark/cakephp-ide-helper/pull/358',
+    'https://github.com/dereuromark/cakephp-ide-helper/pull/359',
+    'https://github.com/dereuromark/cakephp-ide-helper/pull/360',
+    'https://github.com/cakephp/debug_kit/pull/1023',
+];
+foreach ($selectedContributionUrls as $expectedUrl) {
+    verify(in_array($expectedUrl, $upstreamUrls, true), 'Verified merged contribution is curated: ' . $expectedUrl);
+}
 verify((new Language('en'))->value('ano', 'yes') === 'yes', 'Language selection');
 verify(Html::safeUrl('javascript:alert(1)') === '#', 'Unsafe URL blocked');
 verify(Html::safeUrl('https://github.com.evil.example/pull/1') === '#', 'Lookalike GitHub host rejected');
@@ -612,6 +622,14 @@ $renderedOpenSource = $renderer->render($root . '/templates/Pages/open_source.ph
     'provenance' => ['source' => 'reviewed-snapshot', 'last_sync' => null],
 ]);
 verify(str_contains($renderedOpenSource, 'Sloučeno do jádra') && !str_contains($renderedOpenSource, 'Rejected proposal'), 'open_source template keeps curated merged contributions');
+foreach (['cs', 'en'] as $locale) {
+    $page = $renderer->render($root . '/templates/Pages/open_source.php', [
+        'lang' => new Language($locale),
+    ]);
+    foreach ($selectedContributionUrls as $expectedUrl) {
+        verify(str_contains($page, $expectedUrl), 'Open-source page links verified contribution (' . $locale . '): ' . $expectedUrl);
+    }
+}
 $renderedNow = $renderer->render($root . '/templates/Pages/now.php', [
     'lang' => new Language('cs'),
     'recentRepos' => [],

@@ -20,6 +20,7 @@ I also contribute fixes and improvements to the tools I use. A few examples:
 - [Association types and PHPStan support in CakePHP](https://github.com/cakephp/cakephp/pull/17827)
 - [Helping PHPStan infer CakePHP table types](https://github.com/cakephp/cakephp/pull/18957)
 - [Compressing DebugKit panel data](https://github.com/cakephp/debug_kit/pull/1022)
+- [Generating stricter annotations in CakePHP IDE Helper](https://github.com/dereuromark/cakephp-ide-helper/pull/358)
 
 There's more on the [open-source page of my portfolio](https://adam-halfar.cz/en/open-source).
 

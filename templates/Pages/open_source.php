@@ -29,6 +29,22 @@ use App\Support\Language;
         <article class="featured-contribution-card">
             <div>
                 <div class="fc-header">
+                    <span class="fc-repo">cakephp-ide-helper #358</span>
+                    <span class="fc-badge"><?= $lang->value('Sloučeno upstream', 'Merged upstream') ?></span>
+                </div>
+                <h3><?= $lang->value('Přesnější anotace pro CakePHP', 'More precise CakePHP annotations') ?></h3>
+                <p class="fc-desc"><?= $lang->value('Zpřesnil jsem generování anotací pro IDE a statickou analýzu. Navazující změny zpřesnily parametry paginace a metody findOrCreate a opravily nesprávně používaný přepínač.', 'I improved the generated annotations used by IDEs and static analysis. Follow-up changes refined pagination and findOrCreate parameters and corrected a flag.') ?></p>
+            </div>
+            <div class="fc-meta">
+                <span>PHPStan &amp; IDE</span>
+                <a class="inline-link" href="https://github.com/dereuromark/cakephp-ide-helper/pull/358" target="_blank" rel="noopener noreferrer">PR #358</a>
+                <a class="inline-link" href="https://github.com/dereuromark/cakephp-ide-helper/pull/359" target="_blank" rel="noopener noreferrer">PR #359</a>
+                <a class="inline-link" href="https://github.com/dereuromark/cakephp-ide-helper/pull/360" target="_blank" rel="noopener noreferrer">PR #360</a>
+            </div>
+        </article>
+        <article class="featured-contribution-card">
+            <div>
+                <div class="fc-header">
                     <span class="fc-repo">cakephp/cakephp #17827</span>
                     <span class="fc-badge"><?= $lang->value('Sloučeno do jádra', 'Merged in core') ?></span>
                 </div>
@@ -75,6 +91,7 @@ class BelongsTo extends Association</code></pre>
                 <span>DebugKit Diagnostics</span>
                 <a class="inline-link" href="https://github.com/cakephp/debug_kit/blob/acfbc05db2b5ec3540f6a90d28452dd368754bb7/src/Model/Entity/Panel.php" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový soubor v přijatém commitu', 'Source at merged commit') ?> <span aria-hidden="true">↗</span></a>
                 <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #1022', 'GitHub PR #1022') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1023" target="_blank" rel="noopener noreferrer"><?= $lang->value('Backport pro CakePHP 4', 'CakePHP 4 backport') ?> #1023</a>
             </div>
         </article>
 

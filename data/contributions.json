@@ -110,5 +110,37 @@
     "kind": "issue",
     "state": "closed",
     "published_at": "2025-10-07"
+  },
+  {
+    "source_url": "https://github.com/dereuromark/cakephp-ide-helper/pull/358",
+    "title": "Generate stricter IDE and static analysis annotations",
+    "repository": "dereuromark/cakephp-ide-helper",
+    "kind": "pr",
+    "state": "merged",
+    "published_at": "2024-10-16"
+  },
+  {
+    "source_url": "https://github.com/dereuromark/cakephp-ide-helper/pull/359",
+    "title": "Refine generated pagination and findOrCreate annotations",
+    "repository": "dereuromark/cakephp-ide-helper",
+    "kind": "pr",
+    "state": "merged",
+    "published_at": "2024-10-17"
+  },
+  {
+    "source_url": "https://github.com/dereuromark/cakephp-ide-helper/pull/360",
+    "title": "Correct flag used when generating annotations",
+    "repository": "dereuromark/cakephp-ide-helper",
+    "kind": "pr",
+    "state": "merged",
+    "published_at": "2024-10-17"
+  },
+  {
+    "source_url": "https://github.com/cakephp/debug_kit/pull/1023",
+    "title": "Backport DebugKit panel changes to the CakePHP 4 branch",
+    "repository": "cakephp/debug_kit",
+    "kind": "pr",
+    "state": "merged",
+    "published_at": "2024-09-03"
   }
 ]
