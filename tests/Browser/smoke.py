@@ -373,6 +373,12 @@ def main() -> None:
                         assert page.locator('[data-cad-editability]').inner_text() == expected
 
                     if site.endswith('/open-source'):
+                        metadata_widths = page.locator('.fc-meta').evaluate_all(
+                            'elements => elements.map(element => [element.clientWidth, element.scrollWidth])'
+                        )
+                        assert all(scroll <= client + 1 for client, scroll in metadata_widths), (
+                            site, width, 'contribution metadata overflow', metadata_widths
+                        )
                         debugkit_link = page.locator('a[href*="cakephp/debug_kit/blob/"]')
                         assert 'acfbc05db2b5ec3540f6a90d28452dd368754bb7' in debugkit_link.get_attribute('href')
                         assert 'Chronos 2.x' in page.locator('body').inner_text()

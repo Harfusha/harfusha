@@ -922,6 +922,8 @@ body[data-language] .fc-meta {
   padding-top: .8rem;
   margin-top: 1rem;
   display: flex;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
   align-items: center;
   justify-content: space-between;
   font-size: .82rem;
