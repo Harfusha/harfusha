@@ -9,7 +9,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 ## P1 — UX a provoz
 
 - [ ] **Uživatelský výkon.** PageSpeed Insights při kontrole stagingu 10. 12. 2026 neměl dostupná data CrUX pro mobilní ani desktopové zobrazení českého úvodu. Po získání reprezentativního vzorku vyhodnotit skutečné Core Web Vitals včetně INP. [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)
-- [ ] **Obnova a dohled.** Záloha stagingové DB se obnovila lokálně a prošla kontrolou migrací, schématu a počtů řádků. Na hostingu změřit případnou ztrátu dat (RPO) a dobu od zahájení obnovy po dosažení provozní připravenosti (RTO). Ověřit doručení provozních upozornění při chybě i po obnově. [Evidence stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10) · [Postup obnovy a evidence](OPERATIONS.md#database-backup-and-restore-verification)
+- [ ] **Obnova a dohled.** Skutečná záloha stagingové DB se spustila se schváleným ZIPem v místním izolovaném prostředí. Po obnově importu z GitHubu prošel `lab_health` i čtyři HTTP kontroly. Na hostingu chybí oddělená cílová DB pro měření RPO a RTO a prostředí s nastaveným doručením provozních upozornění pro zkoušku výpadku a obnovy. [Evidence stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10) · [Postup obnovy a evidence](OPERATIONS.md#database-backup-and-restore-verification)
 
 ## P2 — obsah a údržba
 
