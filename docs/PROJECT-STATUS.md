@@ -13,7 +13,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P2 — obsah a údržba
 
-- [ ] **Důkazy projektů a obsahu.** U MutaUI v9.8.0 [release CI](https://github.com/Harfusha/MutaUI/actions/runs/47202634119) dokládá čtyři běhová prostředí a kontrolu instalace a aktualizace na Windows. Otevřená je ruční přejímka na cílových zařízeních. Pro Scan2CAD doložit fyzickou metrologii a nezávislou přejímku exportu. Woodbound potřebuje doklad běžící hry, Shpotify doklad skutečného přehrávání. Veřejný katalog, evidence a deník přijímají jen podklady se schváleným publikačním rozsahem. Redigovaný soukromý artefakt vyžaduje schválení přesné podoby a hashe.
+- [ ] **Důkazy projektů a obsahu.** U MutaUI v9.8.0 prošel přenosný demo build na Windows ruční kontrolou přehledu a navigace do Sync. Otevřená je přejímka skutečné synchronizace a ostatních cílových systémů. Pro Scan2CAD chybí nezávisle čitelný export svázaný s výsledky fyzického měření. Woodbound potřebuje doklad běžící hry, Shpotify doklad skutečného přehrávání. Veřejný katalog, evidence a deník přijímají jen podklady se schváleným publikačním rozsahem. Redigovaný soukromý artefakt vyžaduje schválení přesné podoby a hashe. [Ověření projektů](../RELEASE-NOTES.md#project-evidence-2026-12-10)
 
 Historický ledger 247 kritérií není povinný nový audit. Řešíme konkrétní doložené vady a otevřené limity výše; staré neexistující cesty byly odkazy ve zrušených historických dokumentech, nikoli nové aplikační závady. CI pro PR/master a skutečné release, obsahové a deployment kontroly zůstávají beze změn; další administrativní schválení nebo branch rules nejsou nutnou podmínkou běžné práce.
 
