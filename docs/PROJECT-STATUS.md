@@ -4,11 +4,11 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P0 — ověření a další vydání
 
-- [ ] **Hosting preflight.** Staging 10. 12. 2026 prošel HTTPS kontrolou. Hlavička odpovědi hlásila PHP 8.5.13. Od provozovatele získat výstup `php scripts/preflight.php`, potvrzení PHP a OPcache webového workeru a ověření hostname v certifikátu DB. Přístup přes FTPS a phpMyAdmin umožnil ověřit schéma, stáhnout zálohu a provést nasazení se zkouškou návratu. CLI kontrolu webového hostu a úplný seznam DB událostí musí potvrdit provozovatel. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application)
+- [ ] **Hosting preflight.** Přibalený preflight na stagingu prošel pod PHP-FPM 8.5.13 a všechna požadovaná rozšíření jsou dostupná. OPcache je v PHP-FPM vypnutá. Od provozovatele získat výstup `php scripts/preflight.php` pod cílovým CLI PHP, ověření hostname v certifikátu DB a úplný seznam DB událostí. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application)
 
 ## P1 — UX a provoz
 
-- [ ] **Uživatelský výkon.** Ve střídavém srovnání v Chromium při 390 × 844 na stejných datech (5 dvojic na stránku) vzrostl medián přenosu mobilního deníku o 0,57 % v CS a 0,73 % v EN. Rozpětí časových rozdílů zahrnovalo zrychlení i zpomalení na všech čtyřech stránkách. Jakmile bude k dispozici reprezentativní vzorek, vyhodnotit Core Web Vitals včetně skutečného INP. Případnou regresi nejdřív reprodukovat na stejném obsahu a prostředí.
+- [ ] **Uživatelský výkon.** PageSpeed Insights při kontrole stagingu 10. 12. 2026 neměl dostupná data CrUX pro mobilní ani desktopové zobrazení českého úvodu. Po získání reprezentativního vzorku vyhodnotit skutečné Core Web Vitals včetně INP. [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)
 - [ ] **Obnova a dohled.** Záloha stagingové DB se obnovila lokálně a prošla kontrolou migrací, schématu a počtů řádků. Na hostingu změřit případnou ztrátu dat (RPO) a dobu od zahájení obnovy po dosažení provozní připravenosti (RTO). Ověřit doručení provozních upozornění při chybě i po obnově. [Evidence stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10) · [Postup obnovy a evidence](OPERATIONS.md#database-backup-and-restore-verification)
 
 ## P2 — obsah a údržba
