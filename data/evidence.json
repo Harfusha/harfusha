@@ -85,6 +85,24 @@
         ]
       },
       {
+        "id": "mutaui.release-ci.v9-8-0",
+        "kind": "integration_test",
+        "visibility": "public",
+        "verification_status": "verified",
+        "revision": "97257f0a006da6d51db4d468fb35ac791e6e1810",
+        "source_url": "https://github.com/Harfusha/MutaUI/actions/runs/47202634119",
+        "artifact_sha256": null,
+        "verified_at": "2026-12-10",
+        "method": "The release CI suite passed on Windows, Ubuntu 24.04, and macOS 15 on Apple silicon and Intel. The Windows job also checked installer execution and data preservation across an upgrade.",
+        "method_cs": "Testovací sada vydání prošla v CI na Windows, Ubuntu 24.04 a macOS 15 na Apple silicon i Intelu. Úloha pro Windows navíc ověřila spuštění instalátoru a zachování dat při aktualizaci.",
+        "limitations": [
+          "Automated checks ran on hosted CI runners. Manual installation and accessibility on physical target devices remain unverified."
+        ],
+        "limitations_cs": [
+          "Automatické kontroly proběhly v hostovaném CI. Ruční instalace a přístupnost na fyzických cílových zařízeních zůstávají neověřené."
+        ]
+      },
+      {
         "id": "mutaui.state-machine.test",
         "kind": "unit_test",
         "visibility": "public",
