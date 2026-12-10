@@ -128,3 +128,10 @@ The [historical release record](https://github.com/Harfusha/harfusha/blob/8cea79
 - `5c9ed74f55c30de13277b493cc5505d1bbeb5a15` updated the portfolio to MutaUI v9.8.0 based on the public release API. Offline browser smoke checked 422 combinations/behaviors; [hosted CI](https://github.com/Harfusha/harfusha/actions/runs/47240850660) failed one obsolete hardcoded release-tag assertion. `8cea79505e5fcb6252f5740e26294a9af5216791` streamlined CI; [its application job](https://github.com/Harfusha/harfusha/actions/runs/47319235066) independently reproduced that assertion failure after successful MySQL backup/restore, actual server browser smoke, and PHPStan. These are not green final-release receipts.
 
 Detailed preceding source/audit results, local browser and performance method/limits, and the historical release checks are preserved at the [immutable preceding status and evidence snapshot](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md). The current [project plan](docs/PROJECT-STATUS.md) tracks remaining acceptance.
+
+## Local production package 2026-12-10
+
+- Built `harfusha-lab-deploy-2f1189d.zip` from commit `2f1189d084c3538794a3b39268a7688354c85180` on PHP 8.5.13 with disposable MySQL 8.4. Its SHA-256 is `421c486cd811df337bf5fe21cbd9283f3a4a44b35aa6f072764c8abdf58a4489` and its size is 5,426,037 bytes. Public-content approval covered manifest `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d`.
+- The release builder passed HTTP and browser checks, 426 offline browser checks, and accessibility checks on 180 routes in both themes. PHPUnit reported 244 tests with nine skips. Python reported 83 tests with five skips.
+- The independent production verifier checked 1,516 payload files. The archive matched all 179 allowlisted source files, all 11 generated asset fingerprints, and all 25 production Composer packages. The extracted ZIP passed five loopback HTTP route checks and six fingerprinted asset checks.
+- Target staging, rollback and production acceptance remain in the [project plan](docs/PROJECT-STATUS.md).
