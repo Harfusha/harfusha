@@ -145,7 +145,8 @@ Detailed preceding source/audit results, local browser and performance method/li
 - Refreshed the stale staging GitHub cache through its authenticated import endpoint. The transaction accepted 127 public activities and four repositories. Both language versions of the recent changes page showed the fresh import timestamp and the staging HTTPS smoke passed.
 - The shipped `scripts/preflight.php` passed on the target PHP-FPM 8.5.13 worker. Required extensions were present, and OPcache was disabled at runtime. Both temporary authenticated checks were removed and their URLs returned 404.
 - [PageSpeed Insights](https://pagespeed.web.dev/analysis/https-adam-halfar-cz/zcx1mri70dd4o7hbqzzxyy?form_factor=mobile) reported no Chrome UX Report data for the Czech landing page on mobile or desktop. One Lighthouse 13.7.0 lab run per form factor scored 100/100 for performance, with LCP about 1.35 s on simulated mobile and 0.43 s on simulated desktop. No field INP was available.
-- Host-side CLI preflight, database certificate hostname, end-to-end recovery timing on hosting and delivery of operational alerts remain open in the [project plan](docs/PROJECT-STATUS.md). The hosting environment serves as staging.
+- A direct unauthenticated MySQL TLS check on the configured staging database found that the advertised leaf has no DNS subject alternative names and does not match the configured hostname. The certificate chain also failed verification with the Windows trust store (OpenSSL code 19). Target MySQL identity verification requires a provider-supported hostname and matching trusted certificate.
+- Host-side CLI preflight, verified database TLS identity, end-to-end recovery timing on hosting and delivery of operational alerts remain open in the [project plan](docs/PROJECT-STATUS.md). The hosting environment serves as staging.
 
 ## Project evidence 2026-12-10
 

@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P0 — ověření a další vydání
 
-- [ ] **Hosting preflight.** Přibalený preflight na stagingu prošel pod PHP-FPM 8.5.13 a všechna požadovaná rozšíření jsou dostupná. OPcache je v PHP-FPM vypnutá. Od provozovatele získat výstup `php scripts/preflight.php` pod cílovým CLI PHP, ověření hostname v certifikátu DB a úplný seznam DB událostí. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application)
+- [ ] **Hosting preflight.** Přibalený preflight na stagingu prošel pod PHP-FPM 8.5.13 a všechna požadovaná rozšíření jsou dostupná. OPcache je v PHP-FPM vypnutá. Přímé MySQL TLS hlásí neshodu názvu a nedůvěryhodný řetězec. Od provozovatele získat podporovanou DB adresu s odpovídajícím certifikátem a důvěryhodným řetězcem, výstup `php scripts/preflight.php` pod cílovým CLI PHP a úplný seznam DB událostí. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application)
 
 ## P1 — UX a provoz
 
