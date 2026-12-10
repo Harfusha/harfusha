@@ -183,9 +183,13 @@ def main() -> None:
                     if site in ('cs/journal', 'en/journal'):
                         timeline = page.locator('.journal-layout .journal-timeline')
                         assert timeline.count() == 1 and timeline.evaluate("node => getComputedStyle(node).display") == 'grid', (width, site, 'journal archive timeline should remain a grid')
+                        project_filter_name = 'Filtrovat podle projektu' if site.startswith('cs/') else 'Filter by project'
+                        assert page.get_by_role('combobox', name=project_filter_name).count() == 1, (width, site, 'journal project filter should have an accessible name')
                     if re.fullmatch(r'(?:cs|en)/journal/[^/]+', site):
                         article = page.locator('.journal-single-body > .timeline-item')
                         assert article.count() == 1, (width, site, 'expected one journal article')
+                        copy_link_name = 'Kopírovat odkaz na zápisek' if site.startswith('cs/') else 'Copy link to entry'
+                        assert page.get_by_role('button', name=copy_link_name).count() == 1, (width, site, 'journal permalink control should have an accessible name')
                         text_width = page.locator('.journal-single-body > .timeline-item > p').evaluate('node => node.getBoundingClientRect().width')
                         min_text_width = width * (.7 if width <= 640 else .4)
                         assert text_width >= min_text_width, (width, site, 'journal article text is too narrow', text_width, min_text_width)
@@ -230,8 +234,10 @@ def main() -> None:
                         if width == 390:
                             menu = page.locator('details.mobile-menu')
                             summary = menu.locator('summary')
-                            summary_label = 'Navigace' if site == 'cs' or site.startswith('cs/') else 'Navigation'
+                            summary_label = 'Otevřít navigační nabídku' if site == 'cs' or site.startswith('cs/') else 'Open navigation menu'
                             assert summary.get_attribute('aria-label') == summary_label, (site, summary_label, summary.get_attribute('aria-label'))
+                            hit_target = summary.bounding_box()
+                            assert hit_target and hit_target['width'] >= 44 and hit_target['height'] >= 44, (site, 'mobile menu trigger is below 44px', hit_target)
                             summary.focus()
                             page.keyboard.press('Enter')
                             assert menu.get_attribute('open') is not None

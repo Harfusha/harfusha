@@ -6,9 +6,13 @@ use App\Support\Language;
 /** @var Language $lang */
 ?>
 <section class="page-hero shell about-hero">
-    <span class="eyebrow">PHP · CAKEPHP · DEVELOPER TOOLING</span>
+    <span class="eyebrow"><?= $lang->value('PHP · CAKEPHP · VÝVOJÁŘSKÉ NÁSTROJE', 'PHP · CAKEPHP · DEVELOPER TOOLS') ?></span>
     <h1>Adam Halfar</h1>
     <p><?= $lang->value('Věnuji se backendům v PHP a vývojářským nástrojům. Řeším, jak bezpečně pracovat s daty, zpřehlednit práci s repozitáři a automatizovat provoz.', 'I build PHP backends and developer tools, with a focus on safe data handling, useful repository workflows, and reliable operations.') ?></p>
+    <div class="about-hero-actions">
+        <a class="btn btn-primary" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Prohlédnout projekty', 'Browse projects') ?></a>
+        <a class="btn btn-ghost" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Napsat e-mail', 'Email me') ?></a>
+    </div>
 </section>
 
 <section class="section shell about-grid">

@@ -230,7 +230,7 @@ $jsonLd = json_encode([
       <a class="lang-toggle" href="<?= Html::escape($languageHref) ?>" hreflang="<?= $otherLanguage->code ?>" aria-label="<?= $lang->value('EN – přepnout do angličtiny', 'CZ – switch to Czech') ?>"><?= $lang->code === 'en' ? 'CZ' : 'EN' ?></a>
       <a class="github-chip" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer" aria-label="<?= $lang->value('GitHub – profil', 'GitHub profile') ?>">GitHub <span aria-hidden="true">↗</span></a>
     </div>
-    <details class="mobile-menu"><summary aria-label="<?= $lang->value('Navigace','Navigation') ?>"><span></span><span></span><span></span></summary>
+    <details class="mobile-menu"><summary aria-label="<?= $lang->value('Otevřít navigační nabídku','Open navigation menu') ?>"><span></span><span></span><span></span></summary>
       <nav aria-label="<?= $lang->value('Mobilní navigace', 'Mobile navigation') ?>">
         <?php foreach ($nav as [$slug,$text]): ?><a href="<?= $lang->path('/'.$slug) ?>" <?= str_starts_with($route, '/'.$slug) ? 'aria-current="page"' : '' ?>><?= Html::escape($text) ?></a><?php endforeach; ?>
         <a href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Kontakt', 'Contact') ?></a>

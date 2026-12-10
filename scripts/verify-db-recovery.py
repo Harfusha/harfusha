@@ -2,6 +2,7 @@
 """Reproducible recovery verification script for OPS03 and OPS06."""
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import time
@@ -10,6 +11,7 @@ from pathlib import Path
 
 BACKUP_FILE = ''
 CONTAINER_NAME = 'harfusha-mysql-ci'
+CONTAINER_ID = ''
 TEST_DB = 'harfusha_recovery_test'
 ROOT_PASSWORD = ''
 USER = 'lab_ci'
@@ -21,9 +23,30 @@ def docker_mysql_env(password: str) -> dict[str, str]:
     env['MYSQL_PWD'] = password
     return env
 
+def inspect_disposable_container() -> str | None:
+    command = [
+        'docker', 'inspect', '--type', 'container',
+        '--format', '{{.Id}}|{{.State.Running}}|{{index .Config.Labels "org.harfusha.recovery-disposable"}}',
+        CONTAINER_NAME,
+    ]
+    try:
+        result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    parts = result.stdout.strip().split('|')
+    if (
+        len(parts) != 3
+        or re.fullmatch(r'[0-9a-f]{64}', parts[0]) is None
+        or parts[1:] != ['true', 'true']
+    ):
+        return None
+    return parts[0]
+
 def run_admin_mysql(sql: str) -> str:
     cmd = [
-        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_NAME,
+        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_ID,
         'mysql', '-uroot', '-e', sql
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -34,7 +57,7 @@ def run_admin_mysql(sql: str) -> str:
 
 def run_mysql_cmd(sql: str) -> str:
     cmd = [
-        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_NAME,
+        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_ID,
         'mysql', f'-u{USER}', '-e', sql
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -45,7 +68,7 @@ def run_mysql_cmd(sql: str) -> str:
 
 def restore_backup(sql_file: str, db_name: str) -> float:
     cmd = [
-        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_NAME,
+        'docker', 'exec', '-i', '-e', 'MYSQL_PWD', CONTAINER_ID,
         'mysql', f'-u{USER}', db_name
     ]
     with open(sql_file, 'rb') as f:
@@ -58,11 +81,14 @@ def restore_backup(sql_file: str, db_name: str) -> float:
     return duration
 
 def main() -> int:
-    global BACKUP_FILE, ROOT_PASSWORD, PASSWORD
+    global BACKUP_FILE, CONTAINER_NAME, CONTAINER_ID, TEST_DB, ROOT_PASSWORD, PASSWORD
     required = (
         'HARFUSHA_RECOVERY_BACKUP_FILE',
         'HARFUSHA_RECOVERY_ROOT_PASSWORD',
         'HARFUSHA_RECOVERY_PASSWORD',
+        'HARFUSHA_RECOVERY_CONTAINER',
+        'HARFUSHA_RECOVERY_DATABASE',
+        'HARFUSHA_RECOVERY_TARGET_CONFIRM',
     )
     missing = [name for name in required if not os.environ.get(name)]
     if missing:
@@ -72,9 +98,34 @@ def main() -> int:
     BACKUP_FILE = os.environ['HARFUSHA_RECOVERY_BACKUP_FILE']
     ROOT_PASSWORD = os.environ['HARFUSHA_RECOVERY_ROOT_PASSWORD']
     PASSWORD = os.environ['HARFUSHA_RECOVERY_PASSWORD']
+    container_name = os.environ['HARFUSHA_RECOVERY_CONTAINER']
+    database_name = os.environ['HARFUSHA_RECOVERY_DATABASE']
+    confirmation = os.environ['HARFUSHA_RECOVERY_TARGET_CONFIRM']
+    if (
+        re.fullmatch(r'harfusha-recovery-[a-z0-9][a-z0-9-]*', container_name) is None
+        or re.fullmatch(r'harfusha_recovery_[a-z0-9_]+', database_name) is None
+        or confirmation != f'{container_name}/{database_name}'
+    ):
+        print(
+            'FAIL: Recovery target must use a harfusha-recovery-* container and '
+            'harfusha_recovery_* database, with HARFUSHA_RECOVERY_TARGET_CONFIRM='
+            '<container>/<database>.',
+            file=sys.stderr,
+        )
+        return 2
+    CONTAINER_NAME = container_name
+    TEST_DB = database_name
     if not os.path.exists(BACKUP_FILE):
         print(f"FAIL: Backup file not found: {BACKUP_FILE}", file=sys.stderr)
         return 1
+    CONTAINER_ID = inspect_disposable_container()
+    if CONTAINER_ID is None:
+        print(
+            'FAIL: Recovery container must exist, be running, and have label '
+            'org.harfusha.recovery-disposable=true.',
+            file=sys.stderr,
+        )
+        return 2
 
     with open(BACKUP_FILE, 'rb') as f:
         data = f.read()
@@ -87,10 +138,11 @@ def main() -> int:
     print(f"SHA-256:       {sha256}")
     modified = datetime.fromtimestamp(Path(BACKUP_FILE).stat().st_mtime, timezone.utc)
     print(f"File modified UTC: {modified:%Y-%m-%d %H:%M:%S}")
+    print(f"Target:        {CONTAINER_NAME}/{TEST_DB} (disposable only)")
 
     # Step 1: Create isolated temporary database
     print("\n1. Preparing isolated recovery database...")
-    run_admin_mysql(f"DROP DATABASE IF EXISTS {TEST_DB}; CREATE DATABASE {TEST_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON {TEST_DB}.* TO '{USER}'@'%'; FLUSH PRIVILEGES;")
+    run_admin_mysql(f"CREATE DATABASE {TEST_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON {TEST_DB}.* TO '{USER}'@'%'; FLUSH PRIVILEGES;")
 
     # Step 2: Restore backup
     print("2. Restoring database from backup...")

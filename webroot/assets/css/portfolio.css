@@ -2358,6 +2358,24 @@ body[data-language] .home-model-callout p { max-width: 68ch; margin: .5rem 0 0; 
 }
 :root[data-theme="light"] body[data-language] .site-header { background: rgba(244, 240, 230, .94); }
 :root[data-theme="light"] body[data-language] .site-footer { background: var(--bg2); }
+
+body[data-language] .about-hero > .eyebrow { color: var(--portfolio-accent); }
+.about-hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.35rem; }
+@media (max-width: 520px) {
+  body[data-language] .portfolio-catalog-browser .filter-bar:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: .65rem;
+  }
+  body[data-language] .portfolio-catalog-browser .search-field { min-width: 0; width: 100%; }
+  body[data-language] .portfolio-catalog-browser .search-field input { min-width: 0; width: 100%; }
+  body[data-language] .portfolio-catalog-browser .filter-bar select { min-width: 0; width: 100%; max-width: none; }
+  body[data-language] .portfolio-catalog-browser .filter-bar [data-filter-reset] { min-height: 44px; }
+  body[data-language] .portfolio-catalog-browser .filter-count { overflow-wrap: anywhere; }
+  .about-hero-actions { align-items: stretch; flex-direction: column; }
+  .about-hero-actions .btn { justify-content: center; }
+}
 :root[data-theme="light"] body[data-language] :is(.page-hero,.workbench-intro,.section-heading h2,.case-block h2) { color: var(--text); }
 :root[data-theme="light"] body[data-language] :is(.page-hero h1,.section-heading h2,.case-block h2) {
   font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;

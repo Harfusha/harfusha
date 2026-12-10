@@ -59,6 +59,36 @@ Run migrations before exposing the new application. When the configured editoria
 
 After deployment, run preflight with the target CLI PHP and independently confirm the web worker uses the supported PHP branch and extensions. Use [deployment](DEPLOYMENT.md) for HTTPS smoke, backup restoration and rollback. A liveness response does not establish these conditions.
 
+## Database backup and restore verification
+
+[`scripts/verify-db-recovery.py`](../scripts/verify-db-recovery.py) checks a supplied SQL backup by restoring it into a new database, then checking migration history, required columns, the journal search-text backfill and selected row counts. It reports the backup size, SHA-256, file modification time and SQL import duration. The import duration is one restore measurement; it is not an end-to-end recovery time.
+
+Run it only against a dedicated, local, disposable MySQL container. The container must be running and carry the Docker label `org.harfusha.recovery-disposable=true`; this label is an operator assertion, not isolation by itself. Use a unique container name beginning `harfusha-recovery-` and a fresh database name beginning `harfusha_recovery_`. The script requires the selected pair to be confirmed exactly and refuses an existing database; it drops the recovery database only after all checks pass. A failed or interrupted run may leave that database behind. Inspect the selected container and database before any manual cleanup or retry. Never point it at development or production MySQL.
+
+Set these process environment variables from the approved backup location and the credentials provisioned for that disposable container; do not read credentials from the repository's `.env`:
+
+| Variable | Value |
+| --- | --- |
+| `HARFUSHA_RECOVERY_BACKUP_FILE` | Path to the SQL backup being exercised. |
+| `HARFUSHA_RECOVERY_ROOT_PASSWORD` | Root password for the disposable container. |
+| `HARFUSHA_RECOVERY_PASSWORD` | Password for the container's `lab_ci` user. |
+| `HARFUSHA_RECOVERY_CONTAINER` | Unique `harfusha-recovery-*` container name. |
+| `HARFUSHA_RECOVERY_DATABASE` | Fresh `harfusha_recovery_*` database name. |
+| `HARFUSHA_RECOVERY_TARGET_CONFIRM` | Exact `<container>/<database>` pair above. |
+
+For a PowerShell run, generate a unique matching pair before provisioning the labeled container:
+
+```powershell
+$run = [guid]::NewGuid().ToString('N')
+$env:HARFUSHA_RECOVERY_CONTAINER = "harfusha-recovery-$run"
+$env:HARFUSHA_RECOVERY_DATABASE = "harfusha_recovery_$run"
+$env:HARFUSHA_RECOVERY_TARGET_CONFIRM = "$($env:HARFUSHA_RECOVERY_CONTAINER)/$($env:HARFUSHA_RECOVERY_DATABASE)"
+```
+
+Set the backup path and both passwords using the approved operator secret injection, then invoke `python scripts/verify-db-recovery.py`. Keep the script output with the exercise record, and clear the six variables from the process afterward. The verifier establishes SQL import and schema/content checks only. An application recovery exercise must additionally start the target application, pass `php bin/cake.php lab_health`, and complete the deployment smoke and rollback checks in [deployment](DEPLOYMENT.md).
+
+No RPO or RTO objective or result is established by this repository procedure. For each real exercise, record the incident/start time, backup identity and timestamp, latest recovered committed-data timestamp, time the application first passed readiness and smoke checks, and any rollback result. Derive RPO from the latest recovered committed data and the incident point; measure RTO end to end through application readiness. Keep synthetic rehearsal results separate from real-backup and target-host evidence. `/healthz` is liveness only; it does not query MySQL or send alerts. `lab_health` provides private readiness state but does not itself configure monitoring or notification delivery.
+
 ## GitHub import integrity
 
 The portfolio imports a cached view of a configured account's public work. [`GithubSyncService`](../src/Service/GithubSyncService.php) calls GitHub's unauthenticated API; neither a personal token nor browser-side GitHub access is part of this flow.
@@ -77,7 +107,7 @@ The command requires the configured, migrated MySQL database and writable `tmp/`
 2. `GithubRepositoryPageCollector` validates sequential pages of at most 100 records, rejects duplicate repository names, and requires a final short page because that endpoint has no total count.
 3. `GithubSnapshot` validates author, contribution kind and merge-state consistency, then excludes work authored against the account's own repositories from the external activity list.
 4. `PublicRepository` validates public visibility, owner, canonical URL, XML-safe/UTF-8 description and UTC timestamp. Forks are excluded. An unexpected private repository or an empty resulting original-repository list rejects the refresh.
-5. After all remote reads and validation succeed, a MySQL transaction replaces `github_activity` and `github_public_repos`, records the successful sync, and prunes GitHub receipts to the latest 64. Other sources' sync receipts are untouched.
+5. After all remote reads and validation succeed, a MySQL transaction replaces `github_activity` and `github_public_repos`, records the successful sync, and prunes GitHub receipts to the latest 64. Release checks and sync completion use the same MySQL UTC clock so PHP clock drift cannot make a current release appear newer than its sync receipt. Other sources' sync receipts are untouched.
 
 A nonblocking `flock()` on `tmp/github-sync.lock` rejects overlapping CLI/HTTP imports. Failures preserve the previous committed database snapshot.
 

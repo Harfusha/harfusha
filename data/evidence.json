@@ -78,10 +78,10 @@
         "method": "Published GitHub v9.8.0 release with Windows, Linux, and macOS package assets, checked against the public release API.",
         "method_cs": "Veřejné vydání GitHub v9.8.0 s balíčky pro Windows, Linux a macOS ověřené proti API vydání.",
         "limitations": [
-          "Requires a compatible Mutagen CLI binary; package assets do not prove runtime compatibility."
+          "Mutagen CLI must be installed separately. Release packages are unsigned and macOS DMGs are not notarized; published assets do not by themselves prove native installation, runtime compatibility, or accessibility acceptance."
         ],
         "limitations_cs": [
-          "Je vyžadován kompatibilní binární soubor Mutagen CLI; dostupnost balíčků sama nedokládá kompatibilitu za běhu."
+          "Mutagen CLI je nutné nainstalovat samostatně. Balíčky nejsou podepsané a DMG pro macOS nejsou notarizované; zveřejněné soubory samy nedokládají úspěšnou instalaci, kompatibilitu za běhu ani přístupnost nativního rozhraní."
         ]
       },
       {

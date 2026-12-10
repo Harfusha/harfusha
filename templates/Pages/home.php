@@ -11,14 +11,14 @@ use App\Support\Language;
 ?>
 <section class="shell workbench-hero portfolio-home-hero" aria-labelledby="workbench-title">
     <div class="workbench-intro">
-        <p class="workbench-author">Adam Halfar <span aria-hidden="true">/</span> Harfusha</p>
-        <h1 id="workbench-title"><?= $lang->value('Adam Halfar — PHP backend vývojář', 'Adam Halfar — PHP backend developer') ?></h1>
-        <p><?= $lang->value('Vyvíjím backendové aplikace a nástroje pro vývojáře. Tady ukazuji, co jednotlivé projekty řeší a jak fungují.', 'I build backend applications and developer tools. Here I show what each project does and how it works.') ?></p>
+        <p class="workbench-author"><?= $lang->value('PHP · CAKEPHP · VÝVOJÁŘSKÉ NÁSTROJE', 'PHP · CAKEPHP · DEVELOPER TOOLS') ?></p>
+        <h1 id="workbench-title">Adam Halfar</h1>
+        <p><?= $lang->value('U každého projektu uvádím jeho stav, doložené testy a omezení. Najdete tu také přijaté změny v CakePHP a ukázky s připravenými testovacími daty.', 'Each project states its status, documented tests, and limits. You will also find merged CakePHP changes and demos using prepared test data.') ?></p>
         <div class="hero-buttons">
-            <a class="btn btn-primary" href="#selected-work"><?= $lang->value('Vybrané projekty', 'Selected work') ?></a>
-            <a class="btn btn-ghost" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Kontakt', 'Contact') ?></a>
+            <a class="btn btn-primary" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Prohlédnout projekty', 'Browse projects') ?></a>
+            <a class="btn btn-ghost" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Napsat e-mail', 'Email me') ?></a>
         </div>
-        <a class="workbench-text-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Open-source příspěvky →', 'Open-source contributions →') ?></a>
+        <a class="workbench-text-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Přijaté změny v open-source →', 'Merged open-source changes →') ?></a>
     </div>
 </section>
 
@@ -34,7 +34,7 @@ use App\Support\Language;
     <div class="featured-contributions">
         <article class="featured-contribution-card"><h3>CakePHP #18957</h3><p><?= $lang->value('PHPStan rozpozná konkrétní typ tabulky vrácené metodou TableLocator.', 'PHPStan can infer the concrete table type returned by TableLocator.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">GitHub PR #18957 ↗</a></article>
         <article class="featured-contribution-card"><h3>CakePHP #17827</h3><p><?= $lang->value('Typování asociací a PHPStan podpora pro CakePHP 4.x.', 'Association typing and PHPStan support for CakePHP 4.x.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer">GitHub PR #17827 ↗</a></article>
-        <article class="featured-contribution-card"><h3>DebugKit #1022</h3><p><?= $lang->value('Komprese obsahu panelů a samostatná pravděpodobnost SQLite VACUUM.', 'Panel content compression and a separate SQLite VACUUM trigger probability.') ?></p><a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022 ↗</a></article>
+        <article class="featured-contribution-card"><h3>DebugKit #1022</h3><p><?= $lang->value('Komprese obsahu panelů a oddělené nastavení pravděpodobnosti SQLite VACUUM.', 'Panel content compression and a separate setting for SQLite VACUUM probability.') ?></p><a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022 ↗</a></article>
     </div>
 </section>
 

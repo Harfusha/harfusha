@@ -103,6 +103,9 @@ final class GithubSyncIntegrationTest extends TestCase
         $db = self::db();
         $db->begin();
         try {
+            // Both timestamps must use the SQL clock, even when it trails PHP.
+            $db->execute('SET SESSION timestamp = UNIX_TIMESTAMP() - 10');
+
             $db->execute('DELETE FROM github_activity');
             $db->execute('DELETE FROM github_public_repos');
             $db->execute('DELETE FROM sync_runs WHERE source = :source', ['source' => 'github']);
@@ -161,7 +164,11 @@ final class GithubSyncIntegrationTest extends TestCase
             }
             self::assertSame(2, (int)$count);
         } finally {
-            $db->rollback();
+            try {
+                $db->execute('SET SESSION timestamp = DEFAULT');
+            } finally {
+                $db->rollback();
+            }
         }
     }
 

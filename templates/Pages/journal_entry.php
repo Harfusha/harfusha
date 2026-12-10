@@ -25,6 +25,7 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
         <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
             <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?> ↗</a>
         <?php endif; ?>
+        <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
     </div>
     <h1 id="journal-entry-title"><?= Html::escape((string)$entry['title_' . $lang->code]) ?></h1>
 </section>

@@ -116,12 +116,13 @@ final class GithubSyncService
                 $release = $releases[$repo->name] ?? null;
                 $connection->execute('INSERT INTO github_public_repos
                     (repository,description,repo_url,pushed_at,release_tag,release_published_at,release_url,release_checked_at)
-                    VALUES (:repo,:description,:url,:pushed,:tag,:published,:release_url,:checked)', [
+                    VALUES (:repo,:description,:url,:pushed,:tag,:published,:release_url,
+                        CASE WHEN :has_release_check = 1 THEN UTC_TIMESTAMP() END)', [
                         'repo' => $repo->name, 'description' => $repo->description,
                         'url' => $repo->url, 'pushed' => $repo->pushedAt,
                         'tag' => $release?->tag, 'published' => $release?->publishedAt,
                         'release_url' => $release?->url,
-                        'checked' => array_key_exists($repo->name, $releases) ? gmdate('Y-m-d H:i:s') : null,
+                        'has_release_check' => (int)array_key_exists($repo->name, $releases),
                     ]);
             }
             $connection->execute(
