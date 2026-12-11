@@ -203,3 +203,12 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 - Restored the previous verified application directory and retained the failed candidate and both rollback copies. HTTPS smoke passed again after restoration.
 - Fixed journal validation so an absent optional source URL is treated as empty; explicit values still use the existing validation. PHP syntax checks and direct validation of all eight curated data sets passed. PHPUnit could not start because its bootstrap requires `APP_ENV=testing` and a dedicated disposable database configuration.
 - A fresh archive, its exact public-content approval, and PHP-FPM plus HTTPS verification remain pending.
+
+## Staging acceptance — 12 Dec 2026
+
+The owner-designated `https://adam-halfar.cz` host is staging; no separate production environment exists.
+
+- The approved public-content manifest was `d659623df2588a6dc414b782eea6d08d80efc8344afb22220d3e5d1e239c15eb`. Candidate source was commit `7d4d2f9e69d35e970e945a893c58cc217c5c0daa`. The production-dependency candidate ZIP was 5,436,373 bytes with SHA-256 `0ff072a25ed0a63fa93bb020d2053420d7def446f7cf714a2871f2819487e9da`; its local verifier accepted all 1,517 `SHA256SUMS` entries and safe paths. The candidate builder does not run the full quality suite.
+- FTPS retained normal certificate and hostname validation. Before cutover, the isolated hosting candidate's 1,517 payload files were read back and matched `SHA256SUMS`. The archive did not contain `.env`; the existing staging settings were retained and use the configured MySQL Unix socket. No CA certificate was added.
+- Authenticated HTTPS probes ran through PHP-FPM 8.5.13 before cutover: `scripts/preflight.php` returned HTTP 200 with zero issues, CakePHP's configured datasource returned `SELECT 1`, and the schema contained 7 migrations. After cutover, `/`, `/healthz`, and the non-mutating `python scripts/staging-smoke.py --base-url https://adam-halfar.cz` checks passed. Temporary PHP-FPM probe files were removed and their URLs returned 404.
+- The previous live application remains at `/adam-halfar.cz.rollback-pre-7d4d2f9`; the older rollback and failed candidate were also retained. The candidate's HTTPS and PHP-FPM checks passed, but PHPUnit/full release validation was not run; its bootstrap requires `APP_ENV=testing` and a dedicated disposable database. The hosting account has no CLI or CI.
