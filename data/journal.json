@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "GitHub zablokoval zahájení exportní kontroly Woodboundu",
+    "title_en": "GitHub blocked the Woodbound source-export check before start",
+    "body_cs": "Read-only workflow `source-export` jsem spustil pro přesný veřejný commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 označil Windows i Linux job jako neúspěšné ještě před prvním krokem; žádný runner ani test neběžel. GitHub uvedl účetní/spending-limit blokaci. Nejde o chybu zdroje ani o průkazný exportní výsledek. Workflow `quality` se spouští jen při push/PR. Lidský Player test zůstává neprovedený.",
+    "body_en": "I dispatched the read-only `source-export` workflow for exact public commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 marked both Windows and Linux jobs failed before their first step; no runner or test ran. GitHub reported an account billing/spending-limit block. This is not a source failure or a passing export result. The `quality` workflow only triggers on push/PR. Human Player testing remains unperformed.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 22:20:00",
+    "source_url": "https://github.com/Harfusha/woodtycoon/actions/runs/48877738115",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-woodbound-source-export-gate-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "Scan2CAD STEP exportní modul prošel 5/5",
     "title_en": "Scan2CAD STEP export module passed 5/5",
     "body_cs": "Na místním `master` `aa8ba3ba` prošel celý uzamčený `tests/test_fixture_mesh_to_step.py` modul 5/5 za 20,13 s. CadQuery/OCP načetl vyexportovaný STEP jako validní solid (objem 30, z-min 4,5); projektový test znovu načetl uložený artifact a ověřil SHA-256. Zbylé případy ověřily klasifikaci otevřeného povrchu a smíšeného tělesa. Jde o lokální fixture/workspace ověření, ne celý CI, nezávislý B-Rep oracle ani přesnost reálného skenu. Hosted běh přesného kandidáta chybí a fyzické CMM zůstává NOT_PERFORMED, 0/15.",
