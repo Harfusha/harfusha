@@ -137,9 +137,14 @@ Detailed preceding source/audit results, local browser and performance method/li
 - The same archive passed [staging acceptance](#staging-acceptance-2026-12-10).
 - This archive contains the exact public snapshot approved as `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d`. The later MutaUI evidence and journal copy in the current worktree are not in this archive. Their current 157-file manifest is `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251`; the owner approved this manifest on 2026-12-11. No replacement archive had been built at the time of this record.
 
+## Local release archive 2026-12-11
+
+- Built and independently verified `harfusha-lab-deploy-d0e893e.zip` from commit `d0e893e22836e55e7db7f71efff4d2d9ac43dc5b`, with the approved public-content manifest `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251`. Archive SHA-256: `aa91a6d90670f7361e9c2f74698038ba8f32ecbc8af83ba0bb27123cca50020d`. The independent verifier checked 1,516 payload files.
+- Release gates passed with PHP 8.5.12 and disposable MySQL 8.4: PHPStan, 244 PHPUnit tests (9 skipped), 83 Python tests (5 skipped), HTTP and browser smoke, public-content and accessibility audits. This archive has not been deployed or verified on staging.
+
 ## Staging acceptance — archive approved 2026-12-10
 
-The checks below apply to the previously approved ZIP listed above, with public-content manifest `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d`. They do not verify the later worktree snapshot with manifest `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251`; that content has not been packaged or deployed.
+The checks below apply to the previously approved ZIP listed above, with public-content manifest `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d`. They do not verify the later worktree snapshot with manifest `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251`; that later content has not been deployed to staging.
 
 - Deployed the approved `2f1189d` ZIP to [staging](https://adam-halfar.cz). Read back all 1,517 archive files over certificate-verified FTPS and matched their bytes by SHA-256. Preserved the private environment and writable runtime state, and started with fresh application caches. The staging database already had all seven migrations, so the cutover required no migration.
 - Verified HTTPS before the switchover, on the new revision, during the rollback drill, and after reactivation. The previous staging directory remains available for rollback. The new journal entry returned 200 on the candidate and 404 on the previous revision. Five fingerprinted CSS and JavaScript files matched the ZIP byte for byte.

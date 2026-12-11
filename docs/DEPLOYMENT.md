@@ -79,7 +79,7 @@ If the host has no shell, use its private PHP CLI task facility or ask the hosti
 
 ## Check the deployed application
 
-Run on the configured host:
+When a host CLI is available, run on the configured host:
 
 ```sh
 php scripts/preflight.php
@@ -87,6 +87,8 @@ php bin/cake.php lab_health
 ```
 
 Preflight checks the PHP branch/extensions, installed Composer files, `.env`, production settings, admin hash and filesystem permissions. It requires a private `.env` file even when some values are provided through process environment variables. It does not prove database connectivity or the web worker's PHP version.
+
+When host CLI is unavailable, record that limitation and verify the web worker's PHP version, extensions and preflight through the host's private facilities or a temporary authenticated check. Remove any temporary check afterward and confirm its URL returns 404. Use the HTTPS checks below for application behavior; they do not replace the unavailable CLI results.
 
 `lab_health` also requires a complete schema and a GitHub snapshot no older than 48 hours. Before the first successful import, or when refreshes are deliberately manual, this can report `not-synced` or `stale` even while the static portfolio is available. See [operations](OPERATIONS.md) for the distinction between liveness and readiness.
 
