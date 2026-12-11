@@ -117,12 +117,12 @@
         "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
         "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
       ],
-      "blocker": "Fresh authenticated read-only evidence: MutaUI master 87911ac and Scan2CAD master 679299b have no exact-SHA hosted checks; both local candidates are ahead of public main and have preserved dirty WIP. Scan2CAD's 5/5 receipt is SMART worker tests at 7fc60abd, not STEP export; physical CMM is absent (0/15). Woodbound exact-SHA Actions run #48877738115 was blocked before runner startup by account billing/spending limit; 119 local dirty rows preserved. Shpotify local WIP at 6a269f has three failed Actions runs/four failed checks; remote main c9846 has no runs/checks; no playback receipt. Do not publish or mutate project branches without explicit operator authorization.",
+      "blocker": "Fresh authenticated read-only evidence: MutaUI local master ff0466c is 139 commits ahead of public main; exact SHA is absent from GitHub. Its runtime/source/test tree matches 327194da, where 35/35 focused tests passed, but no exact-SHA hosted check exists. Scan2CAD master 679299b is 94 commits ahead; exact SHA has no hosted check. Its 5/5 receipt is SMART worker tests at 7fc60abd, not STEP export; physical CMM is absent (0/15), and local plan/archive WIP is preserved. Woodbound exact-SHA Actions run #48877738115 did not start because of account billing/spending limit; 119 local dirty rows are preserved. All three Shpotify runs/four checks for local 6a269f also failed before startup for GitHub billing; remote main c9846 has no runs/checks and no playback receipt.",
       "clarifications": [],
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "Obtain explicit authorization to publish existing MutaUI and Scan2CAD master candidates for exact-SHA hosted checks. Resolve the Woodbound GitHub billing gate, supply independent CMM measurements for Scan2CAD, and obtain a candidate-bound Shpotify run plus playback-position proof. Preserve all dirty WIP and main-only project scope.",
+      "next_action": "Obtain explicit authorization to publish the MutaUI and Scan2CAD master candidates for exact-SHA hosted checks. Resolve GitHub Actions billing for Woodbound and Shpotify. Supply independent CMM measurements for Scan2CAD and obtain a candidate-bound Shpotify playback-position receipt. Preserve all dirty WIP and main-only project scope.",
       "title": "External evidence for four projects",
       "work_status": "blocked"
     },
