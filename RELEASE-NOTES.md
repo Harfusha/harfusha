@@ -139,6 +139,7 @@ Detailed preceding source/audit results, local browser and performance method/li
 
 ## Local release archive 2026-12-11
 
+- Before any deployment of this archive, the read-only `scripts/staging-smoke.py` HTTPS checks passed against the existing staging site on 2026-12-11. This result describes the previously deployed site, not the new archive.
 - Built and independently verified `harfusha-lab-deploy-d0e893e.zip` from commit `d0e893e22836e55e7db7f71efff4d2d9ac43dc5b`, with the approved public-content manifest `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251`. Archive SHA-256: `aa91a6d90670f7361e9c2f74698038ba8f32ecbc8af83ba0bb27123cca50020d`. The independent verifier checked 1,516 payload files.
 - Release gates passed with PHP 8.5.12 and disposable MySQL 8.4: PHPStan, 244 PHPUnit tests (9 skipped), 83 Python tests (5 skipped), HTTP and browser smoke, public-content and accessibility audits. This archive has not been deployed or verified on staging.
 
