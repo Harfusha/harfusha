@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "Přihlášený GitHub potvrdil stav CI čtyř projektů",
+    "title_en": "Authenticated GitHub confirmed CI status for four projects",
+    "body_cs": "Po dokončení přihlášení jsem ověřil běhy proti konkrétním revizím. MutaUI má 35/35 cílených lokálních testů po opravě českého tooltipu, ale jeho lokální master nemá odpovídající GitHub běh; veřejný check se týká starší revize. U Scan2CAD je zdokumentovaný STEP modul 5/5 ze staršího předka současného lokálního masteru; novější revize nemá vlastní hosted běh a fyzické CMM zůstává neprovedené. Woodboundův přesný veřejný commit zablokoval GitHub před spuštěním runnerů kvůli účtování; žádný test neběžel. U Shpotify historie CI neposkytla úspěšný důkaz živého přehrávání nebo pozice skladby; současný main zatím nemá nový běh. CI výsledky nedokládají CMM, lidský herní test ani živé přehrávání s postupem skladby.",
+    "body_en": "After completing sign-in, I checked workflow results against specific revisions. MutaUI has 35/35 focused local tests after the Czech tooltip fix, but its local master has no matching GitHub run; the public check covers an older revision. The recorded Scan2CAD STEP module passed 5/5 on an ancestor of current local master; the newer revision has no hosted run and physical CMM remains unperformed. GitHub blocked the exact public Woodbound commit before starting runners because of account billing, so no test ran. Shpotify workflow history provides no successful evidence of live playback or track position; current main has no new run yet. CI results do not establish CMM, human gameplay testing, or live playback with track progress.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 22:45:00",
+    "source_url": "https://github.com/Harfusha/harfusha",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-authenticated-ci-refresh-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "GitHub zablokoval zahájení exportní kontroly Woodboundu",
     "title_en": "GitHub blocked the Woodbound source-export check before start",
     "body_cs": "Read-only workflow `source-export` jsem spustil pro přesný veřejný commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 označil Windows i Linux job jako neúspěšné ještě před prvním krokem; žádný runner ani test neběžel. GitHub uvedl účetní/spending-limit blokaci. Nejde o chybu zdroje ani o průkazný exportní výsledek. Workflow `quality` se spouští jen při push/PR. Lidský Player test zůstává neprovedený.",
