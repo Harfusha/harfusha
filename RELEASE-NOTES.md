@@ -195,4 +195,11 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 - Before switching directories, authenticated HTTPS requests executed the candidate under PHP-FPM 8.5.13. `scripts/preflight.php` reported zero issues; CakePHP's configured datasource returned `SELECT 1` and `@@socket` matched `DB_SOCKET`. Both temporary probe files were removed and their HTTPS URLs returned 404.
 - The old application directory was retained as the staging rollback. After the directory swap, HTTPS `/` and `/healthz` returned 200, and `python scripts/staging-smoke.py --base-url https://adam-halfar.cz` passed. A post-swap PHP-FPM preflight and CakePHP socket query also passed. No migrations or SQL writes were run.
 - A predeployment staging database export was restored in an isolated local MySQL 8.4 instance and verified at 7 tables and 141 rows. The private backup remains outside Git. Its restore was not run against the hosting database.
-- Local release validation had passed before upload. This staging host has no CLI and provides no CI. RPO/RTO and alert-delivery failure testing remain unverified; no phone or email test was performed. These results establish staging acceptance only, not a production release.
+- The local archive verifier passed before upload; the full release validation suite was not run before that upload. The hosting account has no CLI or CI. These results describe staging checks only, not production release acceptance.
+
+## Staging rerun — 11 Dec 2026
+
+- The approved package was switched to the staging web root, but the post-switch HTTPS smoke found HTTP 500 responses on routes that read the curated journal. `/healthz` and the public projects API still returned 200. PHP-FPM logging identified a journal entry that omitted optional `source_url`, while the validator treated the field as required.
+- Restored the previous verified application directory and retained the failed candidate and both rollback copies. HTTPS smoke passed again after restoration.
+- Fixed journal validation so an absent optional source URL is treated as empty; explicit values still use the existing validation. PHP syntax checks and direct validation of all eight curated data sets passed. PHPUnit could not start because its bootstrap requires `APP_ENV=testing` and a dedicated disposable database configuration.
+- A fresh archive, its exact public-content approval, and PHP-FPM plus HTTPS verification remain pending.

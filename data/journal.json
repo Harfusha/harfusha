@@ -12,6 +12,16 @@
     "type": "fix"
   },
   {
+    "title_cs": "Ověření stagingu odhalilo chybějící volitelný odkaz",
+    "title_en": "Staging check found an omitted optional source link",
+    "body_cs": "HTTPS kontrola odhalila chybu 500 na stránkách deníku: nový zápisek vynechal nepovinné pole source_url. Validátor nyní vynechaný odkaz přijímá. Předchozí ověřená verze webu byla obnovena; nový kandidát se znovu ověří před přepnutím.",
+    "body_en": "HTTPS verification found HTTP 500 on journal pages because a new entry omitted the optional source_url field. The validator now accepts the omitted link. The previous verified site version was restored; a new candidate will be checked before switching.",
+    "category": "Engineering",
+    "type": "fix",
+    "published_at": "2026-12-11 22:33:00",
+    "stable_id": "entry-harfusha-staging-optional-source-20261211"
+  },
+  {
     "title_cs": "GitHub zablokoval zahájení exportní kontroly Woodboundu",
     "title_en": "GitHub blocked the Woodbound source-export check before start",
     "body_cs": "Read-only workflow `source-export` jsem spustil pro přesný veřejný commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 označil Windows i Linux job jako neúspěšné ještě před prvním krokem; žádný runner ani test neběžel. GitHub uvedl účetní/spending-limit blokaci. Nejde o chybu zdroje ani o průkazný exportní výsledek. Workflow `quality` se spouští jen při push/PR. Lidský Player test zůstává neprovedený.",

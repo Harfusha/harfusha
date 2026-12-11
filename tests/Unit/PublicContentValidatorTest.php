@@ -89,6 +89,20 @@ final class PublicContentValidatorTest extends TestCase
         PublicContentValidator::validate('journal.json', [$entries[0],$entries[0]]);
     }
 
+    public function testJournalMayOmitOptionalSourceUrl(): void
+    {
+        $entry = [
+            'category' => 'Development',
+            'title_cs' => 'Změna',
+            'title_en' => 'Change',
+            'body_cs' => 'Text',
+            'body_en' => 'Text',
+            'published_at' => '2026-11-12',
+        ];
+
+        self::assertNotEmpty(PublicContentValidator::validate('journal.json', [$entry]));
+    }
+
     public function testDatabaseEntryNamespaceIsReservedForCuratedIds(): void
     {
         $bytes = file_get_contents(ROOT . '/data/journal.json');

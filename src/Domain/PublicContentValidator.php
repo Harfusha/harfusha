@@ -327,7 +327,9 @@ final class PublicContentValidator
         }
         $when = self::string($row, 'published_at', $label, 10, 32);
         self::date($when, $label);
-        $link = self::string($row, 'source_url', $label, 0, 255);
+        $link = array_key_exists('source_url', $row)
+            ? self::string($row, 'source_url', $label, 0, 255)
+            : '';
         if ($link !== '' && !JournalFeed::isSourceUrl($link)) {
             throw new InvalidArgumentException('Unsafe journal source: ' . $label);
         }
