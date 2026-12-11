@@ -83,17 +83,17 @@ final class DeploymentPolicyTest extends TestCase
         DeploymentPolicy::assertEnvironment('testing', false, 'http://localhost:8765', '');
     }
 
-    public function testTestingAndDevelopmentDoNotReceiveDatabaseTlsOptions(): void
+    public function testTestingAndDevelopmentDoNotReceiveProductionDatabaseTransportOptions(): void
     {
-        self::assertSame([], DatabaseTlsConfiguration::forEnvironment('testing', ''));
-        self::assertSame([], DatabaseTlsConfiguration::forEnvironment('development', ''));
+        self::assertSame([], DatabaseTlsConfiguration::forEnvironment('testing', 'tcp', '', ''));
+        self::assertSame([], DatabaseTlsConfiguration::forEnvironment('development', 'tcp', '', ''));
     }
 
     public function testProductionRejectsMissingRelativeAndNonFileCaPaths(): void
     {
         foreach (['', 'relative-ca.pem', sys_get_temp_dir()] as $path) {
             try {
-                DatabaseTlsConfiguration::forEnvironment('production', $path);
+                DatabaseTlsConfiguration::forEnvironment('production', 'tcp', $path, '');
                 self::fail('Unsafe MySQL CA path was accepted');
             } catch (InvalidArgumentException $error) {
                 self::assertStringContainsString('DB_SSL_CA', $error->getMessage());
@@ -111,8 +111,8 @@ final class DeploymentPolicyTest extends TestCase
 
         try {
             self::assertNotFalse(file_put_contents($caFile, "CA test fixture\n"));
-            $options = DatabaseTlsConfiguration::forEnvironment('production', $caFile);
-            self::assertSame($caFile, $options['ssl_ca']);
+            $options = DatabaseTlsConfiguration::forEnvironment('production', 'tcp', $caFile, '');
+            self::assertSame($caFile, $options['ssl_ca'] ?? null);
             self::assertSame([constant('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT') => true], $options['flags']);
         } finally {
             unlink($caFile);
