@@ -118,12 +118,12 @@
         "MySQL TLS identity on staging is verified with a hostname covered by a trusted certificate chain; certificate verification is never disabled.",
         "Host CLI preflight and any remaining staging checks are recorded accurately; no production environment or production deployment is claimed."
       ],
-      "blocker": "Host CLI is unavailable by user confirmation. PHP-FPM preflight and staging smoke passed for the old archive; current snapshot still requires packaging and its own staging verification. External DB TLS checks from Windows do not prove host-side connection failure.",
+      "blocker": "Host has no CLI, by owner confirmation. The previous deployed archive passed PHP-FPM preflight and staging smoke. The newly built archive has not been deployed or verified on staging.",
       "clarifications": [],
       "depends_on": [],
       "description": "adam-halfar.cz is the only hosted environment. The previously approved candidate was deployed and verified there; the newly updated public evidence and diary are a separate snapshot. Complete its exact human content approval, local release build, and any remaining safe staging checks.",
       "kind": "code",
-      "next_action": "Build and independently verify the approved manifest 2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251. Use PHP-FPM preflight and staging smoke as the available host checks; record CLI as unavailable.",
+      "next_action": "Deploy the verified archive when authorized with rollback preserved, then repeat PHP-FPM preflight through a private temporary authenticated check, remove it and verify 404, and run read-only HTTPS staging smoke. Do not require a host CLI.",
       "title": "Staging verification and local release archive",
       "work_status": "in_progress"
     }
