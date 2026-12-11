@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "Čtyři projektové přejímky mají přesnější stav",
+    "title_en": "Four project acceptance checks now have precise status",
+    "body_cs": "Prošel jsem aktuální lokální plány a GitHub důkazy pro MutaUI, Scan2CAD, Woodbound a Shpotify. U MutaUI je poslední úspěšný GitHub Checks běh #422 z 10. 12. na commitu 697e228; lokální master je už na ee2e6eb, takže běh není ověřením tohoto kandidáta a vzdálená SSH/SFTP i systémová přejímka zůstává otevřená. Scan2CAD má ověřený import 18 skenů a 319 220 bodů, ale dataset je neproměřený; report fyzické přejímky je NOT_RUN, CMM nebylo provedeno a přijato je 0 z 15 scénářů. U Woodbound běh Actions #1050 zůstal ve frontě na starším commitu 61db5ba; stále chybí přijaté hraní v Playeru. U Shpotify chybí aktuální receipt skutečného přehrávání a posunu skladby. Žádný fyzický ani interaktivní výsledek jsem nedoplňoval odhadem. Staré lokální změny těchto projektů zůstaly nedotčené.",
+    "body_en": "I reviewed the current local plans and GitHub evidence for MutaUI, Scan2CAD, Woodbound, and Shpotify. The latest successful GitHub Checks run for MutaUI, #422, is from Dec 10 on commit 697e228; local master is already at ee2e6eb, so that run does not verify this candidate, and remote SSH/SFTP and native-system acceptance remain open. Scan2CAD has a validated import of 18 scans and 319,220 points, but the dataset is unmeasured; the physical acceptance report is NOT_RUN, CMM was not performed, and 0 of 15 scenarios are accepted. Woodbound Actions run #1050 remained queued on older commit 61db5ba; accepted gameplay in the Player is still missing. Shpotify has no current receipt for real playback and track progress. I did not infer physical or interactive results. Existing local changes in these projects were left untouched.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 18:08:00",
+    "source_url": "https://github.com/Harfusha/MutaUI/actions/runs/48603965664",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-four-project-evidence-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "Stagingová MySQL využívá lokální Unix socket",
     "title_en": "Staging MySQL uses a host-local Unix socket",
     "body_cs": "Na hostingu jsem dočasným PHP-FPM checkem ověřil PDO přes MySQL Unix socket; stav spojení potvrdil socketový přenos a SELECT 1 prošel i s explicitním unix_socket DSN. Zdroj nabízí výslovný režim DB_TRANSPORT=unix_socket, DB_HOST=localhost a absolutní DB_SOCKET bez TLS a bez síťového fallbacku. TCP dál vyžaduje důvěryhodný CA certifikát a shodu hostname. Socketová cesta předpokládá, že PHP a MySQL sdílí důvěryhodný host.",

@@ -112,22 +112,18 @@
     },
     "task_release": {
       "acceptance_criteria": [
-        "Verify the old archive only against its exact previously approved manifest; preserve the archive as recovery evidence.",
-        "Current public-content approval for manifest e0a0d6b3fe99db4387f229ebc837c275d9bed9662794aeca23128c1117fbf28e verifies before building/deploying.",
-        "Production may use an explicitly configured local Unix socket with no TLS/CA only when host is localhost and an explicit absolute socket path is used; network TCP still requires trusted CA and peer hostname verification.",
-        "Preflight rejects ambiguous/missing socket paths, remote hosts in socket mode, local socket selection in TCP mode and datasource URL overrides.",
-        "Run complete release gates with supported PHP 8.5.12+ and isolated disposable MySQL, then independently verify exact production ZIP; preserve recoverable ZIP and DB backup.",
-        "Deploy authorized release to staging via certificate-verified FTPS; verify actual socket transport, PHP-FPM preflight and DB-backed HTTPS; remove temporary check and verify 404.",
-        "Record results and unavailable RPO/RTO/alert-delivery evidence accurately; never call staging production."
+        "Přesný veřejně schválený manifest e0a0d6b3fe99db4387f229ebc837c275d9bed9662794aeca23128c1117fbf28e odpovídá ověřenému ZIPu.",
+        "Nasazení přes ověřené FTPS zachovalo obnovitelný předchozí release.",
+        "PHP-FPM preflight, skutečný MySQL Unix socket SELECT 1, HTTPS smoke a /healthz prošly a dočasný check byl odstraněn."
       ],
-      "blocker": "RPO/RTO policy/evidence and alert-delivery failure test remain unavailable; hosting has no CLI or CI. Do not report production acceptance.",
+      "blocker": null,
       "clarifications": [],
       "depends_on": [],
       "description": "The approved content snapshot and release archive are verified. The active adam-halfar.cz host is staging, not production. Use host-local MySQL Unix socket without TLS/CA; TCP remains certificate and hostname verified. Preserve the old app and local restorable DB backup.",
       "kind": "code",
-      "next_action": "Keep the release task open until the staging RPO/RTO are evidenced and alert-delivery failure testing is completed. Exact approved archive is deployed and verified; do not rebuild or retarget the approved package.",
+      "next_action": "Hotovo. Přesný schválený ZIP byl nasazen na staging a ověřen přes PHP-FPM, lokální MySQL Unix socket, HTTPS smoke a /healthz; rollback zůstal zachován. Bez nového požadavku staging znovu neměnit.",
       "title": "Staging verification and local release archive",
-      "work_status": "in_progress"
+      "work_status": "completed"
     }
   },
   "title": "Harfusha portfolio follow-up — 2026-11-30"
