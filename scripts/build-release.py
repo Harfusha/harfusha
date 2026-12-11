@@ -145,12 +145,16 @@ def main() -> None:
                 if not (member.isfile() or member.isdir()):
                     raise SystemExit(f'Unsupported entry in committed source: {member.name}')
             archive.extractall(snapshot, filter='data')
-        # Compare exactly the shippable inputs that were tested and reviewed.
-        # An ignored or untracked file must never quietly enter a release.
-        expected = {p.relative_to(snapshot): p.read_bytes() for p in collect(snapshot, include_vendor=False)}
-        actual = {p.relative_to(ROOT): p.read_bytes() for p in collect(ROOT, include_vendor=False)}
+        # The clean tracked-tree check above proves worktree content matches Git
+        # after configured clean filters (including Windows CRLF normalization).
+        # Compare paths here to reject ignored or untracked release inputs; raw
+        # worktree bytes can differ from the LF-normalized Git archive on Windows.
+        expected = {p.relative_to(snapshot).as_posix() for p in collect(snapshot, include_vendor=False)}
+        actual = {p.relative_to(ROOT).as_posix() for p in collect(ROOT, include_vendor=False)}
         if actual != expected:
-            raise SystemExit('Release inputs differ from the committed snapshot; commit or remove local changes')
+            extra = sorted(actual - expected)
+            missing = sorted(expected - actual)
+            raise SystemExit(f'Release input paths differ from the committed snapshot; extra={extra[:10]}, missing={missing[:10]}')
         count = stage_application(snapshot, stage)
         print(f'Gate: staging {count} reviewed source files in isolated directory', flush=True)
         print('Gate: Composer production-only install in staging', flush=True)
