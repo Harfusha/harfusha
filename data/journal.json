@@ -1,5 +1,15 @@
 [
   {
+    "title_cs": "GitHub přejímky potvrdily stav vzdálených kandidátů",
+    "title_en": "GitHub checks confirmed remote candidate status",
+    "body_cs": "Po přihlášení GitHub CLI jsem ověřil Actions a Releases pro všechny čtyři projekty. MutaUI Checks #422 prošly na 697e228; lokální kandidát 97c1c7a nemá hosted run. Poslední veřejný release je v9.8.0 z 3. 12. Scan2CAD run #487660 selhal na veřejném e2c0a15 ve dvou krocích: strict metrology CUDA benchmark types a browser Python suite; místní kandidát 83cbff50 má lokální Fandisk smoke 1/1, bez hosted runu. Woodbound revize 550d856 nemá Actions run; poslední run #485033 selhal na starším 61db5ba. Shpotify přesný místní kandidát 6a269f8 má run #470880 se čtyřmi selhanými joby (web/MySQL, image, contracts, audio/worker). Nejnovější run hlavní větve #486028 selhal na jiném commitu 1947043c ve dvou jobech. Mezi posledními releases jsem našel pouze MutaUI v9.8.0. Tyto CI výsledky svazují běhy s přesnými vzdálenými revizemi; nedokládají Scan2CAD fyzické CMM, Woodbound lidský Player test ani Shpotify živé přehrávání.",
+    "body_en": "After signing in to GitHub CLI, I checked Actions and Releases for all four projects. MutaUI Checks #422 passed on 697e228; local candidate 97c1c7a has no hosted run. Latest public release is v9.8.0 from Dec 3. Scan2CAD run #487660 failed on public e2c0a15 in two steps: strict metrology CUDA benchmark types and browser Python suite; local candidate 83cbff50 has a 1/1 local Fandisk smoke but no hosted run. Woodbound revision 550d856 has no Actions run; latest run #485033 failed on older commit 61db5ba. Exact local Shpotify candidate 6a269f8 has run #470880 with four failed jobs (web/MySQL, image, contracts, audio/worker). Latest main run #486028 failed on different commit 1947043c in two jobs. MutaUI v9.8.0 was the only release in the latest release lists. These CI results bind runs to exact remote revisions; they do not prove Scan2CAD physical CMM, a Woodbound human Player test, or live Shpotify playback.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 21:22:00",
+    "source_url": "https://github.com/Harfusha/mesh2cad-studio/actions/runs/48766035506",
+    "project": "harfusha-lab"
+  },
+  {
     "title_cs": "Aktualizované ověření čtyř projektů",
     "title_en": "Updated verification across four projects",
     "body_cs": "MutaUI: na čistém kandidátu master 97c1c7a prošlo 48 cílených testů (4,51 s) a Ruff check/format; veřejný Checks #422 běží na starším 697e228. Scan2CAD: Fandisk E2E smoke prošel 1/1 na 83cbff50, ale nekontroluje shodu geometrie ani neuchovává exportní receipt; fyzická CMM přejímka zůstává 0/15. Woodbound: aktuální interaktivní Player se netestoval, protože volná RAM byla 1,08 GiB při projektovém limitu 9 GiB; poslední matice je stará 739 commitů a používá batchmode. Shpotify: dostupný důkaz potvrzuje jen otevření UI, nikoli skutečné přehrávání nebo posun skladby. Soukromé GitHub Actions/releases nešlo ověřit bez přihlášeného účtu; anonymní 404 nedokazuje jejich neexistenci. Nebyla provedena fyzická ani interaktivní přejímka a rozpracované změny v ostatních repozitářích zůstaly zachované.",
