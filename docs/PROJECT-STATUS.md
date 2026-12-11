@@ -4,6 +4,8 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P1 — UX a provoz
 
+- [ ] **Odstranění zbývajících kopií.** Na žádost vlastníka byly odstraněny dva určené rollback adresáře portfolia. Na hostingu zůstává dvanáct starších kopií aplikace; jedna má odlišnou soukromou konfiguraci, jiná obsahuje další vnořený staging a další obsahuje starší dodatečné soubory. Před jejich odstraněním je nutné ověřit a zachovat případná jedinečná data. Lokální release archivy také existují. [Výsledek nasazení](../RELEASE-NOTES.md#local-release-archive-2026-12-11)
+
 - [ ] **Uživatelský výkon.** PageSpeed Insights při kontrole stagingu 10. 12. 2026 neměl dostupná data CrUX pro mobilní ani desktopové zobrazení českého úvodu. Po získání reprezentativního vzorku vyhodnotit skutečné Core Web Vitals včetně INP. [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)
 - [ ] **Obnova a dohled.** Schválený ZIP se spustil s obnovenou zálohou stagingové DB v místním izolovaném prostředí. Po obnově importu z GitHubu prošel `lab_health` i čtyři HTTP kontroly. K měření RPO a RTO na hostingu je potřeba oddělená cílová DB. Zkouška výpadku a obnovy vyžaduje nastavené doručování provozních upozornění. [Evidence stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10) · [Postup obnovy a evidence](OPERATIONS.md#database-backup-and-restore-verification)
 
