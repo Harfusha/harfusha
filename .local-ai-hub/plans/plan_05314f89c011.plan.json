@@ -110,6 +110,22 @@
       "title": "Editorial and layout follow-up",
       "work_status": "completed"
     },
+    "task_external_project_evidence": {
+      "acceptance_criteria": [
+        "MutaUI: exact-candidate checks and any available operator-owned SSH/SFTP, hook, and native-system receipts are recorded; CI mismatch is explicit.",
+        "Scan2CAD: public dataset/import provenance and an independently readable generated CAD export are documented separately from physical metrology; CMM is required for physical acceptance.",
+        "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
+        "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
+      ],
+      "blocker": null,
+      "clarifications": [],
+      "depends_on": [],
+      "description": "Complete and record authentic candidate-bound external acceptance for MutaUI, Scan2CAD, Woodbound, and Shpotify using available local and GitHub evidence while preserving all other checkout work and avoiding fabricated physical or interactive proof.",
+      "kind": "analysis",
+      "next_action": "Finish fresh read-only GitHub/local evidence review; run only bounded safe software checks. Keep unavailable physical, native-system, Player, private-GitHub, or shared-playback gates explicitly blocked with specific prerequisites.",
+      "title": "External evidence for four projects",
+      "work_status": "in_progress"
+    },
     "task_release": {
       "acceptance_criteria": [
         "Přesný veřejně schválený manifest e0a0d6b3fe99db4387f229ebc837c275d9bed9662794aeca23128c1117fbf28e odpovídá ověřenému ZIPu.",
