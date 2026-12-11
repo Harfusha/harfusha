@@ -117,7 +117,7 @@
         "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
         "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
       ],
-      "blocker": "Fresh authenticated read-only evidence: MutaUI local master ff0466c is 139 commits ahead of public main; exact SHA is absent from GitHub. Its runtime/source/test tree matches 327194da, where 35/35 focused tests passed, but no exact-SHA hosted check exists. Scan2CAD master 679299b is 94 commits ahead; exact SHA has no hosted check. Its 5/5 receipt is SMART worker tests at 7fc60abd, not STEP export; physical CMM is absent (0/15), and local plan/archive WIP is preserved. Woodbound exact-SHA Actions run #48877738115 did not start because of account billing/spending limit; 119 local dirty rows are preserved. All three Shpotify runs/four checks for local 6a269f also failed before startup for GitHub billing; remote main c9846 has no runs/checks and no playback receipt.",
+      "blocker": "Fresh authenticated read-only evidence (2026-12-12): MutaUI local master a381e9e692dacae08ee02b02f7417e1d383cc596 is 141 commits ahead of public master 697e22829be3f7786c98224e1a85087613987a1d. GitHub returns HTTP 422 for the exact SHA and zero Actions runs; tests/test_ui_preferences.py passes 29/29 locally on that exact HEAD, which is not hosted CI. Scan2CAD local master 6fca3bc7d984c219c514767e80e99dbdf0ef1d3d is 96 commits ahead of public master e2c0a158aeec025c0236a706c9cc49fb2ca7b66e; exact SHA returns HTTP 422 and zero Actions runs. The prior 5/5 receipt is SMART worker tests at 7fc60abd, not STEP export; independent physical CMM remains absent (0/15), and dirty plan/archive WIP is preserved. Woodbound exact-SHA Actions run #48877738115 did not start because of account billing/spending limit; 119 local dirty rows are preserved. All three Shpotify runs/four checks for local 6a269f failed before startup for GitHub billing; remote main c9846 has no runs/checks and no playback receipt.",
       "clarifications": [],
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
@@ -128,16 +128,16 @@
     },
     "task_release": {
       "acceptance_criteria": [
-        "Přesný veřejně schválený manifest e0a0d6b3fe99db4387f229ebc837c275d9bed9662794aeca23128c1117fbf28e odpovídá ověřenému ZIPu.",
-        "Nasazení přes ověřené FTPS zachovalo obnovitelný předchozí release.",
-        "PHP-FPM preflight, skutečný MySQL Unix socket SELECT 1, HTTPS smoke a /healthz prošly a dočasný check byl odstraněn."
+        "Approved public-content manifest d659623df2588a6dc414b782eea6d08d80efc8344afb22220d3e5d1e239c15eb matches candidate ZIP SHA-256 0ff072a25ed0a63fa93bb020d2053420d7def446f7cf714a2871f2819487e9da; local archive verification accepted 1,517 SHA256SUMS entries.",
+        "FTPS deployment preserved the previous live release at /adam-halfar.cz.rollback-pre-7d4d2f9 plus older rollback and failed candidate.",
+        "PHP-FPM 8.5.13 preflight, MySQL Unix-socket SELECT 1, 7 schema migrations, HTTPS smoke and /healthz passed; temporary probes were removed and returned 404."
       ],
       "blocker": null,
       "clarifications": [],
       "depends_on": [],
       "description": "The approved content snapshot and release archive are verified. The active adam-halfar.cz host is staging, not production. Use host-local MySQL Unix socket without TLS/CA; TCP remains certificate and hostname verified. Preserve the old app and local restorable DB backup.",
       "kind": "code",
-      "next_action": "Hotovo. Přesný schválený ZIP byl nasazen na staging a ověřen přes PHP-FPM, lokální MySQL Unix socket, HTTPS smoke a /healthz; rollback zůstal zachován. Bez nového požadavku staging znovu neměnit.",
+      "next_action": "Done: approved candidate was deployed to staging and verified through PHP-FPM, host-local MySQL Unix socket, HTTPS smoke and /healthz. Full PHPUnit/release suite was not run; hosting has no CLI or CI. Do not change staging without a new request.",
       "title": "Staging verification and local release archive",
       "work_status": "completed"
     }
