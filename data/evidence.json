@@ -103,6 +103,27 @@
         ]
       },
       {
+        "id": "mutaui.windows-portable.manual-v9-8-0",
+        "kind": "runtime",
+        "visibility": "public",
+        "verification_status": "verified",
+        "revision": "v9.8.0",
+        "source_url": "https://github.com/Harfusha/MutaUI/releases/download/v9.8.0/MutagenControl-v9.8.0-windows-x64-portable.zip",
+        "artifact_sha256": "7c407e2d3dcddaa73ecf0421b749986c3a85aa83bc5b3888ee96eaebd73165c5",
+        "verified_at": "2026-12-10",
+        "method": "On Windows, the exact portable binary launched. A real Mutagen 0.18.1 daemon watched two temporary local folders. I created the session from the CLI with Mutagen's `one-way-safe` sync mode and explicitly ran `flush`. The test file arrived byte for byte, and its source and destination SHA-256 values matched. The native MutaUI Overview showed that same live session as Watching. Separately, I opened Overview → Sync in an isolated synthetic demo. The source link identifies the official release binary, not a third-party test report.",
+        "method_cs": "Na Windows se spustila přesná přenosná binárka. Skutečný démon Mutagen 0.18.1 sledoval dvě dočasné místní složky. Relaci jsem založil přes CLI v režimu Mutagenu `one-way-safe` pro jednosměrnou synchronizaci a výslovně spustil příkaz `flush`. Testovací soubor se přenesl beze změny; kontrolní součty SHA-256 zdrojového a cílového souboru byly shodné. Nativní přehled MutaUI zobrazil tutéž živou relaci ve stavu Watching. Obrazovku Overview → Sync jsem otevřel zvlášť v izolované syntetické ukázce. Zdrojový odkaz vede na oficiální binární soubor vydání, nikoli na zprávu o testu třetí strany.",
+        "limitations": [
+          "Only two temporary local folders and one session initiated through the CLI were exercised. Remote synchronization and accessibility acceptance were not verified."
+        ],
+        "limitations_cs": [
+          "Ověřeny byly pouze dvě dočasné místní složky a jedna relace zahájená přes CLI. Vzdálená synchronizace ani přístupnost nebyly ověřeny."
+        ],
+        "limitations_en": [
+          "Only two temporary local folders and one session initiated through the CLI were exercised. Remote synchronization and accessibility acceptance were not verified."
+        ]
+      },
+      {
         "id": "mutaui.state-machine.test",
         "kind": "unit_test",
         "visibility": "public",

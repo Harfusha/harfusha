@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P0 — ověření a další vydání
 
-- [ ] **Hosting preflight.** Přibalený preflight na stagingu prošel pod PHP-FPM 8.5.13 a všechna požadovaná rozšíření jsou dostupná. OPcache je v PHP-FPM vypnutá. Přímé MySQL TLS hlásí neshodu názvu a nedůvěryhodný řetězec. Od provozovatele získat podporovanou DB adresu s odpovídajícím certifikátem a důvěryhodným řetězcem, výstup `php scripts/preflight.php` pod cílovým CLI PHP a úplný seznam DB událostí. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application)
+- [ ] **Stagingové ověření.** U dříve nasazeného ZIPu s manifestem `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d` prošel přibalený preflight pod PHP-FPM 8.5.13; požadovaná rozšíření byla dostupná, OPcache vypnutá a stagingový smoke prošel. Aktuální obsah s manifestem `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251` na stagingu ověřen nebyl a nový ZIP zatím neexistuje. Hosting neposkytuje CI ani CLI. Preflight proběhl přes PHP-FPM; ověření CLI na hostingu není dostupné. Samostatné TLS pokusy z Windows proti vzdálenému DB endpointu nedokládají chybu připojení aplikace na hostingu. Pokud PHP na hostingu skutečně používá vzdálený DB endpoint, musí provozovatel potvrdit přesný server a certifikační řetězec; GigaServer pro skripty na hostingu uvádí `localhost`. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application) · [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)
 
 ## P1 — UX a provoz
 
@@ -13,9 +13,9 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P2 — obsah a údržba
 
-- [ ] **Důkazy projektů a obsahu.** U MutaUI v9.8.0 prošla na Windows ruční kontrola dema i přehledu skutečné lokální relace Mutagen 0.18.1. Přenos mezi dvěma testovacími složkami ověřil shodný SHA-256. Otevřená je přejímka vzdálené synchronizace a dalších cílových systémů. Pro Scan2CAD chybí nezávisle čitelný export svázaný s výsledky fyzického měření. Woodbound potřebuje doklad běžící hry, Shpotify doklad skutečného přehrávání. Veřejný katalog, evidence a deník přijímají jen podklady se schváleným publikačním rozsahem. Redigovaný soukromý artefakt vyžaduje schválení přesné podoby a hashe. [Ověření projektů](../RELEASE-NOTES.md#project-evidence-2026-12-10)
+- [ ] **Důkazy projektů a obsahu.** U MutaUI v9.8.0 jsme na Windows ověřili přenos souboru v reálné lokální relaci Mutagen 0.18.1 a shodu SHA-256. Obrazovku Sync jsme prošli zvlášť v syntetické ukázce. Otevřená je přejímka vzdálené synchronizace a dalších cílových systémů. Pro Scan2CAD chybí nezávisle čitelný export svázaný s výsledky fyzického měření. Woodbound potřebuje doklad běžící hry, Shpotify doklad skutečného přehrávání. Zdrojovou evidenci a deník jsme doplnili o výsledek MutaUI na Windows. Manifest `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251` byl schválen 11. 12. 2026; staré schválení `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d` pokrývá jen dříve sestavený ZIP. Redigovaný soukromý artefakt stále vyžaduje schválení přesné podoby a hashe. [Ověření projektů](../RELEASE-NOTES.md#project-evidence-2026-12-10)
 
-Historický ledger 247 kritérií není povinný nový audit. Řešíme konkrétní doložené vady a otevřené limity výše; staré neexistující cesty byly odkazy ve zrušených historických dokumentech, nikoli nové aplikační závady. CI pro PR/master a skutečné release, obsahové a deployment kontroly zůstávají beze změn; další administrativní schválení nebo branch rules nejsou nutnou podmínkou běžné práce.
+Historický ledger 247 kritérií není povinný nový audit. Řešíme konkrétní doložené vady a otevřené limity výše; staré neexistující cesty byly odkazy ve zrušených historických dokumentech, nikoli nové aplikační závady. GitHub Actions CI pro PR/master zůstává; hosting sám CI neposkytuje. Obsahová kontrola, balení ZIPu a nasazení na staging jsou samostatné kroky. Další administrativní schválení ani branch rules nejsou nutnou podmínkou běžné práce.
 
 ## Pravidlo aktualizace
 

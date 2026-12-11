@@ -14,8 +14,8 @@
   {
     "title_cs": "MutaUI 9.8.0 opravuje obnovu a ukládání stavu",
     "title_en": "MutaUI 9.8.0 improves recovery and persistence",
-    "body_cs": "Vydal jsem MutaUI v9.8.0 s opravami obnovy, ukládání stavu a bezpečnosti za běhu po auditu. Vydání obsahuje balíčky pro Windows, Linux a macOS. Samotná dostupnost balíčků ale nepotvrzuje jejich instalaci ani běh na cílovém zařízení.",
-    "body_en": "I released MutaUI v9.8.0 with post-audit fixes to recovery, persistence, and runtime safety. The release includes packages for Windows, Linux, and macOS. Package availability alone does not confirm installation or runtime behavior on a target device.",
+    "body_cs": "Vydal jsem MutaUI v9.8.0 s opravami obnovy, ukládání stavu a bezpečnosti za běhu po auditu. Vydání obsahuje balíčky pro Windows, Linux a macOS. Při kontrole 10. prosince jsem spustil přenosnou verzi pro Windows; v přehledu MutaUI se zobrazila živá relace Mutagen 0.18.1. Přes CLI jsem ověřil přenos testovacího souboru mezi dvěma dočasnými složkami na stejném počítači. Kontrolní součty SHA-256 zdrojového a zkopírovaného souboru byly shodné.",
+    "body_en": "I released MutaUI v9.8.0 with post-audit fixes to recovery, persistence, and runtime safety. The release includes packages for Windows, Linux, and macOS. During a check on December 10, I launched the portable Windows app, and MutaUI's Overview showed a live Mutagen 0.18.1 session. I used the CLI to sync a test file between two temporary folders on the same computer. Their SHA-256 checksums matched.",
     "category": "Desktop",
     "published_at": "2026-12-03 22:27:55",
     "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v9.8.0",
