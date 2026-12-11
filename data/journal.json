@@ -1,5 +1,16 @@
 [
   {
+    "title_cs": "Znovu ověřen stav CI a pracovních stromů čtyř projektů",
+    "title_en": "Refreshed CI and checkout status for four projects",
+    "body_cs": "Po dokončení GitHub CLI přihlášení jsem znovu ověřil veřejné Actions a místní kandidáty. MutaUI 97c1c7a nemá hosted run; Checks #422 prošly na starším 697e228. Scan2CAD 797b2f09 nemá run; starší #487660 selhal na e2c0a15. Woodbound 550d856 nemá run; místní strom má zachovaných 114 změněných cest a volná RAM 3,34 GiB nedosahuje 9 GiB Player guardu. Shpotify 6a269f8 má hosted neúspěchy #470880 v CI i navazujících jobech a 40 zachovaných lokálních změn; nejnovější main #486028 také selhal na jiném SHA. Tyto výsledky nedokládají fyzické CMM, lidský Player test ani skutečné přehrávání.",
+    "body_en": "After completing GitHub CLI sign-in, I rechecked public Actions and local candidates. MutaUI 97c1c7a has no hosted run; Checks #422 passed on older 697e228. Scan2CAD 797b2f09 has no run; older #487660 failed on e2c0a15. Woodbound 550d856 has no run; its local tree retains 114 changed paths and 3.34 GiB free RAM is below the 9 GiB Player guard. Shpotify 6a269f8 has hosted failures in #470880 CI and related jobs and 40 preserved local changes; latest main #486028 also failed on a different SHA. These results do not prove physical CMM, a human Player test, or real playback.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 21:58:00",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-current-four-project-ci-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "Scan2CAD fotoanotace prošla klávesnicovým browser testem",
     "title_en": "Scan2CAD photo annotation passed keyboard browser check",
     "body_cs": "Cílený Windows Chromium test prošel (1/1, 15,26 s): tři body zadané klávesnicí povolily uložení; POST vrátil HTTP 201 a API zpět načetlo tříbodový polygon bez chyb stránky. Jde o lokální cílené ověření, ne hosted CI. Přesný místní kandidát 797b2f09 nemá Actions běh; starší hosted #487660 na veřejném e2c0a15 selhal. Fyzické CMM zůstává NOT_PERFORMED, 0/15.",
