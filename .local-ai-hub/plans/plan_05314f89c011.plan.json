@@ -125,7 +125,7 @@
       "depends_on": [],
       "description": "adam-halfar.cz is the only hosted environment and is staging; no separate production environment exists. Hosting has no CLI and will not get one. Owner authorized a host-local MySQL Unix socket without TLS/CA, based on a successful authenticated PHP-FPM localhost PDO probe. Explicit socket mode is implemented; network TCP still requires trusted CA and peer hostname verification.",
       "kind": "code",
-      "next_action": "Start the resource-limited disposable MySQL CI container, run the full production release builder against this approved manifest, and independently verify the generated ZIP.",
+      "next_action": "Rerun the complete release gate after fixing the Windows CRLF snapshot comparison; then independently verify the production ZIP before deploying the approved candidate to staging.",
       "title": "Staging verification and local release archive",
       "work_status": "in_progress"
     }
