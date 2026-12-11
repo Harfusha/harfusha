@@ -1,5 +1,16 @@
 [
   {
+    "title_cs": "Scan2CAD fotoanotace prošla klávesnicovým browser testem",
+    "title_en": "Scan2CAD photo annotation passed keyboard browser check",
+    "body_cs": "Cílený Windows Chromium test prošel (1/1, 15,26 s): tři body zadané klávesnicí povolily uložení; POST vrátil HTTP 201 a API zpět načetlo tříbodový polygon bez chyb stránky. Jde o lokální cílené ověření, ne hosted CI. Přesný místní kandidát 797b2f09 nemá Actions běh; starší hosted #487660 na veřejném e2c0a15 selhal. Fyzické CMM zůstává NOT_PERFORMED, 0/15.",
+    "body_en": "A focused Windows Chromium test passed (1/1, 15.26 s): three keyboard-entered points enabled saving; the POST returned HTTP 201 and API readback contained the three-point polygon with no page errors. This is a local focused check, not hosted CI. Exact local candidate 797b2f09 has no Actions run; older hosted #487660 on public e2c0a15 failed. Physical CMM remains NOT_PERFORMED, 0/15.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 21:52:00",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-scan2cad-keyboard-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "Cílené Scan2CAD testy prošly na novějším masteru",
     "title_en": "Focused Scan2CAD checks passed on newer master",
     "body_cs": "Na místním master 9e36a50 (75 commitů po veřejném e2c0a15) jsem ověřil přesný strict mypy krok CI s locked prostředím: oba benchmark skripty prošly. Tři cílené Playwright testy prošly (3/3); JUnit i pytest výstup/cache šly mimo repozitář. Předchozí hosted browser suite #487660 na e2c0a15 hlásila 40 selhání a timeouty; celé 98-testové browser suite jsem kvůli aktuální paměti nespustil. Repo strom měl při běhu zachované změny; výsledek není čistý commit-only ani úplný CI receipt.",
