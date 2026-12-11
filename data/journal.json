@@ -1,5 +1,16 @@
 [
   {
+    "title_cs": "Scan2CAD STEP exportní modul prošel 5/5",
+    "title_en": "Scan2CAD STEP export module passed 5/5",
+    "body_cs": "Na místním `master` `aa8ba3ba` prošel celý uzamčený `tests/test_fixture_mesh_to_step.py` modul 5/5 za 20,13 s. CadQuery/OCP načetl vyexportovaný STEP jako validní solid (objem 30, z-min 4,5); projektový test znovu načetl uložený artifact a ověřil SHA-256. Zbylé případy ověřily klasifikaci otevřeného povrchu a smíšeného tělesa. Jde o lokální fixture/workspace ověření, ne celý CI, nezávislý B-Rep oracle ani přesnost reálného skenu. Hosted běh přesného kandidáta chybí a fyzické CMM zůstává NOT_PERFORMED, 0/15.",
+    "body_en": "The full locked `tests/test_fixture_mesh_to_step.py` module passed 5/5 in 20.13 s on local `master` `aa8ba3ba`. CadQuery/OCP read the exported STEP as a valid solid (volume 30, z-min 4.5); the project test read back the stored artifact and verified SHA-256. Remaining cases checked open-surface and mixed-solid classification. This is local fixture/workspace verification, not full CI, an independent B-Rep oracle, or real-scan accuracy. The exact candidate has no hosted run and physical CMM remains NOT_PERFORMED, 0/15.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 22:13:00",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-scan2cad-step-readback-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "Znovu ověřen stav CI a pracovních stromů čtyř projektů",
     "title_en": "Refreshed CI and checkout status for four projects",
     "body_cs": "Po dokončení GitHub CLI přihlášení jsem znovu ověřil veřejné Actions a místní kandidáty. MutaUI 97c1c7a nemá hosted run; Checks #422 prošly na starším 697e228. Scan2CAD 797b2f09 nemá run; starší #487660 selhal na e2c0a15. Woodbound 550d856 nemá run; místní strom má zachovaných 114 změněných cest a volná RAM 3,34 GiB nedosahuje 9 GiB Player guardu. Shpotify 6a269f8 má hosted neúspěchy #470880 v CI i navazujících jobech a 40 zachovaných lokálních změn; nejnovější main #486028 také selhal na jiném SHA. Tyto výsledky nedokládají fyzické CMM, lidský Player test ani skutečné přehrávání.",
