@@ -8,9 +8,12 @@ use Cake\Log\Engine\FileLog;
 
 $baseUrl = \App\Support\Environment::get('APP_URL') ?: 'http://localhost:8765';
 $debug = filter_var(\App\Support\Environment::get('DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+$dbTransport = strtolower(trim((string)(\App\Support\Environment::get('DB_TRANSPORT') ?: 'tcp')));
 $dbTlsOptions = \App\Security\DatabaseTlsConfiguration::forEnvironment(
     (string)(\App\Support\Environment::get('APP_ENV') ?: ''),
+    $dbTransport,
     (string)(\App\Support\Environment::get('DB_SSL_CA') ?: ''),
+    (string)(\App\Support\Environment::get('DB_SOCKET') ?: ''),
 );
 return [
     'debug' => $debug,
@@ -32,12 +35,14 @@ return [
     'Datasources' => [
         'default' => [
             'className' => Connection::class, 'driver' => Mysql::class,
-            'host' => \App\Support\Environment::get('DB_HOST') ?: '127.0.0.1',
-            'port' => (int)(\App\Support\Environment::get('DB_PORT') ?: 3306),
+            'host' => \App\Support\Environment::get('DB_HOST') ?: ($dbTransport === 'unix_socket' ? 'localhost' : '127.0.0.1'),
+            'port' => $dbTransport === 'unix_socket' ? null : (int)(\App\Support\Environment::get('DB_PORT') ?: 3306),
             'database' => \App\Support\Environment::get('DB_NAME') ?: 'harfusha_lab',
             'username' => \App\Support\Environment::get('DB_USER') ?: 'harfusha_lab',
             'password' => \App\Support\Environment::get('DB_PASS') ?: '',
-            ...$dbTlsOptions,
+            'unix_socket' => $dbTlsOptions['unix_socket'] ?? null,
+            'ssl_ca' => $dbTlsOptions['ssl_ca'] ?? null,
+            'flags' => $dbTlsOptions['flags'] ?? [],
             'persistent' => false, 'timezone' => 'UTC', 'encoding' => 'utf8mb4',
             'cacheMetadata' => true, 'log' => false, 'quoteIdentifiers' => false,
         ],

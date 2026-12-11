@@ -1,11 +1,11 @@
 [
   {
-    "title_cs": "Zdrojová konfigurace databáze vyžaduje ověřené TLS",
-    "title_en": "Source configuration now requires verified database TLS",
-    "body_cs": "V aktuální zdrojové verzi jsem zpřísnil produkční připojení k MySQL: vyžaduje soukromý CA certifikát, ověřuje serverový certifikát a vynucuje TCP spojení i po načtení místní konfigurace. Lokální socketové cesty už produkční kontrolou neprojdou. Cílené testy a statická analýza ověřují konfiguraci, nikoli živý handshake se stagingovou databází. Tato změna zatím nebyla vydána.",
-    "body_en": "The current source version hardens production MySQL access: it requires a private CA certificate, verifies the server certificate, and enforces TCP even after local configuration loads. Local socket routes now fail the production check. Focused tests and static analysis validate the configuration, not a live handshake with the staging database. This change has not been released.",
+    "title_cs": "Stagingová MySQL využívá lokální Unix socket",
+    "title_en": "Staging MySQL uses a host-local Unix socket",
+    "body_cs": "Na hostingu jsem dočasným PHP-FPM checkem ověřil PDO přes MySQL Unix socket; stav spojení potvrdil socketový přenos a SELECT 1 prošel i s explicitním unix_socket DSN. Zdroj nabízí výslovný režim DB_TRANSPORT=unix_socket, DB_HOST=localhost a absolutní DB_SOCKET bez TLS a bez síťového fallbacku. TCP dál vyžaduje důvěryhodný CA certifikát a shodu hostname. Socketová cesta předpokládá, že PHP a MySQL sdílí důvěryhodný host.",
+    "body_en": "I verified PDO over the host-local MySQL Unix socket with a temporary PHP-FPM check; connection status confirmed socket transport and SELECT 1 passed with an explicit unix_socket DSN. The source offers an explicit DB_TRANSPORT=unix_socket mode with DB_HOST=localhost and an absolute DB_SOCKET, without TLS or network fallback. TCP still requires a trusted CA and matching hostname. Socket mode assumes PHP and MySQL share a trusted host.",
     "category": "Engineering",
-    "published_at": "2026-12-11 13:23:41",
+    "published_at": "2026-12-11 13:41:57",
     "source_url": "https://github.com/Harfusha/harfusha",
     "project": "harfusha-lab",
     "stable_id": "entry-harfusha-db-tls-20261211",

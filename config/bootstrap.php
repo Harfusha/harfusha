@@ -38,7 +38,9 @@ if ((string)(\App\Support\Environment::get('APP_ENV') ?: '') === 'production') {
         'Datasources.default',
         \App\Security\DatabaseTlsConfiguration::applyToDatasource(
             'production',
+            (string)(\App\Support\Environment::get('DB_TRANSPORT') ?: 'tcp'),
             (string)(\App\Support\Environment::get('DB_SSL_CA') ?: ''),
+            (string)(\App\Support\Environment::get('DB_SOCKET') ?: ''),
             $defaultDatasource,
         ),
     );

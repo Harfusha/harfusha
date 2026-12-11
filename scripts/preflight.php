@@ -45,7 +45,7 @@ if ($environment === 'production') {
         }
     }
     if (!class_exists(\App\Security\DatabaseTlsConfiguration::class)) {
-        $issues[] = 'Database TLS policy unavailable: install Composer dependencies';
+        $issues[] = 'Database transport policy unavailable: install Composer dependencies';
     } else {
         try {
             require_once $root . '/config/paths.php';
@@ -62,7 +62,9 @@ if ($environment === 'production') {
             }
             \App\Security\DatabaseTlsConfiguration::applyToDatasource(
                 $environment,
+                (string)($readEnvironment('DB_TRANSPORT') ?: 'tcp'),
                 (string)($readEnvironment('DB_SSL_CA') ?: ''),
+                (string)($readEnvironment('DB_SOCKET') ?: ''),
                 $datasource,
             );
         } catch (\InvalidArgumentException $error) {
