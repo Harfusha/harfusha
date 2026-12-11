@@ -57,7 +57,7 @@ Run migrations before exposing the new application. When the configured editoria
 
 `tmp/auth/` contains active authentication data/lock files; testing uses `tmp/auth-test/`. Do not delete these while workers are handling login requests. `tmp/github-sync.lock` serializes imports with a nonblocking file lock; an existing pathname does not by itself mean an import is still running. GitHub success receipts are retained up to the latest 64 rows for that source; this is separate from editorial audit history.
 
-After deployment, run preflight with the target CLI PHP and independently confirm the web worker uses the supported PHP branch and extensions. Use [deployment](DEPLOYMENT.md) for HTTPS smoke, backup restoration and rollback. A liveness response does not establish these conditions.
+The Harfusha host has no PHP CLI and will not gain one. On 2026-12-11, the packaged preflight passed through a temporary authenticated PHP-FPM check on PHP 8.5.13; the endpoint was removed and returned 404. Confirm public routes separately with the read-only HTTPS smoke in [deployment](DEPLOYMENT.md). These checks establish the web runtime and public HTTP behavior only; they do not prove MySQL TLS hostname/chain validation or an end-to-end backup restore. Keep any future schema migration blocked until its reviewed, authenticated PHP-FPM route has been verified. A liveness response alone proves none of these conditions.
 
 ## Database backup and restore verification
 

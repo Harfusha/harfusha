@@ -75,7 +75,7 @@ For the journal search index migration `20261202000300`, old writers lack the ed
 
 [`config/Migrations/`](../config/Migrations/) is the installation and upgrade source of truth. `db/schema.sql` is a reference snapshot; importing it does not register migration history and is not a substitute for the migration command. Readiness checks inspect required columns and migration history as well as connectivity.
 
-If the host has no shell, use its private PHP CLI task facility or ask the hosting administrator to run the migration. Do not introduce a public web installer.
+The current Harfusha host has no shell or CLI and will not gain one. The 2026-12-11 staging release required no migrations because the database already had all seven. A future release requiring schema changes needs a reviewed and owner-approved temporary PHP-FPM migration route; until that route exists and is verified, keep deployment blocked. Do not request host CLI or introduce a public installer.
 
 ## Check the deployed application
 
@@ -88,7 +88,7 @@ php bin/cake.php lab_health
 
 Preflight checks the PHP branch/extensions, installed Composer files, `.env`, production settings, admin hash and filesystem permissions. It requires a private `.env` file even when some values are provided through process environment variables. It does not prove database connectivity or the web worker's PHP version.
 
-When host CLI is unavailable, record that limitation and verify the web worker's PHP version, extensions and preflight through the host's private facilities or a temporary authenticated check. Remove any temporary check afterward and confirm its URL returns 404. Use the HTTPS checks below for application behavior; they do not replace the unavailable CLI results.
+This host has no PHP CLI and will not gain one. Do not request it. On 2026-12-11, a short-lived authenticated PHP-FPM check ran the packaged preflight against the web worker; the check returned PHP 8.5.13 and passed, then was removed and its URL returned 404. This verifies the FPM runtime and checks exposed by that route, not a host CLI, database TLS certificate identity, or migrations. For later releases, use only a reviewed, authenticated, short-lived FPM check with safe pass/fail output; remove it immediately and verify 404. Use the HTTPS checks below for public application behavior. Neither check substitutes for the other.
 
 `lab_health` also requires a complete schema and a GitHub snapshot no older than 48 hours. Before the first successful import, or when refreshes are deliberately manual, this can report `not-synced` or `stale` even while the static portfolio is available. See [operations](OPERATIONS.md) for the distinction between liveness and readiness.
 

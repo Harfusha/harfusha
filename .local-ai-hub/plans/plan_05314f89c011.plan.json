@@ -116,16 +116,16 @@
         "The current 157-file public-content manifest 2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251 receives a fresh exact human approval before building a replacement release archive.",
         "The replacement archive is built locally and passes the independent production-variant ZIP verifier; hosted checks are described as staging only.",
         "MySQL TLS identity on staging is verified with a hostname covered by a trusted certificate chain; certificate verification is never disabled.",
-        "Host CLI preflight and any remaining staging checks are recorded accurately; no production environment or production deployment is claimed."
+        "Host runtime and staging checks are recorded accurately; no production environment or production deployment is claimed."
       ],
-      "blocker": null,
+      "blocker": "Staging MySQL TLS identity remains unverified: the configured alias did not match a trusted certificate chain, and the reverse-DNS candidate used a self-signed, untrusted certificate. Hosting must provide the correct DB hostname and trusted certificate chain; never disable verification.",
       "clarifications": [],
       "depends_on": [],
-      "description": "adam-halfar.cz is the only hosted environment. The previously approved candidate was deployed and verified there; the newly updated public evidence and diary are a separate snapshot. Complete its exact human content approval, local release build, and any remaining safe staging checks.",
+      "description": "adam-halfar.cz is the only hosted environment and is staging; a separate production environment does not exist. The approved candidate, local ZIP, PHP-FPM preflight and HTTPS checks are complete. Hosting has no CLI and will never have one. The remaining release acceptance blocker is trusted MySQL TLS hostname/chain validation.",
       "kind": "code",
-      "next_action": "Completed: approved manifest 2128e7c6; built and independently verified archive aa91a6d9 from d0e893e; deployed and read back 1,517 files over certificate-verified FTPS; PHP-FPM 8.5.13 preflight passed and temporary endpoint returned 404 after removal; HTTPS staging smoke passed before and after removal of two identified rollback directories at owner's request. Other historical backup directories and local release archives remain.",
+      "next_action": "Obtain the DB hostname covered by the trusted certificate chain from hosting, then repeat certificate-verified TLS identity validation. No CLI is expected or requested.",
       "title": "Staging verification and local release archive",
-      "work_status": "completed"
+      "work_status": "blocked"
     }
   },
   "title": "Harfusha portfolio follow-up — 2026-11-30"

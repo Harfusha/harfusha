@@ -4,10 +4,8 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## P1 — UX a provoz
 
-- [ ] **Odstranění zbývajících kopií.** Na žádost vlastníka byly odstraněny dva rollback adresáře a dalších devět historických kopií po ověření jejich souborů proti manifestům a zachování soukromých logů a šablon navíc. Na hostingu zůstávají tři inventarizované kopie: jedna obsahuje vnořený staging, další má starší dodatečné zdrojové soubory a třetí rollback verzi stagingu. Před odstraněním je nutné ověřit a zachovat jedinečné soubory. Lokální release archivy také existují. [Výsledek nasazení](../RELEASE-NOTES.md#local-release-archive-2026-12-11)
-
 - [ ] **Uživatelský výkon.** PageSpeed Insights při kontrole stagingu 10. 12. 2026 neměl dostupná data CrUX pro mobilní ani desktopové zobrazení českého úvodu. Po získání reprezentativního vzorku vyhodnotit skutečné Core Web Vitals včetně INP. [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)
-- [ ] **Obnova a dohled.** Schválený ZIP se spustil s obnovenou zálohou stagingové DB v místním izolovaném prostředí. Po obnově importu z GitHubu prošel `lab_health` i čtyři HTTP kontroly. K měření RPO a RTO na hostingu je potřeba oddělená cílová DB. Zkouška výpadku a obnovy vyžaduje nastavené doručování provozních upozornění. [Evidence stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10) · [Postup obnovy a evidence](OPERATIONS.md#database-backup-and-restore-verification)
+- [ ] **Obnova, TLS a dohled.** Schválený ZIP se spustil s obnovenou zálohou stagingové DB v místním izolovaném prostředí. Po importu z GitHubu prošel `lab_health` i čtyři HTTP kontroly. PHP-FPM preflight na hostingu prošel a HTTPS vrací 200; hosting nemá CLI a nedostane ho. Přímé ověření DB aliasu neprošlo shodou hostname s certifikátem ani důvěrou řetězce; reverzní DNS kandidát použil nedůvěryhodný self-signed certifikát. To samo nedokazuje chybu spojení aplikace, TLS kontrolu nevypínejme. Získej správný DB hostname a důvěryhodný chain od hostingu. K měření RPO/RTO je navíc potřeba oddělená cílová DB a pro zkoušku výpadku doručování upozornění. [Evidence stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10) · [Postup obnovy a evidence](OPERATIONS.md#database-backup-and-restore-verification) · [TLS omezení](../RELEASE-NOTES.md#local-release-archive-2026-12-11)
 
 ## P2 — obsah a údržba
 
