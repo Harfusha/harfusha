@@ -2,10 +2,6 @@
 
 Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné blokery; dokončené položky odstraňujeme. Provozní návody, veřejný vývojový deník v `data/journal.json` a release evidence jsou samostatné, nikoli další plány. Dodaný hosting slouží jako staging. Samostatné produkční prostředí neexistuje.
 
-## P0 — ověření a další vydání
-
-- [ ] **Stagingové ověření.** U dříve nasazeného ZIPu s manifestem `f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d` prošel přibalený preflight pod PHP-FPM 8.5.13; požadovaná rozšíření byla dostupná, OPcache vypnutá a stagingový smoke prošel. Aktuální obsah s manifestem `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251` na stagingu ověřen nebyl; nový ZIP byl lokálně sestaven a ověřen. Hosting neposkytuje CI ani CLI. Preflight proběhl přes PHP-FPM; ověření CLI na hostingu není dostupné. Samostatné TLS pokusy z Windows proti vzdálenému DB endpointu nedokládají chybu připojení aplikace na hostingu. Pokud PHP na hostingu skutečně používá vzdálený DB endpoint, musí provozovatel potvrdit přesný server a certifikační řetězec; GigaServer pro skripty na hostingu uvádí `localhost`. [Přejímka hostingu](DEPLOYMENT.md#check-the-deployed-application) · [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)
-
 ## P1 — UX a provoz
 
 - [ ] **Uživatelský výkon.** PageSpeed Insights při kontrole stagingu 10. 12. 2026 neměl dostupná data CrUX pro mobilní ani desktopové zobrazení českého úvodu. Po získání reprezentativního vzorku vyhodnotit skutečné Core Web Vitals včetně INP. [Výsledky stagingu](../RELEASE-NOTES.md#staging-acceptance-2026-12-10)

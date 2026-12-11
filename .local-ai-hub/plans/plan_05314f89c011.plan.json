@@ -118,14 +118,14 @@
         "MySQL TLS identity on staging is verified with a hostname covered by a trusted certificate chain; certificate verification is never disabled.",
         "Host CLI preflight and any remaining staging checks are recorded accurately; no production environment or production deployment is claimed."
       ],
-      "blocker": "Host has no CLI, by owner confirmation. The previous deployed archive passed PHP-FPM preflight and staging smoke. The newly built archive has not been deployed or verified on staging.",
+      "blocker": null,
       "clarifications": [],
       "depends_on": [],
       "description": "adam-halfar.cz is the only hosted environment. The previously approved candidate was deployed and verified there; the newly updated public evidence and diary are a separate snapshot. Complete its exact human content approval, local release build, and any remaining safe staging checks.",
       "kind": "code",
-      "next_action": "Deploy the verified archive when authorized with rollback preserved, then repeat PHP-FPM preflight through a private temporary authenticated check, remove it and verify 404, and run read-only HTTPS staging smoke. Do not require a host CLI.",
+      "next_action": "Completed: approved manifest 2128e7c6; built and independently verified archive aa91a6d9 from d0e893e; deployed and read back 1,517 files over certificate-verified FTPS; PHP-FPM 8.5.13 preflight passed and temporary endpoint returned 404 after removal; HTTPS staging smoke passed before and after removal of two identified rollback directories at owner's request. Other historical backup directories and local release archives remain.",
       "title": "Staging verification and local release archive",
-      "work_status": "in_progress"
+      "work_status": "completed"
     }
   },
   "title": "Harfusha portfolio follow-up — 2026-11-30"
