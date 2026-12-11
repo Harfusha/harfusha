@@ -147,6 +147,7 @@ Detailed preceding source/audit results, local browser and performance method/li
 - Verified all 1,466 manifest files in `adam-halfar.cz-backup-ff00f49`, preserved its private log and removed the directory; the active site directory remained present. Eight inventoried historical copies remain.
 - Verified all 1,466 manifest files in `adam-halfar.cz-backup-f87e34e`, preserved its private log and removed the directory; the active site directory remained present. Seven inventoried historical copies remain.
 - Verified all 1,466 manifest files in `adam-halfar.cz-backup-7997b0a`, preserved its private log and removed the directory; the active site directory remained present. Six inventoried historical copies remain.
+- Verified all 1,466 manifest files in `adam-halfar.cz-backup-2fca378`, preserved its private log and removed the directory; the active site directory remained present. Five inventoried historical copies remain.
 - Built and independently verified `harfusha-lab-deploy-d0e893e.zip` from commit `d0e893e22836e55e7db7f71efff4d2d9ac43dc5b`, with the approved public-content manifest `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251`. Archive SHA-256: `aa91a6d90670f7361e9c2f74698038ba8f32ecbc8af83ba0bb27123cca50020d`. The independent verifier checked 1,516 payload files.
 - Release gates passed with PHP 8.5.12 and disposable MySQL 8.4: PHPStan, 244 PHPUnit tests (9 skipped), 83 Python tests (5 skipped), HTTP and browser smoke, public-content and accessibility audits. This archive has not been deployed or verified on staging.
 
