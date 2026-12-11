@@ -1,5 +1,25 @@
 [
   {
+    "title_cs": "Cílené Scan2CAD testy prošly na novějším masteru",
+    "title_en": "Focused Scan2CAD checks passed on newer master",
+    "body_cs": "Na místním master 9e36a50 (75 commitů po veřejném e2c0a15) jsem ověřil přesný strict mypy krok CI s locked prostředím: oba benchmark skripty prošly. Tři cílené Playwright testy prošly (3/3); JUnit i pytest výstup/cache šly mimo repozitář. Předchozí hosted browser suite #487660 na e2c0a15 hlásila 40 selhání a timeouty; celé 98-testové browser suite jsem kvůli aktuální paměti nespustil. Repo strom měl při běhu zachované změny; výsledek není čistý commit-only ani úplný CI receipt.",
+    "body_en": "On local master 9e36a50 (75 commits after public e2c0a15), I ran the exact locked CI strict-mypy step; both benchmark scripts passed. Three focused Playwright tests passed (3/3); JUnit, pytest output, and cache stayed outside the repository. The earlier hosted browser suite #487660 on e2c0a15 reported 40 failures and timeouts; I did not run the full 98-test browser suite under current memory pressure. The checkout had preserved dirty work during the run, so this is not clean commit-only or complete CI evidence.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 21:38:00",
+    "source_url": "https://github.com/Harfusha/mesh2cad-studio/actions/runs/48766035506",
+    "project": "harfusha-lab"
+  },
+  {
+    "title_cs": "Scan2CAD CI regrese ověřena na aktuálním kandidátu",
+    "title_en": "Scan2CAD CI regression checked on current candidate",
+    "body_cs": "Lokální master Scan2CAD se posunul na 9e36a50 (75 commitů nad veřejným e2c0a15). Hosted běh #487660 na e2c0a15 selhal v strict metrology CUDA benchmark types: mypy nahlásil jeden soubor pod moduly benchmark_metrology_cuda_scaling a scripts.benchmark_metrology_cuda_scaling. Browser suite hlásila 40 selhání, 56 úspěchů, 2 skipy, 3 844 deselected a 41 errors; logy uvádějí timeouty při čekání na skrytou sekci projects-overview. Na aktuálním lokálním HEAD prošel locked strict-mypy příkaz a tři cílené browser testy z této regrese. Testy běžely na smíšeném stromu s nedotčeným WIP, nešlo o úplné CI ani čistý commit-only receipt. Fyzické CMM zůstává NOT_PERFORMED, 0/15.",
+    "body_en": "Local Scan2CAD master advanced to 9e36a50 (75 commits after public e2c0a15). Hosted run #487660 on e2c0a15 failed strict metrology CUDA benchmark types: mypy reported one source file under both benchmark_metrology_cuda_scaling and scripts.benchmark_metrology_cuda_scaling. The browser suite reported 40 failures, 56 passes, 2 skips, 3,844 deselected, and 41 errors; logs show timeouts waiting for hidden projects-overview. On current local HEAD, the locked strict-mypy command and three focused browser tests from this regression passed. Tests used the mixed checkout with existing WIP preserved; this was not full CI or clean commit-only proof. Physical CMM remains NOT_PERFORMED, 0/15.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 21:38:00",
+    "source_url": "https://github.com/Harfusha/mesh2cad-studio/actions/runs/48766035506",
+    "project": "harfusha-lab"
+  },
+  {
     "title_cs": "GitHub přejímky potvrdily stav vzdálených kandidátů",
     "title_en": "GitHub checks confirmed remote candidate status",
     "body_cs": "Po přihlášení GitHub CLI jsem ověřil Actions a Releases pro všechny čtyři projekty. MutaUI Checks #422 prošly na 697e228; lokální kandidát 97c1c7a nemá hosted run. Poslední veřejný release je v9.8.0 z 3. 12. Scan2CAD run #487660 selhal na veřejném e2c0a15 ve dvou krocích: strict metrology CUDA benchmark types a browser Python suite; místní kandidát 83cbff50 má lokální Fandisk smoke 1/1, bez hosted runu. Woodbound revize 550d856 nemá Actions run; poslední run #485033 selhal na starším 61db5ba. Shpotify přesný místní kandidát 6a269f8 má run #470880 se čtyřmi selhanými joby (web/MySQL, image, contracts, audio/worker). Nejnovější run hlavní větve #486028 selhal na jiném commitu 1947043c ve dvou jobech. Mezi posledními releases jsem našel pouze MutaUI v9.8.0. Tyto CI výsledky svazují běhy s přesnými vzdálenými revizemi; nedokládají Scan2CAD fyzické CMM, Woodbound lidský Player test ani Shpotify živé přehrávání.",
