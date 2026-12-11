@@ -120,12 +120,12 @@
         "Deploy authorized release to staging via certificate-verified FTPS; verify actual socket transport, PHP-FPM preflight and DB-backed HTTPS; remove temporary check and verify 404.",
         "Record results and unavailable RPO/RTO/alert-delivery evidence accurately; never call staging production."
       ],
-      "blocker": null,
+      "blocker": "RPO/RTO policy/evidence and alert-delivery failure test remain unavailable; hosting has no CLI or CI. Do not report production acceptance.",
       "clarifications": [],
       "depends_on": [],
       "description": "The approved content snapshot and release archive are verified. The active adam-halfar.cz host is staging, not production. Use host-local MySQL Unix socket without TLS/CA; TCP remains certificate and hostname verified. Preserve the old app and local restorable DB backup.",
       "kind": "code",
-      "next_action": "Deploy verified ZIP 7b7ca7388e745de52550fbd6d8bf8bf753973bcc3ffc5ca484c356aa6151632a to the owner-designated staging host via a verified temporary directory swap, preserve rollback and the restored local DB backup, then verify PHP-FPM and HTTPS.",
+      "next_action": "Keep the release task open until the staging RPO/RTO are evidenced and alert-delivery failure testing is completed. Exact approved archive is deployed and verified; do not rebuild or retarget the approved package.",
       "title": "Staging verification and local release archive",
       "work_status": "in_progress"
     }
