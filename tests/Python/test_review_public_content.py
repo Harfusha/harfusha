@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+import hashlib
 from importlib.machinery import SourceFileLoader
 import json
 import io
@@ -20,6 +22,17 @@ class EditorialReviewTest(unittest.TestCase):
         (self.root / 'data').mkdir()
         for name in module.REQUIRED:
             (self.root / 'data' / f'{name}.json').write_text('[]\n', encoding='utf-8')
+
+    def test_review_displays_canonical_manifest_fingerprint(self):
+        files = module.manifest(self.root)
+        serialized = json.dumps(files, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+        expected = hashlib.sha256(serialized).hexdigest()
+        output = io.StringIO()
+        with patch.object(module, 'ROOT', self.root), patch.object(
+            module.sys, 'argv', [str(SCRIPT), '--review']
+        ), redirect_stdout(output):
+            self.assertEqual(module.main(), 0)
+        self.assertIn(f'Manifest SHA-256: {expected}', output.getvalue())
 
     def test_missing_approval_blocks_release(self):
         with self.assertRaisesRegex(ValueError, 'missing'):

@@ -163,6 +163,7 @@ Detailed preceding source/audit results, local browser and performance method/li
 - FTPS authentication succeeded after connecting with certificate verification to the provider host identified by the FTP certificate. The active application directory and private `.env` were present. No files were uploaded or removed.
 - A separate MySQL TLS handshake sent no credentials and issued no SQL. The server presented an automatically generated certificate without a DNS subject alternative name; default certificate and host-identity verification failed. The private staging configuration has no `DB_SSL_CA`. Do not disable verification or deploy the TLS-enforcing source until the provider supplies a trusted CA and a server certificate whose identity matches the configured DB hostname.
 - The current public review map contains 157 files and has canonical JSON SHA-256 `90c8aa6cb135becce67db95b15a782fd594aa1144047a1bde5bbe099cc586eaf` (sorted path-to-file-digest map, compact UTF-8 JSON). `scripts/review-public-content.py --verify` reports that the saved editorial receipt is stale. The approved `2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251` snapshot is not this current map. No replacement ZIP was built or deployed; the new source has not received a PHP-FPM preflight or DB-backed HTTPS check.
+- The review command now prints this canonical fingerprint directly; it still does not create approval. The focused review tests and the complete Python test suite pass (84 tests, 5 platform skips).
 
 ## Staging acceptance 2026-12-10
 

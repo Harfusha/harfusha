@@ -115,7 +115,7 @@ From the source checkout:
 python3 scripts/review-public-content.py --review
 ```
 
-This lists the hashes and private-derived case studies. Inspect the actual text, links, images, embedded examples and topology for accuracy, publication intent and rights to use the material. After the review, the human reviewer can run:
+This lists the hashes and private-derived case studies. It also prints a canonical manifest fingerprint: SHA-256 of the UTF-8 JSON path-to-file-digest map with sorted keys and compact separators. Use it to identify the exact snapshot in approval records; the private receipt still stores and verifies each file digest. Inspect the actual text, links, images, embedded examples and topology for accuracy, publication intent and rights to use the material. After the review, the human reviewer can run:
 
 ```sh
 python3 scripts/review-public-content.py --approve --reviewer 'Your reviewer label'

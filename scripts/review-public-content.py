@@ -77,6 +77,11 @@ def manifest(root: Path) -> dict[str, str]:
     return results
 
 
+def manifest_sha256(files: dict[str, str]) -> str:
+    serialized = json.dumps(files, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(serialized).hexdigest()
+
+
 def check(root: Path) -> None:
     path = root / RECEIPT
     if not path.is_file() or path.is_symlink():
@@ -143,6 +148,7 @@ def main() -> int:
                     print(f'{filename}: {len(entries)} records; SHA-256 {digest}')
                 else:
                     print(f'{filename}: asset/template SHA-256 {digest}')
+            print(f'Manifest SHA-256: {manifest_sha256(files)}')
             private = [p.get('name', '<unnamed>') for p in json.loads((ROOT/'data/projects.json').read_text(encoding='utf-8')) if p.get('private') is True]
             print(f'Private-derived case studies needing explicit review ({len(private)}): {", ".join(private)}')
             print('Review titles, descriptions, URLs, images, code snippets, topology, embedded scripts and privacy before approval.')
