@@ -29,6 +29,20 @@ mb_internal_encoding((string)Configure::read('App.encoding'));
 (new ErrorTrap(Configure::read('Error')))->register();
 (new ExceptionTrap(Configure::read('Error')))->register();
 Cache::setConfig(Configure::consume('Cache'));
+if ((string)(\App\Support\Environment::get('APP_ENV') ?: '') === 'production') {
+    $defaultDatasource = Configure::read('Datasources.default');
+    if (!is_array($defaultDatasource)) {
+        throw new RuntimeException('Production MySQL datasource configuration is unavailable');
+    }
+    Configure::write(
+        'Datasources.default',
+        \App\Security\DatabaseTlsConfiguration::applyToDatasource(
+            'production',
+            (string)(\App\Support\Environment::get('DB_SSL_CA') ?: ''),
+            $defaultDatasource,
+        ),
+    );
+}
 ConnectionManager::setConfig(Configure::consume('Datasources'));
 Log::setConfig(Configure::consume('Log'));
 $effectiveSalt = (string)Configure::consume('Security.salt');

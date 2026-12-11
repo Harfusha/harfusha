@@ -1,5 +1,17 @@
 [
   {
+    "title_cs": "Zdrojová konfigurace databáze vyžaduje ověřené TLS",
+    "title_en": "Source configuration now requires verified database TLS",
+    "body_cs": "V aktuální zdrojové verzi jsem zpřísnil produkční připojení k MySQL: vyžaduje soukromý CA certifikát, ověřuje serverový certifikát a vynucuje TCP spojení i po načtení místní konfigurace. Lokální socketové cesty už produkční kontrolou neprojdou. Cílené testy a statická analýza ověřují konfiguraci, nikoli živý handshake se stagingovou databází. Tato změna zatím nebyla vydána.",
+    "body_en": "The current source version hardens production MySQL access: it requires a private CA certificate, verifies the server certificate, and enforces TCP even after local configuration loads. Local socket routes now fail the production check. Focused tests and static analysis validate the configuration, not a live handshake with the staging database. This change has not been released.",
+    "category": "Engineering",
+    "published_at": "2026-12-11 13:23:41",
+    "source_url": "https://github.com/Harfusha/harfusha",
+    "project": "harfusha-lab",
+    "stable_id": "entry-harfusha-db-tls-20261211",
+    "type": "fix"
+  },
+  {
     "title_cs": "Portfolio se lépe ovládá na mobilu",
     "title_en": "The portfolio is easier to use on mobile",
     "body_cs": "Zvětšil jsem dotykové cíle v navigaci a zpřehlednil filtry vývojářského deníku. Odkaz na jednotlivý zápis se dá zkopírovat přímo z jeho stránky. V případové studii MutaUI jsem upřesnil, co dokládají vydané balíčky a kterou část synchronizace zajišťuje Mutagen.",

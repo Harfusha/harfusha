@@ -8,6 +8,10 @@ use Cake\Log\Engine\FileLog;
 
 $baseUrl = \App\Support\Environment::get('APP_URL') ?: 'http://localhost:8765';
 $debug = filter_var(\App\Support\Environment::get('DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+$dbTlsOptions = \App\Security\DatabaseTlsConfiguration::forEnvironment(
+    (string)(\App\Support\Environment::get('APP_ENV') ?: ''),
+    (string)(\App\Support\Environment::get('DB_SSL_CA') ?: ''),
+);
 return [
     'debug' => $debug,
     'App' => [
@@ -33,6 +37,7 @@ return [
             'database' => \App\Support\Environment::get('DB_NAME') ?: 'harfusha_lab',
             'username' => \App\Support\Environment::get('DB_USER') ?: 'harfusha_lab',
             'password' => \App\Support\Environment::get('DB_PASS') ?: '',
+            ...$dbTlsOptions,
             'persistent' => false, 'timezone' => 'UTC', 'encoding' => 'utf8mb4',
             'cacheMetadata' => true, 'log' => false, 'quoteIdentifiers' => false,
         ],

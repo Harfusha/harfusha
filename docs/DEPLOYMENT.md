@@ -52,13 +52,14 @@ Start from [`.env.example`](../.env.example) in the source checkout. Neither `.e
 | `APP_URL` | The bare canonical HTTPS origin, for example `https://adam-halfar.cz`; no trailing slash, path, query, fragment or credentials |
 | `SECURITY_SALT` | Random 64–128 hexadecimal characters; generate 64 with `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | The target database and a dedicated application account |
+| `DB_SSL_CA` | Absolute path to the hosting provider's trusted MySQL CA file, stored outside webroot and the release archive; required in production |
 | `ADMIN_PASSWORD_HASH` | A supported `password_hash()` result, single-quoted in `.env` so its dollar signs are preserved |
 | `CRON_SECRET` | Optional independent secret of at least 32 characters for HTTP GitHub sync; leave unset/empty if unused |
 | `GITHUB_LOGIN` | Public GitHub account to import; default `Harfusha` |
 | `TRUSTED_PROXY_IPS` | Optional comma-separated **exact IP addresses** of trusted reverse proxies; omit for direct hosting |
 | `PUBLIC_GITHUB_TTL_HOURS` | Optional dynamic GitHub publication limit in hours; an integer at least 48, default 720 (30 days) |
 
-The sample environment includes a password-hash generation command that preserves the password's exact bytes. `TRUSTED_PROXY_IPS` and `PUBLIC_GITHUB_TTL_HOURS` are implemented options not listed in the sample. `TrustedProxy` reads the proxy setting. It accepts IPs, not CIDR ranges or hostnames. Only an allowlisted direct peer may supply forwarded client/protocol information; see [authentication throttling](SECURITY.md#authentication-throttling).
+The sample environment includes a password-hash generation command that preserves the password's exact bytes. In production, `DB_SSL_CA` is mandatory: the MySQL datasource passes that CA and an enabled PDO server-certificate verification flag to CakePHP. Keep the CA private and verify the configured TCP `DB_HOST` matches the certificate. Production rejects `localhost`, Unix sockets and datasource `url` overrides because they could bypass the verified TCP settings. `TRUSTED_PROXY_IPS` and `PUBLIC_GITHUB_TTL_HOURS` are implemented options not listed in the sample. `TrustedProxy` reads the proxy setting. It accepts IPs, not CIDR ranges or hostnames. Only an allowlisted direct peer may supply forwarded client/protocol information; see [authentication throttling](SECURITY.md#authentication-throttling).
 
 Keep salts and credentials separate between development, testing and production. Confirm the web worker can read `.env` and write the runtime directories without making the whole checkout world-writable.
 
@@ -86,9 +87,9 @@ php scripts/preflight.php
 php bin/cake.php lab_health
 ```
 
-Preflight checks the PHP branch/extensions, installed Composer files, `.env`, production settings, admin hash and filesystem permissions. It requires a private `.env` file even when some values are provided through process environment variables. It does not prove database connectivity or the web worker's PHP version.
+Preflight checks the PHP branch/extensions, installed Composer files, `.env`, production settings, admin hash and filesystem permissions. In production, it also requires a readable `DB_SSL_CA` file, PDO MySQL server-certificate verification support, and a TCP `DB_HOST` that does not select a local socket. These are configuration checks, not a live database TLS handshake. It requires a private `.env` file even when some values are provided through process environment variables; it does not prove database connectivity or the web worker's PHP version.
 
-This host has no PHP CLI and will not gain one. Do not request it. On 2026-12-11, a short-lived authenticated PHP-FPM check ran the packaged preflight against the web worker; the check returned PHP 8.5.13 and passed, then was removed and its URL returned 404. This verifies the FPM runtime and checks exposed by that route, not a host CLI, database TLS certificate identity, or migrations. For later releases, use only a reviewed, authenticated, short-lived FPM check with safe pass/fail output; remove it immediately and verify 404. Use the HTTPS checks below for public application behavior. Neither check substitutes for the other.
+This host has no PHP CLI and will not gain one. Do not request it. On 2026-12-11, before the DB TLS guard was added to this source, a short-lived authenticated PHP-FPM check ran preflight on PHP 8.5.13 and passed; the check was removed and its URL returned 404. That historical result verifies the FPM runtime and the checks then present, not MySQL TLS identity or migrations. This source version now requires a readable private `DB_SSL_CA` and PDO certificate-verification support in production; preflight validates those settings but does not open a database connection. For later releases, use only a reviewed, authenticated, short-lived FPM check with safe pass/fail output; remove it immediately and verify 404. Then verify an actual database-backed HTTPS route. Neither check proves host CLI availability or migrations.
 
 `lab_health` also requires a complete schema and a GitHub snapshot no older than 48 hours. Before the first successful import, or when refreshes are deliberately manual, this can report `not-synced` or `stale` even while the static portfolio is available. See [operations](OPERATIONS.md) for the distinction between liveness and readiness.
 

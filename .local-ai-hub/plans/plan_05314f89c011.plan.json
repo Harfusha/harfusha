@@ -112,18 +112,18 @@
     },
     "task_release": {
       "acceptance_criteria": [
-        "The old archive is verified against the exact old approved manifest f8c9ee96a91134209a429fa5decd395fa75bb5b9bec29165dbf1d07b6823899d.",
-        "The current 157-file public-content manifest 2128e7c69b073d32300f7660314c607293148e03a41b58363e9dd4b8edae3251 receives a fresh exact human approval before building a replacement release archive.",
-        "The replacement archive is built locally and passes the independent production-variant ZIP verifier; hosted checks are described as staging only.",
-        "MySQL TLS identity on staging is verified with a hostname covered by a trusted certificate chain; certificate verification is never disabled.",
-        "Host runtime and staging checks are recorded accurately; no production environment or production deployment is claimed."
+        "Verify the old archive only against its exact previously approved manifest; preserve the archive as recovery evidence.",
+        "Obtain fresh exact human approval for the current public-content manifest before building or deploying a replacement release archive.",
+        "Build locally and pass the independent production-variant ZIP verifier; describe the hosted target as staging only.",
+        "Verify MySQL TLS identity using the provider hostname and trusted certificate chain; never disable certificate verification.",
+        "Record PHP-FPM and staging checks accurately; never claim an unverified live TLS handshake, migration, or production environment."
       ],
-      "blocker": "Staging MySQL TLS identity remains unverified: the configured alias did not match a trusted certificate chain, and the reverse-DNS candidate used a self-signed, untrusted certificate. Hosting must provide the correct DB hostname and trusted certificate chain; never disable verification.",
+      "blocker": "External staging proof cannot proceed: provider hostname and trusted CA are unavailable, and no dedicated disposable MySQL schema is available for the full release gate. The source change and new bilingual journal entry also change the public-content manifest; earlier approvals do not cover them.",
       "clarifications": [],
       "depends_on": [],
-      "description": "adam-halfar.cz is the only hosted environment and is staging; a separate production environment does not exist. The approved candidate, local ZIP, PHP-FPM preflight and HTTPS checks are complete. Hosting has no CLI and will never have one. The remaining release acceptance blocker is trusted MySQL TLS hostname/chain validation.",
+      "description": "adam-halfar.cz is the only hosted environment and is staging; a separate production environment does not exist. The approved candidate, local ZIP, PHP-FPM preflight and HTTPS checks are complete. Hosting has no CLI and will never have one. Close the remaining MySQL TLS gap by implementing verifiable CA-backed datasource configuration and preflight checks, then verify the actual staging connection when the hosting provider supplies its trusted CA and certificate hostname.",
       "kind": "code",
-      "next_action": "Obtain the DB hostname covered by the trusted certificate chain from hosting, then repeat certificate-verified TLS identity validation. No CLI is expected or requested.",
+      "next_action": "Obtain the provider's certificate-matching database TCP hostname and trusted CA file, plus an isolated disposable MySQL schema. Then run all release gates, build and independently verify the ZIP, request exact approval for the changed public-content manifest and archive, deploy to staging, and verify through PHP-FPM and a database-backed HTTPS route. Keep the host CLI-free.",
       "title": "Staging verification and local release archive",
       "work_status": "blocked"
     }

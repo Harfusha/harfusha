@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\Unit;
 
+use App\Security\DatabaseTlsConfiguration;
 use App\Security\DeploymentPolicy;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -80,5 +81,41 @@ final class DeploymentPolicyTest extends TestCase
         $this->expectNotToPerformAssertions();
         DeploymentPolicy::assertEnvironment('development', true, 'http://localhost:8765', '');
         DeploymentPolicy::assertEnvironment('testing', false, 'http://localhost:8765', '');
+    }
+
+    public function testTestingAndDevelopmentDoNotReceiveDatabaseTlsOptions(): void
+    {
+        self::assertSame([], DatabaseTlsConfiguration::forEnvironment('testing', ''));
+        self::assertSame([], DatabaseTlsConfiguration::forEnvironment('development', ''));
+    }
+
+    public function testProductionRejectsMissingRelativeAndNonFileCaPaths(): void
+    {
+        foreach (['', 'relative-ca.pem', sys_get_temp_dir()] as $path) {
+            try {
+                DatabaseTlsConfiguration::forEnvironment('production', $path);
+                self::fail('Unsafe MySQL CA path was accepted');
+            } catch (InvalidArgumentException $error) {
+                self::assertStringContainsString('DB_SSL_CA', $error->getMessage());
+            }
+        }
+    }
+
+    public function testProductionEnablesCaAndServerCertificateVerification(): void
+    {
+        if (!defined('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
+            self::markTestSkipped('PDO MySQL server-certificate verification requires mysqlnd support');
+        }
+        $caFile = tempnam(sys_get_temp_dir(), 'harfusha-ca-');
+        self::assertNotFalse($caFile);
+
+        try {
+            self::assertNotFalse(file_put_contents($caFile, "CA test fixture\n"));
+            $options = DatabaseTlsConfiguration::forEnvironment('production', $caFile);
+            self::assertSame($caFile, $options['ssl_ca']);
+            self::assertSame([constant('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT') => true], $options['flags']);
+        } finally {
+            unlink($caFile);
+        }
     }
 }

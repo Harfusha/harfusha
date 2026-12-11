@@ -44,6 +44,33 @@ if ($environment === 'production') {
             $issues[] = $error->getMessage();
         }
     }
+    if (!class_exists(\App\Security\DatabaseTlsConfiguration::class)) {
+        $issues[] = 'Database TLS policy unavailable: install Composer dependencies';
+    } else {
+        try {
+            require_once $root . '/config/paths.php';
+            require_once CORE_PATH . 'config' . DS . 'bootstrap.php';
+            require_once CAKE . 'functions.php';
+            \Cake\Core\Configure::config('default', new \Cake\Core\Configure\Engine\PhpConfig());
+            \Cake\Core\Configure::load('app', 'default', false);
+            if (is_file(CONFIG . 'app_local.php')) {
+                \Cake\Core\Configure::load('app_local', 'default');
+            }
+            $datasource = \Cake\Core\Configure::read('Datasources.default');
+            if (!is_array($datasource)) {
+                throw new \InvalidArgumentException('Production MySQL datasource configuration is unavailable');
+            }
+            \App\Security\DatabaseTlsConfiguration::applyToDatasource(
+                $environment,
+                (string)($readEnvironment('DB_SSL_CA') ?: ''),
+                $datasource,
+            );
+        } catch (\InvalidArgumentException $error) {
+            $issues[] = $error->getMessage();
+        } catch (\Throwable) {
+            $issues[] = 'Production datasource configuration could not be loaded';
+        }
+    }
     $adminHash = $readEnvironment('ADMIN_PASSWORD_HASH');
     if (!is_string($adminHash) || $adminHash === '' || password_get_info($adminHash)['algoName'] === 'unknown') {
         $issues[] = 'ADMIN_PASSWORD_HASH must be a supported password_hash() value';

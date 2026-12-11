@@ -9,6 +9,10 @@ class ProductionPreflightConsistencyTests(unittest.TestCase):
     def test_preflight_delegates_to_runtime_security_policy(self) -> None:
         source = (ROOT / 'scripts/preflight.php').read_text(encoding='utf-8')
         self.assertIn(r'\App\Security\DeploymentPolicy::assertEnvironment(', source)
+        self.assertIn(r'\App\Security\DatabaseTlsConfiguration::applyToDatasource(', source)
+        self.assertIn("Configure::load('app_local'", source)
+        self.assertIn("CORE_PATH . 'config' . DS . 'bootstrap.php'", source)
+        self.assertIn("CAKE . 'functions.php'", source)
         self.assertIn('class_exists(', source)
         # No second origin/salt regex that could diverge from runtime startup.
         self.assertNotIn('parse_url(', source)
