@@ -13,6 +13,8 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 GitHub Actions CI pro PR/master zůstává; hosting sám CI neposkytuje. Obsahová kontrola, balení ZIPu a nasazení na staging jsou samostatné kroky.
 
+- [ ] **Aktualizace deníku na stagingu.** Nové české a anglické zápisy shrnují lokální ověření MutaUI, Scan2CAD, Woodbound a Shpotify. Po schválení příslušného veřejného manifestu zabalit a ověřit aktualizovaný kandidát.
+
 ## Pravidlo aktualizace
 
 V každém commitu, který mění požadavky, implementaci nebo blokery, aktualizuj tento plán a dotčený technický návod/obsah ve stejném commitu. Hotovou položku po ověření odstraň; nevytvářej další datovaný plán, handoff či paralelní auditní checklist. Výsledky vydání patří do [RELEASE-NOTES.md](../RELEASE-NOTES.md), nikoli do backlogu. Historická implementační dokumentace a detailní evidence zůstávají dohledatelné v [původním stavu před sjednocením](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md) a Git historii, ne v kopiích v checkoutu.

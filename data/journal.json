@@ -1,5 +1,45 @@
 [
   {
+    "title_cs": "Výměna linuxových balíčků MutaUI zachovala akce správce souborů",
+    "title_en": "Replacing the MutaUI Linux packages preserved file manager actions",
+    "body_cs": "V izolovaném Ubuntu jsem nahradil starší sestavení MutaUI novějším. Obě instalace DEB prošly kontrolou souborů i spuštěním bez roota. Novější AppImage zachoval akce Nautilu, Dolphinu a Nema a poté je bezpečně odstranil. Instalátor pro Windows ještě čeká na zkoušku v čistém systému.",
+    "body_en": "I replaced the earlier MutaUI build with a newer one in isolated Ubuntu. Both DEB installations passed file verification and ran without root privileges. The newer AppImage preserved the Nautilus, Dolphin and Nemo actions, then removed them cleanly. The Windows installer still needs a clean-system test.",
+    "category": "Engineering",
+    "published_at": "2026-12-12 02:48:03",
+    "project": "mutaui",
+    "stable_id": "entry-mutaui-linux-package-replacement-20261212"
+  },
+  {
+    "title_cs": "Scan2CAD vyexportoval STEP z překryvu čtyř průchodů",
+    "title_en": "Scan2CAD exported a STEP patch from four overlapping sweeps",
+    "body_cs": "Z překryvu čtyř průchodů laserového skenu Farman vznikla otevřená plocha. OpenCASCADE po načtení STEP ověřil všech 14 278 trojúhelníků a jejich orientaci. Oba zkoušené vzorky ze všech 18 průchodů skončily bez vytvořené plochy. Nezávislé fyzické měření přesnosti zatím chybí.",
+    "body_en": "Four overlapping sweeps from the Farman laser scan produced an open surface patch. OpenCASCADE reopened the STEP and verified all 14,278 triangles and their orientation. Both tested samples spanning all 18 sweeps returned zero triangles. Independent physical accuracy measurements are still pending.",
+    "category": "Engineering",
+    "published_at": "2026-12-12 02:48:02",
+    "project": "scan2cad",
+    "stable_id": "entry-scan2cad-farman-overlap-step-20261212"
+  },
+  {
+    "title_cs": "Kontrola zdrojového exportu Woodbound odhalila zastaralý inventář",
+    "title_en": "The Woodbound source export check found an outdated inventory",
+    "body_cs": "V čisté kopii zdrojů kontrola našla sedm záznamů bez odpovídajícího souboru a 47 souborů mimo inventář. Oba testy ověřování dokladu sestavení P07 prošly na testovacích datech. Interaktivní běh sestavené hry zůstává k ověření.",
+    "body_en": "In a clean copy of the source, the check found seven entries with no matching file and 47 files missing from the inventory. Both P07 build receipt checks passed with fixture data. The built game still needs an interactive run.",
+    "category": "Engineering",
+    "published_at": "2026-12-12 02:48:01",
+    "project": "woodbound",
+    "stable_id": "entry-woodbound-source-inventory-review-20261212"
+  },
+  {
+    "title_cs": "Test Shpotify ověřil změny fronty ve dvou přihlášených relacích",
+    "title_en": "A Shpotify test verified queue changes across two signed-in sessions",
+    "body_cs": "Test s izolovanou databází MySQL ověřil přihlášení, odebrání položky a její vrácení do fronty ve dvou relacích prohlížeče. Z 316 klientských testů přehrávání prošlo 312. Čtyři selhaly při kontrole textace nebo stavové hlášky. Skutečné přehrávání přes Spotify na této revizi zůstává k ověření.",
+    "body_en": "A test with an isolated MySQL database verified sign-in, queue removal and undo across two browser sessions. Of 316 playback client tests, 312 passed. Four failed on interface text or a status message. Spotify playback on this revision still needs a live check.",
+    "category": "Engineering",
+    "published_at": "2026-12-12 02:48:00",
+    "project": "shpotify",
+    "stable_id": "entry-shpotify-authenticated-queue-20261212"
+  },
+  {
     "title_cs": "Vývojový deník se vejde i na úzkou obrazovku",
     "title_en": "The development journal fits narrow screens",
     "body_cs": "Dlouhé identifikátory a hashe se v zápiscích zalamují uvnitř karty. Při šířce 320 px se stránky deníku v češtině i angličtině vejdou bez vodorovného posunu. Regresní test kontroluje šířku deníku i při vypnutém JavaScriptu.",
