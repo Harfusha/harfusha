@@ -122,7 +122,7 @@
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "Check the verified MutaUI installer in disposable Windows. Obtain an explicit publication decision for the pinned outgoing MutaUI and Scan2CAD histories after the bounded path and credential review in RELEASE-NOTES.md. Scan2CAD needs independent physical CMM. Woodbound needs a candidate-bound interactive Player and hosted CI. Shpotify needs an authorized isolated Spotify room and candidate-bound progress.",
+      "next_action": "Check the verified MutaUI installer in disposable Windows and obtain the exact publication decision for both outgoing histories. Scan2CAD 38043fe imported all 18 Farman sweeps. Complete-set sampling found no safe surface at 18,000 or 36,000 points. A four-sweep overlap produced an open AP242 patch verified with 14,278 oriented triangles. Independent physical CMM remains open. Woodbound needs a candidate-bound interactive Player and hosted CI. Shpotify needs an authorized isolated Spotify room and candidate-bound progress.",
       "title": "External evidence for four projects",
       "work_status": "blocked"
     },
