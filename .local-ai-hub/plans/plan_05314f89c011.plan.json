@@ -117,12 +117,12 @@
         "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
         "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
       ],
-      "blocker": "MutaUI has no hosted run for 49de383 and disposable native Windows is unavailable. The outgoing publication review found private paths in both histories. Scan2CAD has 0/15 independently measured CMM checks. The local provenance patch passes the real API replay but remains a separate artifact. Woodbound hosted CI stopped before runner startup and the verified local inventory remains external. The source-bound Player and 9 GiB free memory are unavailable. Exact Shpotify playback needs an authorized isolated provider session.",
+      "blocker": "MutaUI has no hosted run for 49de383 and disposable native Windows is unavailable. The outgoing publication review found private paths in both histories. Scan2CAD has 0/15 independently measured CMM checks. Woodbound hosted CI stopped before runner startup and the verified local inventory remains external. The source-bound Player and 9 GiB free memory are unavailable. Exact Shpotify playback needs an authorized isolated provider session.",
       "clarifications": [],
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "MutaUI Linux replacement passed. Check the Windows installer in disposable native Windows and resolve publication approval for MutaUI and Scan2CAD. Scan2CAD 244001c4 rejected a real four-sweep planar-patch draft. Integrate and verify the isolated provenance fix on the owning source. Obtain the 15 prescribed CMM cases and a trusted signed manifest. The regenerated Woodbound 550d856 source inventory passed on Windows and Linux. Integrate the inventory, verify hosted CI and obtain a source-bound Player run. Record Shpotify progress in an authorized isolated Spotify room.",
+      "next_action": "Check the MutaUI installer in disposable native Windows and resolve publication approval for MutaUI and Scan2CAD. Scan2CAD master bb38a6e9 includes the supported planar open-surface fix and regression. Obtain the 15 prescribed CMM cases and a trusted signed manifest. Integrate the verified Woodbound 550d856 inventory, verify hosted CI and obtain a source-bound Player run. Record Shpotify progress in an authorized isolated Spotify room.",
       "title": "External evidence for four projects",
       "work_status": "blocked"
     },
