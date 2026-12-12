@@ -256,6 +256,12 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 - All 14 responses matched the asset files at remote `main` `c9846ec4e3be2d1ee3e8deff02773a2ac577483e` after normalizing line endings. Four files differed from local `main` `9d83d9ed4f862a52c6ed7729c057acb232aecdf4`: `app.js`, `app.css`, `player-visualization.css` and `manifest.webmanifest`. The GETs establish the linked browser asset identity; server source and historical playback require their own provenance.
 - Playback acceptance for local `9d83d9e` requires an authorized instance running that candidate and a dedicated Spotify room. This check made no room requests.
 
+## Shpotify authenticated room test — 12 Dec 2026
+
+- Exported only the committed files from `9d83d9ed4f862a52c6ed7729c057acb232aecdf4`. Applied 123 migrations to a disposable MySQL 8.4.11 container exposed on loopback. `AuthenticatedRoomE2eTest` passed 2/2 with locked Playwright 1.65.1 and PHP 8.5.6. Chromium exercised login, responsive room and library controls, keyboard dialog and search, queue removal and undo across two clients, and tenant separation using fixture accounts. The test fenced browser requests to the local origin.
+- The 24 selected client playback test files ran 316 checks with locked Playwright. Three failures expected earlier Czech copy in `playback-progress.test.mjs` and `playback-setup.test.mjs`. The Zen browser test timed out waiting for an earlier saved-state toast. The other 312 passed. The owning Shpotify checkout has uncommitted changes in these same test files. The reported counts cover the exact committed candidate. Signed-in Spotify playback and progress on that candidate remain open.
+- The broad PHP follow-up exceeded its 120-second limit. Its remaining child process was stopped, and removal of the owned MySQL container and temporary source directory was verified. Four focused PHP test files then passed 33/33 on the same commit, covering playback policy, source start, provider metadata and the natural-end contract.
+
 ## Narrow journal layout — 12 Dec 2026
 
 - Chromium expanded the Czech and English staging journal from a 387 px emulated viewport to 438 px. The new server smoke assertion also reproduced horizontal overflow in Czech with JavaScript disabled at 390 px (407 px document width).
