@@ -270,6 +270,11 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 - Independent extraction matched every one of the 284 portable payload files and all four license and notice files by path and SHA-256. The extracted application passed the packaged self-test and closed normally. The installer, checksum and build evidence are stored together outside Git. [Independent archive reader and release](https://github.com/jrathlev/InnoUnpacker-Windows-GUI/releases/tag/ui_2_2_14).
 - The remaining installer check is to install, upgrade and remove the candidate in disposable Windows. Windows Sandbox was disabled on this workstation and access to Hyper-V management was denied.
 
+## MutaUI current Windows package recovery — 12 Dec 2026
+
+- The Windows build at exact `e5e132b6ad82c4f7bbd8cad24403fe5f410af5e9` produced a portable ZIP, single-file EXE and unsigned Inno Setup installer on Windows 11 Pro build 26300. The build used Python 3.12.10, PyInstaller 6.22.3 and PySide6 Essentials 6.8.3. Independently rehashed all 288 ZIP members against the portable payload paths, sizes and digests. The ZIP, single-file EXE and installer matched manifest `f1f0e85281eaadcc8e055844e47ed9fbda6757f00d742259c5cae21ecce2eae4`.
+- Both executable formats passed the packaged rendering, project-hook consent and restart-recovery checks. An initial run inherited the caller's profile. The corrected test runner explicitly selected the disposable profile; both unmodified executable formats then recovered their fixture settings and SQLite history with a different caller profile configured. The caller profile's settings hash and directory inventory matched before and after the checks. The installer was built. Installation, upgrade, removal and Narrator acceptance for this candidate remain open.
+
 ## MutaUI installed Windows Narrator and keyboard — 12 Dec 2026
 
 - The already-installed Windows candidate declared as `24e5935f2c323fd551042c51a3bca6dde109bf2d` ran on Windows 11 Pro build 26300. The installed executable rehashed to `be96bb6facef3b1bb9f9a1fd2cbd930dd81c1066ead6398f2e0f80318ac56344`, and all 11 declared artifacts matched manifest `d6c9bb7a8590c8861478ca5669fc5ab82f82a5dd01518d019fca7e2abb4ffb5f`. The app opened the selected Czech Sync session by ID. The disposable Mutagen 0.18.1 source and destination markers matched before launch and after close.
@@ -395,6 +400,7 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 
 - Scan2CAD commit `e1d096acfa800a7640899ae7cc3b09fed7c64000` records discovery of KIT dataset `10.35097/543`. KIT lists the 3.6 GB archive under CC BY-NC 4.0. The associated study uses tactile CMM reference measurements for a configurable manufactured specimen to evaluate structured-light scans. [KIT data record](https://radar.kit.edu/radar/en/dataset/HcJCLTgZhozOQHfr) · [KIT study record](https://publikationen.bibliothek.kit.edu/1000147685)
 - The owner's bounded archive probe recorded tactile result files in the leading TAR headers. Later requests returned HTTP 429 before an optical and tactile pair could be saved. The published dataset is a possible reference input for a matched-specimen comparison. Scan2CAD's separate physical acceptance report still records zero accepted and 15 blocked cases.
+- The separate patched 500k REST restart case reached the pytest admission check on archived `e1d096ac` with the test-only BRep assertions. The launcher observed 7,812 MiB available. By the time the test checked RAM, it measured 5,575,782,400 bytes against 7,516,192,768 bytes required. Pytest recorded one skip before fixture generation or worker launch.
 
 ## MutaUI interrupted Windows soak readback — 12 Dec 2026
 
