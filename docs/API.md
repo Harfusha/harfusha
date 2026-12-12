@@ -65,7 +65,7 @@ The evidence envelope contains `version: "1"`, `count` and `evidence`. The array
 
 Each supporting record has `id`, `kind`, `visibility`, `verification_status`, nullable `revision`, `source_url`, `artifact_sha256`, `verified_at`, plus `method` and `limitations`. Optional `method_cs`, `method_en`, `limitations_cs` and `limitations_en` are emitted when present. Accepted values are defined in [`EngineeringEvidence`](../src/Domain/EngineeringEvidence.php).
 
-Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters claim publication state and removes internal records, omitting claims that have no public supporting records. Verification status is preserved rather than misrepresented as approval. Review every remaining public field before publishing. The release-content receipt is a separate mechanism described in [CONTENT-APPROVAL.md](SECURITY.md#reviewing-public-content-for-a-release).
+Publication and verification are separate: a published claim can include an unverified supporting record or a stated limitation. `EvidenceRegistry` filters claim publication state and removes internal records, omitting claims that have no public supporting records. Verification status is preserved rather than misrepresented as approval. Only include fields the owner intends to make public; there is no separate release-content receipt.
 
 ## Headers and conditional requests
 
@@ -80,14 +80,4 @@ Successful JSON responses have:
 
 Global security middleware applies the site's response headers. API reads need no admin session or CSRF cookie. Error responses use CakePHP's exception handling; check the HTTP status and content type rather than assume a JSON error envelope.
 
-## Verification references
-
-| Check | Coverage |
-| --- | --- |
-| [`tests/Unit/PublicProjectViewTest.php`](../tests/Unit/PublicProjectViewTest.php) | Field allowlist, repository redaction and language behavior. |
-| [`tests/Unit/EngineeringEvidenceTest.php`](../tests/Unit/EngineeringEvidenceTest.php) | Evidence records and publication-state behavior. |
-| [`tests/TestCase/Controller/ApiControllerTest.php`](../tests/TestCase/Controller/ApiControllerTest.php) | Project routing, language errors, unknown slugs, caching headers and absent write route. |
-| [`scripts/http-smoke.py`](../scripts/http-smoke.py) | JSON, HEAD and conditional-request checks against a running CakePHP server. |
-| [`tests/standalone.php`](../tests/standalone.php) | Domain/serializer checks without installed CakePHP dependencies. |
-
-These are locations of checks, not a claim that they have passed on the current deployment. See [TESTING.md](TESTING.md) for environment and commands.
+For optional API troubleshooting checks, see [TESTING.md](TESTING.md). They are not staging-release gates.

@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Žádná. Aktualizace z 12. 12. 2026 byla zabalena a nahrána na staging; stručný výsledek je v [release notes](../RELEASE-NOTES.md#staging-deployment--12-dec-2026). Testovací sada, CI, ruční schvalování ani záloha nejsou podmínkou běžného vývoje.
+Žádná. Staging update z 12. 12. 2026 je zaznamenaný v [release notes](../RELEASE-NOTES.md#staging-deployment--12-dec-2026). Běžný vývoj nevyžaduje automatické workflow, testovací sadu, schvalovací receipt, hash manifest, zálohu ani rollback kopii.
 ## Pravidlo aktualizace
 
-V každém commitu, který mění požadavky, implementaci nebo blokery, aktualizuj tento plán a dotčený technický návod/obsah ve stejném commitu. Hotovou položku po ověření odstraň; nevytvářej další datovaný plán, handoff či paralelní auditní checklist. Výsledky vydání patří do [RELEASE-NOTES.md](../RELEASE-NOTES.md), nikoli do backlogu. Historická implementační dokumentace a detailní evidence zůstávají dohledatelné v [původním stavu před sjednocením](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md) a Git historii, ne v kopiích v checkoutu.
+Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky stagingu patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.

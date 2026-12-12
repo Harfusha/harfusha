@@ -30,7 +30,6 @@ class ReleasePackageTests(unittest.TestCase):
             'webroot/.ENV.production': 'mixed-case-secret',
             'config/APP_LOCAL.PHP': 'mixed-case-config',
             'config/Migrations/schema-dump-default.lock': 'generated migration lock',
-            'data/.LAB-CONTENT-APPROVAL.JSON': 'private approval',
         }.items():
             file = self.src / name
             file.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +47,6 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertFalse((stage / 'tests/secret.txt').exists())
         self.assertFalse((stage / 'config/app_local.php').exists())
         self.assertFalse((stage / 'config/APP_LOCAL.PHP').exists())
-        self.assertFalse((stage / 'data/.LAB-CONTENT-APPROVAL.JSON').exists())
         self.assertFalse((stage / 'config/Migrations/schema-dump-default.lock').exists())
         self.assertFalse((stage / 'webroot/.env.production').exists())
         self.assertFalse((stage / 'webroot/.ENV.production').exists())
@@ -63,7 +61,7 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertTrue(fingerprinted.is_file())
         self.assertEqual(fingerprinted.read_bytes(), source.read_bytes())
 
-    def test_zip_has_manifest_and_runtime_dependencies_without_secrets(self) -> None:
+    def test_zip_has_runtime_dependencies_without_hash_manifest_or_secrets(self) -> None:
         stage = self._stage()
         vendor = stage / 'vendor'
         vendor.mkdir()
@@ -72,23 +70,20 @@ class ReleasePackageTests(unittest.TestCase):
         (vendor / 'bin').mkdir()
         (vendor / 'bin/phpunit').write_text('dev proxy, not shipped')
         out = self.base / 'result.zip'
-        count, digest = write_archive(stage, out)
+        count = write_archive(stage, out)
         self.assertGreater(count, 5)
-        self.assertEqual(digest, hashlib.sha256(out.read_bytes()).hexdigest())
         with zipfile.ZipFile(out) as archive:
             self.assertIsNone(archive.testzip())
             names = set(archive.namelist())
-            self.assertIn('SHA256SUMS', names)
+            self.assertNotIn('SHA256SUMS', names)
             self.assertIn('vendor/autoload.php', names)
             self.assertIn('scripts/preflight.php', names)
             self.assertNotIn('vendor/bin/phpunit', names)
             self.assertNotIn('config/app_local.php', names)
             self.assertNotIn('.env', names)
-            for row in archive.read('SHA256SUMS').decode().splitlines():
-                digest, filename = row.split('  ', 1)
-                self.assertEqual(digest, hashlib.sha256(archive.read(filename)).hexdigest())
+            self.assertEqual(count, len(names))
 
-    def test_collect_includes_only_exact_public_ca_bundle(self) -> None:
+    def test_collect_includes_only_public_ca_bundle(self) -> None:
         vendor = self.src / 'vendor/composer/ca-bundle/res'
         vendor.mkdir(parents=True)
         (vendor / 'cacert.pem').write_bytes(b'public bundle')

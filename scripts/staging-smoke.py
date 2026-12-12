@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Read-only HTTPS staging smoke; never send credentials or mutate a real site.
 
-Run AFTER deploying the reviewed release to an isolated staging hostname.
-This does not replace database restore, editorial approval, or manual browser QA.
+Run against the staging hostname when diagnosing a public-page issue. It sends GET requests only.
 """
 from __future__ import annotations
 
@@ -179,7 +178,7 @@ def main() -> int:
         for failure in failures:
             print(' - ' + failure)
         return 1
-    print('Staging HTTP checks passed (non-mutating). Database restore and content approval remain separate.')
+    print('Staging HTTP GET checks passed.')
     return 0
 
 

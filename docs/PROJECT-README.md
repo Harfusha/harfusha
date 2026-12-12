@@ -21,9 +21,9 @@ The interactive examples use prepared data. They do not run Local AI Hub, recons
 | PHP | Use PHP 8.5.12+ within the 8.5 branch. Composer declares `^8.5`; production startup enforces the narrower range in [`DeploymentPolicy`](../src/Security/DeploymentPolicy.php). |
 | Framework | CakePHP `5.4.*`, with exact dependencies recorded in [`composer.lock`](../composer.lock). |
 | PHP extensions | `intl`, `mbstring`, PDO with `pdo_mysql`, `simplexml`, `json`, `openssl` and `iconv`, plus the standard extensions required by the lockfile. Development tools also need DOM and XMLWriter. `composer check-platform-reqs` checks the complete installed set. |
-| Database | MySQL 8.4 is used by Compose and CI. Editorial data and GitHub snapshots use MySQL; the reviewed JSON catalogue can also render without a database. |
+| Database | MySQL 8.4 is used by the local Compose stack. Editorial data and GitHub snapshots use MySQL; the curated JSON catalogue can also render without a database. |
 | Dependency installation | Composer 2; use `composer install` for the committed dependency snapshot. |
-| Development checks | Python 3.13 and Node.js 22 match CI. TypeScript 5.8.3 and Playwright 1.56.0 are validation tools, not hosting services. |
+| Optional tooling | Python 3 and Node.js can run the local utilities and browser checks; neither is needed by the hosted site. |
 
 Hosting runs PHP and MySQL. Templates use local CSS and vanilla JavaScript; there is no Node backend or frontend build step required to serve the site. See [architecture](ARCHITECTURE.md) for the request flow and storage boundaries.
 
@@ -65,7 +65,7 @@ The following shell examples use Bash. On Windows, Docker Compose is the shortes
    DB_PASS=your-local-database-password
    ```
 
-   Generate a salt with `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` and put the result in `SECURITY_SALT`. Keep `.env` private. The editor needs an `ADMIN_PASSWORD_HASH`; see [environment configuration](DEPLOYMENT.md#configure-the-private-environment) for that setting, while keeping local `APP_ENV=development`.
+   Generate a salt with `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` and put the result in `SECURITY_SALT`. Keep `.env` private. The editor needs an `ADMIN_PASSWORD_HASH`; see [host setup](DEPLOYMENT.md#host-setup) for that setting, while keeping local `APP_ENV=development`.
 4. Install the locked dependencies, apply migrations and start the server:
 
    ```sh
@@ -112,23 +112,9 @@ Paths in the first three rows exist under both `/cs` and `/en`.
 
 The bare root `/` redirects to the Czech homepage. Public read routes accept GET and HEAD. Admin writes and GitHub sync use explicit POST routes; there are no automatic controller fallback routes.
 
-## Checks and releases
+## Build and update staging
 
-For a fast source/content check:
-
-```sh
-composer syntax
-composer standalone
-python3 scripts/audit-public.py
-python3 scripts/audit-rendered.py
-node --test tests/Client/*.test.cjs
-```
-
-The full suite needs Composer development dependencies, browser tools and a disposable MySQL database. Follow [testing](TESTING.md), including the environment setup before `composer test` or `composer quality`. `composer quality` runs syntax, standalone checks, PHPStan, PHPUnit and coding standards; it does not include every Python or browser check from CI.
-
-[`ci.yml`](../.github/workflows/ci.yml) defines `application`, `static` and `browser-offline` jobs. Use the [Actions history](https://github.com/Harfusha/harfusha/actions) for the result of the commit being reviewed. Dated verification documents describe their recorded revisions, not the current branch or deployment.
-
-For distribution, use the supported [release process](RELEASE.md): a source ZIP omits `vendor/`; a production ZIP includes production dependencies and requires the release checks and public-content review. The PR and `master` push workflow validates code without publishing a release; topic-only pushes are checkpoints. Shared-host layouts, fingerprinted assets and post-deployment checks are covered in [deployment](DEPLOYMENT.md).
+Normal development needs no test run, CI, approval receipt, backup or rollback copy. Build the production ZIP with [the release command](RELEASE.md) and upload it through the hosting file manager or FTP client. Keep the private `.env`; staging data may be recreated or lost. Optional checks are described in [testing](TESTING.md).
 
 ## More documentation
 

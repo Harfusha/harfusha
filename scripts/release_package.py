@@ -12,7 +12,7 @@ import shutil
 import stat
 import zipfile
 
-from verify_archive import CA_BUNDLE, verify_archive
+CA_BUNDLE = 'vendor/composer/ca-bundle/res/cacert.pem'
 
 ROOT_FILES = ('composer.json', 'composer.lock', '.htaccess', 'LICENSE', 'README.md', 'START-CZ.md')
 SOURCE_DIRS = ('bin', 'config', 'data', 'db', 'src', 'templates', 'webroot', 'plugins', 'resources')
@@ -23,8 +23,7 @@ OPERATIONS_FILES = ('scripts/preflight.php', 'docs/PROJECT-README.md')
 EXCLUDE_PARTS = {'tests', 'test', '__tests__', '__pycache__', '.git', '.github',
                  'node_modules', '.idea', '.vscode', 'examples', '.phpunit.cache'}
 EXCLUDE_NAMES = {'.DS_Store', 'app_local.php', '.env', '.env.local', '.env.production',
-                 'id_rsa', 'id_ed25519', '.lab-content-approval.json',
-                 'schema-dump-default.lock'}
+                 'id_rsa', 'id_ed25519', 'schema-dump-default.lock'}
 EXCLUDE_SUFFIXES = {'.key', '.pem', '.p12', '.pfx', '.sqlite', '.db', '.log', '.bak', '.swp'}
 FIXED_DATE = (2026, 11, 14, 12, 0, 0)
 
@@ -113,8 +112,8 @@ def stage_application(source: Path, destination: Path) -> int:
     return len(files) + asset_count
 
 
-def write_archive(stage: Path, output: Path) -> tuple[int, str]:
-    """Create ZIP with verified SHA-256 per file, without exposing local secrets."""
+def write_archive(stage: Path, output: Path) -> int:
+    """Create a safe production ZIP without exposing local secrets."""
     stage = stage.resolve()
     output = output.resolve()
     if stage == output or stage in output.parents:
@@ -125,24 +124,12 @@ def write_archive(stage: Path, output: Path) -> tuple[int, str]:
         raise ReleasePackagingError('Reproducible composer.lock is missing')
     files = collect(stage, include_vendor=True)
     output.parent.mkdir(parents=True, exist_ok=True)
-    manifest: list[str] = []
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
         for file in files:
             rel = file.relative_to(stage).as_posix()
             payload = file.read_bytes()
-            manifest.append(f'{sha256(payload).hexdigest()}  {rel}')
             info = zipfile.ZipInfo(rel, date_time=FIXED_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             bundle.writestr(info, payload, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-        info = zipfile.ZipInfo('SHA256SUMS', date_time=FIXED_DATE)
-        info.compress_type = zipfile.ZIP_DEFLATED
-        info.external_attr = 0o100644 << 16
-        bundle.writestr(info, '\n'.join(manifest) + '\n')
-    with zipfile.ZipFile(output) as bundle:
-        failure = bundle.testzip()
-        if failure is not None:
-            raise ReleasePackagingError(f'ZIP checksum mismatch: {failure}')
-    if verify_archive(output, variant='production') != len(files):
-        raise ReleasePackagingError('Production manifest file count mismatch')
-    return len(files) + 1, sha256(output.read_bytes()).hexdigest()
+    return len(files)

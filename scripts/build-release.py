@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_IMAGE = 'harfusha-php85-ci:20261118'
 
 from release_package import stage_application, write_archive
-from verify_archive import verify_archive
 
 
 def main() -> None:
@@ -54,8 +53,7 @@ def main() -> None:
         finally:
             subprocess.run(['docker', 'rm', '-f', container], capture_output=True)
 
-        files, _digest = write_archive(app, output)
-        verify_archive(output, variant='production')
+        files = write_archive(app, output)
         print(f'Production ZIP ready: {output} ({files} files)')
 
 

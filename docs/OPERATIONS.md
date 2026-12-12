@@ -41,7 +41,7 @@ An optional `POST /cron/github` accepts an `X-Cron-Token` equal to a configured 
 | `unwritable` | Directory ownership and capacity for the hosting account. Avoid recursively widening permissions. |
 | `not-synced` / `stale` | Last intended refresh, outbound HTTPS and rate limits. Retry after the limit clears; adding an authenticated GitHub token changes the public-data boundary. |
 | `invalid-timestamp` | Host/database UTC clocks and sync timestamps. |
-| HTTP 429 during login | Throttle window, shard capacity, private filesystem permissions or corrupt state; see [authentication throttling](SECURITY.md#authentication-throttling). |
+| HTTP 429 during login | Throttle window or private filesystem state under `tmp/auth/`. |
 | HTML loads without CSS/JS | Full packaged assets, fingerprinted files, both `.htaccess` files and the actual document-root layout. |
 | Redirect loop behind a proxy | `APP_URL`, host-level TLS rewrites and the exact `TRUSTED_PROXY_IPS` allowlist. |
 
@@ -57,37 +57,11 @@ Run migrations before exposing the new application. When the configured editoria
 
 `tmp/auth/` contains active authentication data/lock files; testing uses `tmp/auth-test/`. Do not delete these while workers are handling login requests. `tmp/github-sync.lock` serializes imports with a nonblocking file lock; an existing pathname does not by itself mean an import is still running. GitHub success receipts are retained up to the latest 64 rows for that source; this is separate from editorial audit history.
 
-The Harfusha host has no PHP CLI and will not gain one. On 2026-12-11, the then-current preflight passed through a temporary authenticated PHP-FPM check on PHP 8.5.13; the endpoint was removed and returned 404. A later temporary PHP-FPM probe verified the local MySQL Unix socket with a read-only `SELECT 1`; it too was removed and returned 404. Current preflight checks the explicit database transport configuration: TCP requires a trusted CA and certificate/hostname verification, while host-local socket mode requires `DB_HOST=localhost` and an absolute `DB_SOCKET`. Only a successful database-backed HTTPS request after deployment proves the app uses the selected transport. Use the read-only HTTPS smoke in [deployment](DEPLOYMENT.md) for public routes; neither that smoke nor preflight proves an end-to-end backup restore. Keep any schema migration blocked until its reviewed, authenticated PHP-FPM route has been verified. A liveness response alone proves none of these conditions.
+The host has no CLI. HTTPS smoke and PHP-FPM probes can be used when a deployment issue needs diagnosis, but they are not routine gates. A schema change still needs its matching migration before new code uses the changed fields. Staging data may be recreated or lost; no backup/restore or RPO/RTO exercise is part of normal development.
 
-## Database backup and restore verification
+## Runtime files
 
-[`scripts/verify-db-recovery.py`](../scripts/verify-db-recovery.py) checks a supplied SQL backup by restoring it into a new database, then checking migration history, required columns, the journal search-text backfill and selected row counts. It reports the backup size, SHA-256, file modification time and SQL import duration. The import duration is one restore measurement; it is not an end-to-end recovery time.
-
-Run it only against a dedicated, local, disposable MySQL container. The container must be running and carry the Docker label `org.harfusha.recovery-disposable=true`; this label is an operator assertion, not isolation by itself. Use a unique container name beginning `harfusha-recovery-` and a fresh database name beginning `harfusha_recovery_`. The script requires the selected pair to be confirmed exactly and refuses an existing database; it drops the recovery database only after all checks pass. A failed or interrupted run may leave that database behind. Inspect the selected container and database before any manual cleanup or retry. Never point it at development or production MySQL.
-
-Set these process environment variables from the approved backup location and the credentials provisioned for that disposable container; do not read credentials from the repository's `.env`:
-
-| Variable | Value |
-| --- | --- |
-| `HARFUSHA_RECOVERY_BACKUP_FILE` | Path to the SQL backup being exercised. |
-| `HARFUSHA_RECOVERY_ROOT_PASSWORD` | Root password for the disposable container. |
-| `HARFUSHA_RECOVERY_PASSWORD` | Password for the container's `lab_ci` user. |
-| `HARFUSHA_RECOVERY_CONTAINER` | Unique `harfusha-recovery-*` container name. |
-| `HARFUSHA_RECOVERY_DATABASE` | Fresh `harfusha_recovery_*` database name. |
-| `HARFUSHA_RECOVERY_TARGET_CONFIRM` | Exact `<container>/<database>` pair above. |
-
-For a PowerShell run, generate a unique matching pair before provisioning the labeled container:
-
-```powershell
-$run = [guid]::NewGuid().ToString('N')
-$env:HARFUSHA_RECOVERY_CONTAINER = "harfusha-recovery-$run"
-$env:HARFUSHA_RECOVERY_DATABASE = "harfusha_recovery_$run"
-$env:HARFUSHA_RECOVERY_TARGET_CONFIRM = "$($env:HARFUSHA_RECOVERY_CONTAINER)/$($env:HARFUSHA_RECOVERY_DATABASE)"
-```
-
-Set the backup path and both passwords using the approved operator secret injection, then invoke `python scripts/verify-db-recovery.py`. Keep the script output with the exercise record, and clear the six variables from the process afterward. The verifier establishes SQL import and schema/content checks only. An application recovery exercise must additionally start the target application, pass `php bin/cake.php lab_health`, and complete the deployment smoke and rollback checks in [deployment](DEPLOYMENT.md).
-
-No RPO or RTO objective or result is established by this repository procedure. For each real exercise, record the incident/start time, backup identity and timestamp, latest recovered committed-data timestamp, time the application first passed readiness and smoke checks, and any rollback result. Derive RPO from the latest recovered committed data and the incident point; measure RTO end to end through application readiness. Keep synthetic rehearsal results separate from real-backup and target-host evidence. `/healthz` is liveness only; it does not query MySQL or send alerts. `lab_health` provides private readiness state but does not itself configure monitoring or notification delivery.
+`tmp/auth/` holds active login-throttle state and lock files; `tmp/github-sync.lock` serializes imports. Keep these paths writable by PHP and private from the public document root. They can be recreated after a clean staging install.
 
 ## GitHub import integrity
 
@@ -134,6 +108,6 @@ The returned `imported`, `merged` and `issues` counts describe accepted external
 
 The separate upstream queries are not one atomic GitHub snapshot. If their results disagree, synchronization fails and can be retried later. Transient network/5xx failures receive up to two bounded retries; a 90-second/60-request budget and explicit quota failure preserve the last complete generation. A repository made private after a successful import may remain visible until a subsequent complete refresh or public-cache expiry. `PUBLIC_GITHUB_TTL_HOURS` accepts an integer from 48 to 168 and defaults to 72 hours; expired dynamic activity/repositories are suppressed, with no static fallback. The 48-hour stale/readiness threshold is separate, and expiry does not delete the database cache. This is a cache with explicit freshness checks, not instantaneous revocation or live activity streaming.
 
-### Checks
+### Optional checks
 
-[`tests/Unit/GithubPaginationTest.php`](../tests/Unit/GithubPaginationTest.php), snapshot/record tests and [`GithubSyncIntegrationTest`](../tests/Unit/GithubSyncIntegrationTest.php) cover pagination, provenance and replacement behavior. Integration checks use disposable MySQL with mocked CakePHP HTTP responses, including failure cases; they do not contact live GitHub. Current test results and target-host connectivity must be established separately for the revision being released.
+Local tests cover pagination, provenance and replacement behavior with mocked GitHub responses. They are troubleshooting tools, not release gates.

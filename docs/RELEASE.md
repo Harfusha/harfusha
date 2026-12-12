@@ -1,15 +1,13 @@
-# Building a staging release
+# Build a staging package
 
-Harfusha has one hosted target: Adam's staging site. There is no separate production host. Build the runnable package from the current `master` checkout:
+Harfusha has one hosted target: Adam's staging site. Build a ZIP from `master`:
 
 ```sh
 python scripts/build-release.py --output ../harfusha-release.zip
 ```
 
-The builder uses the committed `composer.lock` and installs production Composer dependencies (`--no-dev`) into the package. Building this package does not require the test suite, exact-content approval, or a database backup. Tests and backup-restore checks remain available when Adam asks for them; skipped checks are not passing results.
+The command installs production dependencies from `composer.lock` and packages the app files selected by an allowlist. It excludes private configuration and development files. It does not run application tests or require CI, content approval, a hash manifest, backup or rollback copy.
 
-The ZIP is a generated output outside the source tree. Do not commit it. The package excludes private environment files and credentials. Configure the staging host separately; see [deployment](DEPLOYMENT.md).
+Upload and extract the ZIP through the hosting file manager or FTP client. Keep the host's private `.env`; the package does not contain it. The ZIP is generated output outside Git. See [deployment](DEPLOYMENT.md) for the short host setup.
 
-Upload and extract the package through the host's existing file-manager/FTP interface. No host CLI is available. If useful, run the optional read-only HTTPS/PHP-FPM smoke described in [deployment](DEPLOYMENT.md). A package build does not itself upload or deploy anything.
-
-Release history and actual results belong in [`RELEASE-NOTES.md`](../RELEASE-NOTES.md). Record only steps actually performed; no approval receipt, archive hash, CI result, backup or rollback record is a prerequisite for the normal staging release.
+Staging results and external project evidence belong in [release notes](../RELEASE-NOTES.md). Record only a useful result or limitation; no approval packet or checklist is needed.

@@ -91,14 +91,14 @@ The examples use prepared content in the browser. They do not operate the applic
 ## Public contracts and dependencies
 
 - The project API serializes [`PublicProjectView`](../src/Domain/PublicProjectView.php), not ORM entities. A private project's repository field is `null`; its reviewed public story can still be listed.
-- The evidence API returns claims with publication state `published`. Evidence-item visibility labels are metadata, not a second access filter. Every field of a published claim must be suitable for publication; see [API](API.md) and [content approval](SECURITY.md#reviewing-public-content-for-a-release).
+- The evidence API returns claims with publication state `published`. Evidence-item visibility labels are metadata, not a second access filter. Every emitted field is public; see [API](API.md) and [security basics](SECURITY.md#public-content).
 - [`HttpConditionalResponder`](../src/Support/HttpConditionalResponder.php) provides ETag handling for JSON, RSS and sitemap output. Editable JSON responses use `Cache-Control: no-store`.
 - GitHub is contacted during an explicit import, not an ordinary page request. The importer also requests stable release metadata for reviewed public catalog repositories found in the complete public repository listing. Release identity, publication date, URL and lookup time share the atomic import generation; a confirmed missing release suppresses the historical fallback until the lookup expires. Missing or expired cache metadata falls back only to explicitly reviewed historical release information. [`GithubSyncService`](../src/Service/GithubSyncService.php) validates complete public API results before replacing the database snapshot. The repository has CLI and authenticated HTTP triggers, but no scheduled job.
 - Hosting runs PHP and MySQL. Node, TypeScript, Python and Playwright are development/build/test tools; serving the site requires no Node service, browser CDN dependency or frontend bundling step.
 
 ## Keeping this description current
 
-When a route, dataset, public response or example changes, update its owning guide and relevant test or fixture. [TESTING.md](TESTING.md) describes the available checks. Offline rendering, CI and production smoke establish different facts; historical runs do not establish the state of a later checkout or deployment.
+When a route, dataset, public response or example changes, update its owning guide if it became inaccurate. [TESTING.md](TESTING.md) lists optional checks. Offline rendering and staging smoke are diagnostic tools, not release gates.
 
 ## Home-network model and data paths
 
@@ -150,23 +150,6 @@ The page also offers preset outage scenarios. Device controls work with a keyboa
 
 Keep real host addresses, internal DNS names, VLAN IDs, credentials, management links and routing/firewall configuration out of these public datasets. The source `data/` directory is not a public download endpoint, but values embedded in the page are visible to every visitor.
 
-[`scripts/audit-public.py`](../scripts/audit-public.py) checks selected leak patterns. It cannot decide whether a description reveals private infrastructure; review content changes as described in [CONTENT-APPROVAL.md](SECURITY.md#reviewing-public-content-for-a-release). Do not infer a reachable service or backup guarantee from a model edge.
+[`scripts/audit-public.py`](../scripts/audit-public.py) checks selected leak patterns; it is optional and cannot decide whether a description reveals private infrastructure. Content in the rendered page is public, so keep secrets and private infrastructure details out of curated data. No approval receipt is required. Do not infer a reachable service or backup guarantee from a model edge.
 
-### Relevant checks
-
-For a dataset or calculation change, run from the repository root:
-
-```sh
-php tests/standalone.php
-node --test tests/Client/lab-core.test.cjs
-python3 scripts/audit-public.py
-```
-
-With the tools from [TESTING.md](TESTING.md) installed, also check strict JavaScript types and browser behavior:
-
-```sh
-npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM webroot/assets/js/lab-core.js
-python3 tests/Browser/smoke.py
-```
-
-These checks exercise the public model and interface. Runtime validation is covered separately in [TESTING.md](TESTING.md) and [RELEASE.md](RELEASE.md); portfolio checks do not verify a private machine's availability or backup recoverability.
+Optional checks for a dataset bug are listed in [TESTING.md](TESTING.md). They do not verify private equipment or gate staging releases.
