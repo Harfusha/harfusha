@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Read-only HTTPS staging smoke; never send credentials or mutate a real site.
+"""Read-only HTTPS site smoke; never send credentials or mutate a real site.
 
-Run against the staging hostname when diagnosing a public-page issue. It sends GET requests only.
+Run against the site hostname when diagnosing a public-page issue. It sends GET requests only.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def fetch(base: str, path: str) -> tuple[int, bytes, dict[str, str]]:
     opener = build_opener(HTTPSHandler(context=ssl.create_default_context()), NoRedirect())
-    request = Request(base + path, headers={'User-Agent': 'HarfushaLabStagingSmoke/1'})
+    request = Request(base + path, headers={'User-Agent': 'HarfushaLabSiteSmoke/1'})
     try:
         with opener.open(request, timeout=10) as response:
             return (
@@ -54,7 +54,7 @@ def validate_origin(origin: str) -> str:
         or parsed.password is not None or parsed.path not in ('', '/')
         or parsed.query or parsed.fragment
     ):
-        raise ValueError('Supply a bare HTTPS staging origin (no path, query, or credentials)')
+        raise ValueError('Supply a bare HTTPS site origin (no path, query, or credentials)')
     try:
         port = parsed.port
     except ValueError as error:
@@ -166,19 +166,19 @@ def verify(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='Non-mutating shared-host staging smoke')
-    parser.add_argument('--base-url', required=True, help='Bare HTTPS staging origin')
+    parser = argparse.ArgumentParser(description='Non-mutating shared-host site smoke')
+    parser.add_argument('--base-url', required=True, help='Bare HTTPS site origin')
     args = parser.parse_args()
     try:
         failures = verify(args.base_url)
     except (ValueError, OSError) as error:
-        parser.exit(2, f'Staging check could not start: {error}\n')
+        parser.exit(2, f'Site check could not start: {error}\n')
     if failures:
-        print('Staging smoke failed:')
+        print('Site smoke failed:')
         for failure in failures:
             print(' - ' + failure)
         return 1
-    print('Staging HTTP GET checks passed.')
+    print('Site HTTP GET checks passed.')
     return 0
 
 

@@ -20,4 +20,4 @@ The admin password is stored as a password hash in private configuration. Sessio
 
 ## Optional diagnostics
 
-The source includes privacy and security checks, but they are optional troubleshooting tools. They do not gate the normal staging package. See [deployment](DEPLOYMENT.md), [operations](OPERATIONS.md) and [optional checks](TESTING.md).
+The source includes privacy and security checks, but they are optional troubleshooting tools. They do not gate the normal release package. See [deployment](DEPLOYMENT.md), [operations](OPERATIONS.md) and [optional checks](TESTING.md).

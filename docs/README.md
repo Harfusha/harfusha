@@ -1,6 +1,6 @@
 # Documentation
 
-This repository contains Adam's English GitHub profile and the bilingual CakePHP portfolio at [adam-halfar.cz](https://adam-halfar.cz). The hosted portfolio is the live site; no staging environment is maintained.
+This repository contains Adam's English GitHub profile and the bilingual CakePHP portfolio at [adam-halfar.cz](https://adam-halfar.cz). The hosted portfolio is the live site.
 
 ## Guides
 

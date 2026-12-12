@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a production ZIP for Harfusha's single staging host.
+"""Build a production ZIP for Harfusha's hosted site.
 
 This command installs locked production Composer dependencies in a temporary
 container and packages the current source tree. It does not run the application
@@ -20,7 +20,7 @@ from release_package import stage_application, write_archive
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description='Build a production ZIP for the staging host')
+    parser = argparse.ArgumentParser(description='Build a production ZIP for the hosted site')
     parser.add_argument('--output', type=Path, default=ROOT.parent / 'harfusha-release.zip')
     args = parser.parse_args()
 
@@ -35,7 +35,7 @@ def main() -> None:
         app.mkdir()
         container = f'harfusha-build-{os.getpid()}'
         try:
-            print('Copying application files to temporary staging...')
+            print('Copying application files to a temporary build workspace...')
             count = stage_application(ROOT, app)
             print(f'Copied {count} files.')
 

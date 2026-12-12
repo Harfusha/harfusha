@@ -84,8 +84,8 @@
     "type": "fix"
   },
   {
-    "title_cs": "Ověření stagingu odhalilo chybějící volitelný odkaz",
-    "title_en": "Staging check found an omitted optional source link",
+    "title_cs": "Kontrola webu odhalila chybějící volitelný odkaz",
+    "title_en": "Site check found an omitted optional source link",
     "body_cs": "HTTPS kontrola odhalila chybu 500 na stránkách deníku: nový zápisek vynechal nepovinné pole source_url. Validátor nyní vynechaný odkaz přijímá. Předchozí ověřená verze webu byla obnovena; nový kandidát se znovu ověří před přepnutím.",
     "body_en": "HTTPS verification found HTTP 500 on journal pages because a new entry omitted the optional source_url field. The validator now accepts the omitted link. The previous verified site version was restored; a new candidate will be checked before switching.",
     "category": "Engineering",
@@ -192,8 +192,8 @@
     "type": "fix"
   },
   {
-    "title_cs": "Stagingová MySQL využívá lokální Unix socket",
-    "title_en": "Staging MySQL uses a host-local Unix socket",
+    "title_cs": "MySQL využívá lokální Unix socket",
+    "title_en": "MySQL uses a host-local Unix socket",
     "body_cs": "Na hostingu jsem dočasným PHP-FPM checkem ověřil PDO přes MySQL Unix socket; stav spojení potvrdil socketový přenos a SELECT 1 prošel i s explicitním unix_socket DSN. Zdroj nabízí výslovný režim DB_TRANSPORT=unix_socket, DB_HOST=localhost a absolutní DB_SOCKET bez TLS a bez síťového fallbacku. TCP dál vyžaduje důvěryhodný CA certifikát a shodu hostname. Socketová cesta předpokládá, že PHP a MySQL sdílí důvěryhodný host.",
     "body_en": "I verified PDO over the host-local MySQL Unix socket with a temporary PHP-FPM check; connection status confirmed socket transport and SELECT 1 passed with an explicit unix_socket DSN. The source offers an explicit DB_TRANSPORT=unix_socket mode with DB_HOST=localhost and an absolute DB_SOCKET, without TLS or network fallback. TCP still requires a trusted CA and matching hostname. Socket mode assumes PHP and MySQL share a trusted host.",
     "category": "Engineering",

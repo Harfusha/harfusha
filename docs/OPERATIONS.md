@@ -57,11 +57,11 @@ Run migrations before exposing the new application. When the configured editoria
 
 `tmp/auth/` contains active authentication data/lock files; testing uses `tmp/auth-test/`. Do not delete these while workers are handling login requests. `tmp/github-sync.lock` serializes imports with a nonblocking file lock; an existing pathname does not by itself mean an import is still running. GitHub success receipts are retained up to the latest 64 rows for that source; this is separate from editorial audit history.
 
-The host has no CLI. HTTPS smoke and PHP-FPM probes can be used when a deployment issue needs diagnosis, but they are not routine gates. A schema change still needs its matching migration before new code uses the changed fields. Staging data may be recreated or lost; no backup/restore or RPO/RTO exercise is part of normal development.
+The host has no CLI. HTTPS smoke and PHP-FPM probes can be used when a deployment issue needs diagnosis, but they are not routine gates. A schema change still needs its matching migration before new code uses the changed fields. Application data may be recreated or lost; no backup/restore or RPO/RTO exercise is part of normal development.
 
 ## Runtime files
 
-`tmp/auth/` holds active login-throttle state and lock files; `tmp/github-sync.lock` serializes imports. Keep these paths writable by PHP and private from the public document root. They can be recreated after a clean staging install.
+`tmp/auth/` holds active login-throttle state and lock files; `tmp/github-sync.lock` serializes imports. Keep these paths writable by PHP and private from the public document root. They can be recreated after a clean install.
 
 ## GitHub import integrity
 

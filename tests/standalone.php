@@ -471,7 +471,7 @@ DeploymentPolicy::assertEnvironment('development', true, 'http://localhost:8765'
 verify(true, 'Explicit development mode permits local HTTP');
 foreach (
     [
-    ['staging',false,'https://example.org',str_repeat('a', 64)],
+    ['preview',false,'https://example.org',str_repeat('a', 64)],
     ['production',true,'https://example.org',str_repeat('a', 64)],
     ['production',false,'http://example.org',str_repeat('a', 64)],
     ['production',false,'https://example.org/private',str_repeat('a', 64)],

@@ -112,9 +112,9 @@ Paths in the first three rows exist under both `/cs` and `/en`.
 
 The bare root `/` redirects to the Czech homepage. Public read routes accept GET and HEAD. Admin writes and GitHub sync use explicit POST routes; there are no automatic controller fallback routes.
 
-## Build and update staging
+## Build and update the hosted site
 
-Normal development needs no test run, CI, approval receipt, backup or rollback copy. Build the production ZIP with [the release command](RELEASE.md) and upload it through the hosting file manager or FTP client. Keep the private `.env`; staging data may be recreated or lost. Optional checks are described in [testing](TESTING.md).
+Normal development needs no test run, CI, approval receipt, backup or rollback copy. Build the production ZIP with [the release command](RELEASE.md) and upload it through the existing FTPS route. Keep the private `.env`; application data may be recreated or lost. Optional checks are described in [testing](TESTING.md).
 
 ## More documentation
 

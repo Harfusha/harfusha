@@ -47,7 +47,7 @@ final class DatabaseTlsConfigurationTest extends TestCase
             $datasource = DatabaseTlsConfiguration::applyToDatasource('production', 'tcp', $caFile, '', [
                 'className' => Connection::class,
                 'driver' => Mysql::class,
-                'host' => 'db.staging.example',
+                'host' => 'db.example.test',
                 'ssl_ca' => 'wrong-ca.pem',
                 'flags' => [$verifyOption => false, PDO::ATTR_TIMEOUT => 3],
             ]);
@@ -73,7 +73,7 @@ final class DatabaseTlsConfigurationTest extends TestCase
             DatabaseTlsConfiguration::applyToDatasource('production', 'tcp', $caFile, '', [
                 'className' => Connection::class,
                 'driver' => Sqlite::class,
-                'host' => 'db.staging.example',
+                'host' => 'db.example.test',
             ]);
         } finally {
             unlink($caFile);
@@ -100,7 +100,7 @@ final class DatabaseTlsConfigurationTest extends TestCase
                 }
             }
 
-            $base['host'] = 'db.staging.example';
+            $base['host'] = 'db.example.test';
             $base['unix_socket'] = '/run/mysql/mysql.sock';
             $this->expectException(InvalidArgumentException::class);
             DatabaseTlsConfiguration::applyToDatasource('production', 'tcp', $caFile, '', $base);
@@ -120,7 +120,7 @@ final class DatabaseTlsConfigurationTest extends TestCase
             DatabaseTlsConfiguration::applyToDatasource('production', 'tcp', $caFile, '', [
                 'className' => stdClass::class,
                 'driver' => Mysql::class,
-                'host' => 'db.staging.example',
+                'host' => 'db.example.test',
             ]);
         } finally {
             unlink($caFile);
@@ -138,7 +138,7 @@ final class DatabaseTlsConfigurationTest extends TestCase
             DatabaseTlsConfiguration::applyToDatasource('production', 'tcp', $caFile, '', [
                 'className' => Connection::class,
                 'driver' => Mysql::class,
-                'host' => 'db.staging.example',
+                'host' => 'db.example.test',
                 'url' => 'mysql://user:fixture@localhost/portfolio?ssl_ca=wrong-ca.pem',
             ]);
         } finally {
@@ -192,7 +192,7 @@ final class DatabaseTlsConfigurationTest extends TestCase
         DatabaseTlsConfiguration::applyToDatasource('production', 'unix_socket', '', '/run/mysqld/mysqld.sock', [
             'className' => Connection::class,
             'driver' => Mysql::class,
-            'host' => 'db.staging.example',
+            'host' => 'db.example.test',
         ]);
     }
 

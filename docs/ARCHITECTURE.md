@@ -98,7 +98,7 @@ The examples use prepared content in the browser. They do not operate the applic
 
 ## Keeping this description current
 
-When a route, dataset, public response or example changes, update its owning guide if it became inaccurate. [TESTING.md](TESTING.md) lists optional checks. Offline rendering and staging smoke are diagnostic tools, not release gates.
+When a route, dataset, public response or example changes, update its owning guide if it became inaccurate. [TESTING.md](TESTING.md) lists optional checks. Offline rendering and HTTPS smoke checks are diagnostic tools, not release gates.
 
 ## Home-network model and data paths
 
@@ -152,4 +152,4 @@ Keep real host addresses, internal DNS names, VLAN IDs, credentials, management 
 
 [`scripts/audit-public.py`](../scripts/audit-public.py) checks selected leak patterns; it is optional and cannot decide whether a description reveals private infrastructure. Content in the rendered page is public, so keep secrets and private infrastructure details out of curated data. No approval receipt is required. Do not infer a reachable service or backup guarantee from a model edge.
 
-Optional checks for a dataset bug are listed in [TESTING.md](TESTING.md). They do not verify private equipment or gate staging releases.
+Optional checks for a dataset bug are listed in [TESTING.md](TESTING.md). They do not verify private equipment or gate releases.

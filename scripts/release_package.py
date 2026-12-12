@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the app and its production Composer dependencies for staging.
+"""Package the app and its production Composer dependencies for the hosted site.
 
 No application test suite or public-content approval is required by the builder.
 """
@@ -84,7 +84,7 @@ def stage_application(source: Path, destination: Path) -> int:
     source = source.resolve()
     destination = destination.resolve()
     if destination == source or source in destination.parents:
-        raise ReleasePackagingError('Staging must be outside the source tree')
+        raise ReleasePackagingError('Build workspace must be outside the source tree')
     files = collect(source, include_vendor=False)
     for file in files:
         rel = file.relative_to(source)
@@ -117,7 +117,7 @@ def write_archive(stage: Path, output: Path) -> int:
     stage = stage.resolve()
     output = output.resolve()
     if stage == output or stage in output.parents:
-        raise ReleasePackagingError('Release output must be outside staging')
+        raise ReleasePackagingError('Release output must be outside the build workspace')
     if not (stage / 'vendor/autoload.php').is_file():
         raise ReleasePackagingError('Production vendor/autoload.php is missing')
     if not (stage / 'composer.lock').is_file():

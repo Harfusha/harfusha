@@ -91,6 +91,6 @@ PHPStan zůstává na `max` s pravidly CakeDC, strict rules, ShipMonk, PHPUnit a
 
 ## Příprava vydání
 
-Postupuj podle [RELEASE.md](docs/RELEASE.md) a [DEPLOYMENT.md](docs/DEPLOYMENT.md). Zdrojový archiv neobsahuje `vendor/`; produkční archiv vzniká přes `scripts/build-release.py` po testech a kontrole veřejného obsahu. Produkční závislosti se instalují v odděleném staging adresáři.
+Postupuj podle [RELEASE.md](docs/RELEASE.md) a [DEPLOYMENT.md](docs/DEPLOYMENT.md). Zdrojový archiv neobsahuje `vendor/`; produkční archiv vzniká přes `scripts/build-release.py`. Produkční závislosti se instalují v dočasném build adresáři.
 
 Na hostingu má být veřejně dostupný pouze obsah `webroot/`. Návod k nasazení popisuje i variantu s pevným `public_html`, konfiguraci HTTPS, obsluhu souborů CSS/JS a kontrolu po nahrání. Tento rychlý start neslouží jako potvrzení stavu nasazené verze.

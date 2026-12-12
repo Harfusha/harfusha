@@ -80,4 +80,4 @@ Successful JSON responses have:
 
 Global security middleware applies the site's response headers. API reads need no admin session or CSRF cookie. Error responses use CakePHP's exception handling; check the HTTP status and content type rather than assume a JSON error envelope.
 
-For optional API troubleshooting checks, see [TESTING.md](TESTING.md). They are not staging-release gates.
+For optional API troubleshooting checks, see [TESTING.md](TESTING.md). They are not release gates.

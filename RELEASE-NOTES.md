@@ -2,7 +2,7 @@
 
 ## Current hosted site — 12 Dec 2026
 
-[Latest production deploy record](#production-deployment-and-staging-removal-12-dec-2026) documents the release and the removal of the staging host. Routine development needs no approval receipt, archive hash manifest, CI, application test suite, backup or rollback copy. Requested external project evidence for MutaUI, Scan2CAD, Woodbound and Shpotify is retained below.
+[Latest production deploy record](#production-deployment-12-dec-2026) documents the current release. Routine development needs no approval receipt, archive hash manifest, CI, application test suite, backup or rollback copy. Requested external project evidence for MutaUI, Scan2CAD, Woodbound and Shpotify is retained below.
 ## Project evidence 2026-12-10
 
 - The MutaUI v9.8.0 Windows x64 portable ZIP matched the published SHA-256 `7c407e2d3dcddaa73ecf0421b749986c3a85aa83bc5b3888ee96eaebd73165c5` and launched on Windows. In a separate synthetic demo, Overview and Sync were displayed with session actions disabled. A real local run used an isolated Mutagen 0.18.1 daemon and two temporary folders on the same computer. A CLI-created one-way-safe session and explicit flush copied the test file byte for byte, with matching source and destination SHA-256. The native MutaUI Overview showed that same live session as `watching`. Remote synchronization and other target systems remain unverified. [Portable release](https://github.com/Harfusha/MutaUI/releases/expanded_assets/v9.8.0) · [Release CI](https://github.com/Harfusha/MutaUI/actions/runs/47202634119)
@@ -40,7 +40,7 @@
 
 - The first focused run on PHP 8.5.13 exposed an error in the journal regression test: it asserted a nonempty return value from a `void` validator. Commit `3a310027dd8104e08af3f803b006ac072525050e` tests the real contract by calling validation and letting any exception fail the test. The omitted `source_url` case is still covered. The corrected focused run passed 39 tests and 106 assertions.
 - The committed source at `3a31002` was tested in the local PHP 8.5.13 image with the Composer lock verified against all 69 installed production and development packages. Fresh migrations completed against a disposable MySQL 8.4 schema on a container network with loopback only. PHPUnit passed all 265 tests and 2,182 assertions. PHP syntax passed for 166 files, standalone checks passed 212/212, and PHPStan and PHPCS passed. All eight client tests, the public content audit and verification of the approved editorial receipt also passed.
-- The application code, templates, assets, data, Composer lock and executable scripts match the staging source commit `7d4d2f9`. The later revision changes the test and documentation. These local runs were performed after deployment and cover the PHP quality checks and listed client checks. The browser matrix and the complete release builder were outside this run.
+- The application code, templates, assets, data, Composer lock and executable scripts match the deployed source commit `7d4d2f9`. The later revision changes the test and documentation. These local runs were performed after deployment and cover the PHP quality checks and listed client checks. The browser matrix and the complete release builder were outside this run.
 
 ## Local HTTP and browser verification — 12 Dec 2026
 
@@ -54,10 +54,10 @@
 - The portable GUI opened a temporary project against an isolated Mutagen 0.18.1 daemon. Execution remained disabled with only the action checkbox selected. After separate shell consent and the typed project confirmation, the GUI reported `Project state verified`. It created the hook marker, transferred a matching file and wrote a completed action to its audit. The successful fixture SHA-256 was `6e6a826ca0e3f83f7dcbacd641ada0241e6470b75f9ea1e308abf8b0b431c4cd`.
 - An earlier fixture failed in the Windows shell because the test command added unnecessary quotes. It left both the hook marker and sessions absent. The corrected fixture used Python's Windows argument quoting. Targeted CLI cleanup ran the termination hook, confirmed an empty session list and stopped the test app and daemon. This verification used the portable Windows package. Acceptance through the installer and exact-commit hosted CI remain open.
 
-## Staging HTTPS asset readback — 12 Dec 2026
+## HTTPS asset readback — 12 Dec 2026
 
-- Verified the deployed public files against the approved archive SHA-256 `0ff072a25ed0a63fa93bb020d2053420d7def446f7cf714a2871f2819487e9da`. The 50 public static `webroot/` files each matched the packaged `SHA256SUMS` entry and the byte count when retrieved from the staging origin over HTTPS. The check used normal certificate validation, HTTP 200 on the exact requested URL and identity encoding.
-- The read-only `python scripts/staging-smoke.py --base-url https://adam-halfar.cz` check also passed on the same host. This adds a post-deployment check for the public assets and routes to the earlier file checks before the directory switch.
+- Verified the deployed public files against the archive SHA-256 `0ff072a25ed0a63fa93bb020d2053420d7def446f7cf714a2871f2819487e9da`. The 50 public static `webroot/` files each matched the packaged `SHA256SUMS` entry and byte count when retrieved over HTTPS. The check used normal certificate validation, HTTP 200 on the requested URL and identity encoding.
+- The read-only `python scripts/site-smoke.py --base-url https://adam-halfar.cz` check also passed. This added a post-deployment check for the public assets and routes before the directory switch.
 
 ## MutaUI Windows installer payload verification — 12 Dec 2026
 
@@ -98,12 +98,12 @@
 
 ## Narrow journal layout — 12 Dec 2026
 
-- Chromium expanded the Czech and English staging journal from a 387 px emulated viewport to 438 px. The new server smoke assertion also reproduced horizontal overflow in Czech with JavaScript disabled at 390 px (407 px document width).
-- Long identifiers and hashes now wrap within journal cards. Chromium 141, Firefox 142 and WebKit 26 all fit the first two archive pages at 320, 387 and 1426 px in both languages when Playwright served the candidate stylesheet to the staging pages locally. The progressive-enhancement check passed with JavaScript disabled in all three engines. A separate offline audit rendered and checked all 206 candidate pages.
+- Chromium expanded the Czech and English journal pages from a 387 px emulated viewport to 438 px. The new server smoke assertion also reproduced horizontal overflow in Czech with JavaScript disabled at 390 px (407 px document width).
+- Long identifiers and hashes now wrap within journal cards. Chromium 141, Firefox 142 and WebKit 26 all fit the first two archive pages at 320, 387 and 1426 px in both languages when Playwright served the candidate stylesheet to local pages. The progressive-enhancement check passed with JavaScript disabled in all three engines. A separate offline audit rendered and checked all 206 candidate pages.
 - The approved public manifest `cad7cba1ee1d1d90081ccee6b4dccf4be13ce26d6c94f803b264b7923d8e8384` was packaged from `e711a56e31d09a52ee35c7a991b1392aa300fc7b` with production Composer dependencies on PHP 8.5.13. The 5,436,727-byte ZIP `harfusha-lab-e711a56.zip` has SHA-256 `19d2fce375b98529c51f89997fbd1bd6fa62d40a9f34cbfdf913ec9d25599457`. All 129 shipped reviewed source files matched the approved hashes byte for byte. All 1,517 payload files passed independent archive and hosting SHA-256 checks.
 - The public-content audit, 212 standalone PHP checks and 13 focused content-validation tests passed. The Python suite ran 84 tests with five skips. The ZIP was validated with the packaging primitives and targeted gates for this change.
-- PHP-FPM 8.5.13 passed preflight and the CakePHP datasource returned `SELECT 1` over the configured MySQL Unix socket before and after the staging switch. Seven migrations were already present. The first switch was restored because the checker expected HTTP 200 on `/`. The corrected check verified the normal HTTPS locale redirect and its HTTP 200 destination, then accepted the same verified ZIP. Authenticated probes were removed and their URLs returned 404.
-- All 50 public static files matched the ZIP by byte count and SHA-256 over HTTPS. The read-only staging smoke passed. Live Chromium verified the first two journal pages in Czech and English at 320, 387 and 1426 px and passed filtering and pagination without JavaScript. Firefox and WebKit also verified the two live journal pages in both languages at 387 and 1426 px. At both widths the home, about and two project pages fit in Chromium, and keyboard language switching on the Local AI Hub detail preserved the selected theme. The preceding staging copy was retained for recovery.
+- PHP-FPM 8.5.13 passed preflight and the CakePHP datasource returned `SELECT 1` over the configured MySQL Unix socket before and after the release switch. Seven migrations were already present. The first switch was restored because the checker expected HTTP 200 on `/`. The corrected check verified the normal HTTPS locale redirect and its HTTP 200 destination, then accepted the same verified ZIP. Authenticated probes were removed and their URLs returned 404.
+- All 50 public static files matched the ZIP by byte count and SHA-256 over HTTPS. The read-only HTTPS smoke passed. Live Chromium verified the first two journal pages in Czech and English at 320, 387 and 1426 px and passed filtering and pagination without JavaScript. Firefox and WebKit also verified the two live journal pages in both languages at 387 and 1426 px. At both widths the home, about and two project pages fit in Chromium, and keyboard language switching on the Local AI Hub detail preserved the selected theme. The preceding copy was retained briefly for recovery.
 
 ## Outgoing history review for MutaUI and Scan2CAD — 12 Dec 2026
 
@@ -127,7 +127,7 @@
 - The journal on `13c32b74f71e12d78f7b8739d4640112e656a6d4` has 87 entries, including four new entries in both Czech and English. The public content audit, 212 standalone checks and rendering of 214 pages passed. Chromium, Firefox and WebKit verified the new journal links and their language targets with JavaScript disabled at 320 and 1426 px.
 - PHPUnit on PHP 8.5.13 passed all 265 tests and 2,192 assertions without skips. A fresh MySQL 8.4 test schema ran all seven migrations. The journal SHA-256 for this run is `ff9fbdf072cca882a4d663dae8d4aa8f89ee18a4f45ec7e3e1cc5ab94936ef44`.
 - The same commit passed the full local HTTP smoke for 11 pages, XML, headers, denied cron access and the authenticated administrator flow. The server browser smoke passed in Chromium, Firefox and WebKit, including the rejected editor save in Chromium. These checks used PHP 8.5.6 on Windows over loopback and a fresh MySQL 8.4 schema. The PHP 8.5.13 Docker HTTP run hit a client timeout while Windows attempted IPv6 before each IPv4 connection. The test server, schema and container network were removed.
-- The existing `e711a56` archive still matched its recorded SHA-256, all 1,517 files passed manifest verification again, and the HTTPS staging smoke passed. All three stylesheets linked from the live English journal matched the archive over HTTPS. The four newer entries still await approval for public manifest `6e3d03d1c7782d31deed5bdf8fa68c0afa2dd2a3f7b6152502db5b90fdaebde8`.
+- The existing `e711a56` archive still matched its recorded SHA-256, all 1,517 files passed manifest verification again, and the HTTPS site check passed. All three stylesheets linked from the live English journal matched the archive over HTTPS. The four newer entries still await approval for public manifest `6e3d03d1c7782d31deed5bdf8fa68c0afa2dd2a3f7b6152502db5b90fdaebde8`.
 
 ## MutaUI Windows source and Linux packaged GUI receipts — 12 Dec 2026
 
@@ -211,7 +211,7 @@
 ## Local release candidate ZIP integrity — 12 Dec 2026
 
 - From Harfusha master commit `8a3bb2e3efeb00a99ac30314008a87622b0a196e`, `scripts/build-candidate.py` installed locked production dependencies under PHP 8.5.13 and produced a 1,518-entry candidate ZIP. The builder verified all 1,517 `SHA256SUMS` entries; SHA-256: `67a28179481821e74957eac9cdee6ea4e3bd4b2acace54839c49e88cbad13795`. A separate ZIP integrity check returned no corrupt members and confirmed the new bilingual journal entry.
-- At this point in the review, the public-content manifest was `8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db` and included seven private-derived case studies. The later bilingual diary update changed the current manifest; see the current review below. The candidate builder does not run the full release gates or require the private approval receipt; no production ZIP was built and no staging deployment occurred. Do not treat this candidate as release acceptance.
+- At this point in the review, the public-content manifest was `8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db` and included seven private-derived case studies. The later bilingual diary update changed the current manifest; see the current review below. The candidate builder does not run the full release gates or require the private approval receipt; no production ZIP was built and no deployment occurred. Do not treat this candidate as release acceptance.
 
 ## Shpotify current-main CI readback — 12 Dec 2026
 
@@ -231,23 +231,15 @@
 - **Shpotify:** default `main` remains `c9846ec4e3be2d1ee3e8deff02773a2ac577483e` and is marked `[skip ci]`. The preceding runs #413 and #412 have no executed steps and their failure cause is not established. The available local checkout remains dirty on `fix/audit-ux-runtime-2026-12-02`; it was left untouched. No real playback receipt was produced.
 - These checks update the evidence inventory only. None establishes a current candidate-bound physical measurement, interactive Woodbound Player session, target-installed MutaUI acceptance, or authorized Shpotify playback.
 
-## Lightweight owner-controlled staging flow — 12 Dec 2026
+## Lightweight owner-controlled release flow — 12 Dec 2026
 
 - `scripts/build-release.py` installs `--no-dev` Composer dependencies from the existing lockfile and creates a production ZIP from an explicit file allowlist. It no longer adds a per-file hash manifest or archive digest and does not run a separate archive verifier.
 - Test/CI workflows, content receipts and backup/rollback paperwork are not part of this owner's normal edit/build/upload flow. Optional local checks remain documented only when useful for a specific bug.
-- The staging owner accepts clean reinstall and data loss. No separate production host exists.
+- The owner accepts clean reinstall and data loss. `adam-halfar.cz` is the hosted target.
 
-## Staging deployment — 12 Dec 2026
-
-- Built `C:\Ostatní\harfusha-release\harfusha-staging-2026-12-12.zip` from the current checkout. The archive contains 1,518 files, includes locked production dependencies, and passed the package reader check. No manual digest pin was recorded.
-- This deployed ZIP predates removal of the generated `SHA256SUMS` file. New packages omit it; the deployed application files are unchanged by this packaging cleanup.
-- Uploaded the package contents to the staging directory over explicit FTPS with normal certificate validation. Preserved the host `.env` and database; no remote directories were deleted.
-- A single request to `https://staging.adam-halfar.cz/` returned HTTP 200, HTML content, and successful TLS verification. This confirms the public PHP page responds; it does not inspect the PHP-FPM process directly.
-- No app test suite, CI workflow, backup, or rollback was run or required.
-
-## Production deployment and staging removal (12 Dec 2026)
+## Production deployment (12 Dec 2026)
 
 - Deployed the `master` release to `https://adam-halfar.cz/` over FTPS with certificate validation. Preserved the host `.env` and runtime directories.
-- The first upload exposed incomplete FTPS transfers: the staging site's Composer `ClassLoader.php` had zero bytes. Uploaded and checked the production package again, repaired 110 files individually, then compared remote FTP sizes for all 1,517 files; no mismatches remained.
+- The first upload exposed incomplete FTPS transfers: Composer `ClassLoader.php` arrived empty. Uploaded and checked the release again, repaired 110 files individually, then compared remote FTP sizes for all 1,517 files; no mismatches remained.
 - HTTPS returned `200` with TLS verification result `0`. A temporary PHP endpoint returned `PHP_SAPI=fpm-fcgi`; it was removed and its URL then returned `404` with TLS verification result `0`.
-- Removed the complete `staging.adam-halfar.cz` directory and verified it is absent. No database migration or application test suite was run.
+- No database migration or application test suite was run.

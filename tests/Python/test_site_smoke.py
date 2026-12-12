@@ -1,4 +1,4 @@
-"""Pure transport-mocked tests for the non-mutating staging gate."""
+"""Pure transport-mocked tests for the non-mutating site gate."""
 from __future__ import annotations
 
 import importlib.util
@@ -6,10 +6,10 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location('harfusha_staging_smoke', ROOT / 'scripts/staging-smoke.py')
+SPEC = importlib.util.spec_from_file_location('harfusha_site_smoke', ROOT / 'scripts/site-smoke.py')
 assert SPEC is not None and SPEC.loader is not None
-STAGING = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(STAGING)
+SITE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(SITE)
 
 COMMON = {
     'x-content-type-options': 'nosniff',
@@ -20,8 +20,8 @@ MUTABLE = {**COMMON, 'cache-control': 'no-store'}
 
 
 def good_response(base: str, path: str):
-    assert base == 'https://stage.example.test'
-    if path in STAGING.SENSITIVE_PATHS:
+    assert base == 'https://site.example.test'
+    if path in SITE.SENSITIVE_PATHS:
         return 404, b'Not found', COMMON
     if path == '/healthz':
         return 200, b'ok', {**COMMON, 'cache-control': 'no-store'}
@@ -42,7 +42,7 @@ def good_response(base: str, path: str):
         return 200, b'<article id="entry-sample123">Workshop note</article>', MUTABLE
     if path in ('/cs/feed.xml', '/en/feed.xml'):
         lang = path.split('/')[1]
-        link = f'https://stage.example.test/{lang}/journal/entry-sample123'
+        link = f'https://site.example.test/{lang}/journal/entry-sample123'
         xml = ('<rss><channel><item><link>' + link + '</link>'
                '<guid isPermaLink="true">' + link + '</guid></item></channel></rss>')
         return 200, xml.encode(), MUTABLE
@@ -53,17 +53,17 @@ def good_response(base: str, path: str):
     raise AssertionError('Unexpected request ' + path)
 
 
-class StagingSmokeTests(unittest.TestCase):
+class SiteSmokeTests(unittest.TestCase):
     def test_only_plain_https_origins_are_allowed(self) -> None:
-        for url in ('http://stage.example.test', 'https://user:secret@stage.example.test',
-                    'https://stage.example.test/admin', 'https://stage.example.test/?token=x',
-                    'https://stage.example.test:99999'):
+        for url in ('http://site.example.test', 'https://user:secret@site.example.test',
+                    'https://site.example.test/admin', 'https://site.example.test/?token=x',
+                    'https://site.example.test:99999'):
             with self.subTest(url=url), self.assertRaises(ValueError):
-                STAGING.validate_origin(url)
-        self.assertEqual('https://stage.example.test', STAGING.validate_origin('https://stage.example.test/'))
+                SITE.validate_origin(url)
+        self.assertEqual('https://site.example.test', SITE.validate_origin('https://site.example.test/'))
 
     def test_non_mutating_checks_pass_with_appropriate_responses(self) -> None:
-        self.assertEqual([], STAGING.verify('https://stage.example.test', good_response))
+        self.assertEqual([], SITE.verify('https://site.example.test', good_response))
 
     def test_live_rss_links_must_target_visible_same_origin_entries(self) -> None:
         def broken(base: str, path: str):
@@ -75,7 +75,7 @@ class StagingSmokeTests(unittest.TestCase):
                 return 200, b'<article id="entry-unrelated">Workshop</article>', COMMON
             return good_response(base, path)
 
-        failures = STAGING.verify('https://stage.example.test', broken)
+        failures = SITE.verify('https://site.example.test', broken)
         self.assertTrue(any('same-origin' in message for message in failures))
         self.assertTrue(any('article page' in message for message in failures))
 
@@ -90,7 +90,7 @@ class StagingSmokeTests(unittest.TestCase):
                 return 200, b'<article id="entry-db-1">Workshop</article>', MUTABLE
             return good_response(base, path)
 
-        self.assertEqual([], STAGING.verify('https://stage.example.test', short_database_entry))
+        self.assertEqual([], SITE.verify('https://site.example.test', short_database_entry))
 
     def test_incorrect_document_root_exposes_application_files(self) -> None:
         def exposed(base: str, path: str):
@@ -99,7 +99,7 @@ class StagingSmokeTests(unittest.TestCase):
             return good_response(base, path)
 
         self.assertTrue(any('/config/app.php' in message
-                            for message in STAGING.verify('https://stage.example.test', exposed)))
+                            for message in SITE.verify('https://site.example.test', exposed)))
 
     def test_exposed_private_file_is_a_hard_failure(self) -> None:
         def exposed(base: str, path: str):
@@ -107,7 +107,7 @@ class StagingSmokeTests(unittest.TestCase):
                 return 200, b'should-never-be-public', COMMON
             return good_response(base, path)
 
-        self.assertTrue(any('/.env' in error for error in STAGING.verify('https://stage.example.test', exposed)))
+        self.assertTrue(any('/.env' in error for error in SITE.verify('https://site.example.test', exposed)))
 
     def test_mutable_public_cache_headers_are_required(self) -> None:
         def cached(base: str, path: str):
@@ -116,7 +116,7 @@ class StagingSmokeTests(unittest.TestCase):
                 return code, body, {**headers, 'cache-control': 'public, max-age=120'}
             return code, body, headers
 
-        failures = STAGING.verify('https://stage.example.test', cached)
+        failures = SITE.verify('https://site.example.test', cached)
         self.assertTrue(any('/en/' in error and 'cached' in error for error in failures))
         self.assertTrue(any('/cs/feed.xml' in error and 'cached' in error for error in failures))
         self.assertTrue(any('/api/v1/projects' in error and 'cached' in error for error in failures))
@@ -128,7 +128,7 @@ class StagingSmokeTests(unittest.TestCase):
                 return status, b'{"projects":[],"count":1}', {**headers, 'strict-transport-security': ''}
             return status, body, headers
 
-        failures = STAGING.verify('https://stage.example.test', invalid)
+        failures = SITE.verify('https://site.example.test', invalid)
         self.assertTrue(any('HSTS' in error for error in failures))
         self.assertTrue(any('project catalog' in error for error in failures))
 

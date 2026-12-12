@@ -17,7 +17,7 @@ final class DeploymentPolicyTest extends TestCase
     {
         parent::setUp();
         if (PHP_VERSION_ID < 80512 || PHP_VERSION_ID >= 80600) {
-            self::markTestSkipped('DeploymentPolicy tests require patched PHP 8.5.12+ (run in Docker staging)');
+            self::markTestSkipped('DeploymentPolicy tests require patched PHP 8.5.12+ (run in Docker)');
         }
     }
 
@@ -73,7 +73,7 @@ final class DeploymentPolicyTest extends TestCase
     public function testInvalidEnvironmentIsRejectedBeforeProductionChecks(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        DeploymentPolicy::assertEnvironment('staging', false, 'https://example.com', self::GOOD_SALT);
+        DeploymentPolicy::assertEnvironment('preview', false, 'https://example.com', self::GOOD_SALT);
     }
 
     public function testLocalDevelopmentDoesNotRequireProductionSecrets(): void

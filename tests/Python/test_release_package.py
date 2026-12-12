@@ -40,7 +40,7 @@ class ReleasePackageTests(unittest.TestCase):
         stage_application(self.src, stage)
         return stage
 
-    def test_staging_does_not_copy_private_files_or_tests(self) -> None:
+    def test_build_area_does_not_copy_private_files_or_tests(self) -> None:
         stage = self._stage()
         self.assertTrue((stage / 'scripts/preflight.php').exists())
         self.assertFalse((stage / '.env').exists())
@@ -52,7 +52,7 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertFalse((stage / 'webroot/.ENV.production').exists())
         self.assertFalse((stage / 'logs/secret.log').exists())
 
-    def test_staging_creates_immutable_paths_for_public_assets(self) -> None:
+    def test_build_area_creates_immutable_paths_for_public_assets(self) -> None:
         stage = self._stage()
         source = stage / 'webroot/assets/js/app.js'
         digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
@@ -105,7 +105,7 @@ class ReleasePackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleasePackagingError, 'Symlink'):
             collect(self.src, include_vendor=False)
 
-    def test_staging_inside_source_rejected(self) -> None:
+    def test_build_area_inside_source_rejected(self) -> None:
         with self.assertRaises(ReleasePackagingError):
             stage_application(self.src, self.src / 'inside')
 
