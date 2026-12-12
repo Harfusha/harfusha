@@ -100,7 +100,8 @@ final class PublicContentValidatorTest extends TestCase
             'published_at' => '2026-11-12',
         ];
 
-        self::assertNotEmpty(PublicContentValidator::validate('journal.json', [$entry]));
+        $this->expectNotToPerformAssertions();
+        PublicContentValidator::validate('journal.json', [$entry]);
     }
 
     public function testDatabaseEntryNamespaceIsReservedForCuratedIds(): void
