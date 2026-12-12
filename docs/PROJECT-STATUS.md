@@ -13,7 +13,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 GitHub Actions CI pro PR/master zůstává; hosting sám CI neposkytuje. Obsahová kontrola, balení ZIPu a nasazení na staging jsou samostatné kroky.
 
-- [ ] **Aktualizace deníku na stagingu.** Čtyři nové dvojjazyčné zápisy o MutaUI, Scan2CAD, Woodbound a Shpotify prošly lokálním ověřením. Po schválení manifestu `6e3d03d1c7782d31deed5bdf8fa68c0afa2dd2a3f7b6152502db5b90fdaebde8` zabalit kandidáta a ověřit staging. [Výsledky testů](../RELEASE-NOTES.md#verification-of-the-expanded-journal--12-dec-2026).
+- [ ] **Aktualizace deníku na stagingu.** Pátý dvojjazyčný zápis zachycuje Scan2CAD SMART restart. Aktuální veřejný manifest `8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db` čeká na nové přesné schválení. Lokální ZIP kandidát `67a28179481821e74957eac9cdee6ea4e3bd4b2acace54839c49e88cbad13795` obsahuje 1 517 ověřených souborů; nejde o finální produkční balíček ani nasazení. Po schválení sestavit produkční ZIP a ověřit jej na stagingu se zachováním rollbacku. [Výsledek a omezení kandidáta](../RELEASE-NOTES.md#local-release-candidate-zip-integrity--12-dec-2026).
 
 ## Pravidlo aktualizace
 

@@ -132,14 +132,14 @@
         "FTPS deployment preserved the previous live release at /adam-halfar.cz.rollback-pre-7d4d2f9 plus older rollback and failed candidate.",
         "PHP-FPM 8.5.13 preflight, MySQL Unix-socket SELECT 1, 7 schema migrations, HTTPS smoke and /healthz passed; temporary probes were removed and returned 404."
       ],
-      "blocker": null,
+      "blocker": "The new bilingual Scan2CAD journal entry changed public manifest to 8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db, which has not been approved. The local candidate ZIP SHA-256 is 67a28179481821e74957eac9cdee6ea4e3bd4b2acace54839c49e88cbad13795 and passed archive/hash verification; build-candidate does not replace the approval-gated production build. Exact approval must precede production build and staging deployment.",
       "clarifications": [],
       "depends_on": [],
       "description": "The approved content snapshot and release archive are verified. The active adam-halfar.cz host is staging, not production. Use host-local MySQL Unix socket without TLS/CA; TCP remains certificate and hostname verified. Preserve the old app and local restorable DB backup.",
       "kind": "code",
-      "next_action": "Approved e711a56 journal layout ZIP deployed on 2026-12-12. PHP-FPM 8.5.13 preflight, MySQL Unix socket, seven existing migrations, 1,517 payload hashes and 50 public HTTPS asset hashes passed. Live bilingual journal width and progressive enhancement verified. See RELEASE-NOTES.md.",
+      "next_action": "After approval of manifest 8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db, run the production builder on the current master, verify the final ZIP, then deploy that exact ZIP to staging and repeat PHP-FPM/HTTPS readback while preserving rollback.",
       "title": "Staging verification and local release archive",
-      "work_status": "completed"
+      "work_status": "blocked"
     }
   },
   "title": "Harfusha portfolio follow-up — 2026-11-30"
