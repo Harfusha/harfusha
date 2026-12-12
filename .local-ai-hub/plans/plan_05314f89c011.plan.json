@@ -117,12 +117,12 @@
         "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
         "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
       ],
-      "blocker": "The BRep producer fix is integrated in Scan2CAD master at de8b628f, and focused valid/corrupt STEP assessment tests pass. The 500k REST restart still needs a repeat against the integrated revision; current host RAM is 5,798,490,112 bytes, below its 7,516,192,768-byte preflight. Physical CMM remains NOT_RUN (0/15). MutaUI installed target acceptance, Woodbound hosted CI/current-commit interactive Player, and Shpotify provider playback remain external gates.",
+      "blocker": "GitHub default main is c9846ec4e3be2d1ee3e8deff02773a2ac577483e, whose deployment-pin commit uses [skip ci]. Latest preceding CI run #413 on 1947043 failed in 3 seconds with both jobs having no steps; its logs return GitHub 404 BlobNotFound. Run #412 on 829dc28 failed the same way. Cause is unconfirmed; current main has no passing CI receipt. The only local main checkout is already dirty with 56 changes, so do not edit or commit it without the owner releasing it. Real isolated Spotify playback remains unverified.",
       "clarifications": [],
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "After available host RAM reaches 7,516,192,768 bytes, rerun the 500k SMART REST restart on de8b628f. Continue only source-bound acceptance for MutaUI, Woodbound and Shpotify; record physical CMM separately and preserve each real external blocker.",
+      "next_action": "Wait for the existing Shpotify main-checkout owner to release the 56-file dirty tree. Then verify/fix the current-main CI failure through an authorized local run or hosted CI and bind any passing receipt to that exact candidate. Keep isolated Spotify playback as a separate account-bound acceptance gate.",
       "title": "External evidence for four projects",
       "work_status": "blocked"
     },
