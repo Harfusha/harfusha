@@ -1,6 +1,6 @@
 {
   "default_target_ref": "refs/heads/master",
-  "description": "Resolve and verify every open finding and regression in the attached audit. Design: docs/superpowers/specs/2026-11-30-portfolio-review-fixes-design.md; implementation and verification steps: docs/superpowers/plans/2026-11-30-portfolio-review-fixes.md.",
+  "description": "Resolve the portfolio review findings and verify the external project evidence. The live backlog is docs/PROJECT-STATUS.md. Verification records are in RELEASE-NOTES.md. The original November review design and plan are preserved in Git at 8cea79505e5fcb6252f5740e26294a9af5216791.",
   "id": "plan_05314f89c011",
   "lifecycle": "active",
   "schema_version": 1,
@@ -122,7 +122,7 @@
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "Check the MutaUI installer in disposable native Windows, verify desktop and FUSE on directly installed Linux, and resolve publication approval for MutaUI and Scan2CAD. MutaUI 46b2dad package receipts and WSLg FUSE replays passed. Scan2CAD 63fe3f05 passed the candidate rollback tests. Obtain the 15 prescribed CMM cases and a trusted signed manifest. Integrate the verified Woodbound 550d856 inventory, verify hosted CI and obtain a source-bound Player run. Verify Shpotify after its owner commits the copy and Zen changes, then record progress in an authorized isolated Spotify room.",
+      "next_action": "Check the MutaUI installer in disposable native Windows, verify desktop and FUSE on directly installed Linux, and resolve publication approval for MutaUI and Scan2CAD. MutaUI 46b2dad package receipts and WSLg FUSE replays passed. Scan2CAD 63fe3f05 passed the candidate rollback tests and 259f76ed passed the focused Ollama identity cases. Obtain the 15 prescribed CMM cases and a trusted signed manifest. Integrate the verified Woodbound 550d856 inventory, verify hosted CI and obtain a source-bound Player run. Verify Shpotify after its owner commits the copy and Zen changes, then record progress in an authorized isolated Spotify room.",
       "title": "External evidence for four projects",
       "work_status": "blocked"
     },
