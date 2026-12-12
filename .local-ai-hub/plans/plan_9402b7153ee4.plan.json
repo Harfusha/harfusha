@@ -16,7 +16,7 @@
       "blocker": null,
       "clarifications": [],
       "depends_on": [],
-      "description": "Nasadit release cddd7b0 po úspěšném GitHub workflow 46300839682. Uživatel výslovně akceptuje produkční výpadek; staging sdílí produkční DB. Aktualizovat jen rozdílové soubory přes ověřené FTPS; zachovat .env a DB; lokální rollback ZIP všech přepsaných souborů + starého manifestu; smoke po nasazení.",
+      "description": "Nasadit release cddd7b0 po úspěšném GitHub workflow 46300839682 přímo na adam-halfar.cz. Uživatel výslovně akceptuje produkční výpadek. Aktualizovat jen rozdílové soubory přes ověřené FTPS; zachovat .env a DB; lokální rollback ZIP všech přepsaných souborů + starého manifestu; smoke po nasazení.",
       "kind": "operation",
       "next_action": "",
       "title": "Nasadit a ověřit adam-halfar.cz",

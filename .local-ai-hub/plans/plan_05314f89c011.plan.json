@@ -16,7 +16,7 @@
       "depends_on": [],
       "description": "Fix and verify first viewport, overview and sidebar.",
       "kind": "code",
-      "next_action": "Verified in the committed UI and the 2026-12-10 bilingual desktop/mobile staging visual review.",
+      "next_action": "Verified in the committed UI and the 2026-12-10 bilingual desktop/mobile visual review.",
       "title": "Project detail layout",
       "work_status": "completed"
     },
@@ -30,7 +30,7 @@
       "depends_on": [],
       "description": "Expose both controls at 390px; preserve desktop.",
       "kind": "code",
-      "next_action": "Verified in the 2026-12-10 staging visual review at 387 px and desktop 1426 px.",
+      "next_action": "Verified in the 2026-12-10 visual review at 387 px and desktop 1426 px.",
       "title": "Mobile language/theme",
       "work_status": "completed"
     },
@@ -79,7 +79,7 @@
     "task_R24": {
       "acceptance_criteria": [
         "Recovery verifier passes Docker argv in the correct order and uses the intended timestamp.",
-        "Recovery verification uses a disposable database, never development or staging data."
+        "Recovery verification uses a disposable database, never development or the application's database."
       ],
       "blocker": null,
       "clarifications": [],
@@ -105,7 +105,7 @@
       "depends_on": [],
       "description": "Resolve new live review findings for contribution cards, single-column Hub preview, Context/CAD headings and mobile frames, public SQLite/Laya wording, decision copy, and the two-item About experience grid.",
       "kind": "code",
-      "next_action": "Verified staging visuals: desktop 1426px and copied live DOM with site CSS at 387px, CS/EN. No horizontal overflow; About 2-item and 3-card grids, Hub single-column preview, MutaUI desktop two-column preview, Context/CAD heading fit and single CAD numbering, and DebugKit header wrap all confirmed.",
+      "next_action": "Verified desktop 1426px and copied live DOM with site CSS at 387px, CS/EN. No horizontal overflow; About 2-item and 3-card grids, Hub single-column preview, MutaUI desktop two-column preview, Context/CAD heading fit and single CAD numbering, and DebugKit header wrap all confirmed.",
       "spec_refs": [],
       "title": "Editorial and layout follow-up",
       "work_status": "completed"
@@ -127,7 +127,7 @@
     },
     "task_release": {
       "acceptance_criteria": [
-        "One local command builds a production ZIP for the single staging host with locked production Composer dependencies, without requiring the full test suite or exact-content approval.",
+        "One local command builds a production ZIP for adam-halfar.cz with locked production Composer dependencies, without requiring the full test suite or exact-content approval.",
         "The package excludes credentials, private environment files, private keys, caches and test tools.",
         "Upload the ZIP through the existing hosting GUI/FTP route; no CI run or database backup is required for the owner's accepted clean reinstall/data-loss workflow.",
         "One HTTPS root request returned HTTP 200 and successful TLS verification; the host exposes no direct PHP-FPM process check."
@@ -135,10 +135,10 @@
       "blocker": null,
       "clarifications": [],
       "depends_on": [],
-      "description": "Build and upload a local package to the only staging host through verified explicit FTPS. Adam accepts clean reinstall and data loss. No content receipt, CI, application test suite or database backup is required. Host-local MySQL uses its Unix socket without a CA certificate.",
+      "description": "Build and upload a local package to adam-halfar.cz through verified explicit FTPS. Adam accepts clean reinstall and data loss. No content receipt, CI, application test suite or database backup is required. Host-local MySQL uses its Unix socket without a CA certificate.",
       "kind": "code",
-      "next_action": "Completed 12 Dec 2026: built a 1,518-file archive with locked production dependencies, uploaded its contents over certificate-verified FTPS, and received HTTP 200 from the staging HTTPS root. No app test suite, CI or backup was run; host has no CLI for process-level PHP-FPM inspection.",
-      "title": "Staging deployment and local release archive",
+      "next_action": "Completed 12 Dec 2026: built a 1,518-file archive with locked production dependencies, uploaded its contents over certificate-verified FTPS, and received HTTP 200 from adam-halfar.cz HTTPS root. No app test suite, CI or backup was run; host has no CLI for process-level PHP-FPM inspection.",
+      "title": "Deployment and local release archive",
       "work_status": "completed"
     }
   },
