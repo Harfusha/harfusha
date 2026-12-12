@@ -117,12 +117,12 @@
         "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
         "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
       ],
-      "blocker": "GitHub default main is c9846ec4e3be2d1ee3e8deff02773a2ac577483e, whose deployment-pin commit uses [skip ci]. Latest preceding CI run #413 on 1947043 failed in 3 seconds with both jobs having no steps; its logs return GitHub 404 BlobNotFound. Run #412 on 829dc28 failed the same way. Cause is unconfirmed; current main has no passing CI receipt. The only local main checkout is already dirty with 56 changes, so do not edit or commit it without the owner releasing it. Real isolated Spotify playback remains unverified.",
+      "blocker": "MutaUI master 697e228 has current hosted CI run #48603965664 passing all six jobs, including Windows installer upgrade/rollback/uninstall and Ubuntu package build/verification; direct target Narrator focus, sign-in startup and installed-system acceptance remain open. Scan2CAD master de8b628f passes two focused STEP assessment tests; integrated 500k restart awaits at least 7,516,192,768 bytes free RAM and CMM remains NOT_RUN (0/15). Woodbound master 550d8563 source-export run #48877738115 failed with no runner (runner_id 0) or steps; a source-bound interactive Player remains unavailable. Shpotify current main c9846ec uses [skip ci]; runs #413 and #412 failed before steps; logs unavailable. Its only local main checkout is dirty with 56 files; do not touch without owner release. Isolated Spotify playback remains unverified.",
       "clarifications": [],
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "Wait for the existing Shpotify main-checkout owner to release the 56-file dirty tree. Then verify/fix the current-main CI failure through an authorized local run or hosted CI and bind any passing receipt to that exact candidate. Keep isolated Spotify playback as a separate account-bound acceptance gate.",
+      "next_action": "After host RAM passes the 500k preflight, repeat Scan2CAD on de8b628f. Preserve current Shpotify main WIP until its owner releases the checkout; then run candidate-bound CI and obtain a receipt for real playback in an authorized isolated Spotify room. For Woodbound, obtain current-commit CI and an interactive Player only when runner, 9 GiB RAM and the exclusive Unity slot are available. Continue exact MutaUI target acceptance separately from the passing hosted matrix.",
       "title": "External evidence for four projects",
       "work_status": "blocked"
     },

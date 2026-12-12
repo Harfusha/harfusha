@@ -422,3 +422,8 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 
 - GitHub default `main` is `c9846ec4e3be2d1ee3e8deff02773a2ac577483e`, a deployment route-pin update marked `[skip ci]`. The newest preceding workflow run, [#413](https://github.com/Harfusha/Shpotify/actions/runs/48602844651) on `1947043c`, failed within 3 seconds. Both jobs had empty step lists; fetching their logs returned `404 BlobNotFound`. Earlier [run #412](https://github.com/Harfusha/Shpotify/actions/runs/48602396659) on `829dc28e` also failed before any steps.
 - These records prove that no hosted tests completed for those runs; they do not establish the failure cause. The current main candidate has no passing CI receipt. The local main worktree is already dirty with 56 files; it was left untouched. Recheck CI only after its owner releases the checkout.
+
+## MutaUI current master CI — 12 Dec 2026
+
+- Exact public MutaUI `master` commit `697e22829be3f7786c98224e1a85087613987a1d` passed [GitHub Actions run #48603965664](https://github.com/Harfusha/MutaUI/actions/runs/48603965664). All six jobs succeeded. The Windows job built the packaged demo and installer acceptance candidate, selected the previous installer, then passed install, upgrade, rollback and uninstall checks. Ubuntu built and verified Linux packages; macOS jobs verified the disk image; canonical four-target coverage passed.
+- These are hosted CI receipts, not direct target-system checks. The current native Windows installed workflow with Narrator, the focus-reporting discrepancy, real sign-in startup and target desktop coverage remain separate acceptance items.
