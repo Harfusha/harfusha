@@ -43,6 +43,7 @@
   border: 1px solid var(--stroke-soft);
   border-radius: 11px;
   background: var(--portfolio-panel);
+  overflow-wrap: anywhere;
   scroll-margin-top: 86px;
 }
 .journal-layout .timeline-item:target { border-color: var(--portfolio-accent); }

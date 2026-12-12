@@ -83,6 +83,10 @@ def assert_progressive_enhancement(browser, base_url: str) -> None:
         page = context.new_page()
         for locale in ('cs', 'en'):
             page.goto(f'{base_url}/{locale}/journal')
+            viewport_width, page_width = page.evaluate(
+                '() => [window.innerWidth, document.documentElement.scrollWidth]'
+            )
+            assert page_width <= viewport_width, (locale, viewport_width, page_width)
             first_ids = page.locator('[data-journal-entry]').evaluate_all('nodes => nodes.map(node => node.id)')
             assert len(first_ids) == 20, (locale, len(first_ids))
             assert all(first_ids) and len(set(first_ids)) == 20, (locale, first_ids)

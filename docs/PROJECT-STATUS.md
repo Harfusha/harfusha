@@ -13,6 +13,8 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 GitHub Actions CI pro PR/master zůstává; hosting sám CI neposkytuje. Obsahová kontrola, balení ZIPu a nasazení na staging jsou samostatné kroky.
 
+- [ ] **Staging oprava šířky deníku.** Dlouhé identifikátory a hashe rozšiřovaly stránku při úzkém okně. Oprava a regresní test jsou ověřené lokálně. Po schválení aktualizovaného veřejného manifestu zabalit ověřený kandidát, nasadit ho na staging a zopakovat dvojjazyčnou kontrolu přes HTTPS.
+
 ## Pravidlo aktualizace
 
 V každém commitu, který mění požadavky, implementaci nebo blokery, aktualizuj tento plán a dotčený technický návod/obsah ve stejném commitu. Hotovou položku po ověření odstraň; nevytvářej další datovaný plán, handoff či paralelní auditní checklist. Výsledky vydání patří do [RELEASE-NOTES.md](../RELEASE-NOTES.md), nikoli do backlogu. Historická implementační dokumentace a detailní evidence zůstávají dohledatelné v [původním stavu před sjednocením](https://github.com/Harfusha/harfusha/blob/8cea79505e5fcb6252f5740e26294a9af5216791/docs/PROJECT-STATUS.md) a Git historii, ne v kopiích v checkoutu.

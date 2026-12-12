@@ -253,3 +253,8 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 - An unauthenticated HTTPS request to the entry page returned 14 same-origin static references under release ID `1498c10fb27ff69bce3a80dcdf8649a9c9e282f5d0f0ee10203b68fac881fc98`. The committed Shpotify plan records that release ID in an earlier deployment readback. The fresh check identifies the public asset bundle linked by the current page.
 - All 14 responses matched the asset files at remote `main` `c9846ec4e3be2d1ee3e8deff02773a2ac577483e` after normalizing line endings. Four files differed from local `main` `9d83d9ed4f862a52c6ed7729c057acb232aecdf4`: `app.js`, `app.css`, `player-visualization.css` and `manifest.webmanifest`. The GETs establish the linked browser asset identity; server source and historical playback require their own provenance.
 - Playback acceptance for local `9d83d9e` requires an authorized instance running that candidate and a dedicated Spotify room. This check made no room requests.
+
+## Narrow journal layout — 12 Dec 2026
+
+- Chromium expanded the Czech and English staging journal from a 387 px emulated viewport to 438 px. The new server smoke assertion also reproduced horizontal overflow in Czech with JavaScript disabled at 390 px (407 px document width).
+- Long identifiers and hashes now wrap within journal cards. Chromium 141, Firefox 142 and WebKit 26 all fit the first two archive pages at 320, 387 and 1426 px in both languages when Playwright served the candidate stylesheet to the staging pages locally. The progressive-enhancement check passed with JavaScript disabled in all three engines. A separate offline audit rendered and checked all 206 candidate pages.
