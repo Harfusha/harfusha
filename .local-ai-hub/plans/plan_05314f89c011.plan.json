@@ -137,7 +137,7 @@
       "depends_on": [],
       "description": "The approved content snapshot and release archive are verified. The active adam-halfar.cz host is staging, not production. Use host-local MySQL Unix socket without TLS/CA; TCP remains certificate and hostname verified. Preserve the old app and local restorable DB backup.",
       "kind": "code",
-      "next_action": "Done: the approved ZIP was deployed to staging and verified through PHP-FPM, MySQL Unix socket and HTTPS. On December 12 the post-deployment HTTPS readback matched all 50 public static files to the approved archive and the staging smoke passed. Local source commit 3a31002 with the same application runtime passed PHPUnit 265/265, PHPStan, PHPCS, syntax, standalone, real HTTP and Chromium/Firefox/WebKit checks. These were follow-up checks on the existing candidate.",
+      "next_action": "Approved e711a56 journal layout ZIP deployed on 2026-12-12. PHP-FPM 8.5.13 preflight, MySQL Unix socket, seven existing migrations, 1,517 payload hashes and 50 public HTTPS asset hashes passed. Live bilingual journal width and progressive enhancement verified. See RELEASE-NOTES.md.",
       "title": "Staging verification and local release archive",
       "work_status": "completed"
     }
