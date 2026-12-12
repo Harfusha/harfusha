@@ -1,5 +1,15 @@
 [
   {
+    "title_cs": "Scan2CAD obnovil SMART rekonstrukci po restartu pracovníka",
+    "title_en": "Scan2CAD resumed SMART reconstruction after a worker restart",
+    "body_cs": "Na archivované revizi `8f8ed053` s lokální opravou reportu BRep proběhl pracovní proces SMART nad syntetickým torusem s 500 000 body. Po restartu serveru se obnovil uložený kontrolní bod. Kandidát měl stav `VALID_BREP` a stále vyžadoval lidskou revizi. Běh prošel za 237,154 s. Oprava je začleněna do hlavní větve v `de8b628f`; dva cílené testy platného i poškozeného STEP prošly. Opakování velkého běhu čeká na dostatečnou paměť. Fyzické měření přesnosti zůstává neprovedeno.",
+    "body_en": "On archived revision `8f8ed053`, with a local BRep reporting fix, the SMART worker processed a synthetic 500,000-point torus. The saved checkpoint was recovered after the server restarted. The candidate reached `VALID_BREP` and still required human review. The run passed in 237.154 seconds. The fix is integrated on the main branch at `de8b628f`; two focused valid and corrupt STEP cases passed. Repeating the large run awaits sufficient memory. Physical accuracy measurement remains unperformed.",
+    "category": "Engineering",
+    "published_at": "2026-12-12 10:31:00",
+    "project": "scan2cad",
+    "stable_id": "entry-scan2cad-smart-restart-brep-20261212"
+  },
+  {
     "title_cs": "Výměna linuxových balíčků MutaUI zachovala akce správce souborů",
     "title_en": "Replacing the MutaUI Linux packages preserved file manager actions",
     "body_cs": "V izolovaném Ubuntu jsem nahradil starší sestavení MutaUI novějším. Obě instalace DEB prošly kontrolou souborů i spuštěním bez roota. Novější AppImage zachoval akce Nautilu, Dolphinu a Nema a poté je bezpečně odstranil. Instalátor pro Windows ještě čeká na zkoušku v čistém systému.",
