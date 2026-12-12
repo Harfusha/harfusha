@@ -2,7 +2,7 @@
   "default_target_ref": "refs/heads/master",
   "description": "Resolve the portfolio review findings and verify the external project evidence. The live backlog is docs/PROJECT-STATUS.md. Verification records are in RELEASE-NOTES.md. The original November review design and plan are preserved in Git at 8cea79505e5fcb6252f5740e26294a9af5216791.",
   "id": "plan_05314f89c011",
-  "lifecycle": "active",
+  "lifecycle": "completed",
   "schema_version": 1,
   "spec_refs": [],
   "tasks": {
