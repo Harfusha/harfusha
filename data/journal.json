@@ -1,5 +1,16 @@
 [
   {
+    "title_cs": "Stav CI a validačních bran napříč projekty",
+    "title_en": "Cross-project CI and validation status",
+    "body_cs": "MutaUI: GitHub Actions #48603965664 proběhl úspěšně ve všech šesti úlohách hostovaného CI; instalace ve Windows a přejímka s Narratorem na cílovém počítači zůstávají samostatné. Vzdálený běh Scan2CAD #712 prošel ve frontendu a Rustu, ale selhala přísná typová kontrola metrologického CUDA benchmarku i testy Pythonu v prohlížeči; na novější místní kandidát se nevztahuje. Integrované opakování s 500 tisíci body čeká na dostatek volné paměti; fyzické CMM zůstává `NOT_RUN`, 0/15. Obě úlohy Woodbound v běhu #48877738115 selhaly ještě před spuštěním kroků. Hlavní větev Shpotify má `[skip ci]`; běhy #412/#413 skončily před kroky z neznámé příčiny. Interaktivní Player ani skutečné přehrávání Spotify nejsou doloženy.",
+    "body_en": "MutaUI: GitHub Actions #48603965664 passed all six hosted jobs; Windows installation and Narrator acceptance on the target machine remain separate. Scan2CAD remote run #712 passed frontend and Rust, but failed metrology type-checking and browser Python tests; it does not cover the newer local candidate. The integrated 500k rerun awaits available RAM; physical CMM remains `NOT_RUN`, 0/15. Both Woodbound jobs in run #48877738115 failed before steps. Shpotify main has `[skip ci]`; runs #412/#413 failed before steps for unknown reasons. No interactive Player or real Spotify playback has been verified.",
+    "category": "Engineering",
+    "published_at": "2026-12-12",
+    "project": "harfusha-lab",
+    "source_url": "https://github.com/Harfusha/mesh2cad-studio/actions/runs/48766035506",
+    "stable_id": "entry-cross-project-ci-status-20261212"
+  },
+  {
     "title_cs": "Scan2CAD obnovil SMART rekonstrukci po restartu pracovníka",
     "title_en": "Scan2CAD resumed SMART reconstruction after a worker restart",
     "body_cs": "Na archivované revizi `8f8ed053` s lokální opravou reportu BRep proběhl pracovní proces SMART nad syntetickým torusem s 500 000 body. Po restartu serveru se obnovil uložený kontrolní bod. Kandidát měl stav `VALID_BREP` a stále vyžadoval lidskou revizi. Běh prošel za 237,154 s. Oprava je začleněna do hlavní větve v `de8b628f`; dva cílené testy platného i poškozeného STEP prošly. Opakování velkého běhu čeká na dostatečnou paměť. Fyzické měření přesnosti zůstává neprovedeno.",

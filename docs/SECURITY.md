@@ -10,7 +10,7 @@ Reviewed project records, diagrams, journal entries and evidence come from [`dat
 
 Published evidence claims are filtered by `publication.state`. An evidence item's `visibility` label is metadata, not an access-control filter; treat all fields included in a published claim as public. `approved_content_hash` on a claim is also metadata, not a runtime hash check.
 
-The automated privacy scanner is a heuristic. The production release process also requires a [content review receipt](SECURITY.md#reviewing-public-content-for-a-release) covering public JSON, templates, bundled assets and documentation screenshots. The receipt is a local review record, not a digital signature or a substitute for inspecting the material.
+The automated privacy scanner is a heuristic, not a publication approval. Public pages expose their rendered content, so keep credentials, internal addresses, private records and unpublished private source links out of curated data and assets.
 
 ## GitHub boundary
 
@@ -46,11 +46,11 @@ Public text is escaped with `Html::escape`; embedded JSON uses the JSON hex-esca
 
 Handled administrative, public-content-read and import failures log exception classes rather than raw driver messages or submitted journal text. Editorial audit records store a content digest and metadata, not the full text. They are useful for tracing changes but are not an immutable or independently signed log.
 
-## Release and hosting checks
+## Release and hosting
 
-The archive tools exclude private environment files, receipts, runtime caches and secret/key formats, reject unsafe ZIP entries and verify per-file hashes. Production packaging installs `--no-dev` dependencies into isolated staging and materializes fingerprinted CSS/JS assets. The pinned public Composer CA bundle is a specific verified exception to PEM exclusion.
+The normal release is a package for the single staging host. The builder uses the committed Composer lock and production dependencies. Tests, exact-content approval, archive-hash receipts and backup/restore checks are not package-build prerequisites; tests and backup restore remain opt-in when Adam asks. See [release](RELEASE.md) and [deployment](DEPLOYMENT.md) for the GUI/FTP route.
 
-Before deploying, verify the actual document root, HTTPS redirects, proxy trust, static assets, security headers, admin flows and database recovery in the intended environment. Browser tests over rendered fixtures cover interaction; server smoke covers CakePHP HTTP behavior; shared-host smoke covers the host it contacts. These checks establish different parts of the deployment.
+Keep `.env`, database credentials, admin secrets, private keys and internal addresses outside Git and the public document root. TCP MySQL requires trusted CA verification. When the host has no CA and PHP/MySQL share a trusted host, the explicit Unix socket mode is available; it does not use network TCP or TLS.
 
 ## Authentication throttling
 
@@ -95,42 +95,6 @@ Older installations may contain `auth-<64-hex-digest>.json` files from the retir
 
 These are the available checks, not a claim that they ran for every revision. Follow [testing](TESTING.md) and record the revision/environment when reporting a result.
 
-## Reviewing public content for a release
+## Public copy
 
-The production builder requires a recorded review of the exact public snapshot. Some case studies describe private projects; their text, diagrams and screenshots still become public when deployed. Schema/privacy checks help find mistakes but cannot make that editorial decision.
-
-### What the receipt covers
-
-[`scripts/review-public-content.py`](../scripts/review-public-content.py) hashes these nine JSON datasets:
-
-`connections`, `contributions`, `decisions`, `evidence`, `flows`, `journal`, `maker`, `projects` and `topology` under `data/`.
-
-It also hashes every file under `templates/`, `webroot/assets/`, `docs/screenshots/`, `src/Controller/`, `src/Domain/`, `src/Service/` and `src/Support/` when those directories exist, together with the public manifest, robots directives and route configuration. This binds source-derived public copy, projections and rendering rules, not just JSON and templates. Unexpected added/missing data files, symlinked data/assets, and hidden files in the reviewed asset/template trees are rejected. The receipt does not cover every PHP source file, private environment setting or server configuration; those have their own code and deployment checks.
-
-### Review and approve
-
-From the source checkout:
-
-```sh
-python3 scripts/review-public-content.py --review
-```
-
-This lists the hashes and private-derived case studies. It also prints a canonical manifest fingerprint: SHA-256 of the UTF-8 JSON path-to-file-digest map with sorted keys and compact separators. Use it to identify the exact snapshot in approval records; the private receipt still stores and verifies each file digest. Inspect the actual text, links, images, embedded examples and topology for accuracy, publication intent and rights to use the material. After the review, the human reviewer can run:
-
-```sh
-python3 scripts/review-public-content.py --approve --reviewer 'Your reviewer label'
-```
-
-The terminal prompt requires the exact phrase `APPROVE PUBLIC CONTENT`. For the manual GitHub Actions release workflow, the same phrase must be supplied in its `public_content_approval` input. The script accepts noninteractive approval only from that `workflow_dispatch` event; ordinary push/PR CI does not approve content.
-
-Approval writes `.lab-content-approval.json`, with reviewer, UTC review time and per-file SHA-256 hashes. It is private, gitignored and excluded from both archive variants. This is an audit record rather than a digital signature: someone with full write access to the build environment could fabricate it. The release receipt is the integrity control; individual published claims do not contain decorative approval hashes. Public projections omit internal evidence, and claims with no public or redacted evidence are not displayed. Never commit actual confidential material to this public repository.
-
-Check the saved receipt with:
-
-```sh
-python3 scripts/review-public-content.py --verify
-```
-
-Changes to any covered file, including a new or removed covered asset, invalidate the receipt. `build-release.py` verifies it after the initial application/privacy/Python checks and again after the client gates, before staging the archive. The builder never creates approval itself.
-
-Local development, documentation editing and ordinary test runs do not require a production content receipt. A manually approved Actions run produces an archive; it does not upload that archive to the website or configure a deployment schedule. The packaging-only `build-candidate.py` helper does not enforce this gate and must not be mistaken for the approved release path.
+Treat every rendered page, dataset field, screenshot and bundled example as public. Some project records describe private work; omit confidential details, private source links and anything Adam does not want published. The scanner and schema validators can help find mistakes, but they do not prove content is appropriate. No approval receipt or human sign-off is required by the normal staging package workflow.

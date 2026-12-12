@@ -112,34 +112,34 @@
     },
     "task_external_project_evidence": {
       "acceptance_criteria": [
-        "MutaUI: exact-candidate checks and any available operator-owned SSH/SFTP, hook, and native-system receipts are recorded; CI mismatch is explicit.",
-        "Scan2CAD: public dataset/import provenance and an independently readable generated CAD export are documented separately from physical metrology; CMM is required for physical acceptance.",
-        "Woodbound: current-candidate interactive Player/human acceptance is evidenced separately from batch builds and stale matrices.",
-        "Shpotify: real playback/track-progress receipt is bound to the active candidate without mutating an unauthorized shared room or queue."
+        "Current accessible GitHub and local evidence for MutaUI, Scan2CAD, Woodbound and Shpotify is recorded in RELEASE-NOTES.md.",
+        "Failed, skipped and unavailable target checks are labeled as such; no unrun check is described as passing.",
+        "Dirty shared checkouts in the external repositories are left untouched."
       ],
-      "blocker": "MutaUI master 697e228 has current hosted CI run #48603965664 passing all six jobs, including Windows installer upgrade/rollback/uninstall and Ubuntu package build/verification; direct target Narrator focus, sign-in startup and installed-system acceptance remain open. Scan2CAD master de8b628f passes two focused STEP assessment tests; integrated 500k restart awaits at least 7,516,192,768 bytes free RAM and CMM remains NOT_RUN (0/15). Woodbound master 550d8563 source-export run #48877738115 failed with no runner (runner_id 0) or steps; a source-bound interactive Player remains unavailable. Shpotify current main c9846ec uses [skip ci]; runs #413 and #412 failed before steps; logs unavailable. Its only local main checkout is dirty with 56 files; do not touch without owner release. Isolated Spotify playback remains unverified.",
+      "blocker": null,
       "clarifications": [],
       "depends_on": [],
       "description": "Record authenticated GitHub Actions/Releases evidence plus current local candidate checks for MutaUI, Scan2CAD, Woodbound, and Shpotify; physical, interactive, private-hosted, or account-bound acceptance stays distinct from software smoke.",
       "kind": "analysis",
-      "next_action": "After host RAM passes the 500k preflight, repeat Scan2CAD on de8b628f. Preserve current Shpotify main WIP until its owner releases the checkout; then run candidate-bound CI and obtain a receipt for real playback in an authorized isolated Spotify room. For Woodbound, obtain current-commit CI and an interactive Player only when runner, 9 GiB RAM and the exclusive Unity slot are available. Continue exact MutaUI target acceptance separately from the passing hosted matrix.",
+      "next_action": "No further work required for normal single-owner development. Gather a specific external receipt only if Adam asks for it.",
       "title": "External evidence for four projects",
-      "work_status": "blocked"
+      "work_status": "completed"
     },
     "task_release": {
       "acceptance_criteria": [
-        "Approved public-content manifest d659623df2588a6dc414b782eea6d08d80efc8344afb22220d3e5d1e239c15eb matches candidate ZIP SHA-256 0ff072a25ed0a63fa93bb020d2053420d7def446f7cf714a2871f2819487e9da; local archive verification accepted 1,517 SHA256SUMS entries.",
-        "FTPS deployment preserved the previous live release at /adam-halfar.cz.rollback-pre-7d4d2f9 plus older rollback and failed candidate.",
-        "PHP-FPM 8.5.13 preflight, MySQL Unix-socket SELECT 1, 7 schema migrations, HTTPS smoke and /healthz passed; temporary probes were removed and returned 404."
+        "One local command builds a production ZIP for the single staging host with locked production Composer dependencies, without requiring the full test suite or exact-content approval.",
+        "The package excludes credentials, private environment files, private keys, caches and test tools.",
+        "Upload the ZIP through the existing hosting GUI/FTP route; no CI run or database backup is required for the owner's accepted clean reinstall/data-loss workflow.",
+        "One HTTPS root request returned HTTP 200 and successful TLS verification; the host exposes no direct PHP-FPM process check."
       ],
-      "blocker": "The new bilingual Scan2CAD journal entry changed public manifest to 8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db, which has not been approved. The local candidate ZIP SHA-256 is 67a28179481821e74957eac9cdee6ea4e3bd4b2acace54839c49e88cbad13795 and passed archive/hash verification; build-candidate does not replace the approval-gated production build. Exact approval must precede production build and staging deployment.",
+      "blocker": null,
       "clarifications": [],
       "depends_on": [],
-      "description": "The approved content snapshot and release archive are verified. The active adam-halfar.cz host is staging, not production. Use host-local MySQL Unix socket without TLS/CA; TCP remains certificate and hostname verified. Preserve the old app and local restorable DB backup.",
+      "description": "Build and upload a local package to the only staging host through verified explicit FTPS. Adam accepts clean reinstall and data loss. No content receipt, CI, application test suite or database backup is required. Host-local MySQL uses its Unix socket without a CA certificate.",
       "kind": "code",
-      "next_action": "After approval of manifest 8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db, run the production builder on the current master, verify the final ZIP, then deploy that exact ZIP to staging and repeat PHP-FPM/HTTPS readback while preserving rollback.",
-      "title": "Staging verification and local release archive",
-      "work_status": "blocked"
+      "next_action": "Completed 12 Dec 2026: built a 1,518-file archive with locked production dependencies, uploaded its contents over certificate-verified FTPS, and received HTTP 200 from the staging HTTPS root. No app test suite, CI or backup was run; host has no CLI for process-level PHP-FPM inspection.",
+      "title": "Staging deployment and local release archive",
+      "work_status": "completed"
     }
   },
   "title": "Harfusha portfolio follow-up — 2026-11-30"

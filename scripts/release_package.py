@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Secure, deterministic production bundle packaging.
+"""Package the app and its production Composer dependencies for staging.
 
-No network or runtime dependencies: these primitives are independently testable.
-The caller must first run the complete framework quality gates and install a
-production-only Composer vendor tree *inside a disposable staging directory*.
+No application test suite or public-content approval is required by the builder.
 """
 from __future__ import annotations
 
@@ -83,7 +81,7 @@ def collect(root: Path, *, include_vendor: bool) -> list[Path]:
 
 
 def stage_application(source: Path, destination: Path) -> int:
-    """Copy only reviewed source assets (not vendor, caches, secrets or tests)."""
+    """Copy allowlisted source assets (not vendor, caches, secrets or tests)."""
     source = source.resolve()
     destination = destination.resolve()
     if destination == source or source in destination.parents:

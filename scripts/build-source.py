@@ -2,7 +2,7 @@
 """Create a reproducible, privacy-conservative, *source-only* archive.
 
 A source archive is NOT the production deployment bundle. To build a deployable
-zip with Composer vendor dependencies use build-release.py and all release gates.
+zip with Composer vendor dependencies use build-release.py. It skips application tests.
 """
 from __future__ import annotations
 

@@ -416,7 +416,7 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 ## Local release candidate ZIP integrity — 12 Dec 2026
 
 - From Harfusha master commit `8a3bb2e3efeb00a99ac30314008a87622b0a196e`, `scripts/build-candidate.py` installed locked production dependencies under PHP 8.5.13 and produced a 1,518-entry candidate ZIP. The builder verified all 1,517 `SHA256SUMS` entries; SHA-256: `67a28179481821e74957eac9cdee6ea4e3bd4b2acace54839c49e88cbad13795`. A separate ZIP integrity check returned no corrupt members and confirmed the new bilingual journal entry.
-- The current public-content manifest is `8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db`. It includes seven private-derived case studies and still needs exact human approval. The candidate builder does not run the full release gates or require the private approval receipt; no production ZIP was built and no staging deployment occurred. Do not treat this candidate as release acceptance.
+- At this point in the review, the public-content manifest was `8ac4ea29dc35093d5162396e2ee0921847fb3f7da1e9551788886f8c2a8ee9db` and included seven private-derived case studies. The later bilingual diary update changed the current manifest; see the current review below. The candidate builder does not run the full release gates or require the private approval receipt; no production ZIP was built and no staging deployment occurred. Do not treat this candidate as release acceptance.
 
 ## Shpotify current-main CI readback — 12 Dec 2026
 
@@ -427,3 +427,23 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 
 - Exact public MutaUI `master` commit `697e22829be3f7786c98224e1a85087613987a1d` passed [GitHub Actions run #48603965664](https://github.com/Harfusha/MutaUI/actions/runs/48603965664). All six jobs succeeded. The Windows job built the packaged demo and installer acceptance candidate, selected the previous installer, then passed install, upgrade, rollback and uninstall checks. Ubuntu built and verified Linux packages; macOS jobs verified the disk image; canonical four-target coverage passed.
 - These are hosted CI receipts, not direct target-system checks. The current native Windows installed workflow with Narrator, the focus-reporting discrepancy, real sign-in startup and target desktop coverage remain separate acceptance items.
+
+## External project acceptance refresh — 12 Dec 2026
+
+- **MutaUI:** public `master` `697e22829be3f7786c98224e1a85087613987a1d` remains the current commit. GitHub Actions run [#48603965664](https://github.com/Harfusha/MutaUI/actions/runs/48603965664) completed all six jobs successfully. Its hosted Windows job passed install, upgrade, rollback and uninstall for the installer acceptance candidate; Ubuntu verified Linux packages, macOS verified the disk image, and canonical four-target coverage passed. These receipts do not substitute for direct acceptance on the target Windows installation.
+- **Scan2CAD:** GitHub `master` is `e2c0a158aeec025c0236a706c9cc49fb2ca7b66e`; run [#712](https://github.com/Harfusha/mesh2cad-studio/actions/runs/48766035506) failed. Frontend and Rust jobs passed; Windows failed at the strict metrology CUDA benchmark type check, and the browser Python suite also failed. Local `master` is `fbb5b0fe4003417cc50a951d38c5639c899db558`, 141 commits ahead of its `origin/master` tracking ref, so hosted run #712 is not evidence for the local candidate. Free RAM measured 6,841,073,664 bytes against the 7,516,192,768-byte 500k restart preflight; that run was not started. CMM acceptance remains `NOT_RUN`, 0/15.
+- **Woodbound:** `master` remains `550d8563ae634a231e1dae695e7b8152fb906e91`. In [run #48877738115](https://github.com/Harfusha/woodtycoon/actions/runs/48877738115), both Windows and Ubuntu jobs failed with no step list. The local checkout reports 186 modified paths and 12 untracked paths; it was not edited.
+- **Shpotify:** default `main` remains `c9846ec4e3be2d1ee3e8deff02773a2ac577483e` and is marked `[skip ci]`. The preceding runs #413 and #412 have no executed steps and their failure cause is not established. The available local checkout remains dirty on `fix/audit-ux-runtime-2026-12-02`; it was left untouched. No real playback receipt was produced.
+- These checks update the evidence inventory only. None establishes a current candidate-bound physical measurement, interactive Woodbound Player session, target-installed MutaUI acceptance, or authorized Shpotify playback.
+
+## Lightweight owner-controlled staging flow — 12 Dec 2026
+
+- The normal `scripts/build-release.py` command creates a production ZIP from the current checkout and installs locked `--no-dev` Composer dependencies in a temporary container. It does not run the application test suite or require a public-content approval receipt, CI result, archive hash pin or database backup.
+- The staging owner accepts clean reinstall and data loss. No separate production host exists.
+
+## Staging deployment — 12 Dec 2026
+
+- Built `C:\Ostatní\harfusha-release\harfusha-staging-2026-12-12.zip` from the current checkout. The archive contains 1,518 files, includes locked production dependencies, and passed the package reader check. No manual digest pin was recorded.
+- Uploaded the package contents to the staging directory over explicit FTPS with normal certificate validation. Preserved the host `.env` and database; no remote directories were deleted.
+- A single request to `https://staging.adam-halfar.cz/` returned HTTP 200, HTML content, and successful TLS verification. This confirms the public PHP page responds; it does not inspect the PHP-FPM process directly.
+- No app test suite, CI workflow, backup, or rollback was run or required.

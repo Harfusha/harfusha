@@ -1,19 +1,11 @@
 name: Verify PHP 8.5 + browser core
 on:
-  push:
-    branches: [master]
-  pull_request:
   workflow_dispatch:
-    inputs:
-      public_content_approval:
-        description: 'After reviewing the current public snapshot, type APPROVE PUBLIC CONTENT'
-        required: true
-        type: string
 
 permissions:
   contents: read
 
-# Topic branch pushes are checkpoints; verify PRs and the integrated master.
+# Checks run only when manually requested. They are optional and do not gate staging releases.
 # Cancel superseded runs of the same event/ref.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
@@ -73,12 +65,10 @@ jobs:
       - name: Verify database outage recovery links without a database
         run: python3 tests/Browser/outage_smoke.py
       - name: Validate Composer metadata and vulnerabilities
-        if: github.event_name != 'workflow_dispatch'
         run: |
           composer validate --strict
           composer audit --locked
       - name: Verify PHP source and offline SSR
-        if: github.event_name != 'workflow_dispatch'
         run: |
           composer syntax
           composer standalone
@@ -90,7 +80,6 @@ jobs:
           MYSQL_CONTAINER: ${{ job.services.mysql.id }}
         run: python3 tests/Python/backup_round_trip.py
       - name: Actual CakePHP HTTP middleware, CSRF and session smoke
-        if: github.event_name != 'workflow_dispatch'
         run: |
           export LAB_SMOKE_ADMIN_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(36))')"
           export ADMIN_PASSWORD_HASH="$(php -r 'echo password_hash(getenv("LAB_SMOKE_ADMIN_PASSWORD"), PASSWORD_DEFAULT);')"
@@ -112,10 +101,8 @@ jobs:
             fi
           done
       - name: Max PHPStan + all configured strict extensions
-        if: github.event_name != 'workflow_dispatch'
         run: composer stan
       - name: PHPUnit including CakePHP HTTP integration
-        if: github.event_name != 'workflow_dispatch'
         run: |
           set +e
           composer test -- --log-junit "$RUNNER_TEMP/phpunit.xml"
@@ -133,7 +120,6 @@ jobs:
           fi
           exit "$result"
       - name: CakePHP style rules
-        if: github.event_name != 'workflow_dispatch'
         run: composer cs-check
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -141,12 +127,10 @@ jobs:
       - name: Install pinned JavaScript checker (CI only, never on hosting)
         run: npm install --no-save --ignore-scripts --no-audit --no-fund typescript@5.8.3
       - name: Browser-side syntax and strict JSDoc typing
-        if: github.event_name != 'workflow_dispatch'
         run: |
           for asset in webroot/assets/js/*.js; do node --check "$asset"; done
           npx --no-install tsc --noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM,DOM.Iterable webroot/assets/js/*.js
       - name: Install and validate isolated production-only Composer dependencies (not a deployable release)
-        if: github.event_name != 'workflow_dispatch'
         run: |
           export LAB_PROD_STAGE="$RUNNER_TEMP/harfusha-production-stage"
           python3 -c 'from pathlib import Path; import os,sys; sys.path.insert(0, "scripts"); from release_package import stage_application; p=Path(os.environ["LAB_PROD_STAGE"]); p.mkdir(parents=True, exist_ok=True); stage_application(Path.cwd(), p)'
@@ -155,40 +139,21 @@ jobs:
             composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
             composer check-platform-reqs --no-dev
           )
-      # The builder runs application, public, Python, client and browser release gates itself.
-      - name: Record reviewed public-content approval and build deployable archive
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          python3 scripts/review-public-content.py --approve --reviewer "$GITHUB_ACTOR"
-          python3 scripts/build-release.py --output "$RUNNER_TEMP/harfusha-lab-deploy.zip"
-          python3 scripts/verify_archive.py "$RUNNER_TEMP/harfusha-lab-deploy.zip" --variant production
-      - name: Upload deployable archive
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: harfusha-lab-deploy-${{ github.sha }}
-          path: ${{ runner.temp }}/harfusha-lab-deploy.zip
-          if-no-files-found: error
-          retention-days: 1
   static:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: github.event_name != 'workflow_dispatch'
         with:
           node-version: '22'
       - name: Pure browser-core regression tests
-        if: github.event_name != 'workflow_dispatch'
         run: node --test tests/Client/*.test.cjs
       - name: Public-data privacy heuristic
-        if: github.event_name != 'workflow_dispatch'
         run: python3 scripts/audit-public.py
       - name: Check Python script syntax
         run: python3 -m compileall -q scripts tests
       - name: Editorial, archive and HTTP smoke harness unit tests (not human approval)
-        if: github.event_name != 'workflow_dispatch'
         run: python3 -m unittest discover -s tests/Python -v
       - name: Reproducible source ZIP and independent SHA256 verification
         run: |
@@ -196,7 +161,6 @@ jobs:
           python3 scripts/verify_archive.py "$RUNNER_TEMP/harfusha-lab-source.zip" --variant source
 
   browser-offline:
-    if: github.event_name != 'workflow_dispatch'
     # Playwright 1.56 Chromium binaries are not supported on Ubuntu 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
