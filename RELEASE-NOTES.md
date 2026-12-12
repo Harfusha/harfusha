@@ -357,6 +357,12 @@ The owner-designated `https://adam-halfar.cz` host is staging; no separate produ
 
 - The earlier accessibility capture showed a start-at-sign-in action when Mutagen registration was unavailable. The committed fix at `00f4e5e9c47aca490e41830a5b4d6fa5413c39e9` hides the action for unsupported and unverified registration states and keeps Pause and Resume usable. The Czech and English explanations differ for those two states. On supported systems the confirmation explains immediate pause and the effect on other unpaused sessions. An isolated offscreen Qt run on the exact commit passed all eight selected cases. The packaged desktop and native installation checks remain open for the updated controls.
 - Source inspection of `c9794387edf5fa1d7507dd0a09ec59e6733fd934` confirmed the startup explanation is now grouped with the session controls, ahead of the separate details widget.
+- Independently checked the Ubuntu 24.04 Docker/Xvfb receipt for exact source `c9794387edf5fa1d7507dd0a09ec59e6733fd934`. Its manifest SHA-256 `e45d23d117e0f6f920055c74d133547d8ec541638a7ad64b3176edeeacd2d6d8` and all 16 recorded artifact sizes and hashes matched. The separate English and Czech AT-SPI trees for the disposable sessions show the localized unavailable message and the enabled Pause action. The recorded GNU/Linux container exited 0 without OOM. This receipt covers the Sync detail on that revision. The later context-menu change at `8f68f3263a229c213b38060ed897aca53182a355` still requires runtime verification.
+
+## Scan2CAD Studio picking and photo outline readback — 12 Dec 2026
+
+- Exported the exact committed `93174573162dc894771676afcf40cf4c7e074f19` source to a temporary directory, installed locked TypeScript dependencies from the local npm cache and built Studio there. `npm run typecheck` passed and the focused Node selection passed all 88 tests without skips.
+- Windows Chromium ran four tests against an isolated loopback Studio API in 39.56 seconds. WebGL2 picked the visible face of the synthetic two-triangle model from the Front and Back views and blocked selection through a visible unbound face. The keyboard-created photo outline matched the saved API record and rendered at the stored vertices after reloading the project. The run also checked first-use controls and the Czech header at 320 px for overlapping actions and horizontal overflow. All four passed without skips. The saved JUnit receipt SHA-256 is `2b6afedc83bb40e2f3478995cf23e4e9d5ba83497cd3aa81331648d76fe97317`.
 
 ## MutaUI interrupted Windows soak readback — 12 Dec 2026
 
