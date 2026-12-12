@@ -1,8 +1,8 @@
 # Release notes
 
-## Current staging — 12 Dec 2026
+## Current hosted site — 12 Dec 2026
 
-[Latest staging deploy record](#staging-deployment--12-dec-2026) documents the local ZIP build and HTTPS response. Routine development needs no approval receipt, archive hash manifest, CI, application test suite, backup or rollback copy. Requested external project evidence for MutaUI, Scan2CAD, Woodbound and Shpotify is retained below.
+[Latest production deploy record](#production-deployment-and-staging-removal-12-dec-2026) documents the release and the removal of the staging host. Routine development needs no approval receipt, archive hash manifest, CI, application test suite, backup or rollback copy. Requested external project evidence for MutaUI, Scan2CAD, Woodbound and Shpotify is retained below.
 ## Project evidence 2026-12-10
 
 - The MutaUI v9.8.0 Windows x64 portable ZIP matched the published SHA-256 `7c407e2d3dcddaa73ecf0421b749986c3a85aa83bc5b3888ee96eaebd73165c5` and launched on Windows. In a separate synthetic demo, Overview and Sync were displayed with session actions disabled. A real local run used an isolated Mutagen 0.18.1 daemon and two temporary folders on the same computer. A CLI-created one-way-safe session and explicit flush copied the test file byte for byte, with matching source and destination SHA-256. The native MutaUI Overview showed that same live session as `watching`. Remote synchronization and other target systems remain unverified. [Portable release](https://github.com/Harfusha/MutaUI/releases/expanded_assets/v9.8.0) · [Release CI](https://github.com/Harfusha/MutaUI/actions/runs/47202634119)
@@ -244,3 +244,10 @@
 - Uploaded the package contents to the staging directory over explicit FTPS with normal certificate validation. Preserved the host `.env` and database; no remote directories were deleted.
 - A single request to `https://staging.adam-halfar.cz/` returned HTTP 200, HTML content, and successful TLS verification. This confirms the public PHP page responds; it does not inspect the PHP-FPM process directly.
 - No app test suite, CI workflow, backup, or rollback was run or required.
+
+## Production deployment and staging removal (12 Dec 2026)
+
+- Deployed the `master` release to `https://adam-halfar.cz/` over FTPS with certificate validation. Preserved the host `.env` and runtime directories.
+- The first upload exposed incomplete FTPS transfers: the staging site's Composer `ClassLoader.php` had zero bytes. Uploaded and checked the production package again, repaired 110 files individually, then compared remote FTP sizes for all 1,517 files; no mismatches remained.
+- HTTPS returned `200` with TLS verification result `0`. A temporary PHP endpoint returned `PHP_SAPI=fpm-fcgi`; it was removed and its URL then returned `404` with TLS verification result `0`.
+- Removed the complete `staging.adam-halfar.cz` directory and verified it is absent. No database migration or application test suite was run.

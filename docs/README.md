@@ -1,6 +1,6 @@
 # Documentation
 
-This repository contains Adam's English GitHub profile and the bilingual CakePHP portfolio at [adam-halfar.cz](https://adam-halfar.cz). The hosting site is the only staging environment; there is no separate production host.
+This repository contains Adam's English GitHub profile and the bilingual CakePHP portfolio at [adam-halfar.cz](https://adam-halfar.cz). The hosted portfolio is the live site; no staging environment is maintained.
 
 ## Guides
 
@@ -8,7 +8,7 @@ This repository contains Adam's English GitHub profile and the bilingual CakePHP
 - [Project guide](PROJECT-README.md) and [Český rychlý start](../START-CZ.md) — run and use the app.
 - [Architecture](ARCHITECTURE.md) and [API](API.md) — application structure and public endpoints.
 - [Testing](TESTING.md) — optional checks when useful.
-- [Release](RELEASE.md) and [deployment](DEPLOYMENT.md) — build and upload to staging.
+- [Release](RELEASE.md) and [deployment](DEPLOYMENT.md) — build and deploy the hosted site.
 - [Operations](OPERATIONS.md) — service health and GitHub data refresh.
 - [Security](SECURITY.md) — application security and public-content basics.
 - [Release notes](../RELEASE-NOTES.md) — actual release and project evidence.

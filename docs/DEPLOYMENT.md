@@ -1,6 +1,6 @@
-# Deploying to staging
+# Deploying to adam-halfar.cz
 
-Harfusha has one hosted target and no host CLI. Build the package with [the release command](RELEASE.md), then upload and extract it using the hosting file manager or FTP client.
+Harfusha's hosted target is [adam-halfar.cz](https://adam-halfar.cz/). The hosting account has no CLI. Build the package with [the release command](RELEASE.md), then upload and extract it through the existing FTPS route.
 
 ## Host setup
 
@@ -16,12 +16,12 @@ DB_SOCKET=/absolute/path/to/mysql.sock
 
 ## Update
 
-Upload the ZIP and extract it into the application directory. Preserve `.env`; a clean application reinstall and loss of staging database content are acceptable for this personal-use app. There is no required backup, rollback copy, CI run, application test suite, content receipt or archive hash receipt.
+Upload the ZIP and extract it into the application directory. Preserve `.env`, `tmp/` and `logs/`; the ZIP does not contain private configuration or runtime state. No backup, rollback copy, CI run, application test suite, content receipt or archive hash receipt is required for this personal-use app.
 
-If useful, check the public page over HTTPS:
+If useful, check the hosted page over HTTPS:
 
 ```sh
-python scripts/staging-smoke.py --base-url https://adam-halfar.cz
+curl --head --fail https://adam-halfar.cz/
 ```
 
 The hosting account has no CLI. A web request confirms the page response; it does not identify the PHP-FPM process or version. Do not record a check that was not run.

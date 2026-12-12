@@ -4,8 +4,8 @@ This repo serves Adam's English-only GitHub profile (`README.md`) and the biling
 
 - Preserve existing work. Use PHP 8.5 / CakePHP 5.4 and the committed Composer lock. Keep existing architecture, routes, sitemap and cache-busted assets consistent.
 - Keep public copy concise, concrete, honest and bilingual (CS/EN), including accessibility labels; keep the profile English and personal. Edit curated `data/` files or the owning implementation, preserve journal IDs, distinguish prototypes from real results, link evidence and never disclose credentials, internal addresses or unpublished private source links.
-- Tests and backup/restore drills are not routine requirements. Run them only when Adam requests them. The staging build needs no content receipt, archive hash manifest, backup or rollback copy.
-- Keep credentials, private configuration, runtime caches and generated archives out of Git. The only hosted target is staging; build with `python scripts/build-release.py` and upload through the existing GUI/FTP route in [release](docs/RELEASE.md) and [deployment](docs/DEPLOYMENT.md).
+- Tests and backup/restore drills are not routine requirements. Run them only when Adam requests them. A release build needs no content receipt, archive hash manifest, backup or rollback copy.
+- Keep credentials, private configuration, runtime caches and generated archives out of Git. The hosted target is [adam-halfar.cz](https://adam-halfar.cz/); build with `python scripts/build-release.py` and upload through the existing FTPS route in [release](docs/RELEASE.md) and [deployment](docs/DEPLOYMENT.md). The staging host has been removed.
 
 ## Main-branch-only workflow
 
