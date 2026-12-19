@@ -1,3 +1,8 @@
+.case-evidence-details { margin: 1.25rem auto; }
+.case-evidence-details > summary { cursor: pointer; padding: .85rem 1rem; border: 1px solid var(--stroke); border-radius: 8px; background: var(--surface); color: var(--text); font-weight: 650; }
+.case-evidence-details[open] > summary { border-radius: 8px 8px 0 0; }
+.case-evidence-details .case-evidence { margin-top: 0; }
+
 .evidence-card {
   margin-top: 1rem;
   padding: 0.85rem 1rem;

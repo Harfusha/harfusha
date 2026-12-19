@@ -4,7 +4,8 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Žádná. [Výsledky kontroly produkce z 20. 12. 2026](../RELEASE-NOTES.md#production-journal-fixes-20-dec-2026).
+Nasadit opravy z vizuální kontroly a ověřit všech 222 produkčních URL ve třech šířkách.
+
 ## Pravidlo aktualizace
 
 Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky nasazení patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.

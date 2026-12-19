@@ -93,6 +93,9 @@
 
 .pipeline-step {
   flex: 0 0 240px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -449,11 +452,6 @@
 .context-fixture-result .provenance-path { margin: 0 0 .4rem; overflow-wrap: anywhere; font: .75rem ui-monospace, monospace; color: var(--sub); }
 body[data-language] .context-fixture-result .code-content { max-height: 16rem; overflow: auto; background: #0d1019; }
 
-.case-evidence-details { margin: 1.25rem auto; }
-.case-evidence-details > summary { cursor: pointer; padding: .85rem 1rem; border: 1px solid var(--stroke); border-radius: 8px; background: var(--surface); color: var(--text); font-weight: 650; }
-.case-evidence-details[open] > summary { border-radius: 8px 8px 0 0; }
-.case-evidence-details .case-evidence { margin-top: 0; }
-
 .cad-stage-visual {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -483,6 +481,8 @@ body[data-language] .context-fixture-result .code-content { max-height: 16rem; o
 
 .meta-row {
   display: flex;
+  gap: .25rem 1rem;
+  flex-wrap: wrap;
   justify-content: space-between;
   font-size: 0.85rem;
   padding-bottom: 0.25rem;

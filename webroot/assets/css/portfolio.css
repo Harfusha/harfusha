@@ -2451,6 +2451,44 @@ body[data-language] .about-hero > .eyebrow { color: var(--portfolio-accent); }
   .about-hero-actions { align-items: stretch; flex-direction: column; }
   .about-hero-actions .btn { justify-content: center; }
 }
+.site-footer .footer-grid > .footer-aside {
+  width: 100%;
+  margin-inline: 0;
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--stroke);
+}
+.site-footer .footer-aside [data-theme-reset] { margin: 0; }
+.activity-dates time { white-space: nowrap; }
+.impact-matrix-table { width: 100%; border-collapse: collapse; text-align: left; }
+.impact-matrix-table :is(th, td) {
+  padding: .75rem .5rem;
+  border-bottom: 1px solid var(--stroke);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .site-footer .footer-grid > div:has(a[href^="mailto:"]) { grid-column: 1 / -1; }
+  .impact-matrix-table { font-size: .875rem; table-layout: fixed; }
+  .impact-matrix-table th:first-child { width: 34%; }
+  .impact-matrix-table th:last-child { width: 27%; }
+  .impact-matrix-table :is(th, td) { padding-inline: .25rem; }
+  body[data-language] main pre.code-content,
+  body[data-language] main pre.code-content code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media (max-width: 430px) {
+  body[data-language] .portfolio-profile a { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  body[data-language] .portfolio-profile a span { text-align: left; text-wrap: balance; }
+  .lab-device-grid .lab-device { margin-inline-start: -2%; max-width: 29%; }
+  .lab-device-grid #node-pi { width: 36%; max-width: 36%; }
+}
+
 :root[data-theme="light"] body[data-language] :is(.page-hero,.workbench-intro,.section-heading h2,.case-block h2) { color: var(--text); }
 :root[data-theme="light"] body[data-language] :is(.page-hero h1,.section-heading h2,.case-block h2) {
   font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;

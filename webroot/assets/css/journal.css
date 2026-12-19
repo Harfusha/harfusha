@@ -76,8 +76,8 @@
 @media (max-width: 670px) {
   .journal-layout { grid-template-columns: minmax(0, 1fr); }
   .journal-controls { position: static; }
-  .journal-controls .journal-year-filter { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; padding: 0 0 .35rem; scrollbar-width: thin; }
-  .journal-controls .journal-year-filter .tab { flex: 0 0 auto; scroll-snap-align: start; }
+  .journal-controls .journal-year-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .journal-controls .journal-year-filter .tab { min-width: 0; min-height: 44px; padding-inline: .35rem; justify-content: center; }
   .journal-title-row { align-items: flex-start; }
   .journal-server-filter .btn { min-height: 44px; }
   .journal-reset { justify-self: center; padding: .3rem; margin: 0; }
