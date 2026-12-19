@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Ověřit na produkci zalamování dlouhých identifikátorů v deníku a znovu projít všech 222 stránek na desktopu i mobilu.
+Ověřit po úpravě nadpisů deníku všech 222 produkčních stránek v šířkách 320, 390 a 1440 px.
 ## Pravidlo aktualizace
 
 Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky nasazení patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.
