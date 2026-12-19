@@ -1,8 +1,14 @@
 # Release notes
 
-## Current hosted site — 12 Dec 2026
+## Production deployment 19 Dec 2026
 
-[Latest production deploy record](#production-deployment-12-dec-2026) documents the current release. Routine development needs no approval receipt, archive hash manifest, CI, application test suite, backup or rollback copy. Requested external project evidence for MutaUI, Scan2CAD, Woodbound and Shpotify is retained below.
+[086c02c](https://github.com/Harfusha/harfusha/commit/086c02ced098bf84b9a3d356b5b0d6f4a6a9604e) is live on [adam-halfar.cz](https://adam-halfar.cz/). The GitHub profile README matches the pushed revision.
+
+- The production ZIP contained 1,517 files. The FTPS update replaced 21 changed files. Three generated CSS and JavaScript URLs were missing in the first browser check. Published all three fingerprinted files from the ZIP and verified the transferred bytes. Private configuration and runtime directories were preserved.
+- PHP 8.5.14 on Linux passed 265 tests with 2,206 assertions against disposable MySQL. Local Chromium visited all 222 sitemap URLs at 1440 and 390 CSS pixels. Expanded project evidence now wraps at 320 pixels.
+- After the asset fix, 42 live URLs at both viewport sizes loaded without failed resources or page errors. All 96 bilingual browser scenarios passed across Chromium, WebKit and Firefox, including simulated mobile viewports. No physical phone was used.
+- The production GitHub refresh imported 127 records and four repositories. Both activity pages reported fresh data and the year filter worked at 320, 390 and 1440 pixels.
+
 ## Project evidence 2026-12-10
 
 - The MutaUI v9.8.0 Windows x64 portable ZIP matched the published SHA-256 `7c407e2d3dcddaa73ecf0421b749986c3a85aa83bc5b3888ee96eaebd73165c5` and launched on Windows. In a separate synthetic demo, Overview and Sync were displayed with session actions disabled. A real local run used an isolated Mutagen 0.18.1 daemon and two temporary folders on the same computer. A CLI-created one-way-safe session and explicit flush copied the test file byte for byte, with matching source and destination SHA-256. The native MutaUI Overview showed that same live session as `watching`. Remote synchronization and other target systems remain unverified. [Portable release](https://github.com/Harfusha/MutaUI/releases/expanded_assets/v9.8.0) · [Release CI](https://github.com/Harfusha/MutaUI/actions/runs/47202634119)
