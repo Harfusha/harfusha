@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Nasadit opravy z vizuální kontroly a ověřit všech 222 produkčních URL ve třech šířkách.
+Žádná. [Výsledky vizuální kontroly produkce z 20. 12. 2026](../RELEASE-NOTES.md#production-visual-review-20-dec-2026).
 
 ## Pravidlo aktualizace
 

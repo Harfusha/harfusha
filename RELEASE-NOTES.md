@@ -1,5 +1,11 @@
 # Release notes
 
+## Production visual review 20 Dec 2026
+
+Reviewed all 666 original full-page screenshots on contact sheets, with selected details inspected at native size. Published `fde4d9d` over FTPS and verified all four versioned stylesheets and their source files by reading them back. Changes cover footer and profile contacts, activity dates, journal year filters, project disclosures, code wrapping, the network map and table, lifecycle cards and Scan2CAD labels.
+
+After deployment, Chromium loaded all 222 sitemap URLs at 1440 × 900 and 390 × 844. The mobile session also resized to 320 × 844 with main disclosures expanded on the 40 non-article pages. All 666 new screenshots decoded. No page overflow, failed resources, browser errors or broken internal anchors were detected. Both feeds and the projects API returned HTTP 200. Rechecked affected layouts visually and selected 2024 in the live journal. Mobile checks used emulation.
+
 ## Production journal fixes 20 Dec 2026
 
 Published `ea511c3` and `2f0047b` through FTPS, with the fingerprinted stylesheet uploaded before the source CSS. Long commit IDs overflowed four journal articles at 390 px. Three titles exceeded the available text width at 320 px. Both fixes are live.
