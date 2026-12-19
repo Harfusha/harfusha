@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Ověřit po úpravě nadpisů deníku všech 222 produkčních stránek v šířkách 320, 390 a 1440 px.
+Žádná. [Výsledky kontroly produkce z 20. 12. 2026](../RELEASE-NOTES.md#production-journal-fixes-20-dec-2026).
 ## Pravidlo aktualizace
 
 Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky nasazení patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.

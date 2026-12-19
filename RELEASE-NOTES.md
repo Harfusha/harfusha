@@ -1,8 +1,14 @@
 # Release notes
 
+## Production journal fixes 20 Dec 2026
+
+Published `ea511c3` and `2f0047b` through FTPS, with the fingerprinted stylesheet uploaded before the source CSS. Long commit IDs overflowed four journal articles at 390 px. Three titles exceeded the available text width at 320 px. Both fixes are live.
+
+Chromium loaded all 222 production sitemap pages (111 per language) at 1440 and 390 px and resized the mobile pages to 320 px. All 444 navigations returned HTTP 200. The 666 full-page screenshots and layout checks showed no remaining horizontal page overflow. No failed resources, JavaScript errors or unresolved in-page link targets were recorded. Each language's five archive pages linked to all 91 articles exactly once. Mobile checks used emulation.
+
 ## Production deployment 19 Dec 2026
 
-[086c02c](https://github.com/Harfusha/harfusha/commit/086c02ced098bf84b9a3d356b5b0d6f4a6a9604e) is live on [adam-halfar.cz](https://adam-halfar.cz/). The GitHub profile README matches the pushed revision.
+[086c02c](https://github.com/Harfusha/harfusha/commit/086c02ced098bf84b9a3d356b5b0d6f4a6a9604e) was deployed to [adam-halfar.cz](https://adam-halfar.cz/). The GitHub profile README matched the pushed revision.
 
 - The production ZIP contained 1,517 files. The FTPS update replaced 21 changed files. Three generated CSS and JavaScript URLs were missing in the first browser check. Published all three fingerprinted files from the ZIP and verified the transferred bytes. Private configuration and runtime directories were preserved.
 - PHP 8.5.14 on Linux passed 265 tests with 2,206 assertions against disposable MySQL. Local Chromium visited all 222 sitemap URLs at 1440 and 390 CSS pixels. Expanded project evidence now wraps at 320 pixels.
