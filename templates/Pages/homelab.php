@@ -27,7 +27,7 @@ $nodeNames = array_column($localizedNodes, 'name', 'id');
         <div>
             <span class="eyebrow"><?= $lang->value('SEDM UZLŮ · DOKUMENTOVANÉ VAZBY', 'SEVEN NODES · DOCUMENTED DEPENDENCIES') ?></span>
             <h2 id="homelab-topology-title"><?= $lang->value('Mapa závislostí služeb', 'Service dependency map') ?></h2>
-            <p><?= $lang->value('Postup simulace: 1. Zvol pohled (služby, hardware, závislosti nebo cesty). 2. Zaškrtnutím „Vyber uzel pro simulaci výpadku“ aktivuj režim poruch a kliknutím vypni uzel (např. NAS). 3. V detailu vpravo ihned uvidíš, které navazující služby ztratily spojení. Tlačítko Reset vrátí celou síť do výchozího online stavu.', 'Simulation guide: 1. Choose a view (services, hardware, dependencies, or data paths). 2. Check "Select a node to simulate an outage" and click any node (e.g. NAS) to take it offline. 3. The inspector immediately shows which downstream services lose connection. The Reset button restores the baseline online topology.') ?></p>
+            <p><?= $lang->value('Zvolte pohled na síť, zaškrtněte „Vyber uzel pro simulaci výpadku“ a vyberte zařízení. V detailu uvidíte, které služby ztratí spojení. Tlačítkem Reset síť obnovíte.', 'Choose a view, check “Select a node to simulate an outage” and select a device. The details show which services lose their connection. Use Reset to restore the network.') ?></p>
         </div>
     </div>
 </section>
@@ -35,8 +35,8 @@ $nodeNames = array_column($localizedNodes, 'name', 'id');
 <section class="shell lab-section" id="network-model"><div class="lab-shell" data-homelab data-lang="<?= Html::escape($lang->code) ?>">
 <div class="lab-scenarios requires-js" data-lab-scenarios hidden>
   <div>
-    <h2><?= $lang->value('Zkus výpadek', 'Start with an outage') ?></h2>
-    <p><?= $lang->value('Vyber scénář. Model vypne jedno zařízení a ukáže, kam až požadavek dojde.', 'Pick a scenario to see which step fails when one device goes offline.') ?></p>
+    <h2><?= $lang->value('Simulace výpadku', 'Simulate an outage') ?></h2>
+    <p><?= $lang->value('Vyberte scénář. V modelu se odpojí jedno zařízení a uvidíte, kde se požadavek zastaví.', 'Choose a scenario to see where a request stops when one device goes offline in the model.') ?></p>
   </div>
   <div class="lab-scenario-actions">
     <button type="button" class="btn btn-ghost btn-sm" data-lab-scenario="media" data-fail-node="nas"><?= $lang->value('Video při výpadku NAS', 'Video with the NAS offline') ?></button>

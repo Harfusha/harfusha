@@ -568,6 +568,81 @@ body[data-language] .project-detail-hero {
   cursor: default;
 }
 
+/* Home shortcuts and keyboard navigation */
+.portfolio-home-hero .portfolio-trails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-top: 1.75rem;
+  text-align: left;
+}
+.portfolio-home-hero .portfolio-trails a {
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--stroke);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--sub);
+  font: .9rem/1.5 var(--font);
+}
+.portfolio-home-hero .portfolio-trails strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+.portfolio-home-hero .portfolio-trails a:is(:hover, :focus-visible) {
+  border-color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+body[data-language] :is(main, footer, header) :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+body[data-language] :is(main, [id], :focus-visible) {
+  scroll-margin-top: 6rem;
+}
+body[data-language] main .filter-bar:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+body[data-language] main .filter-bar select {
+  max-width: 100%;
+  flex: 0 1 auto;
+  min-width: min(100%, 10rem);
+}
+@media (max-width: 700px) {
+  body[data-language] main .filter-bar :is(select, .search-field) {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media (min-width: 960px) {
+  .portfolio-home-hero .workbench-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 1fr);
+    column-gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .portfolio-home-hero .workbench-intro > :not(.portfolio-trails) {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .portfolio-home-hero .portfolio-trails {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    grid-template-columns: 1fr;
+    align-self: center;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root { scroll-behavior: auto; }
+}
 @media print {
   *, *:before, *:after {
     background: transparent !important;

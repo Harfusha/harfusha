@@ -51,6 +51,9 @@
 }
 
 .evidence-revision {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: ui-monospace, SFMono-Regular, monospace;
   font-size: 0.8rem;
   padding: 0.1rem 0.35rem;

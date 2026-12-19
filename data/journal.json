@@ -1,5 +1,29 @@
 [
   {
+    "title_cs": "MutaUI 10.1.0 přidává ovládání přes MCP",
+    "title_en": "MutaUI 10.1.0 adds agent control via MCP",
+    "body_cs": "Vedle ovládání z desktopu přibyla možnost pracovat s MutaUI přes MCP. Na GitHubu jsou instalační i přenosné balíčky pro Windows, soubory DEB a AppImage pro Linux a obrazy DMG pro obě architektury macOS. Seznam balíčků dokládá vydání. Funkčnost na jednotlivých systémech je třeba ověřit zvlášť.",
+    "body_en": "Agents can now control MutaUI through MCP alongside the desktop interface. GitHub lists Windows installers and portable builds, DEB and AppImage packages for Linux, and DMGs for Intel and Apple silicon Macs. The listing confirms publication. Each platform still needs its own runtime checks.",
+    "category": "Engineering",
+    "type": "release",
+    "published_at": "2026-12-14",
+    "project": "mutaui",
+    "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v10.1.0",
+    "stable_id": "entry-mutaui-mcp-20261214"
+  },
+  {
+    "title_cs": "Local AI Hub sjednocuje pravidla pro směrování dotazů",
+    "title_en": "Local AI Hub aligns routing checks with CI",
+    "body_cs": "V jedné změně jsem upravil generátor odpovědí a kontroly směrování dotazů. Při změně pravidel pro počet tokenů musí stejná očekávání platit i v průběžné integraci. Odkaz vede přímo na změnu kódu.",
+    "body_en": "I updated the response generator and the routing checks together. When the token policy changes, the checks in continuous integration need to reflect the same expectations. The linked commit shows both sides of the change.",
+    "category": "Engineering",
+    "type": "fix",
+    "published_at": "2026-12-13",
+    "project": "local-ai-hub",
+    "source_url": "https://github.com/Harfusha/local-ai-hub/commit/f6b4216139bc665523595fa8597ad48c3bf36e64",
+    "stable_id": "entry-hub-router-ci-20261213"
+  },
+  {
     "title_cs": "Stav CI a validačních bran napříč projekty",
     "title_en": "Cross-project CI and validation status",
     "body_cs": "MutaUI: GitHub Actions #48603965664 proběhl úspěšně ve všech šesti úlohách hostovaného CI; instalace ve Windows a přejímka s Narratorem na cílovém počítači zůstávají samostatné. Vzdálený běh Scan2CAD #712 prošel ve frontendu a Rustu, ale selhala přísná typová kontrola metrologického CUDA benchmarku i testy Pythonu v prohlížeči; na novější místní kandidát se nevztahuje. Integrované opakování s 500 tisíci body čeká na dostatek volné paměti; fyzické CMM zůstává `NOT_RUN`, 0/15. Obě úlohy Woodbound v běhu #48877738115 selhaly ještě před spuštěním kroků. Hlavní větev Shpotify má `[skip ci]`; běhy #412/#413 skončily před kroky z neznámé příčiny. Interaktivní Player ani skutečné přehrávání Spotify nejsou doloženy.",

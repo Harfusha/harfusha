@@ -67,6 +67,20 @@
     },
     "evidence": [
       {
+        "id": "mutaui.release.v10-1-0",
+        "kind": "release",
+        "visibility": "public",
+        "verification_status": "verified",
+        "revision": "v10.1.0",
+        "source_url": "https://github.com/Harfusha/MutaUI/releases/tag/v10.1.0",
+        "artifact_sha256": null,
+        "verified_at": "2026-12-19",
+        "method": "Checked the GitHub release assets for Windows x64, Linux x86_64 and macOS on Intel and Apple silicon.",
+        "method_cs": "V API GitHubu jsem ověřil seznam balíčků pro Windows x64, Linux x86_64 a macOS na procesorech Intel i Apple.",
+        "limitations": ["The asset listing confirms publication only. Installation and MCP control were not tested."],
+        "limitations_cs": ["Seznam souborů dokládá vydání. Instalaci ani ovládání přes MCP jsem nezkoušel."]
+      },
+      {
         "id": "mutaui.release.v9-8-0",
         "kind": "release",
         "visibility": "public",

@@ -15,6 +15,7 @@ $languageHref = $route === '/journal'
 $nav = [
     ['projects', $lang->value('Projekty', 'Projects')],
     ['open-source', $lang->value('Open-source příspěvky', 'Open source contributions')],
+    ['journal', $lang->value('Deník', 'Journal')],
     ['about', $lang->value('O mně', 'About me')],
 ];
 $filteredJournal = $route === '/journal' && (
@@ -241,7 +242,7 @@ $jsonLd = json_encode([
     </details>
   </div>
 </header>
-<main id="main"><?= $this->fetch('content') ?></main>
+<main id="main" tabindex="-1"><?= $this->fetch('content') ?></main>
 <footer class="site-footer"><div class="shell footer-grid">
   <div><a class="brand" href="<?= $lang->path() ?>">Adam Halfar</a><p><?= $lang->value('Backendový vývoj v PHP a nástroje pro vývojáře', 'PHP backend development and developer tools') ?></p></div>
   <div><span class="eyebrow"><?= $lang->value('PROJEKTY A ARCHITEKTURA', 'PROJECTS & ARCHITECTURE') ?></span><a href="<?= $lang->path('/projects') ?>"><?= $lang->value('Katalog projektů', 'Project catalog') ?></a><a href="<?= $lang->path('/connections') ?>"><?= $lang->value('Projektové skupiny', 'Project groups') ?></a><a href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Technická rozhodnutí', 'Engineering decisions') ?></a><a href="<?= $lang->path('/homelab') ?>"><?= $lang->value('Model domácí sítě', 'Home network model') ?></a><a href="<?= $lang->path('/maker') ?>"><?= $lang->value('3D skenování a tisk', '3D scanning and printing') ?></a></div>

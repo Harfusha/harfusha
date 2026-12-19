@@ -22,8 +22,8 @@ $states = [
 ];
 ?>
 <section class="page-hero shell project-map-hero">
-  <h1><?= $lang->value('Tři technické okruhy a společné inženýrské problémy', 'Three engineering themes and shared technical challenges') ?></h1>
-  <p><?= $lang->value('Každá skupina řeší odlišný typ spolehlivosti: od dohledání zdrojového kódu přes synchronizaci a simulaci výpadků sítě až po fyzický 3D tisk.', 'Each group tackles a different aspect of reliability: from source code traceability and daemon sync to network failure simulation and physical 3D manufacturing.') ?></p>
+  <h1><?= $lang->value('Co mají projekty společného?', 'What connects these projects?') ?></h1>
+  <p><?= $lang->value('Synchronizace souborů, hudební fronta i herní mod řeší stejnou otázku. Co se stane, když dvě změny dorazí současně? Projděte si projekty podle problémů, které řeší.', 'File sync, a shared music queue and a co-op game mod raise the same question. What happens when two changes arrive at once? Explore the projects by the problems they tackle.') ?></p>
 </section>
 <section class="section shell project-map" data-project-map-filter aria-label="<?= $lang->value('Tematické skupiny projektů', 'Project groups') ?>">
   <div class="project-map-catalog">

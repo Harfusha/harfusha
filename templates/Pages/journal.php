@@ -56,7 +56,7 @@ if ($journalArchive !== null) {
 ?>
 <section class="page-hero shell">
     <h1><?= $lang->value('Vývojový deník', 'Development journal') ?></h1>
-    <p><?= $lang->value('Stručné poznámky k projektům, rozhodnutím a ověřeným výsledkům.', 'Short notes on projects, decisions, and verified results.') ?></p>
+    <p><?= $lang->value('Co jsem změnil, jak jsem to ověřil a co zůstává otevřené. Zápisky můžete filtrovat podle projektu, roku a typu změny.', 'What I changed, how I checked it and what remains open. Filter entries by project, year and type of change.') ?></p>
     <div class="page-hero-links">
         <a class="inline-link" href="<?= $lang->path('/now') ?>"><?= $lang->value('Poslední změny', 'Recent changes') ?> <span aria-hidden="true">↗</span></a>
     </div>

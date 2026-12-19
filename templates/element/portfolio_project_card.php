@@ -11,7 +11,7 @@ $category = Project::categoryLabel($project->category, $lang);
 $summary = $project->summary($lang);
 ?>
 <a class="project-card portfolio-card<?= $project->featured ? ' is-featured' : '' ?>" href="<?= $lang->path('/projects/' . $project->slug) ?>"
-    data-project data-category="<?= Html::escape(strtolower($project->category)) ?>"
+    data-project data-stage-value="<?= Html::escape($project->status) ?>" data-category="<?= Html::escape(strtolower($project->category)) ?>"
     data-search-text="<?= Html::escape($project->name . ' ' . implode(' ', $project->stack) . ' ' . $project->category . ' ' . $category . ' ' . $summary) ?>"
 >
     <div class="portfolio-card-meta">

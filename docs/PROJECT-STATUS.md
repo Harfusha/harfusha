@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Žádná. Produkční nasazení z 12. 12. 2026 je zaznamenané v [release notes](../RELEASE-NOTES.md#production-deployment-12-dec-2026). Běžný vývoj nevyžaduje automatické workflow, testovací sadu, schvalovací receipt, hash manifest, zálohu ani rollback kopii.
+Změny webu a GitHub profilu z 19. 12. 2026 čekají na zveřejnění. Produkční nasazení z 12. 12. 2026 je zaznamenané v [release notes](../RELEASE-NOTES.md#production-deployment-12-dec-2026). Běžný vývoj nevyžaduje automatické workflow, testovací sadu, schvalovací receipt, hash manifest, zálohu ani rollback kopii.
 ## Pravidlo aktualizace
 
 Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky nasazení patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.

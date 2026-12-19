@@ -8,10 +8,14 @@ use App\Support\Language;
 /** @var Language $lang */
 /** @var list<Project> $projects */
 $categories = array_unique(array_map(static fn (Project $project): string => $project->category, $projects));
+$stages = [];
+foreach ($projects as $item) {
+    $stages[$item->status] = $item->statusLabel($lang);
+}
 ?>
 <section class="page-hero shell">
     <h1><?= $lang->value('Projekty', 'Projects') ?></h1>
-    <p><?= $lang->value('Nástroje, beta aplikace, prototypy i návrhy. Každý detail uvádí stav projektu a rozsah dostupných podkladů.', 'Tools, beta apps, prototypes and proposals. Each detail page states the project status and scope of available evidence.') ?></p>
+    <p><?= $lang->value('Od nástrojů pro vývojáře po 3D tisk a hry. U každého projektu popisuji problém, zvolené řešení a co se zatím podařilo ověřit.', 'From developer tools to 3D printing and games. Each project explains the problem, my approach and what I’ve verified so far.') ?></p>
     <div class="page-hero-links">
         <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Skupiny projektů', 'Project groups') ?> <span aria-hidden="true">↗</span></a>
         <a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Technická rozhodnutí k projektům', 'Engineering decisions behind projects') ?> <span aria-hidden="true">↗</span></a>
@@ -31,6 +35,12 @@ $categories = array_unique(array_map(static fn (Project $project): string => $pr
             <option value="<?= Html::escape(strtolower($category)) ?>"><?= Html::escape(Project::categoryLabel($category, $lang)) ?></option>
             <?php endforeach; ?>
         </select>
+        <select data-stage aria-label="<?= $lang->value('Fáze projektu', 'Project stage') ?>">
+            <option value="all"><?= $lang->value('Všechny fáze', 'All stages') ?></option>
+            <?php foreach ($stages as $stage => $label): ?>
+            <option value="<?= Html::escape($stage) ?>"><?= Html::escape($label) ?></option>
+            <?php endforeach; ?>
+        </select>
         <button class="btn btn-ghost btn-sm" type="button" data-filter-reset hidden><?= $lang->value('Vymazat filtry', 'Clear filters') ?></button>
         <span class="filter-count" data-count role="status" aria-live="polite" aria-atomic="true"><?= count($projects) ?> <?= $lang->value('projektů', 'projects') ?></span>
     </div>
@@ -44,7 +54,7 @@ $categories = array_unique(array_map(static fn (Project $project): string => $pr
 <section class="shell section reading-footer" aria-labelledby="catalog-next-title">
     <div>
         <h2 id="catalog-next-title"><?= $lang->value('Jak číst stav projektů', 'How to read project status') ?></h2>
-        <p><?= $lang->value('Veřejný zdroj, beta, prototyp, návrh a provozní záznam nejsou stejná úroveň důkazu. Rozsah i omezení uvádí stránka každého projektu.', 'Public source, beta, prototype, proposal and operations record are different levels of evidence. Each project page states its scope and limits.') ?></p>
+        <p><?= $lang->value('Návrh popisuje zamýšlený postup. Prototyp ověřuje vybranou funkci. U vydaných nástrojů rozlišuji dostupnost balíčku a ověřený běh na zařízení.', 'A proposal describes a plan. A prototype explores a specific feature. For released tools, I distinguish published packages from verified runs on a device.') ?></p>
     </div>
     <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Prohlédnout tematické skupiny', 'Browse topic groups') ?> <span aria-hidden="true">↗</span></a>
 </section>

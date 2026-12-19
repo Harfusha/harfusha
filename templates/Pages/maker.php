@@ -8,8 +8,8 @@ use App\Support\Html;
 <section class="page-hero shell maker-hero">
     <div>
         <p class="eyebrow"><?= $lang->value('3D SKENOVÁNÍ · PŘÍPRAVA TISKU', '3D SCANNING · PRINT PREPARATION') ?></p>
-        <h1><?= $lang->value('Dva samostatné projekty pro práci s 3D modely.', 'Two separate projects for working with 3D models.') ?></h1>
-        <p><?= $lang->value('Jeden zkoumá rekonstrukci CAD modelu ze skenu. Druhý navrhuje, jak oddělit příjem tiskové poptávky od jejího zpracování.', 'One explores CAD reconstruction from a scan. The other proposes separating print-request intake from processing.') ?></p>
+        <h1><?= $lang->value('Od skenu k modelu a přípravě tisku', 'From 3D scan to CAD and print planning') ?></h1>
+        <p><?= $lang->value('Ve Scan2CAD Studio zkoumám, jak zachytit rozměry skutečného dílu. V návrhu Tiskov řeším, jak po nahrání modelu odhadnout čas tisku a spotřebu materiálu.', 'In Scan2CAD Studio I explore how to recover a real part’s dimensions. Tiskov is my proposal for estimating print time and material usage after a model upload.') ?></p>
     </div>
     <figure class="maker-visual">
         <img src="/assets/img/scale-studio.webp" width="1448" height="1086" loading="lazy" alt="<?= $lang->value('Ilustrace oranžového dílu a posuvného měřítka', 'Illustration of an orange part and a caliper') ?>">

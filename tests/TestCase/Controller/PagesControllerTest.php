@@ -125,7 +125,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
     {
         $this->get('/cs/connections');
         $this->assertResponseOk();
-        $this->assertResponseContains('Tři technické okruhy');
+        $this->assertResponseContains('Co mají projekty společného?');
         $this->assertResponseContains('data-map-category');
         $this->assertResponseContains('data-map-state');
         $this->assertResponseContains('data-map-project');
@@ -152,7 +152,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
 
         $this->get('/cs/projects/scan2cad');
         $this->assertResponseOk();
-        $this->assertResponseContains('Nástroj ve vývoji pro převod 3D skenů do upravitelných CAD modelů.');
+        $this->assertResponseContains('Zkoumám, jak ze skenu odvodit rozměry dílu a převést je na upravitelnou geometrii v CADu.');
         $this->assertResponseContains('Důkazy a omezení');
         $this->assertResponseNotContains('/playground');
         $this->assertResponseNotContains('data-scan-scale');
@@ -200,7 +200,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseNotContains('192.168.');
         $this->get('/en/connections');
         $this->assertResponseOk();
-        $this->assertResponseContains('Three engineering themes');
+        $this->assertResponseContains('What connects these projects?');
         $this->assertResponseContains('data-map-project');
         $this->assertResponseNotContains('maker-lab');
     }
@@ -211,6 +211,8 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         foreach (['/cs/projects', '/en/projects'] as $path) {
             $this->get($path);
             $this->assertResponseOk();
+            $this->assertResponseContains('data-stage aria-label=');
+            $this->assertResponseContains('data-stage-value="prototype"');
             $this->assertResponseNotContains('maker-lab');
         }
         foreach (['/cs/projects/maker-lab', '/en/projects/maker-lab'] as $path) {

@@ -39,11 +39,11 @@
     });
     const filters = extraFilters.map(([selector, attr]) => ({ element: /** @type {HTMLSelectElement|null} */ ($(selector, root)), attr }));
     const run = () => {
-      const q = normalizeSearch((input?.value ?? '').trim());
+      const terms = normalizeSearch((input?.value ?? '').trim()).split(/\s+/);
       let visible = 0;
       const visibleByGroup = new Uint32Array(groups.length);
       for (const {item, text, groups: itemGroups} of indexed) {
-        const matched = text.includes(q) && filters.every(({element, attr}) => !element || element.value === 'all' || item.dataset[attr] === element.value);
+        const matched = terms.every(term => text.includes(term)) && filters.every(({element, attr}) => !element || element.value === 'all' || item.dataset[attr] === element.value);
         item.classList.toggle('hidden', !matched);
         if (matched) {
           visible++;
@@ -70,7 +70,7 @@
     $('[data-js-filter-controls]', root)?.removeAttribute('hidden');
   }
 
-  initFilter($('[data-project-browser]'), '[data-project]', [['[data-filter]', 'category']]);
+  initFilter($('[data-project-browser]'), '[data-project]', [['[data-filter]', 'category'], ['[data-stage]', 'stageValue']]);
   initFilter($('[data-activity-browser]'), '[data-activity]', [['[data-year]', 'year'], ['[data-state]', 'state'], ['[data-kind]', 'kind']]);
   initFilter($('[data-decision-browser]'), '[data-decision]', [['[data-decision-status]', 'status'], ['[data-decision-project]', 'project']]);
 

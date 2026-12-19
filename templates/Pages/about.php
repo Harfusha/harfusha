@@ -19,7 +19,7 @@ use App\Support\Language;
     <div>
         <h2><?= $lang->value('Jak pracuji', 'How I work') ?></h2>
         <p><?= $lang->value('V přijatém CakePHP #18957 jsem zpřesnil PHPDoc tak, aby PHPStan dokázal odvodit konkrétní typ tabulky. V MutaUI jsem zvolil Mutagen CLI místo vlastní implementace přenosového protokolu.', 'In merged CakePHP PR #18957, I refined the PHPDoc so PHPStan can infer a concrete table type. In MutaUI, I chose Mutagen CLI instead of implementing the transfer protocol.') ?></p>
-        <p><?= $lang->value('Local AI Hub je lokální nástroj pro hledání relevantního kódu v repozitáři. Portfolio obsahuje malou interaktivní ukázku nad fixture repozitářem; případová studie vysvětluje širší účel Hubu.', 'Local AI Hub is a local tool for finding relevant code in a repository. The portfolio includes a small interactive example using a fixture repository; the case study explains the Hub’s broader purpose.') ?></p>
+        <p><?= $lang->value('Při práci na Local AI Hubu mě zajímá, jestli podle odpovědi agenta dokážu najít původní řádek kódu. Na stránce projektu si to můžete zkusit na malém ukázkovém repozitáři.', 'When working on Local AI Hub, I want to be able to trace an agent’s answer back to a line of code. You can try it on a small sample repository on the project page.') ?></p>
         <a class="btn btn-ghost" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Vybrané upstream změny', 'Selected upstream changes') ?></a>
     </div>
     <aside class="portfolio-profile" aria-labelledby="profile-links-title">

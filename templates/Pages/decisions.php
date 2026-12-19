@@ -87,7 +87,7 @@ foreach ($decisions as $decision) {
 ?>
 <section class="page-hero shell">
   <h1><?= $lang->value('Technická rozhodnutí', 'Engineering decisions') ?></h1>
-  <p><?= $lang->value('Proč jsem v MutaUI zachoval Mutagen CLI? Kdy se u domácích služeb vyplatí Ansible? Rozklikni rozhodnutí a porovnej možnosti, které dávaly smysl.',
+  <p><?= $lang->value('Proč jsem v MutaUI zachoval Mutagen CLI? Kdy se u domácích služeb vyplatí Ansible? U každého rozhodnutí můžete porovnat zvažované možnosti.',
       'Why does MutaUI keep using the Mutagen CLI? When is Ansible worth the setup for home services? Open a decision to see what I chose and what the alternatives offered.') ?></p>
 </section>
 <section class="shell decision-principle" aria-label="<?= $lang->value('Pravidlo pro vlastní projekty', 'Rule for custom projects') ?>">

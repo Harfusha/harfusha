@@ -13,12 +13,17 @@ use App\Support\Language;
     <div class="workbench-intro">
         <p class="workbench-author"><?= $lang->value('PHP · CAKEPHP · VÝVOJÁŘSKÉ NÁSTROJE', 'PHP · CAKEPHP · DEVELOPER TOOLS') ?></p>
         <h1 id="workbench-title">Adam Halfar</h1>
-        <p><?= $lang->value('U každého projektu uvádím jeho stav, doložené testy a omezení. Najdete tu také přijaté změny v CakePHP a ukázky s připravenými testovacími daty.', 'Each project states its status, documented tests, and limits. You will also find merged CakePHP changes and demos using prepared test data.') ?></p>
+        <p><?= $lang->value('Jsem vývojář z Česka. Stavím backendy v PHP, přispívám do CakePHP a píšu nástroje, které mi pomáhají najít kód nebo vyřešit konflikt při synchronizaci souborů.', 'I’m a developer from Czechia. I build PHP backends, contribute to CakePHP and make tools that help me find code and resolve file sync conflicts.') ?></p>
         <div class="hero-buttons">
             <a class="btn btn-primary" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Prohlédnout projekty', 'Browse projects') ?></a>
             <a class="btn btn-ghost" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Napsat e-mail', 'Email me') ?></a>
         </div>
         <a class="workbench-text-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Přijaté změny v open-source →', 'Merged open-source changes →') ?></a>
+        <nav class="portfolio-trails" aria-label="<?= $lang->value('Ukázky práce', 'Explore my work') ?>">
+            <a href="<?= $lang->path('/homelab') ?>"><strong><?= $lang->value('Domácí síť', 'Home network') ?></strong><?= $lang->value('Simulovat výpadek NAS', 'Simulate a NAS outage') ?></a>
+            <a href="<?= $lang->path('/maker') ?>"><strong><?= $lang->value('3D dílna', '3D workshop') ?></strong><?= $lang->value('Od skenu k modelu', 'From scan to CAD') ?></a>
+            <a href="<?= $lang->path('/decisions') ?>"><strong><?= $lang->value('Architektura', 'Architecture') ?></strong><?= $lang->value('Proč jsem zvolil Mutagen', 'Why I chose Mutagen') ?></a>
+        </nav>
     </div>
 </section>
 
@@ -65,7 +70,7 @@ $homepageNotes = array_slice(array_values(array_filter(
     <div class="section-heading">
         <div>
             <p class="eyebrow"><?= $lang->value('POZNÁMKY K VÝVOJI', 'ENGINEERING NOTES') ?></p>
-            <h2 id="portfolio-journal-title"><?= $lang->value('Co jsem se naučil při stavbě', 'What I learned while building') ?></h2>
+            <h2 id="portfolio-journal-title"><?= $lang->value('Zápisky z vývoje', 'Notes from development') ?></h2>
         </div>
         <a class="inline-link" href="<?= $lang->path('/journal') ?>"><?= $lang->value('Celý deník', 'Full journal') ?></a>
     </div>

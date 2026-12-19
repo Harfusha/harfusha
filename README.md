@@ -1,15 +1,17 @@
-# Hi, I'm Adam
+# Hi, I'm Adam Halfar
 
-I'm a PHP developer from Czechia. I work mainly with CakePHP, and I enjoy getting into the details of backend development: figuring out how data fits together, tracking down bugs, and keeping code understandable as a project grows.
+I'm a PHP developer from Czechia. I work mostly with CakePHP. I like bugs that start with a small question, like “Why does PHPStan lose track of this table's type?” Sometimes the answer ends up in [CakePHP itself](https://github.com/cakephp/cakephp/pull/18957).
 
-Outside of that, I spend a lot of time on developer tools, local AI, and my homelab. I also like 3D printing and experimenting with scans and CAD models. My projects tend to cross over into each other, so there's usually something new to learn.
+Away from PHP, I run a homelab and work on tools for problems I meet there. When I step away from the keyboard, I'm usually experimenting with 3D scans, CAD and printing.
 
-## A few things I'm working on
+[Portfolio](https://adam-halfar.cz/en/) · [Development journal](https://adam-halfar.cz/en/journal) · [Email me](mailto:portfolio@adam-halfar.cz)
 
-- **[Local AI Hub](https://github.com/Harfusha/local-ai-hub)** helps coding agents find their way around a repository. I'm interested in how much of that work can be done with ordinary code and reused, without asking a model to rediscover everything each time.
-- **[MutaUI](https://github.com/Harfusha/MutaUI)** is a desktop interface for Mutagen. It brings file synchronization and port forwarding sessions together so they're easier to see and manage.
-- **[Scan2CAD Studio](https://adam-halfar.cz/en/projects/scan2cad)** is where I'm exploring the path from a 3D scan to an editable CAD model. It's still a work in progress.
-- **[My portfolio](https://adam-halfar.cz/en/)** brings these projects together, along with the decisions behind them and a development journal. The site itself is built with CakePHP and lives in this repository.
+## What I'm building
+
+- **[Local AI Hub](https://github.com/Harfusha/local-ai-hub)** helps coding agents look up definitions and references. I want to be able to follow an answer back to the exact lines of code.
+- **[MutaUI](https://github.com/Harfusha/MutaUI)** puts Mutagen sync sessions, conflicts and port forwarding in one desktop window. [Version 10.1.0](https://github.com/Harfusha/MutaUI/releases/tag/v10.1.0) adds agent control through MCP.
+- **[Scan2CAD Studio](https://adam-halfar.cz/en/projects/scan2cad)** is my experiment in turning a scan of a physical part into geometry I can edit.
+- **[Home network model](https://adam-halfar.cz/en/homelab)** lets you take a device offline in a simulation and see which services depend on it.
 
 ## Working with PHP
 

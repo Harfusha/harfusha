@@ -8,7 +8,7 @@ use App\Support\Language;
 ?>
 <section class="page-hero shell">
     <span class="eyebrow"><?= $lang->value('PŘÍSPĚVKY DO OPEN-SOURCE PROJEKTŮ', 'OPEN-SOURCE CONTRIBUTIONS') ?></span>
-    <h1><?= $lang->value('Open‑source práce', 'Open‑source contributions') ?></h1>
+    <h1><?= $lang->value('Moje příspěvky do open source', 'My open-source contributions') ?></h1>
     <p><?= $lang->value('Konkrétní změny v CakePHP, DebugKitu, Chronosu a Rectoru. U každé ukázky je odkaz na sloučený pull request.', 'Specific changes to CakePHP, DebugKit, Chronos and Rector, each linked to its merged pull request.') ?></p>
     <div class="page-hero-links">
         <a class="inline-link" href="#type-safety-lab"><?= $lang->value('Type Safety Lab (PR #18957)', 'Type Safety Lab (PR #18957)') ?> <span aria-hidden="true">↓</span></a>

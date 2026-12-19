@@ -40,5 +40,10 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
                 <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('O projektu', 'About the project') ?> <span aria-hidden="true">↗</span></a>
             <?php endif; ?>
         <?php endif; ?>
+        <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
+            <p><a class="inline-link" href="<?= Html::escape(JournalFeed::filteredUrl($lang, 'all', $projectSlug, '', 1)) ?>">
+                <?= $lang->value('Všechny zápisky k projektu', 'All entries for this project') ?>
+            </a></p>
+        <?php endif; ?>
     </article>
 </section>

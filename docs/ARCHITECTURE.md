@@ -61,7 +61,7 @@ flowchart TD
 | `data/connections.json`, `data/decisions.json` | Related-project edges (currently empty) and engineering decisions. The visible thematic groups on `/connections` are defined in `templates/Pages/connections.php`. |
 | `data/topology.json`, `data/flows.json` | Public network dependency model and illustrative paths. |
 | `data/maker.json` | Structured maker records; the current Maker page also has its own curated template copy. |
-| `data/journal.json` | Checked-in journal entries. |
+| `data/journal.json` | Bilingual entries with stable IDs. Release announcements link to their source. Keep earlier verification records attached to the version actually checked. |
 | `data/contributions.json` | Reviewed upstream contribution snapshot. |
 | `data/evidence.json` | Claims, supporting records and publication state. |
 
@@ -87,6 +87,8 @@ The examples use prepared content in the browser. They do not operate the applic
 | Mesh-to-CAD illustration | Scan2CAD case study | `lab_mesh2cad.php` and `app.js` switch prepared SVG stages; there is no browser scan upload or CAD reconstruction service. |
 
 [`lab-core.js`](../webroot/assets/js/lab-core.js) exports only the pure `affectedNodes()` and `traceFlow()` network functions. [`app.js`](../webroot/assets/js/app.js) owns shared filtering, navigation, copy controls and theme preferences. Page-specific `homelab.js`, `labs.js` and `admin.js` are loaded only where needed; the admin editor progressively enhances form submission without losing typed values on a failed write. [`theme-init.js`](../webroot/assets/js/theme-init.js) initializes the saved theme. The network model's contract is in [Data paths](ARCHITECTURE.md#home-network-model-and-data-paths).
+
+The project catalog derives its stage options from the displayed projects. Search terms match independently across the name, stack, category and localized summary. Category and stage selections narrow the same result set. Without JavaScript the full catalog remains visible. Journal entry pages use `JournalFeed::filteredUrl()` to link back to the project archive.
 
 ## Public contracts and dependencies
 
