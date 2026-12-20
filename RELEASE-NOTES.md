@@ -1,5 +1,11 @@
 # Release notes
 
+## Individual production screenshot review 20 Dec 2026
+
+Reviewed the 666 full-page production screenshots individually at native pixel size, using overlapping sections where needed. Coverage included 222 URLs at 320, 390 and 1440 CSS pixels. Mobile widths used browser emulation.
+
+Aligned the activity history date labels with their timestamps to improve readability and wrapping.
+
 ## Mobile network map labels 20 Dec 2026
 
 Fit device names in the topology map at narrow mobile widths.

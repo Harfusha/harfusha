@@ -4,7 +4,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Žádná. [Výsledky vizuální kontroly produkce z 20. 12. 2026](../RELEASE-NOTES.md#portfolio-visual-follow-up-20-dec-2026).
+Žádná. [Výsledky vizuální kontroly produkce z 20. 12. 2026](../RELEASE-NOTES.md#individual-production-screenshot-review-20-dec-2026).
 
 ## Pravidlo aktualizace
 

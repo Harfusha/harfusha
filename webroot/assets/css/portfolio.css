@@ -2465,6 +2465,7 @@ body[data-language] .about-hero > .eyebrow { color: var(--portfolio-accent); }
   border-top: 1px solid var(--stroke);
 }
 .site-footer .footer-aside [data-theme-reset] { margin: 0; }
+.activity-dates { font: 10px/1.5 var(--mono); color: var(--muted); }
 .activity-dates time { white-space: nowrap; }
 .impact-matrix-table { width: 100%; border-collapse: collapse; text-align: left; }
 .impact-matrix-table :is(th, td) {
