@@ -27,8 +27,10 @@ $stackHeading = match ($project->slug) {
         <a class="back-link" href="<?= $lang->path('/projects') ?>"><?= $lang->value('← Všechny projekty', '← All projects') ?></a>
         <div class="detail-kicker">
             <span class="category"><?= Html::escape($project::categoryLabel($project->category, $lang)) ?></span>
-            <span class="status <?= Html::escape($project->status) ?>"><?= Html::escape($project->statusLabel($lang)) ?></span>
-            <span><?= Html::escape($project->year) ?></span>
+            <span class="project-status-year">
+                <span class="status <?= Html::escape($project->status) ?>"><?= Html::escape($project->statusLabel($lang)) ?></span>
+                <span><?= Html::escape($project->year) ?></span>
+            </span>
         </div>
         <h1><?= Html::escape($project->name) ?></h1>
         <p><?= Html::escape($project->summary($lang)) ?></p>

@@ -2618,3 +2618,21 @@ body[data-language] main pre.code-content { max-width: 100%; overflow-x: auto; }
   body[data-language] .decision-detail { padding: .85rem; }
   body[data-language] .decision-detail > :is(.decision-alternative,div) { padding: .65rem; }
 }
+
+/* Keep project status and year together and reset buttons compact. */
+body[data-language] .project-status-year {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  white-space: nowrap;
+}
+body[data-language] :is(.project-map-choices, .portfolio-catalog-browser .filter-bar) [data-filter-reset] {
+  width: fit-content;
+  min-height: 44px;
+  justify-self: start;
+  align-self: center;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+}
+body[data-language] .project-map-choices [data-filter-reset] { grid-column: 1 / -1; }

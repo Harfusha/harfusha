@@ -1,5 +1,11 @@
 # Release notes
 
+## Portfolio visual follow-up 20 Dec 2026
+
+Keep project status and year together at narrow widths. Limit filter reset buttons to their content width and preserve a 44 px interaction height.
+
+The production review covered 222 URLs at 320, 390 and 1440 CSS pixels. Chromium navigation and resource checks passed. Bilingual interaction checks passed at desktop and mobile widths. Visual inspection used individual native-pixel screenshot sections, with local vision assistance and direct inspection of selected sections. The local vision model may internally resize its input.
+
 ## Native-size visual review 20 Dec 2026
 
 Inspected all 666 production screenshots individually at native scale, using overlapping slices for long pages. The 222 sitemap URLs were captured at 1440, 390 and 320 CSS pixels. Mobile checks used browser emulation.
