@@ -2599,3 +2599,22 @@ body[data-language] .about-hero > .eyebrow { color: var(--portfolio-accent); }
     color: #000000 !important;
   }
 }
+
+
+/* Keep bilingual headings and controls readable at narrow widths. */
+body[data-language] :is(h1,h2,h3,h4) { line-height: 1.2; }
+:root[data-theme="light"] body[data-language] :is(.page-hero h1,.section-heading h2,.case-block h2) { letter-spacing: -.025em; }
+body[data-language] .project-detail-hero h1 { line-height: 1.16; }
+body[data-language] .inline-link { overflow-wrap: normal; }
+body[data-language] .decision-detail > :is(.decision-alternative,div) { padding: .8rem 1rem; border-radius: 8px; }
+body[data-language] .decision-detail > div:not(.decision-alternative,.decision-actions) { background: var(--surface); }
+body[data-language] .decision-quick-choice, body[data-language] .decision-quick-alternative { padding: .55rem .7rem; border-radius: 6px; }
+body[data-language] .decision-quick-alternative { background: var(--surface); }
+body[data-language] .activity-body strong, body[data-language] .now-build-entry h3 { overflow-wrap: break-word; word-break: normal; }
+body[data-language] main pre.code-content, body[data-language] main pre.code-content code { white-space: pre; overflow-wrap: normal; word-break: normal; }
+body[data-language] main pre.code-content { max-width: 100%; overflow-x: auto; }
+@media (max-width: 670px) {
+  body[data-language] .section-heading h2 { line-height: 1.18; }
+  body[data-language] .decision-detail { padding: .85rem; }
+  body[data-language] .decision-detail > :is(.decision-alternative,div) { padding: .65rem; }
+}

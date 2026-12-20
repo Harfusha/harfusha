@@ -82,3 +82,12 @@
   .journal-server-filter .btn { min-height: 44px; }
   .journal-reset { justify-self: center; padding: .3rem; margin: 0; }
 }
+
+
+.journal-title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.journal-title-row h3 { min-width: 0; }
+.journal-title-row .anchor-copy-btn { align-self: start; }
+.journal-single-body > .timeline-item { padding: clamp(1rem, 3vw, 2rem); }
+.journal-layout .journal-project-tag, .detail-kicker .journal-project-tag { background: var(--surface2); color: var(--text); border-color: var(--stroke); }
+.journal-server-filter .btn { margin-bottom: .35rem; }
+.timeline-item code, .evidence-method code { overflow-wrap: anywhere; }

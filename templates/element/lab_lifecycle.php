@@ -55,7 +55,6 @@ $lifecycleScenarios = RequestLifecycleLab::scenarios();
                         <li class="pipeline-step" data-step-index="<?= $stepIdx ?>">
                             <span class="step-num"><?= sprintf('%02d', $stepIdx + 1) ?></span>
                             <div class="step-card">
-                                <span class="step-stage"><?= sprintf('%02d', $stepIdx + 1) ?></span>
                                 <h4><?= Html::escape($step['title'][$lang->code]) ?></h4>
                                 <code class="step-component"><?= Html::escape($step['layer'][$lang->code]) ?></code>
                                 <p class="step-detail"><?= Html::escape($step['detail'][$lang->code]) ?></p>

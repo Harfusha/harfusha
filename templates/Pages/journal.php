@@ -58,7 +58,7 @@ if ($journalArchive !== null) {
     <h1><?= $lang->value('Vývojový deník', 'Development journal') ?></h1>
     <p><?= $lang->value('Co jsem změnil, jak jsem to ověřil a co zůstává otevřené. Zápisky můžete filtrovat podle projektu, roku a typu změny.', 'What I changed, how I checked it and what remains open. Filter entries by project, year and type of change.') ?></p>
     <div class="page-hero-links">
-        <a class="inline-link" href="<?= $lang->path('/now') ?>"><?= $lang->value('Poslední změny', 'Recent changes') ?> <span aria-hidden="true">↗</span></a>
+        <a class="inline-link" href="<?= $lang->path('/now') ?>"><?= $lang->value('Poslední změny', 'Recent changes') ?>&nbsp;<span aria-hidden="true">↗</span></a>
     </div>
 </section>
 
@@ -115,7 +115,7 @@ if ($journalArchive !== null) {
             <?php endforeach; ?>
         </div>
         <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= Html::escape(JournalFeed::entryCountLabel($journalTotalCount, $lang)) ?></p>
-        <a class="inline-link" href="<?= $lang->path('/feed.xml') ?>"><?= $lang->value('Odebírat přes RSS', 'Follow via RSS') ?> <span aria-hidden="true">↗</span></a>
+        <a class="inline-link" href="<?= $lang->path('/feed.xml') ?>"><?= $lang->value('Odebírat přes RSS', 'Follow via RSS') ?>&nbsp;<span aria-hidden="true">↗</span></a>
     </div>
 
     <div class="journal-timeline">
@@ -138,21 +138,21 @@ if ($journalArchive !== null) {
             <header class="journal-entry-meta">
                 <time datetime="<?= Html::escape($date) ?>"><?= Html::escape($date) ?></time>
                 <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
-                <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?> ↗</a>
+                <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?>&nbsp;↗</a>
                 <?php endif; ?>
                 <span class="category"><?= Html::escape($category) ?></span>
                 <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>
             </header>
             <div class="journal-title-row">
-                <h3><a href="<?= $lang->path('/journal/' . $entryId) ?>"><?= Html::escape((string)$entry['title_' . $lang->code]) ?></a></h3>
+                <h3><a href="<?= $lang->path('/journal/' . $entryId) ?>"><?= Html::identifierText((string)$entry['title_' . $lang->code]) ?></a></h3>
                 <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
             </div>
-            <p><?= Html::escape((string)$entry['body_' . $lang->code]) ?></p>
+            <p><?= Html::inlineCode((string)$entry['body_' . $lang->code]) ?></p>
             <?php if ($source !== '#'): ?>
                 <?php if (str_starts_with($source, 'http')): ?>
-                <a class="inline-link" href="<?= Html::escape($source) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Původní podklad', 'Original source') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="<?= Html::escape($source) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Původní podklad', 'Original source') ?>&nbsp;<span aria-hidden="true">↗</span></a>
                 <?php else: ?>
-                <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('O projektu', 'About the project') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('O projektu', 'About the project') ?>&nbsp;<span aria-hidden="true">↗</span></a>
                 <?php endif; ?>
             <?php endif; ?>
         </article>

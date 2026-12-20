@@ -17,8 +17,8 @@ foreach ($projects as $item) {
     <h1><?= $lang->value('Projekty', 'Projects') ?></h1>
     <p><?= $lang->value('Od nástrojů pro vývojáře po 3D tisk a hry. U každého projektu popisuji problém, zvolené řešení a co se zatím podařilo ověřit.', 'From developer tools to 3D printing and games. Each project explains the problem, my approach and what I’ve verified so far.') ?></p>
     <div class="page-hero-links">
-        <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Skupiny projektů', 'Project groups') ?> <span aria-hidden="true">↗</span></a>
-        <a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Technická rozhodnutí k projektům', 'Engineering decisions behind projects') ?> <span aria-hidden="true">↗</span></a>
+        <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Skupiny projektů', 'Project groups') ?>&nbsp;<span aria-hidden="true">↗</span></a>
+        <a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Technická rozhodnutí k projektům', 'Engineering decisions behind projects') ?>&nbsp;<span aria-hidden="true">↗</span></a>
     </div>
 </section>
 
@@ -56,5 +56,5 @@ foreach ($projects as $item) {
         <h2 id="catalog-next-title"><?= $lang->value('Jak číst stav projektů', 'How to read project status') ?></h2>
         <p><?= $lang->value('Návrh popisuje zamýšlený postup. Prototyp ověřuje vybranou funkci. U vydaných nástrojů rozlišuji dostupnost balíčku a ověřený běh na zařízení.', 'A proposal describes a plan. A prototype explores a specific feature. For released tools, I distinguish published packages from verified runs on a device.') ?></p>
     </div>
-    <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Prohlédnout tematické skupiny', 'Browse topic groups') ?> <span aria-hidden="true">↗</span></a>
+    <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Prohlédnout tematické skupiny', 'Browse topic groups') ?>&nbsp;<span aria-hidden="true">↗</span></a>
 </section>

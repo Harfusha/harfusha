@@ -23,21 +23,21 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
         <span class="category"><?= Html::escape($category) ?></span>
         <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>
         <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
-            <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?> ↗</a>
+            <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?>&nbsp;↗</a>
         <?php endif; ?>
         <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
     </div>
-    <h1 id="journal-entry-title"><?= Html::escape((string)$entry['title_' . $lang->code]) ?></h1>
+    <h1 id="journal-entry-title"><?= Html::identifierText((string)$entry['title_' . $lang->code]) ?></h1>
 </section>
 
 <section class="section shell journal-single-body">
     <article class="timeline-item" id="<?= Html::escape($entryId) ?>">
-        <p><?= Html::escape((string)$entry['body_' . $lang->code]) ?></p>
+        <p><?= Html::inlineCode((string)$entry['body_' . $lang->code]) ?></p>
         <?php if ($source !== '#'): ?>
             <?php if (str_starts_with($source, 'http')): ?>
-                <a class="inline-link" href="<?= Html::escape($source) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Původní podklad', 'Original source') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="<?= Html::escape($source) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Původní podklad', 'Original source') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             <?php else: ?>
-                <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('O projektu', 'About the project') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="<?= $lang->path($source) ?>"><?= $lang->value('O projektu', 'About the project') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             <?php endif; ?>
         <?php endif; ?>
         <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>

@@ -519,3 +519,12 @@ body[data-language] .featured-contribution-card .code-header > .code-tag {
 }
 
 
+
+
+.pipeline-track { list-style: none; padding-inline-start: 0; }
+.pipeline-step .step-card { min-width: 0; }
+@media (max-width: 670px) {
+  .pipeline-track { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .pipeline-step { width: 100%; }
+  .lab-device-grid .lab-device { padding: .4rem; }
+}

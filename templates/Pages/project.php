@@ -36,7 +36,7 @@ $stackHeading = match ($project->slug) {
             <?php if ($project->latestPublicRelease !== '' && Html::safeUrl($project->releaseUrl) !== '#'): ?>
                 <p class="project-release-meta">
                     <strong><?= $project->releaseCheckedAt !== null ? $lang->value('Poslední stabilní vydání při importu:', 'Latest stable release at import:') : $lang->value('Doložené vydání:', 'Reviewed release:') ?></strong>
-                    <a href="<?= Html::escape($project->releaseUrl) ?>" target="_blank" rel="noopener noreferrer"><?= Html::escape($project->latestPublicRelease) ?> ↗</a>
+                    <a href="<?= Html::escape($project->releaseUrl) ?>" target="_blank" rel="noopener noreferrer"><?= Html::escape($project->latestPublicRelease) ?>&nbsp;↗</a>
                     · <time datetime="<?= Html::escape($project->latestPublicReleaseDate) ?>"><?= Html::escape($project->latestPublicReleaseDate) ?></time>
                     <?php if ($project->releaseCheckedAt !== null): ?>
                         · <?= $lang->value('Ověřeno', 'Checked') ?> <?= Html::escape($project->releaseCheckedAt) ?> UTC
@@ -50,7 +50,7 @@ $stackHeading = match ($project->slug) {
         <?php endif; ?>
         <div class="detail-links">
             <?php if ($sourceHref !== null): ?>
-                <a class="btn btn-primary" href="<?= Html::escape($sourceHref) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít zdrojový kód', 'View source code') ?> <span aria-hidden="true">↗</span></a>
+                <a class="btn btn-primary" href="<?= Html::escape($sourceHref) ?>" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít zdrojový kód', 'View source code') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             <?php endif; ?>
             <?php if ($networkMapHref !== null): ?>
                 <a class="btn btn-primary" href="<?= Html::escape($networkMapHref) ?>"><?= $lang->value('Prozkoumat mapu závislostí', 'Explore the dependency map') ?> <span aria-hidden="true">↓</span></a>
@@ -132,20 +132,20 @@ $stackHeading = match ($project->slug) {
                                 <time class="evidence-date" datetime="<?= Html::escape($item->verifiedAt) ?>"><?= Html::escape($item->verifiedAt) ?></time>
                                 <?php endif; ?>
                             </div>
-                            <p class="evidence-method"><?= Html::escape($method) ?></p>
+                            <p class="evidence-method"><?= Html::inlineCode($method) ?></p>
                             <?php if ($limitations !== []): ?>
                             <div class="evidence-limitations">
                                 <span class="limitation-label"><?= $lang->value('Rozsah a omezení:', 'Scope & limitations:') ?></span>
                                 <ul>
                                     <?php foreach ($limitations as $limitation): ?>
-                                    <li><?= Html::escape($limitation) ?></li>
+                                    <li><?= Html::inlineCode($limitation) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
                             </div>
                             <?php endif; ?>
                             <?php if ($item->sourceUrl !== null): ?>
                             <a class="evidence-source-link inline-link" href="<?= Html::escape(Html::safeUrl($item->sourceUrl)) ?>" target="_blank" rel="noopener noreferrer">
-                                <?= $lang->value('Otevřít veřejný zdrojový odkaz', 'Open public source link') ?> ↗
+                                <?= $lang->value('Otevřít veřejný zdrojový odkaz', 'Open public source link') ?>&nbsp;↗
                             </a>
                             <?php endif; ?>
                         </li>
@@ -182,7 +182,7 @@ $stackHeading = match ($project->slug) {
    <li><?= $lang->value('Dotaz vybere relevantní soubory nebo přesné úseky.', 'A query selects relevant files or exact source slices.') ?></li>
    <li><?= $lang->value('Výstup odkáže zpět na nalezený kód; další syntéza je volitelná.', 'The result links back to the source; further synthesis is optional.') ?></li>
   </ol>
-  <a class="inline-link" href="https://github.com/Harfusha/local-ai-hub" target="_blank" rel="noopener noreferrer"><?= $lang->value('Repozitář a dokumentace na GitHubu', 'Repository and documentation on GitHub') ?> ↗</a>
+  <a class="inline-link" href="https://github.com/Harfusha/local-ai-hub" target="_blank" rel="noopener noreferrer"><?= $lang->value('Repozitář a dokumentace na GitHubu', 'Repository and documentation on GitHub') ?>&nbsp;↗</a>
  </div>
 </section>
 <?php require dirname(__DIR__) . '/element/lab_context.php'; ?>
@@ -197,7 +197,7 @@ $stackHeading = match ($project->slug) {
   <span class="eyebrow"><?= $lang->value('POHLED DO APLIKACE', 'INSIDE THE APPLICATION') ?></span>
   <h2 id="mutaui-preview-title"><?= $lang->value('Přesměrování portů v MutaUI', 'Sessions and services in MutaUI') ?></h2>
   <p><?= $lang->value('V rozhraní poznáš, odkud a kam relace přesměrovává provoz a v jakém je stavu. Snímek pochází z offline dema s ukázkovými daty a vypnutým ovládáním.', 'See the sync and forwarding sessions, the daemon and system resources in one window. This screenshot is from an offline demo with sample data and disabled actions.') ?></p>
-  <a class="inline-link" href="https://github.com/Harfusha/MutaUI/blob/master/docs/screenshots.md" target="_blank" rel="noopener noreferrer"><?= $lang->value('Další snímky a jejich původ', 'More screenshots and their source') ?> ↗</a>
+  <a class="inline-link" href="https://github.com/Harfusha/MutaUI/blob/master/docs/screenshots.md" target="_blank" rel="noopener noreferrer"><?= $lang->value('Další snímky a jejich původ', 'More screenshots and their source') ?>&nbsp;↗</a>
  </div>
  <figure><picture>
   <source type="image/webp" srcset="<?= $lang->value('/assets/img/mutaui-forward-cs-dark.webp', '/assets/img/mutaui-overview-en-dark.webp') ?>">

@@ -28,5 +28,5 @@ $summary = $project->summary($lang);
         <span><?= Html::escape($tag) ?></span>
         <?php endforeach; ?>
     </div>
-    <span class="card-action"><?= $lang->value('Detail projektu', 'Project details') ?> <span aria-hidden="true">↗</span></span>
+    <span class="card-action"><?= $lang->value('Detail projektu', 'Project details') ?>&nbsp;<span aria-hidden="true">↗</span></span>
 </a>

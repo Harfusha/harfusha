@@ -34,7 +34,7 @@ use App\Support\Language;
     <?php endif; ?>
     <div class="showcase-copy">
         <span class="category"><?= Html::escape(Project::categoryLabel($project->category, $lang)) ?></span>
-        <h3><a href="<?= $lang->path('/projects/' . $project->slug) ?>"><?= Html::escape($project->name) ?> <span aria-hidden="true">↗</span></a></h3>
+        <h3><a href="<?= $lang->path('/projects/' . $project->slug) ?>"><?= Html::escape($project->name) ?>&nbsp;<span aria-hidden="true">↗</span></a></h3>
         <p class="showcase-summary"><?= Html::escape($project->summary($lang)) ?></p>
     </div>
 </article>

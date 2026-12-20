@@ -14,6 +14,12 @@ foreach ($projects as $project) {
     $projectNameBySlug[$project->slug] = $project->name;
 }
 $alternatives = [
+  'harfusha-lab-ssr-architecture' => [
+    'name' => $lang->value('Vlastní PHP bez frameworku', 'Custom PHP without a framework'),
+    'url' => 'https://www.php.net/manual/en/',
+    'summary' => $lang->value('PHP umožňuje sestavit vlastní směrování a vykreslování. Údržba těchto částí by zůstala na projektu.', 'PHP supports custom routing and rendering. The project would maintain those components.'),
+    'scope' => $lang->value('Veřejné stránky používají serverové vykreslování v CakePHP. Interaktivní ukázky mají připravená data.', 'Public pages use CakePHP server-side rendering. Interactive examples use prepared data.'),
+  ],
   'local-ai-routing' => ['name' => 'GitHub Copilot repository context', 'url' => 'https://docs.github.com/en/enterprise-cloud%40latest/copilot/concepts/prompting-and-context/repository-indexing', 'summary' => $lang->value('Umí indexovat repozitář a odpovídat nad jeho strukturou. To je plnohodnotná alternativa pro mnoho běžných codebase dotazů.', 'Indexes repositories and answers about their structure. A valid alternative for many everyday codebase questions.'), 'scope' => $lang->value('Local AI Hub se zaměřuje na lokální MCP workflow: předzpracování, deterministické podklady a koordinaci mezi klienty.', 'Local AI Hub focuses on a local MCP workflow: preprocessing, deterministic evidence, and coordination across clients.')],
   'mutaui-native' => [
     'name' => 'Mutagen CLI / Mutagen GUI',
@@ -117,14 +123,14 @@ foreach ($decisions as $decision) {
   <div class="decision-chapters">
     <?php foreach ($decisionChapters as $status => [$chapterTitle, $chapterCopy]): $records = $decisionsByStatus[$status] ?? []; if ($records === []) continue; ?>
     <section class="decision-chapter" data-filter-group="<?= Html::escape($status) ?>" aria-labelledby="decision-chapter-<?= Html::escape($status) ?>">
-      <header><div><span class="eyebrow"><?= Html::escape($decisionStatusLabels[$status] ?? $status) ?></span><h2 id="decision-chapter-<?= Html::escape($status) ?>"><?= Html::escape($chapterTitle) ?></h2><p><?= Html::escape($chapterCopy) ?></p></div><strong><?= count($records) ?><span><?= $lang->value('ZÁZNAMY', 'RECORDS') ?></span></strong></header>
+      <header><div><span class="eyebrow"><?= Html::escape($decisionStatusLabels[$status] ?? $status) ?></span><h2 id="decision-chapter-<?= Html::escape($status) ?>"><?= Html::escape($chapterTitle) ?></h2><p><?= Html::escape($chapterCopy) ?></p></div><strong><?= count($records) ?><span><?= $lang->value('CELKEM', 'TOTAL') ?></span></strong></header>
       <div class="decision-grid">
     <?php foreach ($records as $decision): $alternativePreview = $alternatives[$decision->id] ?? null; ?>
       <details class="decision-card" id="<?= Html::escape($decision->id) ?>" data-decision data-status="<?= Html::escape($decision->status) ?>" data-project="<?= Html::escape($decision->project) ?>"
         data-search-text="<?= Html::escape($decision->project.' '.$decision->title($lang).' '.$decision->context($lang).' '.$decision->choice($lang)) ?>">
         <summary>
           <strong><?= Html::escape($decision->title($lang)) ?></strong>
-          <span class="decision-context"><?= Html::escape($decision->context($lang)) ?></span>
+
           <span class="decision-quick-choice"><span><?= $lang->value('VOLBA', 'CHOICE') ?></span><?= Html::escape($decision->choice($lang)) ?></span>
           <?php if ($alternativePreview !== null): ?><span class="decision-quick-alternative"><span><?= $lang->value('ALTERNATIVA', 'ALTERNATIVE') ?></span><?= Html::escape($alternativePreview['name']) ?></span><?php endif; ?>
           <span class="decision-more"><?= $lang->value('Kompromis a podklady', 'Trade-offs and evidence') ?> <span aria-hidden="true">+</span></span>
@@ -139,12 +145,12 @@ foreach ($decisions as $decision) {
                 <?php
                   $renderedLinks = [];
                   foreach ($alternative['links'] as $link) {
-                      $renderedLinks[] = '<a href="' . Html::escape($link['url']) . '" target="_blank" rel="noopener noreferrer">' . Html::escape($link['name']) . ' ↗</a>';
+                      $renderedLinks[] = '<a href="' . Html::escape($link['url']) . '" target="_blank" rel="noopener noreferrer">' . Html::escape($link['name']) . '&nbsp;↗</a>';
                   }
                   echo implode(' · ', $renderedLinks);
                 ?>
               <?php else: ?>
-                <a href="<?= Html::escape($alternative['url']) ?>" target="_blank" rel="noopener noreferrer"><?= Html::escape($alternative['name']) ?> ↗</a>
+                <a href="<?= Html::escape($alternative['url']) ?>" target="_blank" rel="noopener noreferrer"><?= Html::escape($alternative['name']) ?>&nbsp;↗</a>
               <?php endif; ?>
               · <?= Html::escape($alternative['summary']) ?>
             </p>
@@ -153,9 +159,9 @@ foreach ($decisions as $decision) {
           <div><span class="eyebrow">03 / <?= $lang->value('PODKLADY', 'SOURCES') ?></span><p><?= Html::escape($decision->evidence($lang)) ?></p></div>
           <div><span class="eyebrow">04 / <?= $lang->value('ZVOLENÝ PŘÍSTUP', 'APPROACH') ?></span><p><?= Html::escape($decision->choice($lang)) ?></p></div>
           <div><span class="eyebrow">05 / <?= $lang->value('KOMPROMISY', 'TRADE-OFFS') ?></span><p><?= Html::escape($decision->tradeoff($lang)) ?></p></div>
-          <div><span class="eyebrow">06 / <?= $lang->value('STAV PROJEKTU', 'CURRENT STATUS') ?></span><p><?= Html::escape($alternativePreview['scope'] ?? $decision->choice($lang)) ?></p></div>
+          <div><span class="eyebrow">06 / <?= $lang->value('STAV PROJEKTU', 'CURRENT STATUS') ?></span><p><?= Html::escape($alternativePreview['scope'] ?? ($decisionStatusLabels[$decision->status] ?? $decision->status)) ?></p></div>
           <div class="decision-actions">
-            <a class="inline-link" href="<?= $lang->path('/projects/'.$decision->project) ?>"><?= $lang->value('Otevřít případovou studii','Read the related case study') ?> ↗</a>
+            <a class="inline-link" href="<?= $lang->path('/projects/'.$decision->project) ?>"><?= $lang->value('Otevřít případovou studii','Read the related case study') ?>&nbsp;↗</a>
             <button type="button" class="btn btn-ghost btn-sm anchor-copy-btn" data-copy-anchor="<?= Html::escape($decision->id) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na rozhodnutí', 'Copy link to decision') ?>"><span class="anchor-icon" aria-hidden="true">#</span> <?= $lang->value('Kopírovat odkaz', 'Copy link') ?></button>
           </div>
         </div>

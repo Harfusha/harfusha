@@ -28,16 +28,16 @@ use App\Support\Language;
             <strong><?= $lang->value('E-mail', 'Email') ?></strong><span>portfolio@adam-halfar.cz</span>
         </a>
         <a href="https://cz.linkedin.com/in/adam-halfar-7b301a1a2" target="_blank" rel="noopener noreferrer">
-            <strong>LinkedIn</strong><span><?= $lang->value('Profesní profil', 'Professional profile') ?> ↗</span>
+            <strong>LinkedIn</strong><span><?= $lang->value('Profesní profil', 'Professional profile') ?>&nbsp;↗</span>
         </a>
         <a href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer">
             <strong><?= $lang->value('GitHub', 'GitHub') ?></strong><span>@Harfusha ↗</span>
         </a>
         <a href="<?= $lang->path('/projects') ?>">
-            <strong><?= $lang->value('Projekty', 'Projects') ?></strong><span><?= $lang->value('10 zdokumentovaných projektů', '10 documented projects') ?> ↗</span>
+            <strong><?= $lang->value('Projekty', 'Projects') ?></strong><span><?= $lang->value('10 zdokumentovaných projektů', '10 documented projects') ?>&nbsp;↗</span>
         </a>
         <a href="<?= $lang->path('/journal') ?>">
-            <strong><?= $lang->value('Vývojový deník', 'Development journal') ?></strong><span><?= $lang->value('Zápisky a technická rozhodnutí', 'Notes and technical decisions') ?> ↗</span>
+            <strong><?= $lang->value('Vývojový deník', 'Development journal') ?></strong><span><?= $lang->value('Zápisky a technická rozhodnutí', 'Notes and technical decisions') ?>&nbsp;↗</span>
         </a>
     </aside>
 </section>
@@ -54,7 +54,7 @@ use App\Support\Language;
             <p><?= $lang->value('V březnu až květnu 2019 jsem vytvořil program pro rozdělení služeb hematologického oddělení.', 'From March to May 2019, I built a shift scheduling program for the hematology department.') ?></p>
         </article>
     </div>
-    <a class="inline-link" href="https://cz.linkedin.com/in/adam-halfar-7b301a1a2" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdroj: profil na LinkedIn', 'Source: LinkedIn profile') ?> <span aria-hidden="true">↗</span></a>
+    <a class="inline-link" href="https://cz.linkedin.com/in/adam-halfar-7b301a1a2" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdroj: profil na LinkedIn', 'Source: LinkedIn profile') ?>&nbsp;<span aria-hidden="true">↗</span></a>
 </section>
 
 <section class="section shell profile-work" aria-labelledby="profile-work-title">
@@ -63,17 +63,17 @@ use App\Support\Language;
         <article>
             <h3><?= $lang->value('Backend a datová rozhraní', 'Backends and data contracts') ?></h3>
             <p><?= $lang->value('V CakePHP a PHP 8.5 striktně odděluji doménové modely od prezentační vrstvy. Repozitáře poskytují typově bezpečná data a veřejný JSON koncový bod nabízí stejnou konzistenci externím klientům i offline renderu.', 'In CakePHP and PHP 8.5, I strictly decouple domain models from presentation layers. Repositories provide type-safe data structures, with public JSON endpoints ensuring consistency for external clients and offline SSR.') ?></p>
-            <a class="inline-link" href="/api/v1/projects?lang=<?= $lang->code ?>"><?= $lang->value('Otevřít JSON katalog', 'Open the JSON catalog') ?> <span aria-hidden="true">↗</span></a>
+            <a class="inline-link" href="/api/v1/projects?lang=<?= $lang->code ?>"><?= $lang->value('Otevřít JSON katalog', 'Open the JSON catalog') ?>&nbsp;<span aria-hidden="true">↗</span></a>
         </article>
         <article>
             <h3><?= $lang->value('Nástroje pro vývojáře', 'Developer tools') ?></h3>
             <p><?= $lang->value('Local AI Hub pomáhá rychle najít související kód a zachovat cestu k jeho zdroji. Začíná přesným vyhledáním symbolu; širší kontext přidává, až když samotný výřez nestačí.', 'Local AI Hub helps find related code while keeping its source traceable. It starts with an exact symbol lookup and expands context only when the source slice is not enough.') ?></p>
-            <a class="inline-link" href="<?= $lang->path('/projects/local-ai-hub') ?>"><?= $lang->value('Případová studie Local AI Hub', 'Local AI Hub case study') ?> <span aria-hidden="true">↗</span></a>
+            <a class="inline-link" href="<?= $lang->path('/projects/local-ai-hub') ?>"><?= $lang->value('Případová studie Local AI Hub', 'Local AI Hub case study') ?>&nbsp;<span aria-hidden="true">↗</span></a>
         </article>
         <article>
             <h3><?= $lang->value('Provoz a obnova', 'Operations and recovery') ?></h3>
             <p><?= $lang->value('Domácí infrastrukturu řídím deklarativně v Ansible. Deterministický model sítě mapuje závislosti služeb, což umožňuje simulovat výpadky uzlů a plánovat řízenou obnovu.', 'I manage home infrastructure declaratively in Ansible. A deterministic network topology models service dependencies, enabling outage simulations and structured recovery planning.') ?></p>
-            <a class="inline-link" href="<?= $lang->path('/homelab#network-model') ?>"><?= $lang->value('Mapa domácí sítě', 'Home network map') ?> <span aria-hidden="true">↗</span></a>
+            <a class="inline-link" href="<?= $lang->path('/homelab#network-model') ?>"><?= $lang->value('Mapa domácí sítě', 'Home network map') ?>&nbsp;<span aria-hidden="true">↗</span></a>
         </article>
     </div>
 </section>

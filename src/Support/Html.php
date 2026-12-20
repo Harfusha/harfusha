@@ -23,6 +23,29 @@ final class Html
         return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 
+    /** Render inline code in curated plain text without accepting HTML. */
+    public static function inlineCode(string $value): string
+    {
+        $parts = preg_split('/(`[^`\r\n]+`)/u', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            return self::escape($value);
+        }
+
+        return implode('', array_map(static function (string $part): string {
+            return str_starts_with($part, '`') && str_ends_with($part, '`') && strlen($part) > 2
+                ? '<code>' . self::escape(substr($part, 1, -1)) . '</code>'
+                : self::escape($part);
+        }, $parts));
+    }
+
+    /** Add optional breaks at identifier boundaries while preserving the visible text. */
+    public static function identifierText(string $value): string
+    {
+        $parts = preg_split('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/u', $value);
+
+        return $parts === false ? self::escape($value) : implode('<wbr>', array_map(self::escape(...), $parts));
+    }
+
     /** @param mixed $data */
     public static function json(mixed $data): string
     {

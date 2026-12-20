@@ -222,3 +222,9 @@
   font-size: 0.85rem;
   color: var(--blue);
 }
+
+
+body[data-language] .evidence-record { padding: clamp(.65rem, 2vw, 1.25rem); }
+body[data-language] .evidence-item { padding: clamp(.65rem, 2vw, 1rem); }
+.evidence-item-header { gap: .4rem .65rem; }
+.evidence-limitations { overflow-wrap: break-word; }

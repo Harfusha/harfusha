@@ -62,7 +62,7 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>CakePHP 4.x ORM</span>
-                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #17827', 'GitHub PR #17827') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #17827', 'GitHub PR #17827') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             </div>
         </article>
 
@@ -89,8 +89,8 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>DebugKit Diagnostics</span>
-                <a class="inline-link" href="https://github.com/cakephp/debug_kit/blob/acfbc05db2b5ec3540f6a90d28452dd368754bb7/src/Model/Entity/Panel.php" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový soubor v přijatém commitu', 'Source at merged commit') ?> <span aria-hidden="true">↗</span></a>
-                <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #1022', 'GitHub PR #1022') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/debug_kit/blob/acfbc05db2b5ec3540f6a90d28452dd368754bb7/src/Model/Entity/Panel.php" target="_blank" rel="noopener noreferrer"><?= $lang->value('Zdrojový soubor v přijatém commitu', 'Source at merged commit') ?>&nbsp;<span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #1022', 'GitHub PR #1022') ?>&nbsp;<span aria-hidden="true">↗</span></a>
                 <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1023" target="_blank" rel="noopener noreferrer"><?= $lang->value('Backport pro CakePHP 4', 'CakePHP 4 backport') ?> #1023</a>
             </div>
         </article>
@@ -114,7 +114,7 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>Rector AST Engine</span>
-                <a class="inline-link" href="https://github.com/rectorphp/rector-src/pull/6201" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #6201', 'GitHub PR #6201') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/rectorphp/rector-src/pull/6201" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #6201', 'GitHub PR #6201') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             </div>
         </article>
 
@@ -138,7 +138,7 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>CakePHP 5.x ORM Core</span>
-                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #18957', 'GitHub PR #18957') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #18957', 'GitHub PR #18957') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             </div>
         </article>
 
@@ -162,7 +162,7 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>Chronos 2.x</span>
-                <a class="inline-link" href="https://github.com/cakephp/chronos/pull/460" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #460', 'GitHub PR #460') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/chronos/pull/460" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #460', 'GitHub PR #460') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             </div>
         </article>
 
@@ -187,7 +187,7 @@ class BelongsTo extends Association</code></pre>
             </div>
             <div class="fc-meta">
                 <span>CakePHP 5.x Database Driver</span>
-                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17974" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #17974', 'GitHub PR #17974') ?> <span aria-hidden="true">↗</span></a>
+                <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17974" target="_blank" rel="noopener noreferrer"><?= $lang->value('GitHub PR #17974', 'GitHub PR #17974') ?>&nbsp;<span aria-hidden="true">↗</span></a>
             </div>
         </article>
     </div>
@@ -197,5 +197,5 @@ class BelongsTo extends Association</code></pre>
 
 <section class="shell section" aria-labelledby="activity-history-title">
     <h2 id="activity-history-title"><?= $lang->value('Další změny najdeš v upstream repozitářích.', 'Browse additional changes in the upstream repositories.') ?></h2>
-    <a class="inline-link" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít profil Harfusha na GitHubu', 'Open Harfusha on GitHub') ?> ↗</a>
+    <a class="inline-link" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít profil Harfusha na GitHubu', 'Open Harfusha on GitHub') ?>&nbsp;↗</a>
 </section>

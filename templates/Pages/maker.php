@@ -25,7 +25,7 @@ use App\Support\Html;
             <div class="maker-project-meta"><strong><?= Html::escape($project->name) ?></strong><span class="status <?= Html::escape($project->status) ?>"><?= Html::escape($project->statusLabel($lang)) ?></span></div>
             <h3><?= $project->slug === 'scan2cad' ? $lang->value('Od skenu k pracovnímu CAD modelu', 'From scan to a working CAD model') : $lang->value('Přijmout poptávku, zpracovat ji později', 'Accept a request, process it later') ?></h3>
             <p><?= Html::escape($project->summary($lang)) ?></p>
-            <a class="inline-link" href="<?= Html::escape($lang->path('/projects/' . $project->slug)) ?>"><?= $lang->value('Rozsah a stav projektu', 'Project scope and status') ?> <span aria-hidden="true">↗</span></a>
+            <a class="inline-link" href="<?= Html::escape($lang->path('/projects/' . $project->slug)) ?>"><?= $lang->value('Rozsah a stav projektu', 'Project scope and status') ?>&nbsp;<span aria-hidden="true">↗</span></a>
         </article>
         <?php endforeach; ?>
     </div>
@@ -35,5 +35,5 @@ use App\Support\Html;
         <h2 id="maker-decisions-title"><?= $lang->value('Technická rozhodnutí v 3D projektech', 'Engineering decisions in 3D projects') ?></h2>
         <p><?= $lang->value('Proč polygonová síť není parametrický CAD model a proč má být příprava tisku oddělena od webového serveru.', 'Why a polygon mesh is not a parametric CAD model and why print slicing belongs off the web tier.') ?></p>
     </div>
-    <a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Prohlédnout technická rozhodnutí', 'Browse engineering decisions') ?> <span aria-hidden="true">↗</span></a>
+    <a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Prohlédnout technická rozhodnutí', 'Browse engineering decisions') ?>&nbsp;<span aria-hidden="true">↗</span></a>
 </section>

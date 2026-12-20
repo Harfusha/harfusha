@@ -1,5 +1,11 @@
 # Release notes
 
+## Native-size visual review 20 Dec 2026
+
+Inspected all 666 production screenshots individually at native scale, using overlapping slices for long pages. The 222 sitemap URLs were captured at 1440, 390 and 320 CSS pixels. Mobile checks used browser emulation.
+
+Fixed bilingual heading spacing, source-link wrapping, journal inline code and identifiers, decision details, activity labels and lifecycle step numbering. Code excerpts preserve indentation with horizontal scrolling. The local standalone check passed 197 checks, with POSIX-only filesystem checks skipped on Windows.
+
 ## Production visual review 20 Dec 2026
 
 Reviewed all 666 original full-page screenshots on contact sheets, with selected details inspected at native size. Published `fde4d9d` over FTPS and verified all four versioned stylesheets and their source files by reading them back. Changes cover footer and profile contacts, activity dates, journal year filters, project disclosures, code wrapping, the network map and table, lifecycle cards and Scan2CAD labels.
