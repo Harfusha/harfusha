@@ -41,9 +41,19 @@ final class Html
     /** Add optional breaks at identifier boundaries while preserving the visible text. */
     public static function identifierText(string $value): string
     {
-        $parts = preg_split('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/u', $value);
+        $words = preg_split('/(\b[A-Za-z0-9_]{16,}\b)/u', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($words === false) {
+            return self::escape($value);
+        }
 
-        return $parts === false ? self::escape($value) : implode('<wbr>', array_map(self::escape(...), $parts));
+        return implode('', array_map(static function (string $word): string {
+            if (!preg_match('/^[A-Za-z0-9_]{16,}$/', $word)) {
+                return self::escape($word);
+            }
+            $parts = preg_split('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/u', $word);
+
+            return $parts === false ? self::escape($word) : implode('<wbr>', array_map(self::escape(...), $parts));
+        }, $words));
     }
 
     /** @param mixed $data */

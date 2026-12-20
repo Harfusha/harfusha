@@ -2,7 +2,7 @@
 
 ## Journal heading wrapping 20 Dec 2026
 
-Keep words together in journal article headings on mobile. Long words can still wrap when they exceed the available width.
+Keep short identifiers together in journal headings and activity titles on mobile. Long identifiers retain optional breaks.
 
 ## Portfolio visual follow-up 20 Dec 2026
 
