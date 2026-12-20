@@ -91,3 +91,7 @@
 .journal-layout .journal-project-tag, .detail-kicker .journal-project-tag { background: var(--surface2); color: var(--text); border-color: var(--stroke); }
 .journal-server-filter .btn { margin-bottom: .35rem; }
 .timeline-item code, .evidence-method code { overflow-wrap: anywhere; }
+
+/* Keep the project link and copy control together on narrow screens. */
+.journal-entry-actions { display: inline-flex; align-items: center; gap: .4rem; }
+body[data-language] #journal-entry-title { line-height: 1.16; }

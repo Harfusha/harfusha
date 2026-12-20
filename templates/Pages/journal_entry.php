@@ -22,10 +22,12 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
         <time datetime="<?= Html::escape($date) ?>"><?= Html::escape($date) ?></time>
         <span class="category"><?= Html::escape($category) ?></span>
         <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>
+        <span class="journal-entry-actions">
         <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
             <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?>&nbsp;↗</a>
         <?php endif; ?>
         <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
+        </span>
     </div>
     <h1 id="journal-entry-title"><?= Html::identifierText((string)$entry['title_' . $lang->code]) ?></h1>
 </section>
