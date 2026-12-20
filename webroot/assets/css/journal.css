@@ -58,8 +58,8 @@
 .journal-single-body > .timeline-item { display: block; padding-bottom: 0; }
 .journal-single-body > .timeline-item::before { content: none; }
 #journal-entry-title {
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 @media (max-width: 390px) {
   #journal-entry-title { font-size: clamp(2rem, 10.5vw, 2.55rem); }

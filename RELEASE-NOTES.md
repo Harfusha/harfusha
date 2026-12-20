@@ -1,5 +1,9 @@
 # Release notes
 
+## Journal heading wrapping 20 Dec 2026
+
+Keep words together in journal article headings on mobile. Long words can still wrap when they exceed the available width.
+
 ## Portfolio visual follow-up 20 Dec 2026
 
 Keep project status and year together at narrow widths. Limit filter reset buttons to their content width and preserve a 44 px interaction height.
