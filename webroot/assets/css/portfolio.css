@@ -2636,3 +2636,10 @@ body[data-language] :is(.project-map-choices, .portfolio-catalog-browser .filter
   font-weight: 600;
 }
 body[data-language] .project-map-choices [data-filter-reset] { grid-column: 1 / -1; }
+
+@media (max-width: 390px) {
+  body[data-language] .lab-device-grid .lab-device strong {
+    font-size: .75rem;
+    overflow-wrap: break-word;
+  }
+}

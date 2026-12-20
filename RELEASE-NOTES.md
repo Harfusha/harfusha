@@ -1,5 +1,9 @@
 # Release notes
 
+## Mobile network map labels 20 Dec 2026
+
+Fit device names in the topology map at narrow mobile widths.
+
 ## Journal heading wrapping 20 Dec 2026
 
 Keep short identifiers together in journal headings and activity titles on mobile. Long identifiers retain optional breaks.
