@@ -121,11 +121,11 @@
   {
     "title_cs": "GitHub zablokoval zahájení exportní kontroly Woodboundu",
     "title_en": "GitHub blocked the Woodbound source-export check before start",
-    "body_cs": "Read-only workflow `source-export` jsem spustil pro přesný veřejný commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 označil Windows i Linux job jako neúspěšné ještě před prvním krokem; žádný runner ani test neběžel. GitHub uvedl účetní/spending-limit blokaci. Nejde o chybu zdroje ani o průkazný exportní výsledek. Workflow `quality` se spouští jen při push/PR. Lidský Player test zůstává neprovedený.",
-    "body_en": "I dispatched the read-only `source-export` workflow for exact public commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 marked both Windows and Linux jobs failed before their first step; no runner or test ran. GitHub reported an account billing/spending-limit block. This is not a source failure or a passing export result. The `quality` workflow only triggers on push/PR. Human Player testing remains unperformed.",
+    "body_cs": "Read-only workflow `source-export` jsem spustil pro přesný veřejný commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 označil Windows i Linux job jako neúspěšné ještě před prvním krokem; žádný runner ani test neběžel. GitHub uvedl účetní/spending-limit blokaci. Nejde o chybu zdroje ani o průkazný exportní výsledek. Workflow `quality` se spouští jen při push/PR. Veřejný odkaz na běh již není dostupný. Lidský Player test zůstává neprovedený.",
+    "body_en": "I dispatched the read-only `source-export` workflow for exact public commit `550d8563ae634a231e1dae695e7b8152fb906e91`. Run #48877738115 marked both Windows and Linux jobs failed before their first step; no runner or test ran. GitHub reported an account billing/spending-limit block. This is not a source failure or a passing export result. The `quality` workflow only triggers on push/PR. The public run link is no longer available. Human Player testing remains unperformed.",
     "category": "Engineering",
     "published_at": "2026-12-11 22:20:00",
-    "source_url": "https://github.com/Harfusha/woodtycoon/actions/runs/48877738115",
+    "source_url": "",
     "project": "harfusha-lab",
     "stable_id": "entry-harfusha-woodbound-source-export-gate-20261211",
     "type": "fix"

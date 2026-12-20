@@ -1,5 +1,9 @@
 # Release notes
 
+## Journal source link 20 Dec 2026
+
+Removed an inaccessible Woodbound Actions link from the public journal and retained the bilingual account of the recorded result.
+
 ## Individual production screenshot review 20 Dec 2026
 
 Reviewed the 666 full-page production screenshots individually at native pixel size, using overlapping sections where needed. Coverage included 222 URLs at 320, 390 and 1440 CSS pixels. Mobile widths used browser emulation.
