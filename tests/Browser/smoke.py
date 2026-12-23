@@ -242,6 +242,11 @@ def main() -> None:
                             page.keyboard.press('Enter')
                             assert menu.get_attribute('open') is not None
                             assert summary.get_attribute('aria-label') == summary_label
+                            mobile_github = menu.get_by_role('link', name='Profil na GitHubu' if site == 'cs' or site.startswith('cs/') else 'GitHub profile', exact=True)
+                            assert mobile_github.is_visible()
+                            assert mobile_github.get_attribute('href') == 'https://github.com/Harfusha'
+                            assert mobile_github.get_attribute('target') == '_blank'
+                            assert 'noopener' in (mobile_github.get_attribute('rel') or '').split()
                             page.keyboard.press('Escape')
                             assert menu.get_attribute('open') is None
                             assert summary.get_attribute('aria-label') == summary_label

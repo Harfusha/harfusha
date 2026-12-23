@@ -234,6 +234,7 @@ $jsonLd = json_encode([
     <details class="mobile-menu"><summary aria-label="<?= $lang->value('Otevřít navigační nabídku','Open navigation menu') ?>"><span></span><span></span><span></span></summary>
       <nav aria-label="<?= $lang->value('Mobilní navigace', 'Mobile navigation') ?>">
         <?php foreach ($nav as [$slug,$text]): ?><a href="<?= $lang->path('/'.$slug) ?>" <?= str_starts_with($route, '/'.$slug) ? 'aria-current="page"' : '' ?>><?= Html::escape($text) ?></a><?php endforeach; ?>
+        <a href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer"><?= $lang->value('Profil na GitHubu', 'GitHub profile') ?>&nbsp;<span aria-hidden="true">↗</span></a>
         <a href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Kontakt', 'Contact') ?></a>
         <a href="<?= $lang->path('/now') ?>" <?= $route === '/now' ? 'aria-current="page"' : '' ?>><?= $lang->value('Poslední změny', 'Recent changes') ?></a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="<?= $lang->value('Přepnout barevný motiv', 'Toggle color theme') ?>" title="<?= $lang->value('Přepnout světlý / tmavý režim', 'Toggle light / dark mode') ?>"><span class="theme-toggle-icon" aria-hidden="true">◐</span></button>
