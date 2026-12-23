@@ -210,8 +210,25 @@
   }
 
   // A denied Clipboard API must never navigate away or claim success.
-  $$('[data-copy-anchor]').forEach(button => {
+  const copyButtons = $$('[data-copy-anchor]');
+  const copyStatus = copyButtons.length ? document.createElement('span') : null;
+  if (copyStatus) {
+    copyStatus.className = 'visually-hidden';
+    copyStatus.setAttribute('role', 'status');
+    copyStatus.setAttribute('aria-atomic', 'true');
+    document.body.appendChild(copyStatus);
+  }
+  /** @type {ReturnType<typeof setTimeout>|undefined} */
+  let resetCopyStatusTimer;
+  copyButtons.forEach(button => {
     const originalTitle = button.getAttribute('title') || '';
+    const icon = $('.anchor-icon', button);
+    const originalIcon = icon?.textContent || '';
+    const resetButton = () => {
+      button.classList.remove('is-copied');
+      button.setAttribute('title', originalTitle);
+      if (icon) icon.textContent = originalIcon;
+    };
     /** @type {ReturnType<typeof setTimeout>|undefined} */
     let resetTimer;
     button.addEventListener('click', async (e) => {
@@ -219,6 +236,10 @@
       e.stopPropagation();
       const targetId = button.dataset.copyAnchor;
       if (!targetId) return;
+      clearTimeout(resetTimer);
+      resetButton();
+      clearTimeout(resetCopyStatusTimer);
+      if (copyStatus) copyStatus.textContent = '';
       const url = new URL(button.dataset.copyUrl || window.location.href, window.location.origin);
       if (!button.dataset.copyUrl) url.hash = targetId;
       try {
@@ -228,13 +249,14 @@
         window.prompt(local('Zkopírujte odkaz:', 'Copy this link:'), url.toString());
         return;
       }
+      const copiedText = local('Zkopírováno!', 'Copied!');
       button.classList.add('is-copied');
-      button.setAttribute('title', local('Zkopírováno!', 'Copied!'));
-      clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        button.classList.remove('is-copied');
-        button.setAttribute('title', originalTitle);
-      }, 1500);
+      button.setAttribute('title', copiedText);
+      if (icon) icon.textContent = '✓';
+      if (copyStatus) copyStatus.textContent = copiedText;
+      resetTimer = setTimeout(resetButton, 1500);
+      clearTimeout(resetCopyStatusTimer);
+      resetCopyStatusTimer = setTimeout(() => { if (copyStatus) copyStatus.textContent = ''; }, 1500);
     });
   });
 

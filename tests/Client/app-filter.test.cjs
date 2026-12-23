@@ -104,3 +104,56 @@ for (const language of ['cs', 'en']) {
     assert.equal(ui.count.textContent.startsWith(language === 'en' ? 'Results:' : 'Počet záznamů:'), true);
   });
 }
+
+function renderCopy(language, {reject = false} = {}) {
+  const icon = new Element();
+  icon.textContent = '#';
+  const button = new Element({copyAnchor: 'entry-one', copyUrl: '/en/journal/entry-one'});
+  button.setAttribute('title', 'Copy link');
+  button.setAttribute('aria-label', 'Copy link to entry');
+  button.querySelector = selector => selector === '.anchor-icon' ? icon : null;
+  button.classList.add = name => button.attributes.set(name, true);
+  button.classList.remove = name => button.attributes.delete(name);
+  const status = new Element();
+  const writes = [], prompts = [];
+  const callbacks = [];
+  const document = {
+    body: {dataset: {language}, appendChild(element) { assert.equal(element, status); }},
+    documentElement: {classList: {add() {}}},
+    querySelector: () => null,
+    querySelectorAll: selector => selector === '[data-copy-anchor]' ? [button] : [],
+    createElement: tag => { assert.equal(tag, 'span'); return status; },
+  };
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
+    document, window: {location: {hash: '', pathname: '/', origin: 'https://example.test', href: 'https://example.test/en/journal'},
+      addEventListener() {}, prompt(...args) {prompts.push(args);}},
+    HTMLElement: Element, Node: class {}, HTMLDetailsElement: class {}, URL, localStorage: {},
+    navigator: {clipboard: {async writeText(value) {if (reject) throw new Error('denied'); writes.push(value);}}},
+    setTimeout(fn) {callbacks.push(fn); return callbacks.length;}, clearTimeout() {},
+  });
+  return {button, icon, status, writes, prompts, click: () => button.listeners.get('click')({preventDefault() {}, stopPropagation() {}}), reset: () => callbacks.forEach(callback => callback())};
+}
+
+for (const language of ['cs', 'en']) {
+  test(`copy confirmation is announced and not only conveyed by color (${language})`, async () => {
+    const ui = renderCopy(language);
+    await ui.click();
+    assert.deepEqual(ui.writes, ['https://example.test/en/journal/entry-one']);
+    assert.equal(ui.icon.textContent, '✓');
+    assert.equal(ui.status.getAttribute('role'), 'status');
+    assert.equal(ui.status.textContent, language === 'en' ? 'Copied!' : 'Zkopírováno!');
+    assert.equal(ui.button.getAttribute('aria-label'), 'Copy link to entry');
+    ui.reset();
+    assert.equal(ui.icon.textContent, '#');
+    assert.equal(ui.status.textContent, '');
+  });
+}
+
+test('denied clipboard offers manual copy but never announces success', async () => {
+  const ui = renderCopy('en', {reject: true});
+  await ui.click();
+  assert.equal(ui.prompts[0][1], 'https://example.test/en/journal/entry-one');
+  assert.equal(ui.icon.textContent, '#');
+  assert.equal(ui.status.textContent, '');
+  assert.equal(ui.button.attributes.has('is-copied'), false);
+});
