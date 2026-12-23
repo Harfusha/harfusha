@@ -39,7 +39,7 @@ use App\Support\Language;
     <div class="featured-contributions">
         <article class="featured-contribution-card"><h3>CakePHP #18957</h3><p><?= $lang->value('PHPStan rozpozná konkrétní typ tabulky vrácené metodou TableLocator.', 'PHPStan can infer the concrete table type returned by TableLocator.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">GitHub PR #18957&nbsp;↗</a></article>
         <article class="featured-contribution-card"><h3>CakePHP #17827</h3><p><?= $lang->value('Typování asociací a PHPStan podpora pro CakePHP 4.x.', 'Association typing and PHPStan support for CakePHP 4.x.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer">GitHub PR #17827&nbsp;↗</a></article>
-        <article class="featured-contribution-card"><h3>DebugKit #1022</h3><p><?= $lang->value('Komprese obsahu panelů a oddělené nastavení pravděpodobnosti SQLite VACUUM.', 'Panel content compression and a separate setting for SQLite VACUUM probability.') ?></p><a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022&nbsp;↗</a></article>
+        <article class="featured-contribution-card"><h3>DebugKit #1022</h3><p><?= $lang->value('Komprese obsahu panelů, SQLite optimalizační PRAGMA příkazy a řízené VACUUM.', 'Panel content compression, SQLite optimisation pragmas and vacuuming.') ?></p><a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022&nbsp;↗</a></article>
     </div>
 </section>
 
