@@ -13,7 +13,7 @@ use App\Support\Language;
     <div class="workbench-intro">
         <p class="workbench-author"><?= $lang->value('PHP · CAKEPHP · VÝVOJÁŘSKÉ NÁSTROJE', 'PHP · CAKEPHP · DEVELOPER TOOLS') ?></p>
         <h1 id="workbench-title">Adam Halfar</h1>
-        <p><?= $lang->value('Jsem vývojář z Česka. Stavím backendy v PHP, přispívám do CakePHP a píšu nástroje, které mi pomáhají najít kód nebo vyřešit konflikt při synchronizaci souborů.', 'I’m a developer from Czechia. I build PHP backends, contribute to CakePHP and make tools that help me find code and resolve file sync conflicts.') ?></p>
+        <p><?= $lang->value('Jsem PHP backendový vývojář z Česka. Přispívám do CakePHP a vyvíjím nástroje pro práci s kódem a synchronizaci souborů.', 'I’m a PHP backend developer from Czechia. I contribute to CakePHP and build tools for code navigation and file synchronisation.') ?></p>
         <div class="hero-buttons">
             <a class="btn btn-primary" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Prohlédnout projekty', 'Browse projects') ?></a>
             <a class="btn btn-ghost" href="mailto:portfolio@adam-halfar.cz"><?= $lang->value('Napsat e-mail', 'Email me') ?></a>
