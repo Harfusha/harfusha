@@ -34,6 +34,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
             </div>
         </div>
 
+        <p class="visually-hidden" data-concurrency-announcement role="status" aria-atomic="true"></p>
         <div class="concurrency-panels">
             <?php foreach ($concurrencyScenarios as $i => $sc): ?>
             <div id="panel-concurrency-<?= Html::escape($sc['id']) ?>" class="concurrency-panel<?= $i === 0 ? ' active' : '' ?>" data-concurrency-panel="<?= Html::escape($sc['id']) ?>"<?= $i !== 0 ? ' hidden' : '' ?>>
@@ -49,7 +50,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                 </div>
 
                 <div class="concurrency-stepper-visual" data-step-container>
-                    <div class="step-progress-indicator" role="status" aria-live="polite">
+                    <div class="step-progress-indicator">
                         <span><?= $lang->value('Krok', 'Step') ?> <strong data-current-step-num>1</strong> <?= $lang->value('z', 'of') ?> <?= count($sc['steps']) ?></span>
                     </div>
 
@@ -85,7 +86,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                     <ol class="step-timeline-markers" role="list" aria-label="<?= $lang->value('Časová osa kroků', 'Steps timeline') ?>">
                         <?php foreach ($sc['steps'] as $sIdx => $step): ?>
                         <li class="marker-item<?= $sIdx === 0 ? ' current' : '' ?>" data-marker-index="<?= $sIdx ?>">
-                            <button type="button" class="marker-btn" data-step-jump="<?= $sIdx ?>" aria-label="<?= sprintf($lang->value('Skočit na krok %d: %s', 'Jump to step %d: %s'), $step['step_number'], $step['actor'][$lang->code]) ?>">
+                            <button type="button" class="marker-btn" data-step-jump="<?= $sIdx ?>"<?= $i === 0 && $sIdx === 0 ? ' aria-current="step"' : '' ?> aria-label="<?= sprintf($lang->value('Skočit na krok %d: %s', 'Jump to step %d: %s'), $step['step_number'], $step['actor'][$lang->code]) ?>">
                                 <?= $step['step_number'] ?>
                             </button>
                         </li>

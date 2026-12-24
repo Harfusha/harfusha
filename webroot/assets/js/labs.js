@@ -44,11 +44,12 @@
     const prevBtn = /** @type {HTMLButtonElement|null} */ ($('[data-concurrency-step-prev]', root));
     const nextBtn = /** @type {HTMLButtonElement|null} */ ($('[data-concurrency-step-next]', root));
     const resetBtn = $('[data-concurrency-reset]', root);
+    const announcement = $('[data-concurrency-announcement]', root);
 
     let activeScenarioId = tabs.find(t => t.classList.contains('active'))?.dataset.concurrencyTab || scenarios[0].id;
     let currentStepIdx = 0;
 
-    const renderStep = () => {
+    const renderStep = (announce = true) => {
       const scenario = scenarios.find(s => s.id === activeScenarioId);
       if (!scenario) return;
       const panel = $(`[data-concurrency-panel="${activeScenarioId}"]`, root);
@@ -84,7 +85,15 @@
       markers.forEach((m, idx) => {
         m.classList.toggle('current', idx === currentStepIdx);
         m.classList.toggle('passed', idx < currentStepIdx);
+        const markerButton = $('[data-step-jump]', m);
+        if (idx === currentStepIdx) markerButton?.setAttribute('aria-current', 'step');
+        else markerButton?.removeAttribute('aria-current');
       });
+      if (announce && announcement) {
+        const actor = step.actor[language] || step.actor.cs;
+        const action = step.action[language] || step.action.cs;
+        announcement.textContent = `${local('Krok', 'Step')} ${step.step_number} ${local('z', 'of')} ${steps.length}. ${actor}: ${action}`;
+      }
 
       if (prevBtn) prevBtn.disabled = currentStepIdx === 0;
       if (nextBtn) nextBtn.disabled = currentStepIdx >= steps.length - 1;
@@ -103,6 +112,7 @@
           const active = p.dataset.concurrencyPanel === activeScenarioId;
           p.classList.toggle('active', active);
           p.hidden = !active;
+          if (!active) $$('[data-step-jump]', p).forEach(marker => marker.removeAttribute('aria-current'));
         });
         renderStep();
       });
@@ -140,7 +150,7 @@
       renderStep();
     });
 
-    renderStep();
+    renderStep(false);
   }
   initConcurrencyLab();
 
