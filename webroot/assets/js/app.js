@@ -89,10 +89,10 @@
     const empty = $('[data-map-empty]', root);
     const reset = $('[data-filter-reset]', root);
     const filter = () => {
-      const query = normalizeSearch(search?.value || '').trim();
+      const terms = normalizeSearch(search?.value || '').trim().split(/\s+/).filter(Boolean);
       let visible = 0;
       cards.forEach(({card, text}) => {
-        const matches = (!query || text.includes(query))
+        const matches = terms.every(term => text.includes(term))
           && (!theme || theme.value === 'all' || card.dataset.theme === theme.value)
           && (!state || state.value === 'all' || card.dataset.state === state.value);
         card.hidden = !matches;

@@ -286,6 +286,10 @@ def main() -> None:
                         assert detail.locator('.project-map-solution').is_visible()
                         page.locator('[data-map-search]').fill('tiskov')
                         assert page.locator('[data-map-project]:visible').count() == 1
+                        query = 'materialovych Tiskov' if site.startswith('cs/') else 'printing Tiskov'
+                        page.locator('[data-map-search]').fill(query)
+                        assert page.locator('[data-map-project]:visible').count() == 1, (site, 'search terms in any order')
+                        assert page.locator('#map-project-tiskov').is_visible()
                         page.locator('[data-map-search]').fill('')
 
                     if site.startswith(('cs/projects/', 'en/projects/')):

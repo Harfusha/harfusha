@@ -5,6 +5,7 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 ## Otevřená práce
 
 - Source `fb92d3a` improves accessible permalink copy feedback; `98c08e1` exposes GitHub in mobile navigation. These are locally checked source/synthetic changes, not newly verified production behavior.
+- Project groups search now matches separate words in any order (including accent-free Czech), like the main catalog; both localized offline browser flows verified match, empty results and reset/focus. Production still unverified.
 - Remaining: verify deployed revision and, after separately authorized deployment, test actual desktop/mobile navigation, keyboard focus, and copy feedback. The production screenshot review from 20 Dec is not evidence for the newer source.
 - Keep CZ/EN concise, consistent, and credible. Add only verified public contributions and project facts, not invented achievements, synthetic test counts or private details. No further redesign without a concrete deficiency.
 ## Pravidlo aktualizace
