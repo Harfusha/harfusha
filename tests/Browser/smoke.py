@@ -252,6 +252,12 @@ def main() -> None:
                             assert summary.get_attribute('aria-label') == summary_label
                             assert page.evaluate('document.activeElement === document.querySelector("details.mobile-menu summary")')
                             summary.click()
+                            menu.locator('.lang-toggle').focus()
+                            assert menu.get_attribute('open') is not None, (site, 'internal menu focus should keep navigation open')
+                            page.keyboard.press('Tab')
+                            assert menu.get_attribute('open') is None, (site, 'mobile menu must close when keyboard focus leaves')
+                            assert page.evaluate('document.activeElement !== document.body && !document.querySelector("details.mobile-menu").contains(document.activeElement)')
+                            summary.click()
                             page.set_viewport_size({'width': 1000, 'height': height})
                             page.wait_for_function('document.querySelector("details.mobile-menu").open === false')
                             page.wait_for_function('document.activeElement.matches(".desktop-nav a")')

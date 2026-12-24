@@ -267,6 +267,11 @@
     const menu = /** @type {HTMLDetailsElement|null} */ (document.querySelector('details.mobile-menu'));
     if (!menu) return;
     const summary = menu.querySelector('summary');
+    menu.addEventListener('focusout', (e) => {
+      if (menu.open && e.relatedTarget instanceof Node && !menu.contains(e.relatedTarget)) {
+        menu.open = false;
+      }
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && menu.hasAttribute('open')) {
         menu.removeAttribute('open');
