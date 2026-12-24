@@ -4,8 +4,9 @@ Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné 
 
 ## Otevřená práce
 
-Žádná. [Výsledky vizuální kontroly produkce z 20. 12. 2026](../RELEASE-NOTES.md#individual-production-screenshot-review-20-dec-2026).
-
+- Source `fb92d3a` improves accessible permalink copy feedback; `98c08e1` exposes GitHub in mobile navigation. These are locally checked source/synthetic changes, not newly verified production behavior.
+- Remaining: verify deployed revision and, after separately authorized deployment, test actual desktop/mobile navigation, keyboard focus, and copy feedback. The production screenshot review from 20 Dec is not evidence for the newer source.
+- Keep CZ/EN concise, consistent, and credible. Add only verified public contributions and project facts, not invented achievements, synthetic test counts or private details. No further redesign without a concrete deficiency.
 ## Pravidlo aktualizace
 
 Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky nasazení patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.
