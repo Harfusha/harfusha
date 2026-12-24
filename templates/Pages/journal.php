@@ -26,6 +26,8 @@ $selectedProject = $selectedProject ?? 'all';
 $searchQuery = $searchQuery ?? '';
 $selectedType = $selectedType ?? 'all';
 $journalArchive = $journalArchive ?? null;
+$incompleteArchive = $journalArchive?->incomplete === true;
+$missingFacetCount = $incompleteArchive ? $lang->value('počet nedostupný', 'count unavailable') : '0';
 
 if ($journalArchive !== null) {
     $journalYears = $journalArchive->years;
@@ -65,7 +67,7 @@ if ($journalArchive !== null) {
 <section class="section shell journal-layout" data-journal-filter aria-labelledby="journal-archive-title">
     <div class="journal-controls">
         <h2 id="journal-archive-title"><?= $lang->value('Archiv zápisků', 'Journal archive') ?></h2>
-        <?php if ($journalArchive?->incomplete === true): ?>
+        <?php if ($incompleteArchive): ?>
         <p class="notice" role="status"><?= $lang->value('Některé uložené zápisky teď nejsou dostupné. Zobrazené výsledky mohou být neúplné.', 'Some stored notes are temporarily unavailable. The displayed results may be incomplete.') ?></p>
         <?php endif; ?>
         <form class="journal-server-filter" method="get" action="<?= $lang->path('/journal') ?>">
@@ -82,6 +84,9 @@ if ($journalArchive !== null) {
                     <?php foreach ($journalProjects as $pSlug => $pCount): ?>
                     <option value="<?= Html::escape($pSlug) ?>"<?= $selectedProject === $pSlug ? ' selected' : '' ?>><?= Html::escape($pSlug) ?> (<?= $pCount ?>)</option>
                     <?php endforeach; ?>
+                    <?php if ($selectedProject !== 'all' && !array_key_exists($selectedProject, $journalProjects)): ?>
+                    <option value="<?= Html::escape($selectedProject) ?>" selected><?= Html::escape($selectedProject) ?> (<?= Html::escape($missingFacetCount) ?>)</option>
+                    <?php endif; ?>
                     </select>
                 </label>
             </div>
@@ -91,7 +96,7 @@ if ($journalArchive !== null) {
                     <option value="all"<?= $selectedType === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny typy', 'All types') ?></option>
                     <?php foreach (JournalQuery::TYPES as $kind): ?>
                     <?php if (($journalTypes[$kind] ?? 0) === 0 && $selectedType !== $kind) { continue; } ?>
-                    <option value="<?= Html::escape($kind) ?>"<?= $selectedType === $kind ? ' selected' : '' ?>><?= Html::escape(JournalFeed::typeLabel($kind, $lang)) ?> (<?= $journalTypes[$kind] ?? 0 ?>)</option>
+                    <option value="<?= Html::escape($kind) ?>"<?= $selectedType === $kind ? ' selected' : '' ?>><?= Html::escape(JournalFeed::typeLabel($kind, $lang)) ?> (<?= Html::escape((string)($journalTypes[$kind] ?? $missingFacetCount)) ?>)</option>
                     <?php endforeach; ?>
                 </select>
             </label>
@@ -113,13 +118,18 @@ if ($journalArchive !== null) {
             <?php foreach ($journalYears as $year => $count): ?>
             <a class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
             <?php endforeach; ?>
+            <?php if ($selectedYear !== 'all' && !array_key_exists($selectedYear, $journalYears)): ?>
+            <a class="tab active" href="<?= Html::escape($journalYearUrl($selectedYear)) ?>" data-journal-year="<?= Html::escape($selectedYear) ?>" aria-current="page"><?= Html::escape($selectedYear) ?> <span><?= Html::escape($missingFacetCount) ?></span></a>
+            <?php endif; ?>
         </div>
         <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= Html::escape(JournalFeed::entryCountLabel($journalTotalCount, $lang)) ?></p>
         <a class="inline-link" href="<?= $lang->path('/feed.xml') ?>"><?= $lang->value('Odebírat přes RSS', 'Follow via RSS') ?>&nbsp;<span aria-hidden="true">↗</span></a>
     </div>
 
     <div class="journal-timeline">
-        <p class="empty-state" data-journal-empty<?= $journal !== [] ? ' hidden' : '' ?>><?= $lang->value('Pro tenhle výběr nejsou žádné zápisky.', 'No entries match this selection.') ?></p>
+        <p class="empty-state" data-journal-empty<?= $journal !== [] ? ' hidden' : '' ?>><?= $incompleteArchive
+            ? $lang->value('Žádný dostupný zápisek neodpovídá tomuto výběru.', 'No available entries match this selection.')
+            : $lang->value('Pro tenhle výběr nejsou žádné zápisky.', 'No entries match this selection.') ?></p>
         <?php foreach ($journal as $entry):
             $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
             $entryId = JournalFeed::entryId($entry);
