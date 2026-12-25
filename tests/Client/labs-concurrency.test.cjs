@@ -26,6 +26,12 @@ class Element {
   addEventListener(key, callback) { this.listeners.set(key, callback); }
   setAttribute(key, value) { this.attrs.set(key, value); }
   removeAttribute(key) { this.attrs.delete(key); }
+  get disabled() { return this._disabled; }
+  set disabled(value) {
+    this._disabled = value;
+    if (value && this.ownerDocument?.activeElement === this) this.ownerDocument.activeElement = null;
+  }
+  focus() { if (!this.disabled) this.ownerDocument.activeElement = this; }
   click() { if (!this.disabled) this.listeners.get('click')?.(); }
 }
 
@@ -60,26 +66,47 @@ for (const language of ['cs', 'en']) {
     root.one.set('[data-concurrency-reset]', reset);
     root.one.set('[data-concurrency-announcement]', status);
     const data = new Element(); data.textContent = JSON.stringify(scenarios);
-    const document = {body: {dataset: {language}}, querySelector: key => ({'[data-concurrency-lab]': root, '#concurrency-lab-data': data}[key] || null)};
+    const document = {body: {dataset: {language}}, activeElement: null, querySelector: key => ({'[data-concurrency-lab]': root, '#concurrency-lab-data': data}[key] || null)};
+    [prev, next, reset, ...tabs, ...markers.flat()].forEach(element => {element.ownerDocument = document;});
     vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/labs.js'), 'utf8'), {document, HTMLElement: Element});
     const expected = (n, total, actor, action) => `${language === 'cs' ? 'Krok' : 'Step'} ${n} ${language === 'cs' ? 'z' : 'of'} ${total}. ${actor[language]}: ${action[language]}`;
     const announced = (scenario, idx) => {const s = scenarios[scenario]; const x = s.steps[idx];return expected(x.step_number, s.steps.length, x.actor, x.action);};
     const current = () => markers.flat().filter(b => b.attrs.get('aria-current') === 'step');
     assert.equal(status.textContent, '', 'do not announce initial page load');
     assert.deepEqual(current(), [markers[0][0]]);
+    next.focus();
     next.click();
+    assert.equal(next.disabled, true);
+    assert.equal(document.activeElement, prev, 'focus must not be lost when Next becomes disabled');
     assert.equal(status.textContent, announced(0, 1));
     assert.deepEqual(current(), [markers[0][1]]);
     prev.click();
+    assert.equal(prev.disabled, true);
+    assert.equal(document.activeElement, next, 'focus must not be lost when Previous becomes disabled');
     assert.equal(status.textContent, announced(0, 0));
     assert.deepEqual(current(), [markers[0][0]]);
+    markers[0][1].focus();
     markers[0][1].click();
+    assert.equal(document.activeElement, markers[0][1], 'do not steal active step focus');
     assert.equal(status.textContent, announced(0, 1));
+    reset.focus();
     reset.click();
+    assert.equal(document.activeElement, reset, 'do not steal reset focus');
     assert.equal(status.textContent, announced(0, 0));
+    tabs[1].focus();
     tabs[1].click();
+    assert.equal(document.activeElement, tabs[1], 'do not steal focused scenario control');
     assert.equal(status.textContent, announced(1, 0));
     assert.deepEqual(current(), [markers[1][0]]);
     assert.equal(next.disabled, true);
+
+    // A programmatic scenario switch while its directional control owns focus
+    // can disable both directions; move only that focus to the visible step.
+    tabs[0].click();
+    next.focus();
+    tabs[1].click();
+    assert.equal(prev.disabled, true);
+    assert.equal(next.disabled, true);
+    assert.equal(document.activeElement, markers[1][0]);
   });
 }

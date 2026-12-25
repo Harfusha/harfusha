@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- V interaktivní ukázce souběhu se při posledním nebo prvním kroku deaktivuje současně ovládací tlačítko. Pokud mělo právě fokus, přesune se na aktivní opačný směr, nebo u jediného kroku na jeho viditelný ovladač. Ostatní akce a fokus zůstávají beze změny, původní nativní disabled stav i hlášení kroku jsou zachovány. Syntetické Node reprodukce CS/EN před opravou 0/2 a po ní 2/2; bez skutečného browseru a nasazení.
+
 - Při změně šířky stránky mezi mobilní a desktopovou navigací se fokus přesune jen tehdy, když právě skrývané ovládání mělo fokus. Funguje i zavřená mobilní nabídka a desktopové tlačítko motivu/jazyka; obsah stránky fokus neztrácí a otevřená mobilní nabídka se nadále zavře. Čtyři nové klientské reprodukce CS/EN selhaly před opravou a po ní prošly, stávající dva scénáře s otevřenou nabídkou i 22/22 cílených Node kontrol (filtry, odkazy, motiv a navigace). Bez skutečného browseru, fyzického zařízení nebo nasazení.
 
 - Kopírování odkazu v deníku, detailu zápisku a technických rozhodnutích už bez funkčního JavaScriptu nenabízí neúčinné tlačítko ani další prázdný krok klávesnicí. Tlačítko se objeví až po připojení obsluhy a zachová potvrzení i ruční kopírování při zamítnuté schránce. Skutečné jazykové odkazy, titulky zápisků a odkazy na projekty zůstávají dostupné. Offline PHP render reprodukoval problém ve všech šesti kombinacích CS/EN × 3 stránek; po opravě 5/5 testů (167 tvrzení), 16/16 klientských Node kontrol včetně dřívějších filtrů, motivu a navigace. Bez browseru, databáze nebo nasazení.

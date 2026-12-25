@@ -95,8 +95,15 @@
         announcement.textContent = `${local('Krok', 'Step')} ${step.step_number} ${local('z', 'of')} ${steps.length}. ${actor}: ${action}`;
       }
 
+      // Disabling the focused direction can drop keyboard focus to the page.
+      const focused = document.activeElement;
       if (prevBtn) prevBtn.disabled = currentStepIdx === 0;
       if (nextBtn) nextBtn.disabled = currentStepIdx >= steps.length - 1;
+      if ((focused === prevBtn && prevBtn?.disabled) || (focused === nextBtn && nextBtn?.disabled)) {
+        const opposite = focused === prevBtn ? nextBtn : prevBtn;
+        if (opposite && !opposite.disabled) opposite.focus();
+        else if (markers[currentStepIdx]) $('[data-step-jump]', markers[currentStepIdx])?.focus();
+      }
     };
 
     tabs.forEach(tab => {
