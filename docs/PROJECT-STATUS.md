@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- V ukázce vyhledávání kontextu Local AI Hub je stávající viditelný výsledek nyní atomický stav pro asistivní technologie. Při změně scénáře zpřístupní počet shod nebo prázdný výsledek bez přesunu fokusu, duplicitního hlášení nebo změny textu. Stejný skutečný zdroj šablony, JS a testu ověřen SHA-256 a spuštěn synteticky v paměti Dot Cloud Node 24.24: 2/4 před opravou, 4/4 po ní (CS/EN, potvrzené zachování fokusu a tří výsledků). Bez skutečné čtečky, browseru, modelu nebo nasazení.
+
 - Interaktivní mapa Homelab při změně adresní kotvy zachová fokus na nesouvisejícím ovladači, ale obnoví jej na zvoleném uzlu, pokud se původní zaměřený prvek překreslil. Scénář přesouvá fokus přímo na výsledek bez mezikroku. Stejná syntetická Node sada CS/EN spuštěná v paměti cloudového počítače nad čtyřmi SHA-256 ověřenými obrazy zdrojů a testu: 3/7 před opravou a 7/7 po ní. Bez skutečného browseru, fyzického zařízení nebo nasazení.
 
 - V interaktivní ukázce souběhu se při posledním nebo prvním kroku deaktivuje současně ovládací tlačítko. Pokud mělo právě fokus, přesune se na aktivní opačný směr, nebo u jediného kroku na jeho viditelný ovladač. Ostatní akce a fokus zůstávají beze změny, původní nativní disabled stav i hlášení kroku jsou zachovány. Syntetické Node reprodukce CS/EN před opravou 0/2 a po ní 2/2; bez skutečného browseru a nasazení.

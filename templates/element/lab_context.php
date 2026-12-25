@@ -36,7 +36,7 @@ use App\Support\Language;
 
         <div class="context-fixture-output">
             <p><strong><?= $lang->value('Dotaz:', 'Query:') ?></strong> <span data-context-query><?= $lang->value('Najdi definici LoginLimiter', 'Find the LoginLimiter definition') ?></span></p>
-            <p><strong><?= $lang->value('Výsledek:', 'Result:') ?></strong> <span data-context-result><?= $lang->value('1 přesná definice', '1 exact definition') ?></span></p>
+            <p><strong><?= $lang->value('Výsledek:', 'Result:') ?></strong> <span data-context-result role="status" aria-atomic="true"><?= $lang->value('1 přesná definice', '1 exact definition') ?></span></p>
             <div class="context-fixture-results" data-context-results>
                 <article class="context-fixture-result">
                     <p class="provenance-path">tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12</p>
