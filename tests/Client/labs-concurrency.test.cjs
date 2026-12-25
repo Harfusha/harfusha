@@ -35,7 +35,8 @@ class Element {
   click() { if (!this.disabled) this.listeners.get('click')?.(); }
 }
 
-const step = (step_number, actor, action) => ({step_number, actor, action});
+const step = (step_number, actor, action) => ({step_number, actor, action,
+  client_a_state:'A', db_state:'DB', client_b_state:'B', status:'ok', sql:'SELECT 1'});
 const scenarios = [
   {id: 'first', steps: [step(1, {cs: 'Klient A', en: 'Client A'}, {cs: 'Čte', en: 'Reads'}),
     step(2, {cs: 'Klient B', en: 'Client B'}, {cs: 'Zapisuje', en: 'Writes'})]},
@@ -45,12 +46,18 @@ const scenarios = [
 for (const language of ['cs', 'en']) {
   test(`concurrency announces selected step and marks its jump control (${language})`, () => {
     const root = new Element();
+    const interactive=new Element(),fallback=new Element();interactive.hidden=true;
+    root.one.set('[data-concurrency-interactive]',interactive);root.one.set('[data-concurrency-fallback]',fallback);
     const status = new Element();
     const prev = new Element(), next = new Element(), reset = new Element();
     const tabs = scenarios.map(s => new Element({concurrencyTab: s.id}));
     tabs[0].classes.add('active');
     const markers = [], panels = scenarios.map(s => {
-      const panel = new Element({concurrencyPanel: s.id});
+      const panel = new Element({concurrencyPanel: s.id});panel.hidden=s.id!=='first';
+      const action=new Element();action.one.set('strong',new Element());action.one.set('span',new Element());
+      panel.one.set('[data-action-text]',action);
+      for(const field of ['current-step-num','actor-a-state','db-state','actor-b-state','sql-status','sql-code'])
+        panel.one.set('[data-'+field+']',new Element());
       const buttons = s.steps.map((_, idx) => new Element({stepJump: String(idx)}));
       const rows = buttons.map(button => { const row = new Element(); row.one.set('[data-step-jump]', button); return row; });
       markers.push(buttons);
@@ -72,6 +79,7 @@ for (const language of ['cs', 'en']) {
     const expected = (n, total, actor, action) => `${language === 'cs' ? 'Krok' : 'Step'} ${n} ${language === 'cs' ? 'z' : 'of'} ${total}. ${actor[language]}: ${action[language]}`;
     const announced = (scenario, idx) => {const s = scenarios[scenario]; const x = s.steps[idx];return expected(x.step_number, s.steps.length, x.actor, x.action);};
     const current = () => markers.flat().filter(b => b.attrs.get('aria-current') === 'step');
+    assert.equal(interactive.hidden,false);assert.equal(fallback.hidden,true);
     assert.equal(status.textContent, '', 'do not announce initial page load');
     assert.deepEqual(current(), [markers[0][0]]);
     next.focus();

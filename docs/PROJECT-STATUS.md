@@ -29,6 +29,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 - Copy audit hlavních veřejných stránek: odstraněny opakované nadpisy, popis samozřejmého ovládání, duplicitní volby v technických rozhodnutích a texty opakující odkazy. CZ/EN, podklady, limity, stavy a přístupné názvy zachovány. Offline Chromium 40 průchodů na mobilní/desktopové šířce, včetně simulace výpadku a otevření evidence; bez produkčního ověření.
 - Hotovo lokálně z předchozích průchodů: vyhledávání ve skupinách projektů, mobilní navigace a zpětná vazba při kopírování odkazu. Deník od `553fcdc` neztrácí vybraný projekt/rok při neúplných datech. Novější zdroj dosud nebyl ověřen na veřejném webu.
 
+- Ukázky Lifecycle a Concurrency (CS/EN): úplný statický přehled zůstává čitelný a nefunkční ovládání skryté, dokud nejsou připravena skutečná data a obsluha. Chybějící panel, ovladač nebo neplatná data ponechají přehled dostupný. Cloud Node 24.24 nad úplnými SHA-256 ověřenými zdroji a testy: 4/14 před, 16/16 po opravě včetně dvou stávajících kontrol fokusu a hlášení kroku. PHP render, skutečný browser a nasazení neověřeny.
+
 ## Otevřená práce
 
 1. Zjistit skutečně nasazenou revizi. Teprve po samostatně schváleném nasazení ověřit na veřejném webu průchod z úvodu do ukázek/příspěvků, katalog → detail → originál → zpět, mobilní navigaci, focus klávesnice a kopírování odkazu. Snímky z produkce z 20. 12. nedokládají nové změny.

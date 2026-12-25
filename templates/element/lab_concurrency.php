@@ -18,6 +18,7 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
     </div>
 
     <div class="lab-shell concurrency-lab-shell" data-concurrency-lab data-lang="<?= Html::escape($lang->code) ?>">
+        <div data-concurrency-interactive hidden>
         <div class="lab-toolbar">
             <div class="lab-tabs" role="group" aria-label="<?= $lang->value('Výběr scénáře souběhu', 'Concurrency scenario selection') ?>">
                 <?php foreach ($concurrencyScenarios as $i => $sc): ?>
@@ -102,14 +103,15 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
             <?php endforeach; ?>
         </div>
 
+        </div>
         <script type="application/json" id="concurrency-lab-data"><?= Html::json($concurrencyScenarios) ?></script>
 
-        <noscript>
-            <div class="lab-fallback">
+        <div class="lab-fallback" data-concurrency-fallback>
                 <h3><?= $lang->value('Statický přehled scénářů souběžnosti', 'Text-only concurrency scenarios overview') ?></h3>
                 <?php foreach ($concurrencyScenarios as $sc): ?>
                 <h4><?= Html::escape($sc['title'][$lang->code]) ?> — <?= Html::escape($sc['final_state']['result']) ?></h4>
                 <p><?= Html::escape($sc['description'][$lang->code]) ?></p>
+                <div class="concurrency-table-wrap" role="region" tabindex="0" aria-label="<?= Html::escape($lang->value('Kroky scénáře', 'Scenario steps') . ': ' . $sc['title'][$lang->code]) ?>">
                 <table class="table-fallback">
                     <thead>
                         <tr>
@@ -130,9 +132,9 @@ $concurrencyScenarios = DatabaseConcurrencyLab::scenarios();
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
                 <p><em><?= Html::escape($sc['isolation_note'][$lang->code]) ?></em></p>
                 <?php endforeach; ?>
-            </div>
-        </noscript>
+        </div>
     </div>
 </section>

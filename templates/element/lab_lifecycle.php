@@ -18,6 +18,7 @@ $lifecycleScenarios = RequestLifecycleLab::scenarios();
     </div>
 
     <div class="lab-shell lifecycle-lab-shell" data-lifecycle-lab data-lang="<?= Html::escape($lang->code) ?>">
+        <div data-lifecycle-interactive hidden>
         <div class="lab-toolbar">
             <div class="lab-tabs" role="group" aria-label="<?= $lang->value('Výběr scénáře požadavku', 'Request scenario selection') ?>">
                 <?php foreach ($lifecycleScenarios as $i => $sc): ?>
@@ -87,8 +88,8 @@ $lifecycleScenarios = RequestLifecycleLab::scenarios();
             <?php endforeach; ?>
         </div>
 
-        <noscript>
-            <div class="lab-fallback">
+        </div>
+        <div class="lab-fallback" data-lifecycle-fallback>
                 <h3><?= $lang->value('Statický textový přehled scénářů požadavků', 'Text-only request scenarios overview') ?></h3>
                 <?php foreach ($lifecycleScenarios as $sc): ?>
                 <h4><?= Html::escape($sc['title'][$lang->code]) ?> — <?= $sc['status'] ?> <?= Html::escape($sc['status_text'][$lang->code]) ?></h4>
@@ -99,7 +100,6 @@ $lifecycleScenarios = RequestLifecycleLab::scenarios();
                     <?php endforeach; ?>
                 </ol>
                 <?php endforeach; ?>
-            </div>
-        </noscript>
+        </div>
     </div>
 </section>

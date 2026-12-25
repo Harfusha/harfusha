@@ -11,8 +11,17 @@
   function initLifecycleLab() {
     const root = $('[data-lifecycle-lab]');
     if (!root) return;
+    const interactive = $('[data-lifecycle-interactive]', root);
+    const fallback = $('[data-lifecycle-fallback]', root);
     const tabs = $$('[data-lifecycle-tab]', root);
     const panels = $$('[data-lifecycle-panel]', root);
+    const ids = tabs.map(tab => tab.dataset.lifecycleTab);
+    if (!interactive || !fallback || !ids.length || ids.some(id => !id)
+      || new Set(ids).size !== ids.length || panels.length !== ids.length
+      || !ids.every(id => panels.filter(panel => panel.dataset.lifecyclePanel === id).length === 1)) return;
+    const active = tabs.filter(tab => tab.classList.contains('active'));
+    if (active.length !== 1 || panels.filter(panel => !panel.hidden).length !== 1
+      || !panels.some(panel => panel.dataset.lifecyclePanel === active[0].dataset.lifecycleTab && !panel.hidden)) return;
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
         const targetId = tab.dataset.lifecycleTab;
@@ -28,6 +37,8 @@
         });
       });
     });
+    interactive.hidden = false;
+    fallback.hidden = true;
   }
   initLifecycleLab();
 
@@ -38,15 +49,43 @@
     let scenarios;
     try { scenarios = JSON.parse(dataEl.textContent || '[]'); } catch { return; }
     if (!Array.isArray(scenarios) || !scenarios.length) return;
+    const localized = value => value && typeof value.cs === 'string' && typeof value.en === 'string';
+    if (!scenarios.every(s => s && typeof s.id === 'string' && /^[a-z0-9-]+$/.test(s.id)
+      && Array.isArray(s.steps) && s.steps.length > 0
+      && s.steps.every((step, index) => step && step.step_number === index + 1
+        && localized(step.actor) && localized(step.action)
+        && ['client_a_state', 'db_state', 'client_b_state', 'status', 'sql'].every(key => typeof step[key] === 'string')))) return;
+    const ids = scenarios.map(s => s.id);
+    if (new Set(ids).size !== ids.length) return;
 
+    const interactive = $('[data-concurrency-interactive]', root);
+    const fallback = $('[data-concurrency-fallback]', root);
     const tabs = $$('[data-concurrency-tab]', root);
     const panels = $$('[data-concurrency-panel]', root);
     const prevBtn = /** @type {HTMLButtonElement|null} */ ($('[data-concurrency-step-prev]', root));
     const nextBtn = /** @type {HTMLButtonElement|null} */ ($('[data-concurrency-step-next]', root));
     const resetBtn = $('[data-concurrency-reset]', root);
     const announcement = $('[data-concurrency-announcement]', root);
+    if (!interactive || !fallback || !prevBtn || !nextBtn || !resetBtn || !announcement
+      || tabs.length !== ids.length || panels.length !== ids.length
+      || !ids.every(id => tabs.filter(tab => tab.dataset.concurrencyTab === id).length === 1
+        && panels.filter(panel => panel.dataset.concurrencyPanel === id).length === 1)) return;
+    const active = tabs.filter(tab => tab.classList.contains('active'));
+    if (active.length !== 1 || panels.filter(panel => !panel.hidden).length !== 1
+      || !panels.some(panel => panel.dataset.concurrencyPanel === active[0].dataset.concurrencyTab && !panel.hidden)) return;
+    if (!scenarios.every(s => {
+      const panel = panels.find(p => p.dataset.concurrencyPanel === s.id);
+      if (!panel) return false;
+      const action = $('[data-action-text]', panel);
+      const markers = $$('.marker-item', panel);
+      return ['[data-current-step-num]', '[data-actor-a-state]', '[data-db-state]', '[data-actor-b-state]',
+        '[data-sql-status]', '[data-sql-code]'].every(selector => Boolean($(selector, panel)))
+        && action && $('strong', action) && $('span', action)
+        && markers.length === s.steps.length
+        && markers.every((marker, index) => $('[data-step-jump]', marker)?.dataset.stepJump === String(index));
+    })) return;
 
-    let activeScenarioId = tabs.find(t => t.classList.contains('active'))?.dataset.concurrencyTab || scenarios[0].id;
+    let activeScenarioId = active[0].dataset.concurrencyTab || scenarios[0].id;
     let currentStepIdx = 0;
 
     const renderStep = (announce = true) => {
@@ -158,6 +197,8 @@
     });
 
     renderStep(false);
+    interactive.hidden = false;
+    fallback.hidden = true;
   }
   initConcurrencyLab();
 
