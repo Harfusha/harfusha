@@ -14,12 +14,12 @@ use App\Support\Language;
         </div>
     </div>
     <div class="lab-shell" data-type-safety-lab>
-        <div class="lab-tabs" role="group" aria-label="<?= $lang->value('Porovnání signatury', 'Compare the signatures') ?>">
-            <button type="button" class="tab active" aria-pressed="true" data-ts-tab="before"><?= $lang->value('Původní signatura', 'Original signature') ?></button>
-            <button type="button" class="tab" aria-pressed="false" data-ts-tab="after"><?= $lang->value('Signatura v PR #18957', 'Signature in PR #18957') ?></button>
+        <div class="lab-tabs" data-ts-controls hidden role="group" aria-label="<?= $lang->value('Porovnání signatury', 'Compare the signatures') ?>">
+            <button type="button" class="tab active" aria-pressed="true" aria-controls="type-safety-panel-before" data-ts-tab="before"><?= $lang->value('Původní signatura', 'Original signature') ?></button>
+            <button type="button" class="tab" aria-pressed="false" aria-controls="type-safety-panel-after" data-ts-tab="after"><?= $lang->value('Signatura v PR #18957', 'Signature in PR #18957') ?></button>
         </div>
         <div class="type-safety-panels">
-            <div class="type-safety-panel active" data-ts-panel="before">
+            <div id="type-safety-panel-before" class="type-safety-panel active" data-ts-panel="before">
                 <div class="ts-code-side">
                     <div class="code-block">
                         <div class="code-header"><span><?= $lang->value('Zjednodušený původní typ', 'Simplified original type') ?></span><span class="code-tag">CakePHP</span></div>
@@ -29,7 +29,7 @@ use App\Support\Language;
                 </div>
                 <div class="ts-diagnostic-side"><div class="diagnostic-box"><div class="diag-header"><strong><?= $lang->value('Co chybí', 'What is missing') ?></strong></div><p><?= $lang->value('Signatura nepopisuje podmíněný typ návratu. Nejde o výstup analyzátoru.', 'The signature does not describe a conditional return type. This is not analyzer output.') ?></p></div></div>
             </div>
-            <div class="type-safety-panel" data-ts-panel="after" hidden>
+            <div id="type-safety-panel-after" class="type-safety-panel" data-ts-panel="after">
                 <div class="ts-code-side">
                     <div class="code-block">
                         <div class="code-header"><span>src/ORM/Locator/LocatorAwareTrait.php · PR #18957</span><span class="code-tag">PHPDoc generics</span></div>
@@ -47,6 +47,5 @@ public function fetchTable(?string $alias = null): Table</code></pre>
         </div>
         <p class="ts-caveat"><?= $lang->value('Zkrácený výřez přijaté změny v PHPDoc. Nezobrazuje běh PHPStan ani slib bezchybnosti aplikace.', 'A shortened PHPDoc excerpt from the merged change. It does not show a PHPStan run or promise an error-free application.') ?></p>
         <p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít přijatý PR #18957', 'Open merged PR #18957') ?>&nbsp;↗</a></p>
-        <noscript><p><?= $lang->value('PR #18957 doplnil podmíněný návratový typ: class-string&lt;T&gt; vede na T, běžný alias na Cake ORM Table.', 'PR #18957 added a conditional return type: class-string&lt;T&gt; resolves to T, while a regular alias resolves to Cake ORM Table.') ?></p></noscript>
     </div>
 </section>

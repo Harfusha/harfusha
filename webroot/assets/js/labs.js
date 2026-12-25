@@ -205,23 +205,38 @@
   function initTypeSafetyLab() {
     const root = $('[data-type-safety-lab]');
     if (!root) return;
-    const tabs = $$('[data-ts-tab]', root);
+    const controls = $('[data-ts-controls]', root);
+    if (!controls) return;
+    const tabs = $$('[data-ts-tab]', controls);
     const panels = $$('[data-ts-panel]', root);
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const mode = tab.dataset.tsTab;
-        tabs.forEach(t => {
-          const active = t.dataset.tsTab === mode;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-pressed', String(active));
-        });
-        panels.forEach(p => {
-          const active = p.dataset.tsPanel === mode;
-          p.classList.toggle('active', active);
-          p.hidden = !active;
-        });
+    const modes = ['before', 'after'];
+    if (tabs.length !== modes.length || panels.length !== modes.length || !modes.every(mode => {
+      const matchTabs = tabs.filter(t => t.dataset.tsTab === mode);
+      const matchPanels = panels.filter(p => p.dataset.tsPanel === mode);
+      return matchTabs.length === 1 && matchPanels.length === 1 &&
+        !!matchPanels[0].id && matchTabs[0].getAttribute('aria-controls') === matchPanels[0].id;
+    })) return;
+    const selectMode = mode => {
+      tabs.forEach(t => {
+        const active = t.dataset.tsTab === mode;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-pressed', String(active));
       });
-    });
+      panels.forEach(p => {
+        const active = p.dataset.tsPanel === mode;
+        p.classList.toggle('active', active);
+        p.hidden = !active;
+      });
+    };
+    try {
+      tabs.forEach(tab => tab.addEventListener('click', () => selectMode(tab.dataset.tsTab)));
+      selectMode('before');
+      controls.hidden = false;
+    } catch {
+      // The server-rendered comparison remains readable if enhancement fails.
+      panels.forEach(panel => { panel.hidden = false; });
+      controls.hidden = true;
+    }
   }
   initTypeSafetyLab();
 

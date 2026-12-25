@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- Type Safety (CS/EN): obě skutečné signatury zůstávají čitelné bez JavaScriptu; přepínače se zobrazí teprve po ověřeném spárování panelů a připojení obsluhy, jinak zůstane statický obsah dostupný. Cloud Node24.24: 2/9 před, 9/9 po opravě nad původní TypeSafety změnou; následné přesné přenesení pouze jejího JS bloku zachovalo úpravy Lifecycle/Concurrency. Offline PHP 8.5.6 po opravě překlepu pouze v testu: 1/1 test, 22 tvrzení, vlastní PHP exit 0; vnější monitor v závěru odmítl neověřenou identitu potomka, tedy jeho kvalifikace není plně zelená. Bez skutečného browseru, čtečky či nasazení.
+
 - CAD Explorer: tři ovladače fází nyní odkazují na jediný viditelný výsledek; stávající popis je atomický stav pro asistivní technologie a současně textový popis schématu. Přepnutí neztrácí fokus, skutečné vizuální vrstvy, hodnoty a výslovné upozornění na neověřenou editovatelnost/přesnost zůstávají stejné. Plná SHA-256 ověřená šablona, nezměněný labs.js a shodný test v paměti cloud Node24.24: 2/4 → 4/4 (CS/EN). Bez browseru, skutečné čtečky, modelu, webu nebo nasazení.
 
 - V ukázce vyhledávání kontextu Local AI Hub je stávající viditelný výsledek nyní atomický stav pro asistivní technologie. Při změně scénáře zpřístupní počet shod nebo prázdný výsledek bez přesunu fokusu, duplicitního hlášení nebo změny textu. Stejný skutečný zdroj šablony, JS a testu ověřen SHA-256 a spuštěn synteticky v paměti Dot Cloud Node 24.24: 2/4 před opravou, 4/4 po ní (CS/EN, potvrzené zachování fokusu a tří výsledků). Bez skutečné čtečky, browseru, modelu nebo nasazení.
