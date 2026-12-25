@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- Přímý odkaz na technické rozhodnutí nyní zobrazí skutečný cíl i tehdy, když jej v již otevřené stránce skrývá filtr. Jen při navigaci na skryté rozhodnutí se vymažou příslušné filtry bez přesunu fokusu do hledání, znovu se zobrazí kapitola a aktualizuje počet, otevře se a posune skutečný cíl. Viditelná rozhodnutí a jiné kotvy aktivní filtry zachovají. Dvě klientské reprodukce CS/EN RED → GREEN; 16/16 cílených Node kontrol včetně dřívějších filtrů, kopírování a motivu. Bez browseru, fyzického zařízení nebo nasazení.
+
 - Přepínač světlého motivu se v CS i EN zobrazí až po skutečném připojení ovládání a zjištění stavu; bez JavaScriptu zůstává motiv podle systému a jazykové odkazy fungují. Mobilní nabídka má viditelný popisek, stabilní přístupný název se stavem `aria-pressed` a cílovou výšku nejméně 44 px v CSS. Opravena i nativní barevná schémata ovládacích prvků při světlé systémové preferenci bez JS. Offline render (1 test, 37 tvrzení) a 2 klientské reprodukce RED → GREEN; s předchozími filtry/kopírováním 13/13 Node. Fyzický telefon, browser a nasazená verze zatím neověřené.
 
 - Deník v CS i EN zobrazuje v projektovém filtru a značkách skutečné názvy z kurátorovaného katalogu (např. Local AI Hub, Scan2CAD Studio), nikoli technické slugy. Historický projekt mimo katalog zůstává identifikovatelný bez odkazu na neexistující detail; hodnoty filtrů i stabilní adresy se nemění. Žádné nové ORM/release dotazy. Offline render nejprve problém reprodukoval, následně 9/9 cílených kontrol (82 tvrzení); nasazení a fyzické zařízení nejsou ověřeny.

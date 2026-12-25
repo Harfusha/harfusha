@@ -59,21 +59,30 @@
     };
     input?.addEventListener('input', run);
     filters.forEach(({element}) => element?.addEventListener('change', run));
+    const clearFilters = () => {
+      if (input) input.value = '';
+      filters.forEach(({element}) => { if (element) element.value = 'all'; });
+      run();
+    };
     if (reset) {
       reset.addEventListener('click', () => {
-        if (input) input.value = '';
-        filters.forEach(({element}) => { if (element) element.value = 'all'; });
-        run();
+        clearFilters();
         (input || filters.find(({element}) => element)?.element)?.focus();
       });
     }
     run();
     $('[data-js-filter-controls]', root)?.removeAttribute('hidden');
+    /** @param {HTMLElement} target */
+    return target => {
+      if (!items.includes(target) || !target.classList.contains('hidden')) return false;
+      clearFilters();
+      return !target.classList.contains('hidden');
+    };
   }
 
   initFilter($('[data-project-browser]'), '[data-project]', [['[data-filter]', 'category'], ['[data-stage]', 'stageValue']]);
   initFilter($('[data-activity-browser]'), '[data-activity]', [['[data-year]', 'year'], ['[data-state]', 'state'], ['[data-kind]', 'kind']]);
-  initFilter($('[data-decision-browser]'), '[data-decision]', [['[data-decision-status]', 'status'], ['[data-decision-project]', 'project']]);
+  const revealDecision = initFilter($('[data-decision-browser]'), '[data-decision]', [['[data-decision-status]', 'status'], ['[data-decision-project]', 'project']]);
 
   function initProjectMap() {
     const root = $('[data-project-map-filter]');
@@ -320,6 +329,9 @@
       if (!hash) return;
       const target = document.getElementById(hash);
       if (!target) return;
+      // A filtered-out shared decision link must reveal its real destination.
+      // Do not clear filters merely because another anchor is visited.
+      const revealed = revealDecision?.(target);
       if (target instanceof HTMLDetailsElement) {
         target.open = true;
       }
@@ -327,6 +339,7 @@
       if (parentDetails instanceof HTMLDetailsElement) {
         parentDetails.open = true;
       }
+      if (revealed) target.scrollIntoView({block: 'start'});
     };
     openTarget();
     window.addEventListener('hashchange', openTarget);

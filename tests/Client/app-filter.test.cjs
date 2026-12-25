@@ -15,7 +15,7 @@ class Element {
     this.attributes = new Map();
     this.parentElement = null;
     this.closestCalls = 0;
-    this.classList = {toggle: (name, force) => this.attributes.set(name, force)};
+    this.classList = {toggle: (name, force) => this.attributes.set(name, force), contains: name => this.attributes.get(name) === true};
   }
   addEventListener(type, callback) { this.listeners.set(type, callback); }
   removeAttribute(name) { this.attributes.delete(name); }
@@ -30,6 +30,11 @@ class Element {
   }
   querySelectorAll() { throw new Error('Filtering must not rescan group descendants'); }
   fire(type) { this.listeners.get(type)?.(); }
+}
+
+class Details extends Element {
+  constructor(dataset = {}) { super(dataset); this.open = false; this.scrolled = 0; }
+  scrollIntoView() { this.scrolled++; }
 }
 
 function render(language, {nested = false, noGroups = false} = {}) {
@@ -47,8 +52,8 @@ function render(language, {nested = false, noGroups = false} = {}) {
   groups.forEach(group => { group.isGroup = true; });
   if (nested) groups[1].parentElement = groups[0];
   const items = [
-    Object.assign(new Element({searchText: 'Příliš žluťoučký kůň', status: 'documented', project: 'alpha'}), {parentElement: groups[nested ? 1 : 0] || null}),
-    Object.assign(new Element({searchText: 'Infrastructure notes', status: 'planned', project: 'beta'}), {parentElement: groups[1] || null}),
+    Object.assign(new Details({searchText: 'Příliš žluťoučký kůň', status: 'documented', project: 'alpha'}), {id: 'decision-alpha', parentElement: groups[nested ? 1 : 0] || null}),
+    Object.assign(new Details({searchText: 'Infrastructure notes', status: 'planned', project: 'beta'}), {id: 'decision-beta', parentElement: groups[1] || null}),
   ];
   const controlsBySelector = new Map([
     ['[data-search]', input], ['[data-decision-status]', status], ['[data-decision-project]', project],
@@ -61,12 +66,17 @@ function render(language, {nested = false, noGroups = false} = {}) {
     documentElement: {classList: {add() {}}},
     querySelector: selector => selector === '[data-decision-browser]' ? root : null,
     querySelectorAll: () => [],
+    getElementById: id => items.find(item => item.id === id) || null,
   };
+  const windowListeners = new Map();
+  const window = {location: {hash: '', pathname: '/', origin: 'https://example.test'},
+    addEventListener(type, callback) { windowListeners.set(type, callback); }};
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
-    document, window: {location: {hash: '', pathname: '/', origin: 'https://example.test'}, addEventListener() {}},
-    HTMLElement: Element, Node: class {}, HTMLDetailsElement: class {}, URL, localStorage: {}, navigator: {},
+    document, window, HTMLElement: Element, Node: class {}, HTMLDetailsElement: Details, URL, localStorage: {}, navigator: {},
   });
-  return {input, status, project, count, empty, reset, controls, groups, items};
+  return {input, status, project, count, empty, reset, controls, groups, items, navigate(hash) {
+    window.location.hash = hash; windowListeners.get('hashchange')?.();
+  }};
 }
 
 function renderMap(language) {
@@ -241,4 +251,42 @@ test('denied clipboard offers manual copy but never announces success', async ()
   assert.equal(ui.icon.textContent, '#');
   assert.equal(ui.status.textContent, '');
   assert.equal(ui.button.attributes.has('is-copied'), false);
+});
+
+for (const language of ['cs', 'en']) {
+  test(`explicit deep link reveals a filtered-out decision and its chapter (${language})`, () => {
+    const ui = render(language);
+    ui.input.value = 'infrastructure';
+    ui.input.fire('input');
+    ui.status.value = 'planned';
+    ui.status.fire('change');
+    ui.project.value = 'beta';
+    ui.project.fire('change');
+    assert.equal(ui.items[0].classList.contains('hidden'), true);
+    assert.equal(ui.groups[0].hidden, true);
+    ui.navigate('#decision-alpha');
+    assert.equal(ui.items[0].open, true);
+    assert.equal(ui.items[0].classList.contains('hidden'), false, 'opening a hidden details alone does not reveal the link target');
+    assert.equal(ui.groups[0].hidden, false);
+    assert.equal(ui.input.value, '');
+    assert.equal(ui.status.value, 'all');
+    assert.equal(ui.project.value, 'all');
+    assert.equal(ui.reset.hidden, true);
+    assert.equal(ui.count.textContent.endsWith('2'), true);
+    assert.equal(ui.items[0].scrolled, 1);
+    assert.equal(ui.input.focused, undefined, 'navigation must not steal focus into the search');
+  });
+}
+
+test('visible and unrelated deep links preserve active decision filters', () => {
+  const ui = render('en');
+  ui.status.value = 'planned';
+  ui.status.fire('change');
+  ui.navigate('#decision-beta');
+  assert.equal(ui.items[1].open, true);
+  assert.equal(ui.items[1].scrolled, 0);
+  assert.equal(ui.status.value, 'planned');
+  ui.navigate('#main');
+  assert.equal(ui.status.value, 'planned');
+  assert.equal(ui.items[0].classList.contains('hidden'), true);
 });
