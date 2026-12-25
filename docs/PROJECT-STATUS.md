@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- Interaktivní mapa Homelab při změně adresní kotvy zachová fokus na nesouvisejícím ovladači, ale obnoví jej na zvoleném uzlu, pokud se původní zaměřený prvek překreslil. Scénář přesouvá fokus přímo na výsledek bez mezikroku. Stejná syntetická Node sada CS/EN spuštěná v paměti cloudového počítače nad čtyřmi SHA-256 ověřenými obrazy zdrojů a testu: 3/7 před opravou a 7/7 po ní. Bez skutečného browseru, fyzického zařízení nebo nasazení.
+
 - V interaktivní ukázce souběhu se při posledním nebo prvním kroku deaktivuje současně ovládací tlačítko. Pokud mělo právě fokus, přesune se na aktivní opačný směr, nebo u jediného kroku na jeho viditelný ovladač. Ostatní akce a fokus zůstávají beze změny, původní nativní disabled stav i hlášení kroku jsou zachovány. Syntetické Node reprodukce CS/EN před opravou 0/2 a po ní 2/2; bez skutečného browseru a nasazení.
 
 - Při změně šířky stránky mezi mobilní a desktopovou navigací se fokus přesune jen tehdy, když právě skrývané ovládání mělo fokus. Funguje i zavřená mobilní nabídka a desktopové tlačítko motivu/jazyka; obsah stránky fokus neztrácí a otevřená mobilní nabídka se nadále zavře. Čtyři nové klientské reprodukce CS/EN selhaly před opravou a po ní prošly, stávající dva scénáře s otevřenou nabídkou i 22/22 cílených Node kontrol (filtry, odkazy, motiv a navigace). Bez skutečného browseru, fyzického zařízení nebo nasazení.

@@ -40,7 +40,8 @@
     window.addEventListener('hashchange', () => {
       const h = window.location.hash.replace(/^#node-/, '').replace(/^#/, '');
       if (h && nodeMap.has(h) && selected !== h) {
-        selectNode(h);
+        const active = document.activeElement;
+        selectNode(h, devices.contains(active) || services.contains(active));
       }
     });
     const edgeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -233,8 +234,8 @@
       }
       modeButtons.forEach(b=>{const active=b.dataset.labView===view;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     };
-    /** @param {string} id */
-    const selectNode = id => {
+    /** @param {string} id @param {boolean} [focusNode] */
+    const selectNode = (id, focusNode = true) => {
       if (!nodeMap.has(id)) return;
       selected = id;
       const hash = '#node-' + id;
@@ -243,7 +244,9 @@
       }
       window.dispatchEvent(new Event('portfolio:locationchange'));
       render();
-      /** @type {HTMLElement|null} */ (devices.querySelector(`[data-lab-node-id="${id}"]`))?.focus();
+      if (focusNode) {
+        /** @type {HTMLElement|null} */ (devices.querySelector(`[data-lab-node-id="${id}"]`))?.focus();
+      }
     };
     modeButtons.forEach(btn=>btn.addEventListener('click',()=>{view=btn.dataset.labView || 'services';render();}));
     flowSelect.addEventListener('change', () => {currentFlow=flows.find(flow=>flow.id===flowSelect.value) || flows[0];render();});
@@ -261,7 +264,7 @@
         view = 'flows';
         flowSelect.value = flow.id;
         failureMode.checked = true;
-        selectNode(failedNodes[0] || '');
+        selectNode(failedNodes[0] || '', false);
         flowResult.focus();
       }));
     }
