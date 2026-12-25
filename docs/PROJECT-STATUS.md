@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- Při změně šířky stránky mezi mobilní a desktopovou navigací se fokus přesune jen tehdy, když právě skrývané ovládání mělo fokus. Funguje i zavřená mobilní nabídka a desktopové tlačítko motivu/jazyka; obsah stránky fokus neztrácí a otevřená mobilní nabídka se nadále zavře. Čtyři nové klientské reprodukce CS/EN selhaly před opravou a po ní prošly, stávající dva scénáře s otevřenou nabídkou i 22/22 cílených Node kontrol (filtry, odkazy, motiv a navigace). Bez skutečného browseru, fyzického zařízení nebo nasazení.
+
 - Kopírování odkazu v deníku, detailu zápisku a technických rozhodnutích už bez funkčního JavaScriptu nenabízí neúčinné tlačítko ani další prázdný krok klávesnicí. Tlačítko se objeví až po připojení obsluhy a zachová potvrzení i ruční kopírování při zamítnuté schránce. Skutečné jazykové odkazy, titulky zápisků a odkazy na projekty zůstávají dostupné. Offline PHP render reprodukoval problém ve všech šesti kombinacích CS/EN × 3 stránek; po opravě 5/5 testů (167 tvrzení), 16/16 klientských Node kontrol včetně dřívějších filtrů, motivu a navigace. Bez browseru, databáze nebo nasazení.
 
 - Přímý odkaz na technické rozhodnutí nyní zobrazí skutečný cíl i tehdy, když jej v již otevřené stránce skrývá filtr. Jen při navigaci na skryté rozhodnutí se vymažou příslušné filtry bez přesunu fokusu do hledání, znovu se zobrazí kapitola a aktualizuje počet, otevře se a posune skutečný cíl. Viditelná rozhodnutí a jiné kotvy aktivní filtry zachovají. Dvě klientské reprodukce CS/EN RED → GREEN; 16/16 cílených Node kontrol včetně dřívějších filtrů, kopírování a motivu. Bez browseru, fyzického zařízení nebo nasazení.

@@ -297,3 +297,67 @@ test('visible and unrelated deep links preserve active decision filters', () => 
   assert.equal(ui.status.value, 'planned');
   assert.equal(ui.items[0].classList.contains('hidden'), true);
 });
+function renderMobileMenu(language) {
+  const menu = new Details();
+  const summary = new Element(), mobileLink = new Element(), desktopNav = new Element();
+  const desktopLink = new Element(), headerActions = new Element(), desktopAction = new Element(), content = new Element();
+  menu.querySelector = selector => selector === 'summary' ? summary : null;
+  menu.contains = node => [menu, summary, mobileLink].includes(node);
+  desktopNav.contains = node => [desktopNav, desktopLink].includes(node);
+  headerActions.contains = node => [headerActions, desktopAction].includes(node);
+  const selectors = new Map([
+    ['details.mobile-menu', menu], ['.desktop-nav', desktopNav], ['.header-actions', headerActions],
+    ['.desktop-nav a[aria-current="page"]', desktopLink],
+  ]);
+  const document = {
+    body: {dataset: {language}}, documentElement: {classList: {add() {}}}, activeElement: content,
+    querySelector: selector => selectors.get(selector) || null, querySelectorAll: () => [], addEventListener() {},
+  };
+  for (const element of [summary, mobileLink, desktopLink, desktopAction, content]) {
+    element.focus = () => { document.activeElement = element; };
+  }
+  let breakpointChanged;
+  const window = {location: {hash: '', pathname: '/', origin: 'https://example.test'}, addEventListener() {},
+    matchMedia(query) {
+      assert.equal(query, '(min-width: 861px)');
+      return {addEventListener(type, cb) { assert.equal(type, 'change'); breakpointChanged = cb; }};
+    }};
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
+    document, window, HTMLElement: Element, Node: Element, HTMLDetailsElement: Details, URL, localStorage: {}, navigator: {},
+  });
+  return {menu, summary, mobileLink, desktopLink, desktopAction, content, document,
+    resize(desktop) { breakpointChanged({matches: desktop}); }};
+}
+
+for (const language of ['cs', 'en']) {
+  test(`closed mobile navigation focus transfers to visible desktop navigation (${language})`, () => {
+    const ui = renderMobileMenu(language);
+    ui.summary.focus();
+    ui.resize(true);
+    assert.equal(ui.document.activeElement, ui.desktopLink);
+    assert.equal(ui.menu.open, false);
+  });
+  test(`desktop header focus transfers to visible mobile menu when resized (${language})`, () => {
+    const ui = renderMobileMenu(language);
+    for (const control of [ui.desktopLink, ui.desktopAction]) {
+      control.focus();
+      ui.resize(false);
+      assert.equal(ui.document.activeElement, ui.summary);
+      assert.equal(ui.menu.open, false);
+    }
+  });
+  test(`resize still closes open mobile navigation without stealing content focus (${language})`, () => {
+    const ui = renderMobileMenu(language);
+    ui.menu.open = true;
+    ui.mobileLink.focus();
+    ui.resize(true);
+    assert.equal(ui.menu.open, false);
+    assert.equal(ui.document.activeElement, ui.desktopLink);
+    ui.content.focus();
+    ui.resize(false);
+    ui.menu.open = true;
+    ui.resize(true);
+    assert.equal(ui.menu.open, false);
+    assert.equal(ui.document.activeElement, ui.content);
+  });
+}

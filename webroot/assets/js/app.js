@@ -296,11 +296,15 @@
       }
     });
     window.matchMedia('(min-width: 861px)').addEventListener('change', event => {
-      if (!event.matches || !menu.open) return;
-      const restoreFocus = menu.contains(document.activeElement);
-      menu.open = false;
-      if (restoreFocus) {
-        ($('.desktop-nav a[aria-current="page"]') || $('.desktop-nav a'))?.focus();
+      const active = document.activeElement;
+      if (event.matches) {
+        const restoreFocus = menu.contains(active);
+        menu.open = false;
+        if (restoreFocus) {
+          ($('.desktop-nav a[aria-current="page"]') || $('.desktop-nav a'))?.focus();
+        }
+      } else if ($('.desktop-nav')?.contains(active) || $('.header-actions')?.contains(active)) {
+        summary?.focus();
       }
     });
   }
