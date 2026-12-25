@@ -20,23 +20,23 @@ use App\Support\Language;
 
     <div class="mesh2cad-lab-shell requires-js" data-mesh2cad-lab>
         <div class="lab-tabs lab-scenario-selector" role="group" aria-label="<?= $lang->value('Fáze rekonstrukce', 'Reconstruction stages') ?>">
-            <button type="button" class="tab active" data-cad-stage="raw-scan" aria-pressed="true">
+            <button type="button" class="tab active" data-cad-stage="raw-scan" aria-pressed="true" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-warning">01</span>
                 <span><?= $lang->value('Surový 3D sken (Mesh)', 'Raw 3D Scan (Mesh)') ?></span>
             </button>
-            <button type="button" class="tab" data-cad-stage="segmented" aria-pressed="false">
+            <button type="button" class="tab" data-cad-stage="segmented" aria-pressed="false" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-neutral">02</span>
                 <span><?= $lang->value('Segmentace a filtrace šumu', 'Segmentation & Filtering') ?></span>
             </button>
-            <button type="button" class="tab" data-cad-stage="analytical-cad" aria-pressed="false">
+            <button type="button" class="tab" data-cad-stage="analytical-cad" aria-pressed="false" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-success">03</span>
                 <span><?= $lang->value('B-Rep CAD těleso (STEP)', 'B-Rep CAD Solid (STEP)') ?></span>
             </button>
         </div>
 
-        <div class="cad-stage-visual">
+        <div class="cad-stage-visual" id="mesh2cad-stage-visual">
             <div class="cad-preview-container">
-                <svg viewBox="0 0 400 220" class="cad-schematic-svg" role="img" aria-label="<?= $lang->value('Koncepční schéma fází rekonstrukce', 'Conceptual reconstruction stages diagram') ?>">
+                <svg viewBox="0 0 400 220" class="cad-schematic-svg" role="img" aria-describedby="mesh2cad-stage-description" aria-label="<?= $lang->value('Koncepční schéma fází rekonstrukce', 'Conceptual reconstruction stages diagram') ?>">
                     <rect width="400" height="220" fill="var(--surface2)" rx="8" />
                     <!-- Grid Lines -->
                     <line x1="40" y1="30" x2="40" y2="190" stroke="var(--stroke)" stroke-width="1" stroke-dasharray="3 3" />
@@ -91,7 +91,7 @@ use App\Support\Language;
                     <span class="meta-label"><?= $lang->value('Editovatelnost v CAD:', 'CAD Parametric Editability:') ?></span>
                     <span class="meta-val" data-cad-editability><?= $lang->value('Needitovatelné (pouze polygonální síť)', 'Non-editable (raw triangles only)') ?></span>
                 </div>
-                <p class="cad-stage-desc" data-cad-desc>
+                <p class="cad-stage-desc" id="mesh2cad-stage-description" data-cad-desc role="status" aria-atomic="true">
                     <?= $lang->value('Surový výstup ze skeneru obsahuje tisíce aproximačních plošek. Nelze v něm měnit průměry otvorů, tloušťky stěn ani exportovat do výrobního formátu STEP.', 'Raw scanner output consists of thousands of triangulated facets. Wall thicknesses, hole diameters, and chamfers cannot be parametrically edited or exported as manufacturing STEP solids.') ?>
                 </p>
             </div>
