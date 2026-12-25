@@ -269,6 +269,7 @@
       clearTimeout(resetCopyStatusTimer);
       resetCopyStatusTimer = setTimeout(() => { if (copyStatus) copyStatus.textContent = ''; }, 1500);
     });
+    if (button.dataset.copyAnchor) button.hidden = false;
   });
 
 

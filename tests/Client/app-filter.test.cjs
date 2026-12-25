@@ -204,6 +204,12 @@ function renderCopy(language, {reject = false} = {}) {
   const icon = new Element();
   icon.textContent = '#';
   const button = new Element({copyAnchor: 'entry-one', copyUrl: '/en/journal/entry-one'});
+  button.hidden = true;
+  const originalAdd = button.addEventListener.bind(button);
+  button.addEventListener = (type, callback) => {
+    if (type === 'click') assert.equal(button.hidden, true, 'Do not reveal before handler registration');
+    originalAdd(type, callback);
+  };
   button.setAttribute('title', 'Copy link');
   button.setAttribute('aria-label', 'Copy link to entry');
   button.querySelector = selector => selector === '.anchor-icon' ? icon : null;
@@ -232,6 +238,7 @@ function renderCopy(language, {reject = false} = {}) {
 for (const language of ['cs', 'en']) {
   test(`copy confirmation is announced and not only conveyed by color (${language})`, async () => {
     const ui = renderCopy(language);
+    assert.equal(ui.button.hidden, false, 'Copy control is available after its handler is ready');
     await ui.click();
     assert.deepEqual(ui.writes, ['https://example.test/en/journal/entry-one']);
     assert.equal(ui.icon.textContent, '✓');

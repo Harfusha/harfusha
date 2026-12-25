@@ -86,6 +86,69 @@ final class JournalFilterTemplateTest extends TestCase
         }
     }
 
+    private function renderDecisions(string $locale): string
+    {
+        $lang = new Language($locale);
+        $catalog = new ProjectCatalog(dirname(__DIR__, 2) . '/data');
+        $decisions = $catalog->decisions();
+        $projects = $catalog->projects();
+        ob_start();
+        try {
+            require dirname(__DIR__, 2) . '/templates/Pages/decisions.php';
+            return (string)ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    public function testCopyButtonsWaitForClientEnhancementButOrdinaryLinksRemainAvailable(): void
+    {
+        $entry = ['stable_id' => 'entry-copy-note', 'published_at' => '2026-12-01', 'project' => 'active-project', 'category' => 'Desktop', 'title_cs' => 'Zápisek', 'title_en' => 'Note', 'body_cs' => 'Text', 'body_en' => 'Text'];
+        $names = ['active-project' => 'Active Project'];
+        $earlyControls = [];
+        foreach (['en', 'cs'] as $locale) {
+            $entryUrl = '/' . $locale . '/journal/' . JournalFeed::entryId($entry);
+            $pages = [
+                'journal' => $this->render($locale, false, 'all', 'all', 'all', [$entry], $names),
+                'entry' => $this->renderEntry($locale, $entry, $names),
+                'decisions' => $this->renderDecisions($locale),
+            ];
+            foreach ($pages as $page => $html) {
+                $dom = new \DOMDocument();
+                $previous = libxml_use_internal_errors(true);
+                try {
+                    self::assertTrue($dom->loadHTML('<?xml encoding="UTF-8">' . $html));
+                } finally {
+                    libxml_clear_errors();
+                    libxml_use_internal_errors($previous);
+                }
+                $xpath = new \DOMXPath($dom);
+                $buttons = $xpath->query('//button[@data-copy-anchor]');
+                self::assertNotFalse($buttons);
+                self::assertGreaterThan(0, $buttons->length);
+                foreach ($buttons as $button) {
+                    self::assertInstanceOf(\DOMElement::class, $button);
+                    self::assertNotSame('', $button->getAttribute('aria-label'));
+                    if (!$button->hasAttribute('hidden')) {
+                        $earlyControls[] = $locale . '/' . $page;
+                    }
+                    if ($page !== 'decisions') {
+                        self::assertSame($entryUrl, $button->getAttribute('data-copy-url'));
+                    }
+                }
+                if ($page === 'journal') {
+                    self::assertSame(1, $xpath->query('//h3/a[@href="' . $entryUrl . '"]')->length);
+                } elseif ($page === 'entry') {
+                    self::assertSame(1, $xpath->query('//a[@class="back-link" and @href="/' . $locale . '/journal"]')->length);
+                } else {
+                    self::assertGreaterThan(0, $xpath->query('//details[@data-decision]/summary')->length);
+                    self::assertGreaterThan(0, $xpath->query('//a[starts-with(@href,"/' . $locale . '/projects/")]')->length);
+                }
+            }
+        }
+        self::assertSame([], array_values(array_unique($earlyControls)), 'Copy controls must wait for the real JS action.');
+    }
+
     public function testCuratedProjectNamesAreAvailableWithoutDatabaseOrReleaseLookup(): void
     {
         $content = new ContentRepository(new ProjectCatalog(dirname(__DIR__, 2) . '/data'));

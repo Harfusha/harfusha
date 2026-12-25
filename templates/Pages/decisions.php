@@ -157,7 +157,7 @@ foreach ($decisions as $decision) {
           <div><span class="eyebrow"><?= $lang->value('PODKLADY', 'SOURCES') ?></span><p><?= Html::escape($decision->evidence($lang)) ?></p></div>
           <div class="decision-actions">
             <a class="inline-link" href="<?= $lang->path('/projects/'.$decision->project) ?>"><?= $lang->value('Otevřít případovou studii','Read the related case study') ?>&nbsp;↗</a>
-            <button type="button" class="btn btn-ghost btn-sm anchor-copy-btn" data-copy-anchor="<?= Html::escape($decision->id) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na rozhodnutí', 'Copy link to decision') ?>"><span class="anchor-icon" aria-hidden="true">#</span> <?= $lang->value('Kopírovat odkaz', 'Copy link') ?></button>
+            <button type="button" class="btn btn-ghost btn-sm anchor-copy-btn" hidden data-copy-anchor="<?= Html::escape($decision->id) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na rozhodnutí', 'Copy link to decision') ?>"><span class="anchor-icon" aria-hidden="true">#</span> <?= $lang->value('Kopírovat odkaz', 'Copy link') ?></button>
           </div>
         </div>
       </details>

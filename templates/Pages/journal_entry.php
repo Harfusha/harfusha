@@ -33,7 +33,7 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
             <span class="journal-project-tag"><?= Html::escape(JournalFeed::projectLabel($projectSlug, $projectNameBySlug, $lang)) ?></span>
             <?php endif; ?>
         <?php endif; ?>
-        <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
+        <button type="button" class="anchor-copy-btn" hidden data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
         </span>
     </div>
     <h1 id="journal-entry-title"><?= Html::identifierText((string)$entry['title_' . $lang->code]) ?></h1>
