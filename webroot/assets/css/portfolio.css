@@ -1612,6 +1612,12 @@ body[data-language] .theme-toggle:hover {
   border-color: var(--lime);
   color: var(--lime);
 }
+body[data-language] .mobile-menu nav .theme-toggle {
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: .55rem;
+  text-align: left;
+}
 body[data-language] .anchor-copy-btn {
   background: transparent;
   border: 1px solid transparent;
@@ -1653,7 +1659,7 @@ body[data-language] .anchor-copy-btn.is-copied {
 @media (prefers-color-scheme: light) {
 
   :root:not([data-theme="dark"]) body[data-language] {
-    color-scheme: dark;
+    color-scheme: light;
     --bg: #f8fafc;
     --bg2: #f1f5f9;
     --surface: #ffffff;

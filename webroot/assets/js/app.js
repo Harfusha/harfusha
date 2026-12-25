@@ -208,6 +208,7 @@
       if (preference === null) applyTheme();
     });
     applyTheme();
+    themeToggles.forEach(toggle => { toggle.hidden = false; });
   }
 
   // A denied Clipboard API must never navigate away or claim success.

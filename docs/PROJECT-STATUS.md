@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- Přepínač světlého motivu se v CS i EN zobrazí až po skutečném připojení ovládání a zjištění stavu; bez JavaScriptu zůstává motiv podle systému a jazykové odkazy fungují. Mobilní nabídka má viditelný popisek, stabilní přístupný název se stavem `aria-pressed` a cílovou výšku nejméně 44 px v CSS. Opravena i nativní barevná schémata ovládacích prvků při světlé systémové preferenci bez JS. Offline render (1 test, 37 tvrzení) a 2 klientské reprodukce RED → GREEN; s předchozími filtry/kopírováním 13/13 Node. Fyzický telefon, browser a nasazená verze zatím neověřené.
+
 - Deník v CS i EN zobrazuje v projektovém filtru a značkách skutečné názvy z kurátorovaného katalogu (např. Local AI Hub, Scan2CAD Studio), nikoli technické slugy. Historický projekt mimo katalog zůstává identifikovatelný bez odkazu na neexistující detail; hodnoty filtrů i stabilní adresy se nemění. Žádné nové ORM/release dotazy. Offline render nejprve problém reprodukoval, následně 9/9 cílených kontrol (82 tvrzení); nasazení a fyzické zařízení nejsou ověřeny.
 
 - Na katalogu projektů, technických rozhodnutích, aktivitě a tematických skupinách se tlačítko Vymazat filtry zobrazí jen při aktivním vyhledávání nebo výběru filtru. Po vymazání se vrátí fokus do hledání a znovu se zobrazí všechny položky. Čtyři nové cílené Node scénáře (CS/EN, skupiny i obecné filtry) nejprve reprodukovaly problém a po opravě prošly spolu se zbývajícími sedmi klientskými kontrolami.
