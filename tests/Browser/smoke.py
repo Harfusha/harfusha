@@ -220,6 +220,17 @@ def main() -> None:
                         activity = page.locator('.portfolio-activity')
                         selected_work = page.locator('#selected-work')
                         assert activity.evaluate('(node, next) => Boolean(node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)', selected_work.element_handle()), (site, 'upstream contributions must precede project cards')
+                        locale = site.rstrip('/')
+                        trail_routes = ['/homelab#network-model', '/projects/scan2cad#mesh-to-cad-explorer', '/decisions#mutaui-native']
+                        contribution_routes = ['/open-source#cakephp-18957', '/open-source#cakephp-17827', '/open-source#debugkit-1022']
+                        for selector, routes in (('.portfolio-trails a', trail_routes), ('.portfolio-activity .featured-contribution-card h3 a', contribution_routes)):
+                            expected = [f'/{locale}{route}' for route in routes]
+                            actual = page.locator(selector).evaluate_all("links => links.map(link => link.getAttribute('href'))")
+                            assert actual == expected, (site, selector, actual)
+                            for href in actual:
+                                route, anchor = href.lstrip('/').split('#')
+                                assert f'id="{anchor}"' in (HTML / route / 'index.html').read_text(encoding='utf-8'), (site, 'missing promised destination', href)
+                        assert activity.locator('.featured-contribution-card a[href^="https://github.com/"]').count() == 3, (site, 'public merged PR links must remain directly available')
                         assert page.locator('.desktop-nav a').count() == 3, (site, 'primary navigation should contain three destinations')
                         assert page.locator('.contact-link').get_attribute('href') == 'mailto:portfolio@adam-halfar.cz'
                         notes = page.locator('.journal-preview').inner_text()

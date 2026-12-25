@@ -986,6 +986,16 @@ body[data-language] .featured-contribution-card h3 {
   color: var(--text);
   line-height: 1.3;
 }
+.portfolio-activity .fc-repo { margin-bottom: .55rem; }
+.portfolio-activity .featured-contribution-card h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--stroke);
+  text-underline-offset: .18em;
+}
+.portfolio-activity .featured-contribution-card h3 a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+body[data-language] .featured-contribution-card:target { outline: 2px solid var(--blue); outline-offset: -2px; }
 body[data-language] .fc-desc {
   color: var(--sub);
   font-size: .9rem;

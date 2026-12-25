@@ -20,9 +20,9 @@ use App\Support\Language;
         </div>
         <a class="workbench-text-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Přijaté změny v open-source →', 'Merged open-source changes →') ?></a>
         <nav class="portfolio-trails" aria-label="<?= $lang->value('Ukázky práce', 'Explore my work') ?>">
-            <a href="<?= $lang->path('/homelab') ?>"><strong><?= $lang->value('Domácí síť', 'Home network') ?></strong><?= $lang->value('Simulovat výpadek NAS', 'Simulate a NAS outage') ?></a>
-            <a href="<?= $lang->path('/maker') ?>"><strong><?= $lang->value('3D dílna', '3D workshop') ?></strong><?= $lang->value('Od skenu k modelu', 'From scan to CAD') ?></a>
-            <a href="<?= $lang->path('/decisions') ?>"><strong><?= $lang->value('Architektura', 'Architecture') ?></strong><?= $lang->value('Proč jsem zvolil Mutagen', 'Why I chose Mutagen') ?></a>
+            <a href="<?= $lang->path('/homelab#network-model') ?>"><strong><?= $lang->value('Domácí síť', 'Home network') ?></strong><?= $lang->value('Simulovat výpadek NAS', 'Simulate a NAS outage') ?></a>
+            <a href="<?= $lang->path('/projects/scan2cad#mesh-to-cad-explorer') ?>"><strong><?= $lang->value('3D dílna', '3D workshop') ?></strong><?= $lang->value('Vyzkoušet převod skenu na CAD', 'Explore the scan-to-CAD workflow') ?></a>
+            <a href="<?= $lang->path('/decisions#mutaui-native') ?>"><strong><?= $lang->value('Architektura', 'Architecture') ?></strong><?= $lang->value('Proč jsem zvolil Mutagen', 'Why I chose Mutagen') ?></a>
         </nav>
     </div>
 </section>
@@ -37,9 +37,30 @@ use App\Support\Language;
         <a class="inline-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Další příspěvky', 'More contributions') ?></a>
     </div>
     <div class="featured-contributions">
-        <article class="featured-contribution-card"><h3>CakePHP #18957</h3><p><?= $lang->value('PHPStan rozpozná konkrétní typ tabulky vrácené metodou TableLocator.', 'PHPStan can infer the concrete table type returned by TableLocator.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">GitHub PR #18957&nbsp;↗</a></article>
-        <article class="featured-contribution-card"><h3>CakePHP #17827</h3><p><?= $lang->value('Typování asociací a PHPStan podpora pro CakePHP 4.x.', 'Association typing and PHPStan support for CakePHP 4.x.') ?></p><a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer">GitHub PR #17827&nbsp;↗</a></article>
-        <article class="featured-contribution-card"><h3>DebugKit #1022</h3><p><?= $lang->value('Komprese obsahu panelů, SQLite optimalizační PRAGMA příkazy a řízené VACUUM.', 'Panel content compression, SQLite optimisation pragmas and vacuuming.') ?></p><a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022&nbsp;↗</a></article>
+        <article class="featured-contribution-card">
+            <div>
+                <span class="fc-repo">CakePHP #18957</span>
+                <h3><a href="<?= $lang->path('/open-source#cakephp-18957') ?>"><?= $lang->value('Přesné typy tabulek v ORM', 'Precise table types in the ORM') ?></a></h3>
+                <p class="fc-desc"><?= $lang->value('PHPStan odvodí konkrétní typ tabulky vrácené metodou TableLocator.', 'PHPStan can infer the concrete table type returned by TableLocator.') ?></p>
+            </div>
+            <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/18957" target="_blank" rel="noopener noreferrer">GitHub PR #18957&nbsp;<span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="featured-contribution-card">
+            <div>
+                <span class="fc-repo">CakePHP #17827</span>
+                <h3><a href="<?= $lang->path('/open-source#cakephp-17827') ?>"><?= $lang->value('Typová kontrola asociací', 'Type checking across associations') ?></a></h3>
+                <p class="fc-desc"><?= $lang->value('Typování ORM asociací přináší napovídání metod a statickou kontrolu kódu v CakePHP 4.x.', 'Typed ORM associations enable IDE completion and static analysis in CakePHP 4.x.') ?></p>
+            </div>
+            <a class="inline-link" href="https://github.com/cakephp/cakephp/pull/17827" target="_blank" rel="noopener noreferrer">GitHub PR #17827&nbsp;<span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="featured-contribution-card">
+            <div>
+                <span class="fc-repo">DebugKit #1022</span>
+                <h3><a href="<?= $lang->path('/open-source#debugkit-1022') ?>"><?= $lang->value('Úspornější ukládání diagnostiky', 'More efficient diagnostic storage') ?></a></h3>
+                <p class="fc-desc"><?= $lang->value('Komprese obsahu panelů a optimalizace úložiště SQLite.', 'Panel content compression and SQLite storage optimisation.') ?></p>
+            </div>
+            <a class="inline-link" href="https://github.com/cakephp/debug_kit/pull/1022" target="_blank" rel="noopener noreferrer">GitHub PR #1022&nbsp;<span aria-hidden="true">↗</span></a>
+        </article>
     </div>
 </section>
 

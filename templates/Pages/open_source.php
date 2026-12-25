@@ -42,7 +42,7 @@ use App\Support\Language;
                 <a class="inline-link" href="https://github.com/dereuromark/cakephp-ide-helper/pull/360" target="_blank" rel="noopener noreferrer">PR #360</a>
             </div>
         </article>
-        <article class="featured-contribution-card">
+        <article class="featured-contribution-card" id="cakephp-17827">
             <div>
                 <div class="fc-header">
                     <span class="fc-repo">cakephp/cakephp #17827</span>
@@ -66,7 +66,7 @@ class BelongsTo extends Association</code></pre>
             </div>
         </article>
 
-        <article class="featured-contribution-card">
+        <article class="featured-contribution-card" id="debugkit-1022">
             <div>
                 <div class="fc-header">
                     <span class="fc-repo">cakephp/debug_kit #1022</span>
@@ -118,7 +118,7 @@ class BelongsTo extends Association</code></pre>
             </div>
         </article>
 
-        <article class="featured-contribution-card">
+        <article class="featured-contribution-card" id="cakephp-18957">
             <div>
                 <div class="fc-header">
                     <span class="fc-repo">cakephp/cakephp #18957</span>
