@@ -3,6 +3,19 @@
 .case-evidence-details[open] > summary { border-radius: 8px 8px 0 0; }
 .case-evidence-details .case-evidence { margin-top: 0; }
 
+.snapshot-link { display: block; color: var(--blue); cursor: zoom-in; }
+.snapshot-link picture, .snapshot-link img { display: block; }
+.snapshot-action {
+  display: inline-block;
+  padding-block: .4rem;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.snapshot-action small { white-space: nowrap; font-size: inherit; }
+.snapshot-link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
 .evidence-card {
   margin-top: 1rem;
   padding: 0.85rem 1rem;

@@ -1,22 +1,15 @@
 # Aktuální plán Harfusha Lab
 
-## Aktuální priority — 2026-12-25 01:25 CET
+Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktualizováno 25. 12. 2026. Lokální ověření není důkaz nasazení.
 
-- Lokální `553fcdc`: výběr projektu/roku v deníku zůstává zachovaný i při neúplných datech, ověřeno 7 testy / 61 assertions. Starší desktop/mobile CZ/EN browser kontrola `8e18af8` 12/12; novější produkce ověřena nebyla.
-- Nejbližší práce: skutečný desktop a mobilní průchod, ověřit čitelnost, hierarchii projektů, focus, odkazy a srozumitelné prázdné/chybové stavy. Nejdřív doložit konkrétní nedostatek, potom opravit zdroj; žádné vymyšlené zkušenosti, metriky ani další redesign pro redesign samotný.
-- Ověření nasazené revize a případné nasazení zůstává samostatný krok. V plánu udržovat pouze aktuální otevřenou práci a doložený výsledek.
+## Aktuální stav
 
-
-Jediný živý backlog portfolia. Obsahuje pouze otevřenou práci a skutečné blokery; dokončené položky odstraňujeme. Provozní návody, veřejný vývojový deník v `data/journal.json` a release evidence jsou samostatné, nikoli další plány. Portfolio běží na [adam-halfar.cz](https://adam-halfar.cz/).
+- Na detailu MutaUI se snímek široký 1380 px na telefonu při šířce okna 320 px zobrazoval jen jako 234px náhled. Oba snímky MutaUI i vývojový záběr Woodboundu teď vedou na místní originál s uvedenými rozměry. Otevření a návrat ověřeny v offline Chromium v CS i EN dotykem a klávesnicí, bez JavaScriptu. Nešlo o test fyzického telefonu.
+- Hotovo lokálně z předchozích průchodů: vyhledávání ve skupinách projektů, mobilní navigace a zpětná vazba při kopírování odkazu. Deník od `553fcdc` neztrácí vybraný projekt/rok při neúplných datech. Novější zdroj dosud nebyl ověřen na veřejném webu.
 
 ## Otevřená práce
 
-- Source `fb92d3a` improves accessible permalink copy feedback; `98c08e1` exposes GitHub in mobile navigation. These are locally checked source/synthetic changes, not newly verified production behavior.
-- Project groups search now matches separate words in any order (including accent-free Czech), like the main catalog; both localized offline browser flows verified match, empty results and reset/focus. Production still unverified.
-- Mobile keyboard navigation now dismisses the menu when Tab moves focus out of it without stealing focus. Offline Chromium checks in both languages also preserved internal focus, Escape and desktop-resize recovery. No new deployment.
-- Journal archive retains the selected project/year even when the current facet list is incomplete or empty, and distinguishes unavailable notes from a verified empty selection. Synthetic PHP render checked both languages; production unverified.
-- Remaining: verify deployed revision and, after separately authorized deployment, test actual desktop/mobile navigation, keyboard focus, and copy feedback. The production screenshot review from 20 Dec is not evidence for the newer source.
-- Keep CZ/EN concise, consistent, and credible. Add only verified public contributions and project facts, not invented achievements, synthetic test counts or private details. No further redesign without a concrete deficiency.
-## Pravidlo aktualizace
+1. Zjistit skutečně nasazenou revizi. Teprve po samostatně schváleném nasazení ověřit na veřejném webu průchod katalog → detail → originál → zpět, mobilní navigaci, focus klávesnice a kopírování odkazu. Snímky z produkce z 20. 12. nedokládají nové změny.
+2. Na fyzickém telefonu ověřit čitelnost detailů při zvětšení; na desktopu s klávesnicí projít výběr projektu a porozumění prázdným/chybovým stavům. Další zásah má řešit konkrétní problém návštěvníka.
 
-Plán drž krátký: zapisuj skutečnou otevřenou práci a odstraň hotové body. Výsledky nasazení patří stručně do [RELEASE-NOTES.md](../RELEASE-NOTES.md). Nevytvářej paralelní checklisty ani handoffy.
+Veřejné texty ponechat stručné a doložitelné v CS i EN. Interní testy nejsou veřejnými úspěchy; neměnit fakta o příspěvcích bez ověřitelného zdroje. Nasazení patří do [RELEASE-NOTES.md](../RELEASE-NOTES.md), ne do nového backlogu.

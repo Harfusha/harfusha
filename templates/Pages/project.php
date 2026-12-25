@@ -201,17 +201,24 @@ $stackHeading = match ($project->slug) {
   <p><?= $lang->value('V rozhraní poznáš, odkud a kam relace přesměrovává provoz a v jakém je stavu. Snímek pochází z offline dema s ukázkovými daty a vypnutým ovládáním.', 'See the sync and forwarding sessions, the daemon and system resources in one window. This screenshot is from an offline demo with sample data and disabled actions.') ?></p>
   <a class="inline-link" href="https://github.com/Harfusha/MutaUI/blob/master/docs/screenshots.md" target="_blank" rel="noopener noreferrer"><?= $lang->value('Další snímky a jejich původ', 'More screenshots and their source') ?>&nbsp;↗</a>
  </div>
- <figure><picture>
-  <source type="image/webp" srcset="<?= $lang->value('/assets/img/mutaui-forward-cs-dark.webp', '/assets/img/mutaui-overview-en-dark.webp') ?>">
-  <img src="<?= $lang->value('/assets/img/mutaui-forward-cs-dark.png', '/assets/img/mutaui-overview-en-dark.png') ?>" width="1380" height="900" loading="lazy" alt="<?= $lang->value('MutaUI s ukázkovými relacemi přesměrování portů', 'MutaUI overview with sample sessions and charts') ?>">
- </picture><figcaption><?= $lang->value('MutaUI / offline demo / ukázková data', 'MutaUI / offline demo / synthetic data') ?></figcaption></figure>
+ <?php
+ $demoCaption = $lang->value('MutaUI / offline demo / ukázková data', 'MutaUI / offline demo / synthetic data');
+ $snapshot = [
+     $lang->value('/assets/img/mutaui-forward-cs-dark', '/assets/img/mutaui-overview-en-dark'), 1380, 900,
+     $lang->value('MutaUI s ukázkovými relacemi přesměrování portů', 'MutaUI overview with sample sessions and charts'), $demoCaption,
+ ];
+ require dirname(__DIR__) . '/element/project_snapshot.php';
+ ?>
 </section>
 <details class="shell project-gallery">
- <summary><?= $lang->value('Další snímek aplikace', 'Another application screenshot') ?></summary>
- <figure><picture>
-  <source type="image/webp" srcset="<?= $lang->value('/assets/img/mutaui-overview-cs-light.webp', '/assets/img/mutaui-sync-en-light.webp') ?>">
-  <img src="<?= $lang->value('/assets/img/mutaui-overview-cs-light.png', '/assets/img/mutaui-sync-en-light.png') ?>" width="1380" height="900" loading="lazy" alt="<?= $lang->value('Přehledové okno MutaUI s ukázkovými relacemi a grafy', 'MutaUI: sample synchronization session overview') ?>">
- </picture><figcaption><?= $lang->value('MutaUI / offline demo / ukázková data', 'MutaUI / offline demo / synthetic data') ?></figcaption></figure>
+ <summary><?= $lang->value('Další snímek: přehled relací a využití prostředků', 'Another screenshot: file sync sessions') ?></summary>
+ <?php
+ $snapshot = [
+     $lang->value('/assets/img/mutaui-overview-cs-light', '/assets/img/mutaui-sync-en-light'), 1380, 900,
+     $lang->value('Přehledové okno MutaUI s ukázkovými relacemi a grafy', 'MutaUI: sample synchronization session overview'), $demoCaption,
+ ];
+ require dirname(__DIR__) . '/element/project_snapshot.php';
+ ?>
 </details>
 <section class="shell project-preview" aria-labelledby="mutaui-demo-title">
  <div class="project-preview-copy">
@@ -230,7 +237,7 @@ $stackHeading = match ($project->slug) {
 <?php
 $sourceVisual = match ($project->slug) {
     'woodbound' => [
-        '/assets/img/woodbound-region-development.png', '/assets/img/woodbound-region-development.webp', 1280, 720,
+        '/assets/img/woodbound-region-development', 1280, 720,
         $lang->value('Pracovní podoba lesní oblasti', 'Development scene: forest region'),
         $lang->value('Záběr z vývoje mapy zachycuje lesní oblast a jednu z tras.', 'This world-map development capture shows a forest region and one of its routes.'),
         $lang->value('Vývojový záběr z 8. 9. 2026.', 'Development capture from 8 Sep 2026.'),
@@ -239,14 +246,14 @@ $sourceVisual = match ($project->slug) {
     default => null,
 };
 if ($sourceVisual !== null):
-    [$visualSrc, $visualWebp, $visualWidth, $visualHeight, $visualTitle, $visualDescription, $visualCaption, $visualAlt] = $sourceVisual;
+    [$visualStem, $visualWidth, $visualHeight, $visualTitle, $visualDescription, $visualCaption, $visualAlt] = $sourceVisual;
 ?>
 <section class="shell project-preview project-source-visual" data-project-source-image aria-labelledby="project-source-visual-title">
  <div class="project-preview-copy"><span class="eyebrow"><?= $lang->value('OBRÁZEK Z PODKLADŮ', 'SOURCE IMAGE') ?></span><h2 id="project-source-visual-title"><?= Html::escape($visualTitle) ?></h2><p><?= Html::escape($visualDescription) ?></p></div>
- <figure><picture>
-  <source type="image/webp" srcset="<?= Html::escape($visualWebp) ?>">
-  <img src="<?= Html::escape($visualSrc) ?>" width="<?= $visualWidth ?>" height="<?= $visualHeight ?>" loading="lazy" alt="<?= Html::escape($visualAlt) ?>">
- </picture><figcaption><?= Html::escape($visualCaption) ?></figcaption></figure>
+ <?php
+ $snapshot = [$visualStem, $visualWidth, $visualHeight, $visualAlt, $visualCaption];
+ require dirname(__DIR__) . '/element/project_snapshot.php';
+ ?>
 </section>
 <?php endif; ?>
 <?php if ($project->slug === 'scan2cad'): ?>

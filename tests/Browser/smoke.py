@@ -179,6 +179,14 @@ def main() -> None:
                     images = page.locator('img')
                     images.evaluate_all('items => items.forEach(image => image.loading = "eager")')
                     assert images.evaluate_all('items => items.every(image => image.complete && image.naturalWidth > 0)'), (site, 'an image did not load')
+                    if site.endswith(('/projects/mutaui', '/projects/woodbound')):
+                        originals = page.locator('figure .snapshot-link')
+                        assert originals.count() == (2 if site.endswith('/mutaui') else 1), site
+                        for original in originals.all():
+                            href = original.get_attribute('href') or ''
+                            assert re.fullmatch(r'/assets/img/[a-z0-9-]+\.png', href) and (ROOT / 'webroot' / href.lstrip('/')).is_file(), (site, href)
+                            width_px = original.locator('img').get_attribute('width')
+                            assert width_px and width_px in original.locator('.snapshot-action').text_content(), (site, href, 'size must be visible')
                     assert page.locator('h1').count() == 1, (width, site, 'expected one H1')
                     if site in ('cs/journal', 'en/journal'):
                         timeline = page.locator('.journal-layout .journal-timeline')
