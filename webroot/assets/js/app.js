@@ -38,8 +38,10 @@
       return {item, text: normalizeSearch(item.dataset.searchText || ''), groups: itemGroups};
     });
     const filters = extraFilters.map(([selector, attr]) => ({ element: /** @type {HTMLSelectElement|null} */ ($(selector, root)), attr }));
+    const reset = $('[data-filter-reset]', root);
     const run = () => {
-      const terms = normalizeSearch((input?.value ?? '').trim()).split(/\s+/);
+      const query = (input?.value ?? '').trim();
+      const terms = normalizeSearch(query).split(/\s+/);
       let visible = 0;
       const visibleByGroup = new Uint32Array(groups.length);
       for (const {item, text, groups: itemGroups} of indexed) {
@@ -53,17 +55,16 @@
       if (count) count.textContent = `${local('Počet záznamů:', 'Results:')} ${visible}`;
       empty?.classList.toggle('hidden', visible > 0);
       groups.forEach((group, index) => { group.hidden = visibleByGroup[index] === 0; });
+      if (reset) reset.hidden = !query && filters.every(({element}) => !element || element.value === 'all');
     };
     input?.addEventListener('input', run);
     filters.forEach(({element}) => element?.addEventListener('change', run));
-    const reset = $('[data-filter-reset]', root);
     if (reset) {
-      reset.hidden = false;
       reset.addEventListener('click', () => {
         if (input) input.value = '';
         filters.forEach(({element}) => { if (element) element.value = 'all'; });
         run();
-        input?.focus();
+        (input || filters.find(({element}) => element)?.element)?.focus();
       });
     }
     run();
@@ -101,15 +102,15 @@
       domains.forEach(domain => { domain.hidden = !$$('[data-map-project]', domain).some(card => !card.hidden); });
       if (status) status.textContent = `${status.dataset.label || ''} ${visible}`.trim();
       if (empty) empty.hidden = visible !== 0;
+      if (reset) reset.hidden = terms.length === 0 && (!theme || theme.value === 'all') && (!state || state.value === 'all');
     };
     if (reset) {
-      reset.hidden = false;
       reset.addEventListener('click', () => {
         if (search) search.value = '';
         if (theme) theme.value = 'all';
         if (state) state.value = 'all';
         filter();
-        search?.focus();
+        (search || theme || state)?.focus();
       });
     }
     search?.addEventListener('input', filter);

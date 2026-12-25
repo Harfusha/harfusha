@@ -21,6 +21,7 @@ class Element {
   removeAttribute(name) { this.attributes.delete(name); }
   setAttribute(name, value) { this.attributes.set(name, value); }
   getAttribute(name) { return this.attributes.get(name) || null; }
+  focus() { this.focused = true; }
   closest(selector) {
     this.closestCalls++;
     if (selector !== '[data-filter-group]') return null;
@@ -39,6 +40,8 @@ function render(language, {nested = false, noGroups = false} = {}) {
   const project = new Element();
   const count = new Element();
   const empty = new Element();
+  const reset = new Element();
+  reset.hidden = true;
   const controls = new Element();
   const groups = noGroups ? [] : [new Element(), new Element()];
   groups.forEach(group => { group.isGroup = true; });
@@ -49,7 +52,7 @@ function render(language, {nested = false, noGroups = false} = {}) {
   ];
   const controlsBySelector = new Map([
     ['[data-search]', input], ['[data-decision-status]', status], ['[data-decision-project]', project],
-    ['[data-count]', count], ['[data-empty]', empty], ['[data-filter-reset]', null], ['[data-js-filter-controls]', controls],
+    ['[data-count]', count], ['[data-empty]', empty], ['[data-filter-reset]', reset], ['[data-js-filter-controls]', controls],
   ]);
   root.querySelector = selector => controlsBySelector.get(selector) || null;
   root.querySelectorAll = selector => selector === '[data-filter-group]' ? groups : selector === '[data-decision]' ? items : [];
@@ -63,7 +66,89 @@ function render(language, {nested = false, noGroups = false} = {}) {
     document, window: {location: {hash: '', pathname: '/', origin: 'https://example.test'}, addEventListener() {}},
     HTMLElement: Element, Node: class {}, HTMLDetailsElement: class {}, URL, localStorage: {}, navigator: {},
   });
-  return {input, status, project, count, empty, controls, groups, items};
+  return {input, status, project, count, empty, reset, controls, groups, items};
+}
+
+function renderMap(language) {
+  const root = new Element();
+  const search = new Element(), theme = new Element(), state = new Element();
+  search.value = '';
+  const reset = new Element(), status = new Element(), empty = new Element(), controls = new Element();
+  reset.hidden = true;
+  const cards = [
+    new Element({search: 'Příliš žluťoučký kůň', theme: 'local', state: 'documented'}),
+    new Element({search: 'Infrastructure notes', theme: 'remote', state: 'planned'}),
+  ];
+  const groups = cards.map(card => {
+    const domain = new Element();
+    domain.querySelectorAll = selector => selector === '[data-map-project]' ? [card] : [];
+    return domain;
+  });
+  const bySelector = new Map([
+    ['[data-map-search]', search], ['[data-map-category]', theme], ['[data-map-state]', state],
+    ['[data-map-status]', status], ['[data-map-empty]', empty], ['[data-filter-reset]', reset], ['[data-js-filter-controls]', controls],
+  ]);
+  root.querySelector = selector => bySelector.get(selector) || null;
+  root.querySelectorAll = selector => selector === '[data-map-project]' ? cards : selector === '[data-map-domain]' ? groups : [];
+  const document = {
+    body: {dataset: {language}},
+    documentElement: {classList: {add() {}}},
+    querySelector: selector => selector === '[data-project-map-filter]' ? root : null,
+    querySelectorAll: () => [],
+  };
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
+    document, window: {location: {hash: '', pathname: '/', origin: 'https://example.test'}, addEventListener() {}},
+    HTMLElement: Element, Node: class {}, HTMLDetailsElement: class {}, URL, localStorage: {}, navigator: {},
+  });
+  return {search, theme, state, reset, cards, groups, status, empty};
+}
+
+for (const language of ['cs', 'en']) {
+  test(`clear filters is visible only with a real filter and restores focus (${language})`, () => {
+    const ui = render(language);
+    assert.equal(ui.reset.hidden, true);
+    ui.input.value = '  ';
+    ui.input.fire('input');
+    assert.equal(ui.reset.hidden, true);
+    ui.status.value = 'documented';
+    ui.status.fire('change');
+    assert.equal(ui.reset.hidden, false);
+    ui.project.value = 'beta';
+    ui.project.fire('change');
+    assert.equal(ui.empty.attributes.get('hidden'), false);
+    ui.reset.fire('click');
+    assert.equal(ui.reset.hidden, true);
+    assert.equal(ui.input.focused, true);
+    assert.equal(ui.count.textContent.endsWith('2'), true);
+    ui.input.value = 'Infrastructure';
+    ui.input.fire('input');
+    assert.equal(ui.reset.hidden, false);
+    ui.input.value = '';
+    ui.input.fire('input');
+    assert.equal(ui.reset.hidden, true);
+  });
+
+  test(`map clear filters reflects active choices and safely returns to search (${language})`, () => {
+    const ui = renderMap(language);
+    assert.equal(ui.reset.hidden, true);
+    ui.theme.value = 'local';
+    ui.theme.fire('change');
+    assert.equal(ui.reset.hidden, false);
+    assert.deepEqual(ui.groups.map(group => group.hidden), [false, true]);
+    ui.state.value = 'planned';
+    ui.state.fire('change');
+    assert.equal(ui.empty.hidden, false);
+    ui.reset.fire('click');
+    assert.equal(ui.reset.hidden, true);
+    assert.equal(ui.search.focused, true);
+    assert.deepEqual(ui.groups.map(group => group.hidden), [false, false]);
+    ui.search.value = 'zlutoucky';
+    ui.search.fire('input');
+    assert.equal(ui.reset.hidden, false);
+    ui.search.value = '';
+    ui.search.fire('input');
+    assert.equal(ui.reset.hidden, true);
+  });
 }
 
 test('nested groups stay visible when a matching descendant is in a child group', () => {
