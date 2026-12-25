@@ -17,7 +17,9 @@ use App\Support\Language;
 /** @var string|null $searchQuery */
 /** @var App\Domain\JournalPage|null $journalArchive */
 /** @var string|null $selectedType */
+/** @var array<string,string>|null $projectNameBySlug */
 
+$projectNameBySlug = $projectNameBySlug ?? [];
 $journalPage = $journalPage ?? 1;
 $journalTotalPages = $journalTotalPages ?? 1;
 $journalTotalCount = $journalTotalCount ?? count($journal);
@@ -82,10 +84,10 @@ if ($journalArchive !== null) {
                     <select name="project" data-journal-project aria-label="<?= $lang->value('Filtrovat podle projektu', 'Filter by project') ?>">
                     <option value="all"<?= $selectedProject === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny projekty', 'All projects') ?> (<?= $allCount ?>)</option>
                     <?php foreach ($journalProjects as $pSlug => $pCount): ?>
-                    <option value="<?= Html::escape($pSlug) ?>"<?= $selectedProject === $pSlug ? ' selected' : '' ?>><?= Html::escape($pSlug) ?> (<?= $pCount ?>)</option>
+                    <option value="<?= Html::escape($pSlug) ?>"<?= $selectedProject === $pSlug ? ' selected' : '' ?>><?= Html::escape(JournalFeed::projectLabel($pSlug, $projectNameBySlug, $lang)) ?> (<?= $pCount ?>)</option>
                     <?php endforeach; ?>
                     <?php if ($selectedProject !== 'all' && !array_key_exists($selectedProject, $journalProjects)): ?>
-                    <option value="<?= Html::escape($selectedProject) ?>" selected><?= Html::escape($selectedProject) ?> (<?= Html::escape($missingFacetCount) ?>)</option>
+                    <option value="<?= Html::escape($selectedProject) ?>" selected><?= Html::escape(JournalFeed::projectLabel($selectedProject, $projectNameBySlug, $lang)) ?> (<?= Html::escape($missingFacetCount) ?>)</option>
                     <?php endif; ?>
                     </select>
                 </label>
@@ -148,7 +150,11 @@ if ($journalArchive !== null) {
             <header class="journal-entry-meta">
                 <time datetime="<?= Html::escape($date) ?>"><?= Html::escape($date) ?></time>
                 <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
-                <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?>&nbsp;↗</a>
+                <?php if (isset($projectNameBySlug[$projectSlug])): ?>
+                <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectNameBySlug[$projectSlug]) ?>&nbsp;<span aria-hidden="true">↗</span></a>
+                <?php else: ?>
+                <span class="journal-project-tag"><?= Html::escape(JournalFeed::projectLabel($projectSlug, $projectNameBySlug, $lang)) ?></span>
+                <?php endif; ?>
                 <?php endif; ?>
                 <span class="category"><?= Html::escape($category) ?></span>
                 <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>

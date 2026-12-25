@@ -9,6 +9,9 @@ use App\Domain\JournalQuery;
 /** @var Language $lang */
 /** @var array<string,mixed> $entry */
 /** @var string $entryId */
+/** @var array<string,string>|null $projectNameBySlug */
+
+$projectNameBySlug = $projectNameBySlug ?? [];
 
 $date = substr((string)($entry['published_at'] ?? ''), 0, 10);
 $category = (string)($entry['category'] ?? '');
@@ -24,7 +27,11 @@ $source = Html::safeUrl((string)($entry['source_url'] ?? ''));
         <?php if (JournalQuery::entryType($entry) !== 'note'): ?><span class="journal-kind"><?= Html::escape(JournalFeed::typeLabel(JournalQuery::entryType($entry), $lang)) ?></span><?php endif; ?>
         <span class="journal-entry-actions">
         <?php if ($projectSlug !== '' && $projectSlug !== 'open-source'): ?>
-            <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectSlug) ?>&nbsp;↗</a>
+            <?php if (isset($projectNameBySlug[$projectSlug])): ?>
+            <a class="journal-project-tag" href="<?= $lang->path('/projects/' . $projectSlug) ?>"><?= Html::escape($projectNameBySlug[$projectSlug]) ?>&nbsp;<span aria-hidden="true">↗</span></a>
+            <?php else: ?>
+            <span class="journal-project-tag"><?= Html::escape(JournalFeed::projectLabel($projectSlug, $projectNameBySlug, $lang)) ?></span>
+            <?php endif; ?>
         <?php endif; ?>
         <button type="button" class="anchor-copy-btn" data-copy-anchor="<?= Html::escape($entryId) ?>" data-copy-url="<?= Html::escape($lang->path('/journal/' . $entryId)) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na zápisek', 'Copy link to entry') ?>" title="<?= $lang->value('Kopírovat odkaz', 'Copy link') ?>"><span class="anchor-icon" aria-hidden="true">#</span></button>
         </span>

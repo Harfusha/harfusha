@@ -4,6 +4,8 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+- Deník v CS i EN zobrazuje v projektovém filtru a značkách skutečné názvy z kurátorovaného katalogu (např. Local AI Hub, Scan2CAD Studio), nikoli technické slugy. Historický projekt mimo katalog zůstává identifikovatelný bez odkazu na neexistující detail; hodnoty filtrů i stabilní adresy se nemění. Žádné nové ORM/release dotazy. Offline render nejprve problém reprodukoval, následně 9/9 cílených kontrol (82 tvrzení); nasazení a fyzické zařízení nejsou ověřeny.
+
 - Na katalogu projektů, technických rozhodnutích, aktivitě a tematických skupinách se tlačítko Vymazat filtry zobrazí jen při aktivním vyhledávání nebo výběru filtru. Po vymazání se vrátí fokus do hledání a znovu se zobrazí všechny položky. Čtyři nové cílené Node scénáře (CS/EN, skupiny i obecné filtry) nejprve reprodukovaly problém a po opravě prošly spolu se zbývajícími sedmi klientskými kontrolami.
 
 - Na detailu MutaUI se snímek široký 1380 px na telefonu při šířce okna 320 px zobrazoval jen jako 234px náhled. Oba snímky MutaUI i vývojový záběr Woodboundu teď vedou na místní originál s uvedenými rozměry. Otevření a návrat ověřeny v offline Chromium v CS i EN dotykem a klávesnicí, bez JavaScriptu. Nešlo o test fyzického telefonu.

@@ -298,6 +298,7 @@ final class PagesController extends AppController
             [
                 'journal' => $archive->entries,
                 'journalArchive' => $archive,
+                'projectNameBySlug' => $content->projectNamesBySlug(),
                 'journalPage' => $archive->page,
                 'journalTotalPages' => $archive->pages,
                 'journalTotalCount' => $archive->total,
@@ -341,7 +342,7 @@ final class PagesController extends AppController
                     mb_substr($bodyCs, 0, 160, 'UTF-8'),
                     mb_substr($bodyEn, 0, 160, 'UTF-8'),
                     '/journal/' . $primaryId,
-                    ['entry' => $entry, 'entryId' => $primaryId],
+                    ['entry' => $entry, 'entryId' => $primaryId, 'projectNameBySlug' => $content->projectNamesBySlug()],
                 );
             }
         }

@@ -51,6 +51,16 @@ final class JournalFeed
         };
     }
 
+    /** @param array<string,string> $names Curated names keyed by stable project slug. */
+    public static function projectLabel(string $slug, array $names, Language $language): string
+    {
+        if ($slug === 'open-source') {
+            return $language->value('Open-source příspěvky', 'Open source contributions');
+        }
+
+        return $names[$slug] ?? $language->value('Projekt mimo katalog: ', 'Project outside the catalogue: ') . $slug;
+    }
+
     /** Localized change type used by both archive and detail views. */
     public static function typeLabel(string $type, Language $language): string
     {

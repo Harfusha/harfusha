@@ -47,6 +47,21 @@ final class ContentRepository
         $this->catalog = $catalog ?? new ProjectCatalog(ROOT . '/data');
     }
 
+    /**
+     * Immutable display names from the curated catalogue; no ORM or release lookup.
+     *
+     * @return array<string,string>
+     */
+    public function projectNamesBySlug(): array
+    {
+        $names = [];
+        foreach ($this->catalog->projects() as $project) {
+            $names[$project->slug] = $project->name;
+        }
+
+        return $names;
+    }
+
     /** @return list<\App\Domain\Project> */
     public function projects(): array
     {
