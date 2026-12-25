@@ -22,8 +22,8 @@ $states = [
 ];
 ?>
 <section class="page-hero shell project-map-hero">
-  <h1><?= $lang->value('Co mají projekty společného?', 'What connects these projects?') ?></h1>
-  <p><?= $lang->value('Synchronizace souborů, hudební fronta i herní mod řeší stejnou otázku. Co se stane, když dvě změny dorazí současně? Projděte si projekty podle problémů, které řeší.', 'File sync, a shared music queue and a co-op game mod raise the same question. What happens when two changes arrive at once? Explore the projects by the problems they tackle.') ?></p>
+  <h1><?= $lang->value('Skupiny projektů', 'Project groups') ?></h1>
+  <p><?= $lang->value('Různé projekty, společné technické problémy.', 'Different projects, shared engineering challenges.') ?></p>
 </section>
 <section class="section shell project-map" data-project-map-filter aria-label="<?= $lang->value('Tematické skupiny projektů', 'Project groups') ?>">
   <div class="project-map-catalog">
@@ -49,7 +49,7 @@ $states = [
             <p class="project-map-hard project-map-problem"><span><?= $lang->value('Problém', 'Problem') ?></span><?= Html::escape($project->problem($lang)) ?></p>
             <p class="project-map-hard project-map-solution"><span><?= $lang->value('Přístup', 'Approach') ?></span><?= Html::escape($project->solution($lang)) ?></p>
           </details>
-          <a class="inline-link" href="<?= $lang->path('/projects/' . $project->slug) ?>"><?= sprintf($lang->value('Případová studie %s', 'Case study: %s'), Html::escape($project->name)) ?> →</a>
+          <a class="inline-link" href="<?= $lang->path('/projects/' . $project->slug) ?>" aria-label="<?= sprintf($lang->value('Případová studie %s', 'Case study: %s'), Html::escape($project->name)) ?>"><?= $lang->value('Případová studie', 'Case study') ?> <span aria-hidden="true">→</span></a>
         </article>
       <?php endforeach; ?>
       </div>
@@ -57,5 +57,5 @@ $states = [
     <?php endforeach; ?>
   </div>
   </div>
-  <p class="project-map-empty" data-map-empty hidden><?= $lang->value('Žádný projekt tomuto filtru neodpovídá. Zkus jiný název, okruh nebo fázi.', 'No projects match these filters. Try another name, theme or stage.') ?></p>
+  <p class="project-map-empty" data-map-empty hidden><?= $lang->value('Žádný projekt neodpovídá filtrům.', 'No projects match these filters.') ?></p>
 </section>

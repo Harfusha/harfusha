@@ -92,13 +92,13 @@ $stackHeading = match ($project->slug) {
  </section>
 <?php require dirname(__DIR__) . '/element/project_case_overview.php'; ?>
 <details class="case-evidence-details shell">
-        <summary><?= Html::escape($caseEvidence) ?> · <?= $lang->value('Otevřít podrobné podklady a omezení', 'Open detailed evidence and limits') ?></summary>
+        <summary><?= Html::escape($caseEvidence) ?></summary>
     <section class="case-evidence" aria-labelledby="case-evidence-title">
         <h2 id="case-evidence-title"><?= Html::escape($caseEvidence) ?></h2>
         <p><?= Html::escape($caseEvidenceCopy) ?></p>
         <?php if (!empty($evidence)): ?>
         <div class="evidence-ledger" aria-label="<?= $lang->value('Strukturovaný registr ověřitelných důkazů', 'Structured verifiable evidence ledger') ?>">
-            <h3 class="evidence-ledger-title"><?= $lang->value('Ověřitelná technická tvrzení a podklady', 'Verifiable technical claims and evidence') ?></h3>
+            <h3 class="evidence-ledger-title"><?= $lang->value('Podklady a omezení', 'Evidence and limits') ?></h3>
             <div class="evidence-items">
                 <?php foreach ($evidence as $claim): ?>
                 <div class="evidence-record" data-claim-id="<?= Html::escape($claim->id) ?>">
@@ -146,8 +146,8 @@ $stackHeading = match ($project->slug) {
                             </div>
                             <?php endif; ?>
                             <?php if ($item->sourceUrl !== null): ?>
-                            <a class="evidence-source-link inline-link" href="<?= Html::escape(Html::safeUrl($item->sourceUrl)) ?>" target="_blank" rel="noopener noreferrer">
-                                <?= $lang->value('Otevřít veřejný zdrojový odkaz', 'Open public source link') ?>&nbsp;↗
+                            <a class="evidence-source-link inline-link" href="<?= Html::escape(Html::safeUrl($item->sourceUrl)) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= Html::escape($lang->value('Zdroj: ', 'Source: ') . $lang->value($claim->claim['cs'], $claim->claim['en'])) ?>">
+                                <?= $lang->value('Zdroj', 'Source') ?>&nbsp;↗
                             </a>
                             <?php endif; ?>
                         </li>

@@ -30,9 +30,7 @@ use App\Support\Language;
 <section class="section shell portfolio-section portfolio-activity" aria-labelledby="portfolio-activity-title">
     <div class="section-heading">
         <div>
-            <p class="eyebrow"><?= $lang->value('PŘIJATÉ ZMĚNY', 'MERGED CONTRIBUTIONS') ?></p>
-            <h2 id="portfolio-activity-title"><?= $lang->value('Příspěvky do open-source knihoven', 'Contributions to open-source libraries') ?></h2>
-            <p><?= $lang->value('Konkrétní změny přijaté do používaných PHP knihoven. Každá karta odkazuje na původní pull request.', 'Changes merged into PHP libraries. Each card links to its original pull request.') ?></p>
+            <h2 id="portfolio-activity-title"><?= $lang->value('Přijaté open-source příspěvky', 'Merged open-source contributions') ?></h2>
         </div>
         <a class="inline-link" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Další příspěvky', 'More contributions') ?></a>
     </div>
@@ -67,9 +65,7 @@ use App\Support\Language;
 <section class="section shell portfolio-section" id="selected-work" aria-labelledby="selected-work-title">
     <div class="section-heading">
         <div>
-            <p class="eyebrow"><?= $lang->value('PHP · CAKEPHP · VÝVOJÁŘSKÉ NÁSTROJE', 'PHP · CAKEPHP · DEVELOPER TOOLS') ?></p>
-            <h2 id="selected-work-title"><?= $lang->value('Vybraná práce', 'Selected work') ?></h2>
-            <p><?= $lang->value('Nástroj pro práci s repozitáři, desktopová správa synchronizace a přehled domácí infrastruktury.', 'A repository research tool, a desktop interface for file sync, and a home infrastructure map.') ?></p>
+            <h2 id="selected-work-title"><?= $lang->value('Vybrané projekty', 'Selected projects') ?></h2>
         </div>
         <a class="inline-link" href="<?= $lang->path('/projects') ?>"><?= $lang->value('Všechny projekty', 'All projects') ?></a>
     </div>
@@ -90,8 +86,7 @@ $homepageNotes = array_slice(array_values(array_filter(
 <section class="section shell portfolio-section" aria-labelledby="portfolio-journal-title">
     <div class="section-heading">
         <div>
-            <p class="eyebrow"><?= $lang->value('POZNÁMKY K VÝVOJI', 'ENGINEERING NOTES') ?></p>
-            <h2 id="portfolio-journal-title"><?= $lang->value('Zápisky z vývoje', 'Notes from development') ?></h2>
+            <h2 id="portfolio-journal-title"><?= $lang->value('Zápisky z vývoje', 'Development notes') ?></h2>
         </div>
         <a class="inline-link" href="<?= $lang->path('/journal') ?>"><?= $lang->value('Celý deník', 'Full journal') ?></a>
     </div>

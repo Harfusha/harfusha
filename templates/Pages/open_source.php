@@ -7,9 +7,8 @@ use App\Support\Language;
 /** @var Language $lang */
 ?>
 <section class="page-hero shell">
-    <span class="eyebrow"><?= $lang->value('PŘÍSPĚVKY DO OPEN-SOURCE PROJEKTŮ', 'OPEN-SOURCE CONTRIBUTIONS') ?></span>
     <h1><?= $lang->value('Moje příspěvky do open source', 'My open-source contributions') ?></h1>
-    <p><?= $lang->value('Konkrétní změny v CakePHP, DebugKitu, Chronosu a Rectoru. U každé ukázky je odkaz na sloučený pull request.', 'Specific changes to CakePHP, DebugKit, Chronos and Rector, each linked to its merged pull request.') ?></p>
+    <p><?= $lang->value('Přijaté změny v CakePHP, DebugKitu, Chronosu, Rectoru a dalších knihovnách.', 'Merged changes in CakePHP, DebugKit, Chronos, Rector and other libraries.') ?></p>
     <div class="page-hero-links">
         <a class="inline-link" href="#type-safety-lab"><?= $lang->value('Type Safety Lab (PR #18957)', 'Type Safety Lab (PR #18957)') ?> <span aria-hidden="true">↓</span></a>
         <a class="inline-link" href="#featured-contributions-title"><?= $lang->value('Vybrané příspěvky', 'Selected contributions') ?> <span aria-hidden="true">↓</span></a>
@@ -19,9 +18,7 @@ use App\Support\Language;
 <section class="shell section" aria-labelledby="featured-contributions-title">
     <div class="section-heading">
         <div>
-            <span class="eyebrow"><?= $lang->value('VÝBĚR ZMĚN', 'SELECTED CHANGES') ?></span>
             <h2 id="featured-contributions-title"><?= $lang->value('Vybrané příspěvky', 'Selected contributions') ?></h2>
-            <p><?= $lang->value('Vybrané změny a jejich konkrétní dopad na kód.', 'Selected changes and their specific effect on the code.') ?></p>
         </div>
     </div>
 
@@ -196,6 +193,6 @@ class BelongsTo extends Association</code></pre>
 <?php require dirname(__DIR__) . '/element/lab_typesafety.php'; ?>
 
 <section class="shell section" aria-labelledby="activity-history-title">
-    <h2 id="activity-history-title"><?= $lang->value('Další změny najdeš v upstream repozitářích.', 'Browse additional changes in the upstream repositories.') ?></h2>
+    <h2 id="activity-history-title"><?= $lang->value('Další příspěvky', 'More contributions') ?></h2>
     <a class="inline-link" href="https://github.com/Harfusha" target="_blank" rel="noopener noreferrer"><?= $lang->value('Otevřít profil Harfusha na GitHubu', 'Open Harfusha on GitHub') ?>&nbsp;↗</a>
 </section>

@@ -6,6 +6,7 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 - Na detailu MutaUI se snímek široký 1380 px na telefonu při šířce okna 320 px zobrazoval jen jako 234px náhled. Oba snímky MutaUI i vývojový záběr Woodboundu teď vedou na místní originál s uvedenými rozměry. Otevření a návrat ověřeny v offline Chromium v CS i EN dotykem a klávesnicí, bez JavaScriptu. Nešlo o test fyzického telefonu.
 - Úvodní tři ukázky teď odkazují přímo na simulaci výpadku, CAD Explorer a rozhodnutí o Mutagenu místo obecných stránek. Tři vybrané open-source příspěvky mají názvy popisující výsledek, odkazy na podrobnou ukázku a zachované původní PR. V CS/EN offline Chromium na mobilní a desktopové šířce ověřeno 24 přechodů a návratů, včetně otevření rozhodnutí a viditelného cíle pod záhlavím.
+- Copy audit hlavních veřejných stránek: odstraněny opakované nadpisy, popis samozřejmého ovládání, duplicitní volby v technických rozhodnutích a texty opakující odkazy. CZ/EN, podklady, limity, stavy a přístupné názvy zachovány. Offline Chromium 40 průchodů na mobilní/desktopové šířce, včetně simulace výpadku a otevření evidence; bez produkčního ověření.
 - Hotovo lokálně z předchozích průchodů: vyhledávání ve skupinách projektů, mobilní navigace a zpětná vazba při kopírování odkazu. Deník od `553fcdc` neztrácí vybraný projekt/rok při neúplných datech. Novější zdroj dosud nebyl ověřen na veřejném webu.
 
 ## Otevřená práce

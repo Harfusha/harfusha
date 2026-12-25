@@ -211,7 +211,7 @@
         services.replaceChildren(...(node.services||[]).map(label => {const e=document.createElement('li');e.textContent=label;e.className=up(node.id)?'':'down';return e;}));
       }
       const failed = nodes.filter(n=>down.has(n.id)).map(n=>n.name);
-      note.textContent = failed.length ? local(`Simulace: nedostupné uzly: ${failed.join(', ')}.`, `Simulation: unavailable nodes: ${failed.join(', ')}.`) : local('Všechny modelované uzly jsou dostupné. Zapni simulaci výpadku a klikni na zařízení.', 'All modeled nodes are available. Enable outage simulation and select a device.');
+      note.textContent = failed.length ? local(`Nedostupné v simulaci: ${failed.join(', ')}.`, `Unavailable in simulation: ${failed.join(', ')}.`) : local('V simulaci jsou všechny uzly dostupné.', 'All nodes are available in the simulation.');
       if (view === 'flows') {
         const flowStatus = core.traceFlow(nodes, currentFlow, [...knockedOut]);
         flowTitle.textContent = language === 'en' ? currentFlow.title_en : currentFlow.title_cs;

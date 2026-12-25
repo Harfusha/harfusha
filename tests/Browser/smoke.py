@@ -209,8 +209,11 @@ def main() -> None:
                         assert 'CakePHP' in about_copy and '#18957' in about_copy and 'MutaUI' in about_copy and 'PHPStan' in about_copy, (site, 'about page should use concrete project examples', about_copy)
                     if site in ('cs/decisions', 'en/decisions'):
                         decision_copy = page.locator('main').text_content() or ''
-                        expected = ('Přístup a kompromisy', 'STAV PROJEKTU', 'PODKLADY', 'Rozhodnutí a současný stav') if site.startswith('cs/') else ('Approach and trade-offs', 'CURRENT STATUS', 'SOURCES', 'Decisions and current status')
+                        expected = ('Přístup a kompromisy', 'STAV PROJEKTU', 'PODKLADY') if site.startswith('cs/') else ('Approach and trade-offs', 'CURRENT STATUS', 'SOURCES')
                         assert all(phrase in decision_copy for phrase in expected), (site, 'decision page uses public-facing project language', decision_copy)
+                        for card in page.locator('.decision-card').all():
+                            choice = card.locator('.decision-quick-choice').evaluate("node => [...node.childNodes].filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent).join('').trim()")
+                            assert choice and choice not in card.locator('.decision-detail').text_content(), (site, 'selected approach repeated in expanded details')
                     contribution_cards = page.locator('.featured-contribution-card')
                     if contribution_cards.count():
                         spacing = contribution_cards.evaluate_all("items => items.map(card => ({minHeight: getComputedStyle(card).minHeight, justifyContent: getComputedStyle(card).justifyContent, codeMarginTop: card.querySelector('.code-block') ? getComputedStyle(card.querySelector('.code-block')).marginTop : null}))")

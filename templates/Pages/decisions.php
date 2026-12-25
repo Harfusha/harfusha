@@ -73,15 +73,15 @@ $decisionStatusLabels = [
 $decisionChapters = [
   'documented' => [
     $lang->value('Přístup a kompromisy', 'Approach and trade-offs'),
-    $lang->value('U každého projektu najdeš problém, zvolený přístup, hlavní kompromisy a podklady.', 'Each project covers the problem, chosen approach, main trade-offs, and sources.'),
+    $lang->value('Doložená architektonická rozhodnutí.', 'Documented architecture decisions.'),
   ],
   'prototype' => [
     $lang->value('Rozpracované projekty a prototypy', 'Projects and prototypes in progress'),
-    $lang->value('U rozpracovaných projektů uvádím, co ještě čeká na ověření v cílovém prostředí, fyzickou kontrolu nebo dokončení herní smyčky.', 'These projects still need checks in their target environment, physical review, or a complete gameplay loop.'),
+    $lang->value('Dosud neověřeno v plném rozsahu.', 'Not yet fully verified.'),
   ],
   'planned' => [
     $lang->value('Další kroky', 'Next steps'),
-    $lang->value('Rozhodnutí, která zatím zůstávají v plánu.', 'Decisions still on the roadmap.'),
+    '',
   ],
 ];
 $decisionsByStatus = [];
@@ -93,12 +93,8 @@ foreach ($decisions as $decision) {
 ?>
 <section class="page-hero shell">
   <h1><?= $lang->value('Technická rozhodnutí', 'Engineering decisions') ?></h1>
-  <p><?= $lang->value('Proč jsem v MutaUI zachoval Mutagen CLI? Kdy se u domácích služeb vyplatí Ansible? U každého rozhodnutí můžete porovnat zvažované možnosti.',
-      'Why does MutaUI keep using the Mutagen CLI? When is Ansible worth the setup for home services? Open a decision to see what I chose and what the alternatives offered.') ?></p>
-</section>
-<section class="shell decision-principle" aria-label="<?= $lang->value('Pravidlo pro vlastní projekty', 'Rule for custom projects') ?>">
-  <span class="eyebrow"><?= $lang->value('SOUČASNÉ ROZHODOVACÍ PRAVIDLO', 'PRESENT DECISION RULE') ?></span>
-  <p><?= $lang->value('Když existuje hotový nástroj, začínám u něj. Vlastní architekturu stavím jen tehdy, když existující řešení narážejí na limity, nebo když vlastní implementace přináší měřitelnou spolehlivost, bezpečnost a výkon.', 'When an established tool exists, I start with it. I build custom architecture only when existing solutions hit architectural limits, or when custom implementation delivers measurable reliability, security, and performance.') ?></p>
+  <p><?= $lang->value('Využívám existující nástroje, pokud vyhovují. Vlastní řešení volím kvůli konkrétním limitům nebo přínosu pro výkon, bezpečnost či spolehlivost.',
+      'I use existing tools where they fit, and build my own to address specific limits or improve performance, security or reliability.') ?></p>
 </section>
 <section class="shell section" data-decision-browser>
   <div class="filter-bar" data-js-filter-controls hidden>
@@ -123,7 +119,7 @@ foreach ($decisions as $decision) {
   <div class="decision-chapters">
     <?php foreach ($decisionChapters as $status => [$chapterTitle, $chapterCopy]): $records = $decisionsByStatus[$status] ?? []; if ($records === []) continue; ?>
     <section class="decision-chapter" data-filter-group="<?= Html::escape($status) ?>" aria-labelledby="decision-chapter-<?= Html::escape($status) ?>">
-      <header><div><span class="eyebrow"><?= Html::escape($decisionStatusLabels[$status] ?? $status) ?></span><h2 id="decision-chapter-<?= Html::escape($status) ?>"><?= Html::escape($chapterTitle) ?></h2><p><?= Html::escape($chapterCopy) ?></p></div><strong><?= count($records) ?><span><?= $lang->value('CELKEM', 'TOTAL') ?></span></strong></header>
+      <header><div><h2 id="decision-chapter-<?= Html::escape($status) ?>"><?= Html::escape($chapterTitle) ?></h2><?php if ($chapterCopy !== ''): ?><p><?= Html::escape($chapterCopy) ?></p><?php endif; ?></div><strong><?= count($records) ?><span><?= $lang->value('CELKEM', 'TOTAL') ?></span></strong></header>
       <div class="decision-grid">
     <?php foreach ($records as $decision): $alternativePreview = $alternatives[$decision->id] ?? null; ?>
       <details class="decision-card" id="<?= Html::escape($decision->id) ?>" data-decision data-status="<?= Html::escape($decision->status) ?>" data-project="<?= Html::escape($decision->project) ?>"
@@ -136,10 +132,10 @@ foreach ($decisions as $decision) {
           <span class="decision-more"><?= $lang->value('Kompromis a podklady', 'Trade-offs and evidence') ?> <span aria-hidden="true">+</span></span>
         </summary>
         <div class="decision-detail">
-          <div><span class="eyebrow">01 / <?= $lang->value('PROBLÉM', 'PROBLEM') ?></span><p><?= Html::escape($decision->context($lang)) ?></p></div>
+          <div><span class="eyebrow"><?= $lang->value('PROBLÉM', 'PROBLEM') ?></span><p><?= Html::escape($decision->context($lang)) ?></p></div>
           <?php if ($alternativePreview !== null): $alternative = $alternativePreview; ?>
           <div class="decision-alternative">
-            <span class="eyebrow">02 / <?= $lang->value('REÁLNÁ ALTERNATIVA', 'REAL ALTERNATIVE') ?></span>
+            <span class="eyebrow"><?= $lang->value('ALTERNATIVA', 'ALTERNATIVE') ?></span>
             <p>
               <?php if (!empty($alternative['links'])): ?>
                 <?php
@@ -156,10 +152,9 @@ foreach ($decisions as $decision) {
             </p>
           </div>
           <?php endif; ?>
-          <div><span class="eyebrow">03 / <?= $lang->value('PODKLADY', 'SOURCES') ?></span><p><?= Html::escape($decision->evidence($lang)) ?></p></div>
-          <div><span class="eyebrow">04 / <?= $lang->value('ZVOLENÝ PŘÍSTUP', 'APPROACH') ?></span><p><?= Html::escape($decision->choice($lang)) ?></p></div>
-          <div><span class="eyebrow">05 / <?= $lang->value('KOMPROMISY', 'TRADE-OFFS') ?></span><p><?= Html::escape($decision->tradeoff($lang)) ?></p></div>
-          <div><span class="eyebrow">06 / <?= $lang->value('STAV PROJEKTU', 'CURRENT STATUS') ?></span><p><?= Html::escape($alternativePreview['scope'] ?? ($decisionStatusLabels[$decision->status] ?? $decision->status)) ?></p></div>
+          <div><span class="eyebrow"><?= $lang->value('KOMPROMISY', 'TRADE-OFFS') ?></span><p><?= Html::escape($decision->tradeoff($lang)) ?></p></div>
+          <div><span class="eyebrow"><?= $lang->value('STAV PROJEKTU', 'CURRENT STATUS') ?></span><p><?= Html::escape($alternativePreview['scope'] ?? ($decisionStatusLabels[$decision->status] ?? $decision->status)) ?></p></div>
+          <div><span class="eyebrow"><?= $lang->value('PODKLADY', 'SOURCES') ?></span><p><?= Html::escape($decision->evidence($lang)) ?></p></div>
           <div class="decision-actions">
             <a class="inline-link" href="<?= $lang->path('/projects/'.$decision->project) ?>"><?= $lang->value('Otevřít případovou studii','Read the related case study') ?>&nbsp;↗</a>
             <button type="button" class="btn btn-ghost btn-sm anchor-copy-btn" data-copy-anchor="<?= Html::escape($decision->id) ?>" aria-label="<?= $lang->value('Kopírovat odkaz na rozhodnutí', 'Copy link to decision') ?>"><span class="anchor-icon" aria-hidden="true">#</span> <?= $lang->value('Kopírovat odkaz', 'Copy link') ?></button>
@@ -172,9 +167,5 @@ foreach ($decisions as $decision) {
     <?php endforeach; ?>
   </div>
   <p class="empty-state hidden" data-empty><?= $lang->value('Žádné rozhodnutí neodpovídá filtru.', 'No decisions match this filter.') ?></p>
-  <div class="notice note-info"><strong><?= $lang->value('Rozhodnutí a současný stav', 'Decisions and current status') ?></strong>
-    <p><?= $lang->value('Záznamy shrnují zvolený přístup a jeho kompromisy. Aktuální stav najdeš u každého projektu.',
-    'Each entry covers the chosen approach and its trade-offs. Find each project’s current status in its decision.') ?></p>
-    <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Skupiny projektů', 'Project groups') ?></a>
-  </div>
+  <a class="inline-link" href="<?= $lang->path('/connections') ?>"><?= $lang->value('Skupiny projektů', 'Project groups') ?></a>
 </section>

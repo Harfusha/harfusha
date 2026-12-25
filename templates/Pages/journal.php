@@ -58,7 +58,7 @@ if ($journalArchive !== null) {
 ?>
 <section class="page-hero shell">
     <h1><?= $lang->value('Vývojový deník', 'Development journal') ?></h1>
-    <p><?= $lang->value('Co jsem změnil, jak jsem to ověřil a co zůstává otevřené. Zápisky můžete filtrovat podle projektu, roku a typu změny.', 'What I changed, how I checked it and what remains open. Filter entries by project, year and type of change.') ?></p>
+    <p><?= $lang->value('Změny, výsledky a otevřené otázky.', 'Changes, results and open questions.') ?></p>
     <div class="page-hero-links">
         <a class="inline-link" href="<?= $lang->path('/now') ?>"><?= $lang->value('Poslední změny', 'Recent changes') ?>&nbsp;<span aria-hidden="true">↗</span></a>
     </div>
@@ -75,7 +75,7 @@ if ($journalArchive !== null) {
                 <span><?= $lang->value('Hledat v zápiscích', 'Search entries') ?></span>
                 <input type="search" name="q" value="<?= Html::escape($searchQuery) ?>" data-journal-search aria-describedby="journal-search-help" placeholder="<?= $lang->value('Projekt, změna nebo téma…', 'Project, change or topic…') ?>">
             </label>
-            <p class="journal-filter-help" id="journal-search-help"><?= $lang->value('Hledá v českých i anglických názvech a textech, kategoriích i projektech.', 'Searches Czech and English titles and text, categories, and projects.') ?></p>
+            <p class="journal-filter-help" id="journal-search-help"><?= $lang->value('Hledá česky i anglicky.', 'Searches Czech and English.') ?></p>
             <div class="journal-project-filter" data-journal-project-control>
                 <label>
                     <span><?= $lang->value('Projekt', 'Project') ?></span>

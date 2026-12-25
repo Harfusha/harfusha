@@ -7,8 +7,7 @@ use App\Support\Html;
 <a class="inline-link" href="<?= $lang->path('/decisions') ?>"><?= $lang->value('Všechna technická rozhodnutí','All engineering decisions') ?>&nbsp;↗</a></div><?php endif; ?>
 <?php if (in_array($project->slug, ['scan2cad', 'tiskov'], true)): ?>
 <div class="sidebar-panel">
-    <span class="eyebrow"><?= $lang->value('KONTEXT PROJEKTU', 'PROJECT CONTEXT') ?></span>
-    <p><?= $lang->value('Projekt je součástí tematického okruhu digitálního modelování a přípravy 3D tisku.', 'This project is part of the digital modeling and 3D printing preparation theme.') ?></p>
+    <span class="eyebrow"><?= $lang->value('3D MODELOVÁNÍ A VÝROBA', '3D MODELLING AND MAKING') ?></span>
     <a class="inline-link" href="<?= $lang->path('/maker') ?>"><?= $lang->value('Přehled 3D projektů', '3D projects overview') ?>&nbsp;↗</a>
     <br>
     <a class="inline-link" href="<?= $lang->path('/decisions#' . ($project->slug === 'scan2cad' ? 'scan-to-cad-boundary' : 'slicing-worker')) ?>"><?= $lang->value('Technické rozhodnutí', 'Engineering decision') ?>&nbsp;↗</a>

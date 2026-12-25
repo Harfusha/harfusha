@@ -29,8 +29,8 @@ final class PagesControllerTest extends HttpIntegrationTestCase
     {
         $this->get('/en/');
         $this->assertResponseOk();
-        $this->assertResponseContains('Contributions to open-source libraries');
-        $this->assertResponseContains('Selected work');
+        $this->assertResponseContains('Merged open-source contributions');
+        $this->assertResponseContains('Selected projects');
         $this->assertResponseContains('GitHub PR #18957');
         $this->assertResponseNotContains('<strong>26</strong><span>repositories inventoried');
         $this->assertResponseNotContains('<strong>62</strong><span>merged external PRs');
@@ -114,7 +114,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
     {
         $this->get('/cs/decisions');
         $this->assertResponseOk();
-        $this->assertResponseContains('02 / REÁLNÁ ALTERNATIVA');
+        $this->assertResponseContains('>ALTERNATIVA</span>');
         $this->assertResponseContains('Craftcloud');
         $this->assertResponseContains('Spotify Jam');
         $this->assertResponseContains('Jam už umožňuje více lidem přidávat skladby do sdílené fronty a poslouchat spolu.');
@@ -125,7 +125,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
     {
         $this->get('/cs/connections');
         $this->assertResponseOk();
-        $this->assertResponseContains('Co mají projekty společného?');
+        $this->assertResponseContains('>Skupiny projektů</h1>');
         $this->assertResponseContains('data-map-category');
         $this->assertResponseContains('data-map-state');
         $this->assertResponseContains('data-map-project');
@@ -200,7 +200,7 @@ final class PagesControllerTest extends HttpIntegrationTestCase
         $this->assertResponseNotContains('192.168.');
         $this->get('/en/connections');
         $this->assertResponseOk();
-        $this->assertResponseContains('What connects these projects?');
+        $this->assertResponseContains('>Project groups</h1>');
         $this->assertResponseContains('data-map-project');
         $this->assertResponseNotContains('maker-lab');
     }

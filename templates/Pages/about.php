@@ -19,8 +19,8 @@ use App\Support\Language;
     <div>
         <h2><?= $lang->value('Jak pracuji', 'How I work') ?></h2>
         <p><?= $lang->value('V přijatém CakePHP #18957 jsem zpřesnil PHPDoc tak, aby PHPStan dokázal odvodit konkrétní typ tabulky. V MutaUI jsem zvolil Mutagen CLI místo vlastní implementace přenosového protokolu.', 'In merged CakePHP PR #18957, I refined the PHPDoc so PHPStan can infer a concrete table type. In MutaUI, I chose Mutagen CLI instead of implementing the transfer protocol.') ?></p>
-        <p><?= $lang->value('Při práci na Local AI Hubu mě zajímá, jestli podle odpovědi agenta dokážu najít původní řádek kódu. Na stránce projektu si to můžete zkusit na malém ukázkovém repozitáři.', 'When working on Local AI Hub, I want to be able to trace an agent’s answer back to a line of code. You can try it on a small sample repository on the project page.') ?></p>
-        <a class="btn btn-ghost" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Vybrané upstream změny', 'Selected upstream changes') ?></a>
+        <p><?= $lang->value('V Local AI Hubu dohledávám původ odpovědi až ke konkrétnímu řádku kódu.', 'In Local AI Hub, I trace an answer back to its source line.') ?></p>
+        <a class="btn btn-ghost" href="<?= $lang->path('/open-source') ?>"><?= $lang->value('Přijaté open-source příspěvky', 'Merged open-source contributions') ?></a>
     </div>
     <aside class="portfolio-profile" aria-labelledby="profile-links-title">
         <h2 id="profile-links-title"><?= $lang->value('Můj profil a kontakt', 'Profile & Contact') ?></h2>
@@ -34,7 +34,7 @@ use App\Support\Language;
             <strong><?= $lang->value('GitHub', 'GitHub') ?></strong><span>@Harfusha ↗</span>
         </a>
         <a href="<?= $lang->path('/projects') ?>">
-            <strong><?= $lang->value('Projekty', 'Projects') ?></strong><span><?= $lang->value('10 zdokumentovaných projektů', '10 documented projects') ?>&nbsp;↗</span>
+            <strong><?= $lang->value('Projekty', 'Projects') ?></strong><span><?= $lang->value('Případové studie', 'Case studies') ?>&nbsp;↗</span>
         </a>
         <a href="<?= $lang->path('/journal') ?>">
             <strong><?= $lang->value('Vývojový deník', 'Development journal') ?></strong><span><?= $lang->value('Zápisky a technická rozhodnutí', 'Notes and technical decisions') ?>&nbsp;↗</span>
