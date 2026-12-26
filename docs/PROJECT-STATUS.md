@@ -33,9 +33,12 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 - Ukázky Lifecycle a Concurrency (CS/EN): úplný statický přehled zůstává čitelný a nefunkční ovládání skryté, dokud nejsou připravena skutečná data a obsluha. Chybějící panel, ovladač nebo neplatná data ponechají přehled dostupný. Cloud Node 24.24 nad úplnými SHA-256 ověřenými zdroji a testy: 4/14 před, 16/16 po opravě včetně dvou stávajících kontrol fokusu a hlášení kroku. PHP render, skutečný browser a nasazení neověřeny.
 
+- Deník omezuje počet kurátorovaných SQL parametrů na požadovaný prefix (syntetický SQLite ekvivalent 7/7, 120 → 20 řádků a 240 → 40 vazeb). Produkční CSS/JS využívají privátní mapu URL z balíčku; vývoj a neúplná mapa zachovávají původní výpočet. Syntetické balení 7/7 a společná kontrola 3/3. Pět zdrojových souborů začleněno lokálně; PHP/MySQL, běžné sestavení a nasazení neověřeny.
+
 ## Otevřená práce
 
 1. Zjistit skutečně nasazenou revizi. Teprve po samostatně schváleném nasazení ověřit na veřejném webu průchod z úvodu do ukázek/příspěvků, katalog → detail → originál → zpět, mobilní navigaci, focus klávesnice a kopírování odkazu. Snímky z produkce z 20. 12. nedokládají nové změny.
 2. Na fyzickém telefonu ověřit čitelnost detailů při zvětšení; na desktopu s klávesnicí projít výběr projektu a porozumění prázdným/chybovým stavům. Další zásah má řešit konkrétní problém návštěvníka.
+3. Ověřit stránkování deníku v PHP/MySQL a běžné sestavení balíčku s mapou statických URL před případným nasazením.
 
 Veřejné texty ponechat stručné a doložitelné v CS i EN. Interní testy nejsou veřejnými úspěchy; neměnit fakta o příspěvcích bez ověřitelného zdroje. Nasazení patří do [RELEASE-NOTES.md](../RELEASE-NOTES.md), ne do nového backlogu.

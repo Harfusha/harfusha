@@ -18,7 +18,7 @@ DB_SOCKET=/absolute/path/to/mysql.sock
 
 Upload the ZIP and extract it into the application directory. Preserve `.env`, `tmp/` and `logs/`; the ZIP does not contain private configuration or runtime state. No backup, rollback copy, CI run, application test suite, content receipt or archive hash receipt is required for this personal-use app.
 
-For an incremental FTPS update, compare the **built ZIP** with the hosted release. Git alone omits generated files. Upload new fingerprinted CSS and JavaScript files before replacing the source assets that determine their URLs. Retain the previous fingerprints for cached pages. Open the live site in a fresh browser and check the stylesheet and script responses as well as a visible interaction such as the project stage filter.
+For an incremental FTPS update, compare the **built ZIP** with the hosted release. Git alone omits generated files. Upload new fingerprinted CSS and JavaScript files before changing the corresponding source assets or application code. Publish the matching private `config/asset-urls.generated.json` last, and retain the previous fingerprints for cached pages. The production package uses that generated routing map for immutable asset URLs; development ignores it, and older or incomplete packages fall back to current-source fingerprints. A same-size edit of a mutable CSS or JavaScript file outside the supported release workflow does not update the production routing map; build and publish the matching package instead. Open the live site in a fresh browser and check the stylesheet and script responses as well as a visible interaction such as the project stage filter.
 
 If useful, check the hosted page over HTTPS:
 
