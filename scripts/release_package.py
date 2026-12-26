@@ -6,6 +6,7 @@ No application test suite or public-content approval is required by the builder.
 from __future__ import annotations
 
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import shutil
@@ -13,6 +14,9 @@ import stat
 import zipfile
 
 CA_BUNDLE = 'vendor/composer/ca-bundle/res/cacert.pem'
+ASSET_URL_MAP = 'config/asset-urls.generated.json'
+ASSET_URL_MAP_SCHEMA = 'public_asset_urls.v1'
+ASSET_URL_MAP_MAX_BYTES = 65536
 
 ROOT_FILES = ('composer.json', 'composer.lock', '.htaccess', 'LICENSE', 'README.md', 'START-CZ.md')
 SOURCE_DIRS = ('bin', 'config', 'data', 'db', 'src', 'templates', 'webroot', 'plugins', 'resources')
@@ -85,31 +89,45 @@ def stage_application(source: Path, destination: Path) -> int:
     destination = destination.resolve()
     if destination == source or source in destination.parents:
         raise ReleasePackagingError('Build workspace must be outside the source tree')
-    files = collect(source, include_vendor=False)
+    # The routing map belongs to this exact staged release, never to an
+    # earlier local build or untracked file in the source checkout.
+    files = [file for file in collect(source, include_vendor=False)
+             if file.relative_to(source).as_posix() != ASSET_URL_MAP]
     for file in files:
         rel = file.relative_to(source)
         target = destination / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, target)
     asset_count = 0
+    asset_urls: dict[str, dict[str, str | int]] = {}
     for asset in (destination / 'webroot/assets').rglob('*'):
         if not asset.is_file() or asset.suffix.lower() not in ('.css', '.js'):
             continue
         if re.search(r'\.[0-9a-f]{12}$', asset.stem):
             continue
-        digest = sha256(asset.read_bytes()).hexdigest()[:12]
+        payload = asset.read_bytes()
+        digest = sha256(payload).hexdigest()[:12]
         fingerprinted = asset.with_name(f'{asset.stem}.{digest}{asset.suffix}')
         if fingerprinted.exists():
             raise ReleasePackagingError(f'Fingerprint asset path already exists: {fingerprinted.name}')
-        shutil.copyfile(asset, fingerprinted)
+        fingerprinted.write_bytes(payload)
+        key = asset.relative_to(destination / 'webroot').as_posix()
+        asset_urls[key] = {'digest': digest, 'bytes': len(payload)}
         asset_count += 1
+    asset_map = (json.dumps({'schema': ASSET_URL_MAP_SCHEMA, 'assets': asset_urls},
+                            sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
+    if len(asset_map) > ASSET_URL_MAP_MAX_BYTES:
+        raise ReleasePackagingError('Generated asset URL map exceeds the runtime bound')
+    map_path = destination / ASSET_URL_MAP
+    map_path.parent.mkdir(parents=True, exist_ok=True)
+    map_path.write_bytes(asset_map)
     for relative in ('tmp', 'tmp/cache', 'tmp/cache/models', 'tmp/cache/persistent',
                      'tmp/cache/views', 'logs'):
         (destination / relative).mkdir(parents=True, exist_ok=True)
     for required in ('composer.json', 'composer.lock', 'webroot/index.php', 'src/Application.php'):
         if not (destination / required).is_file():
             raise ReleasePackagingError(f'Release input missing: {required}')
-    return len(files) + asset_count
+    return len(files) + asset_count + 1
 
 
 def write_archive(stage: Path, output: Path) -> int:

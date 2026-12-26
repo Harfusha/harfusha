@@ -80,7 +80,11 @@ final readonly class JournalReadService
             $page = min($query->page, $pages);
             $offset = ($page - 1) * $query->size;
             $parts = ["SELECT CONCAT('entry-db-', id) AS entry_key, published_at, id AS db_id FROM journal_entries WHERE " . $where];
-            foreach ($databaseSelected as $index => $entry) {
+            // The curated rows already use the same UTC date / binary ID order
+            // as SQL. Rows beyond the page end cannot enter the merged page,
+            // regardless of database rows interleaved ahead of them.
+            $curatedPrefix = array_slice($databaseSelected, 0, min(count($databaseSelected), $offset + $query->size));
+            foreach ($curatedPrefix as $index => $entry) {
                 $parameters['curated_key_' . $index] = JournalFeed::entryId($entry);
                 $parameters['curated_date_' . $index] = gmdate(
                     'Y-m-d H:i:s',
