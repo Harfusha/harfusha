@@ -1,0 +1,64 @@
+{
+  "evidence": [],
+  "id": "harfusha-backlog-reconciliation-2026-12-10",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [],
+      "blockers": [],
+      "next_action": "Return prioritized remaining work to the user",
+      "phase": "evidence reviewed"
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Trace open items to the current project plan and guides",
+        "Reconcile historical audits, plans and handoffs against later source evidence",
+        "Check the exact revision in hosted CI and distinguish it from deployment evidence"
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Read-only reconciliation of Harfusha's remaining work",
+      "non_goals": [],
+      "risk_profile": "normal",
+      "slo_profile": {
+        "verified_execution": {
+          "profile": "audit",
+          "required_dimensions": [
+            "backlog",
+            "history",
+            "ci"
+          ],
+          "units": {
+            "Check the exact revision in hosted CI and distinguish it from deployment evidence": {
+              "depends_on": [],
+              "dimension": "ci",
+              "evidence_type": "source_review",
+              "priority": 0
+            },
+            "Reconcile historical audits, plans and handoffs against later source evidence": {
+              "depends_on": [],
+              "dimension": "history",
+              "evidence_type": "source_review",
+              "priority": 0
+            },
+            "Trace open items to the current project plan and guides": {
+              "depends_on": [],
+              "dimension": "backlog",
+              "evidence_type": "source_review",
+              "priority": 0
+            }
+          },
+          "version": 1
+        }
+      }
+    },
+    "status": "planned",
+    "task_id": "harfusha-backlog-reconciliation-2026-12-10"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}

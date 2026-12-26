@@ -1,0 +1,39 @@
+{
+  "evidence": [],
+  "id": "portfolio-refresh-20261219",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [
+        "docs/PROJECT-STATUS.md",
+        "webroot/assets/css/journal.css",
+        "webroot/assets/css/labs.css",
+        "webroot/assets/css/portfolio.css",
+        "webroot/assets/css/project-evidence.css"
+      ],
+      "blockers": [],
+      "next_action": "Production verification recorded in RELEASE-NOTES.md at 2fe1372",
+      "phase": "verification"
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Review route inventory and curated content",
+        "Update UX, accessibility, profile and docs",
+        "Inspect source diff without tests"
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Refresh bilingual portfolio and English profile on master per docs/PROJECT-STATUS.md",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "planned",
+    "task_id": "portfolio-refresh-20261219"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}

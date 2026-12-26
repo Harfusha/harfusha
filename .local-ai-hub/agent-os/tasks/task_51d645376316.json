@@ -1,0 +1,34 @@
+{
+  "evidence": [],
+  "id": "task_51d645376316",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [],
+      "blockers": [],
+      "next_action": "",
+      "phase": ""
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Inventory every worktree and dirty state",
+        "Commit attributable changes without discarding existing user work",
+        "Integrate each safely attributable commit into its owning main branch",
+        "Report ambiguity and blockers precisely"
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Commit all attributable changes in worktrees under C:\\Users\\Adam\\.codex\\worktrees and integrate them safely into each repository main branch.",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "planned",
+    "task_id": "task_51d645376316"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}

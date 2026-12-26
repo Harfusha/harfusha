@@ -1,0 +1,35 @@
+{
+  "evidence": [],
+  "id": "task_263c93fcddce",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [
+        "RELEASE-NOTES.md",
+        "data/journal.json"
+      ],
+      "blockers": [],
+      "next_action": "Verify completion",
+      "phase": "deployed"
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Remove confirmed 404 link while retaining bilingual history and stable ID",
+        "Validate and deploy the fix"
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Repair inaccessible public journal source link",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "planned",
+    "task_id": "task_263c93fcddce"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}

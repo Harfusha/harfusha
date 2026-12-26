@@ -1,0 +1,34 @@
+{
+  "evidence": [],
+  "id": "task_6cebdde883f9",
+  "kind": "task",
+  "payload": {
+    "checkpoint": {
+      "affected_paths": [],
+      "blockers": [],
+      "next_action": "",
+      "phase": ""
+    },
+    "contract": {
+      "acceptance_criteria": [
+        "Stable pre/post repository fingerprints match",
+        "Bundle includes all refs and verifies",
+        "Exact working files captured in ZIP/overlay with per-file SHA-256; ZIP CRC passes",
+        "Snapshot receipt, refs, status and SHA256SUMS written only in Temp staging path"
+      ],
+      "constraints": [],
+      "description": "",
+      "goal": "Create and verify full restorable snapshot for GitManifest Index 11 in a new local Temp directory only. No repo/NAS/manifest writes, no CSV, no fetch/stash/reset; stop on drift.",
+      "non_goals": [],
+      "risk_profile": "normal"
+    },
+    "status": "planned",
+    "task_id": "task_6cebdde883f9"
+  },
+  "project_id": "7bcc005e-5a77-5692-be52-eb60e03b4cae",
+  "provenance": {
+    "origin_kind": "model"
+  },
+  "relations": [],
+  "schema_version": 1
+}
