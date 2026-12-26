@@ -1,6 +1,8 @@
 /vendor/
 /.env
 /config/app_local.php
+# Generated runtime routing map belongs only to a built release.
+/config/asset-urls.generated.json
 /tmp/*
 !/tmp/.gitkeep
 /logs/*
@@ -32,3 +34,7 @@ __pycache__/
 /harfusha-lab-*.zip
 /dist/
 /build/
+
+# Generated local data and temporary workspaces
+/.local-ai-hub/knowledge/**/auto-*.json
+/.local-ai-hub/knowledge/auto-*.json
