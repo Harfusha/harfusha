@@ -4,6 +4,11 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+### Zdrojový checkpoint 27. 12., večer (`f5878728`)
+
+- Na `master` je integrována oprava vlastnictví odpovědi při edičním AJAX uložení. Nejasný výsledek již nesmí vymazat rozpracovaný koncept ani způsobit opakované vytvoření; úspěch vyžaduje autoritativní potvrzení. Ověřeno 23/23 cílených syntetických Node scénářů.
+- Skutečná lokální kopie byla před odpojením AdamPC čistá na `f4ccc7a`; novější zdroj čeká na běžnou synchronizaci. Neproběhlo ověření proti živému MySQL, PHP prohlížeči ani nové nasazení. Dřívější měření a otevřená produkční práce níže zůstávají platné.
+
 ### Nejnovější ověřený vývoj (27. 12.)
 
 Publikovaný zdroj `18aef576` obsahuje generovanou mapu neměnných názvů CSS/JS souborů místo opakovaného hashování a omezení kurátorované části deníku na řádky, které skutečně mohou vstoupit do stránky. Produkční nasazení ani skutečná latence webu nejsou tímto potvrzené. V živém veřejném katalogu 27. 12. skutečný cloudový prohlížeč ověřil CS vyhledávání 10→1→0, reset 10 se zachováním fokusu a EN přepnutí na stejné stránce. Deník: rok2025 skutečně 2 zápisky, nulový dotaz správně 0, EN zachoval dotaz i rok. Při aktivním filtru však globální archivní počty zůstávaly u voleb a působily jako výsledky hledání. Připraven nový přesný 2-cestný/6-hunk kandidát skrývající globální počty pouze při aktivním filtru, defaultní počty a skutečný result count zůstávají, bez nového DB dotazu. Zdrojová kontrola pěti nezměněných ordinary fragmentů a 16 kombinací filtrů; PHP fixture pro CS/EN a partial/complete authored, native PHP neproveden. Živý web nebyl změněn.
