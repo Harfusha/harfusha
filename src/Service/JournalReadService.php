@@ -70,72 +70,12 @@ final readonly class JournalReadService
             }
 
             [$where, $parameters] = $this->filter($query);
-            $curatedById = [];
-            foreach ($databaseSelected as $entry) {
-                $key = JournalFeed::entryId($entry);
-                $curatedById[$key] = $entry;
-            }
             $counts = self::rows($db, 'SELECT COUNT(*) AS n FROM journal_entries WHERE ' . $where, $parameters);
             $total = count($databaseSelected) + self::number($counts[0]['n'] ?? null);
             $pages = max(1, (int)ceil($total / $query->size));
             $page = min($query->page, $pages);
             $offset = ($page - 1) * $query->size;
-            $parts = ["SELECT CONCAT('entry-db-', id) AS entry_key, published_at, id AS db_id FROM journal_entries WHERE " . $where];
-            // The curated rows already use the same UTC date / binary ID order
-            // as SQL. Rows beyond the page end cannot enter the merged page,
-            // regardless of database rows interleaved ahead of them.
-            $curatedPrefix = array_slice($databaseSelected, 0, min(count($databaseSelected), $offset + $query->size));
-            foreach ($curatedPrefix as $index => $entry) {
-                $parameters['curated_key_' . $index] = JournalFeed::entryId($entry);
-                $parameters['curated_date_' . $index] = gmdate(
-                    'Y-m-d H:i:s',
-                    JournalFeed::parseUtcTimestamp(JournalQuery::text($entry, 'published_at')),
-                );
-                $parts[] = 'SELECT :curated_key_' . $index . ', CAST(:curated_date_' . $index . ' AS DATETIME), NULL';
-            }
-            $ordered = self::rows($db, 'SELECT entry_key, published_at, db_id FROM (' . implode(' UNION ALL ', $parts) . ') AS archive
-                ORDER BY published_at DESC, CAST(entry_key AS BINARY) DESC LIMIT ' . $query->size . ' OFFSET ' . $offset, $parameters);
-            $ids = [];
-            foreach ($ordered as $keyRow) {
-                $id = $keyRow['db_id'] ?? null;
-                if ($id !== null) {
-                    $ids[] = self::number($id);
-                }
-            }
-            $databaseById = [];
-            $incomplete = false;
-            if ($ids !== []) {
-                $bindings = [];
-                $placeholders = [];
-                foreach ($ids as $index => $id) {
-                    $name = 'note_' . $index;
-                    $bindings[$name] = $id;
-                    $placeholders[] = ':' . $name;
-                }
-                $payload = self::rows($db, 'SELECT ' . self::COLUMNS . ' FROM journal_entries WHERE is_public = 1 AND id IN ('
-                    . implode(',', $placeholders) . ')', $bindings);
-                foreach ($payload as $row) {
-                    try {
-                        $entry = $this->publicRecord($row);
-                        $databaseById[JournalFeed::entryId($entry)] = $entry;
-                    } catch (InvalidArgumentException | UnexpectedValueException $error) {
-                        $incomplete = true;
-                        error_log('Invalid journal row omitted: ' . get_class($error));
-                    }
-                }
-            }
-            $entries = [];
-            foreach ($ordered as $keyRow) {
-                $key = self::requiredString($keyRow['entry_key'] ?? null);
-                $entry = ($keyRow['db_id'] ?? null) !== null
-                    ? ($databaseById[$key] ?? null)
-                    : ($curatedById[$key] ?? null);
-                if ($entry === null) {
-                    $incomplete = true;
-                    continue;
-                }
-                $entries[] = $entry;
-            }
+            [$entries, $incomplete] = $this->rankedEntries($db, $databaseSelected, $where, $parameters, $offset, $query->size);
             if ($started) {
                 $db->commit();
                 $started = false;
@@ -150,6 +90,129 @@ final readonly class JournalReadService
 
             return self::curatedPage($selected, $query, $facets, true);
         }
+    }
+
+    /**
+     * Read only the bounded latest entries needed by RSS and the overview.
+     * Full-archive counts and facets are deliberately not computed.
+     *
+     * @return array{entries:list<array<string,mixed>>,incomplete:bool}
+     */
+    public function recent(int $limit): array
+    {
+        $query = new JournalQuery(size: $limit);
+        $selected = $this->catalog->journal();
+        usort($selected, JournalQuery::newestFirst(...));
+        $fallback = array_slice($selected, 0, $limit);
+        if (!$this->databaseEnabled) {
+            return ['entries' => $fallback, 'incomplete' => false];
+        }
+
+        $db = null;
+        $started = false;
+        try {
+            $db = self::connection();
+            if (!$db->inTransaction()) {
+                $db->execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+                $db->begin();
+                $started = true;
+            }
+            [$where, $parameters] = $this->filter($query);
+            [$entries, $incomplete] = $this->rankedEntries($db, $selected, $where, $parameters, 0, $limit);
+            if ($started) {
+                $db->commit();
+                $started = false;
+            }
+
+            return ['entries' => $entries, 'incomplete' => $incomplete];
+        } catch (Throwable $error) {
+            error_log('Journal recent entries unavailable: ' . get_class($error));
+            if ($started && $db instanceof Connection && $db->inTransaction()) {
+                $db->rollback();
+            }
+
+            return ['entries' => $fallback, 'incomplete' => true];
+        }
+    }
+
+    /**
+     * Share the exact ordered identifier and payload reads across archive and recent views.
+     *
+     * @param list<array<string,mixed>> $selected
+     * @param array<string,int|string> $parameters
+     * @return array{list<array<string,mixed>>,bool}
+     */
+    private function rankedEntries(
+        Connection $db,
+        array $selected,
+        string $where,
+        array $parameters,
+        int $offset,
+        int $size,
+    ): array {
+        $curatedById = [];
+        foreach ($selected as $entry) {
+            $key = JournalFeed::entryId($entry);
+            $curatedById[$key] = $entry;
+        }
+        $parts = ["SELECT CONCAT('entry-db-', id) AS entry_key, published_at, id AS db_id FROM journal_entries WHERE " . $where];
+        // The curated rows already use the same UTC date / binary ID order
+        // as SQL. Rows beyond the page end cannot enter the merged page,
+        // regardless of database rows interleaved ahead of them.
+        $curatedPrefix = array_slice($selected, 0, min(count($selected), $offset + $size));
+        foreach ($curatedPrefix as $index => $entry) {
+            $parameters['curated_key_' . $index] = JournalFeed::entryId($entry);
+            $parameters['curated_date_' . $index] = gmdate(
+                'Y-m-d H:i:s',
+                JournalFeed::parseUtcTimestamp(JournalQuery::text($entry, 'published_at')),
+            );
+            $parts[] = 'SELECT :curated_key_' . $index . ', CAST(:curated_date_' . $index . ' AS DATETIME), NULL';
+        }
+        $ordered = self::rows($db, 'SELECT entry_key, published_at, db_id FROM (' . implode(' UNION ALL ', $parts) . ') AS archive
+            ORDER BY published_at DESC, CAST(entry_key AS BINARY) DESC LIMIT ' . $size . ' OFFSET ' . $offset, $parameters);
+        $ids = [];
+        foreach ($ordered as $keyRow) {
+            $id = $keyRow['db_id'] ?? null;
+            if ($id !== null) {
+                $ids[] = self::number($id);
+            }
+        }
+        $databaseById = [];
+        $incomplete = false;
+        if ($ids !== []) {
+            $bindings = [];
+            $placeholders = [];
+            foreach ($ids as $index => $id) {
+                $name = 'note_' . $index;
+                $bindings[$name] = $id;
+                $placeholders[] = ':' . $name;
+            }
+            $payload = self::rows($db, 'SELECT ' . self::COLUMNS . ' FROM journal_entries WHERE is_public = 1 AND id IN ('
+                . implode(',', $placeholders) . ')', $bindings);
+            foreach ($payload as $row) {
+                try {
+                    $entry = $this->publicRecord($row);
+                    $databaseById[JournalFeed::entryId($entry)] = $entry;
+                } catch (InvalidArgumentException | UnexpectedValueException $error) {
+                    $incomplete = true;
+                    error_log('Invalid journal row omitted: ' . get_class($error));
+                }
+            }
+        }
+        $entries = [];
+        foreach ($ordered as $keyRow) {
+            $key = self::requiredString($keyRow['entry_key'] ?? null);
+            $entry = ($keyRow['db_id'] ?? null) !== null
+                ? ($databaseById[$key] ?? null)
+                : ($curatedById[$key] ?? null);
+            if ($entry === null) {
+                $incomplete = true;
+                continue;
+            }
+            $entries[] = $entry;
+        }
+
+        return [$entries, $incomplete];
     }
 
     /** Read a single public database note by primary key, not by scanning history.

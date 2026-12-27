@@ -321,7 +321,13 @@ final class ContentRepository
     /** @return list<array<string,mixed>> */
     public function recentJournal(int $limit): array
     {
-        return $this->journalPage(new JournalQuery(size: $limit))->entries;
+        return $this->recentJournalResult($limit)['entries'];
+    }
+
+    /** @return array{entries:list<array<string,mixed>>,incomplete:bool} */
+    public function recentJournalResult(int $limit): array
+    {
+        return $this->journalReader()->recent($limit);
     }
 
     /** Featured notes are intentionally selected in reviewed source data.

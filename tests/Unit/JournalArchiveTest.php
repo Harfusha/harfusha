@@ -8,6 +8,7 @@ use App\Domain\JournalQuery;
 use App\Domain\JournalSearchTextV1;
 use App\Domain\ProjectCatalog;
 use App\Service\ContentRepository;
+use App\Service\JournalReadService;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\TestCase;
@@ -15,6 +16,18 @@ use RuntimeException;
 
 final class JournalArchiveTest extends TestCase
 {
+    public function testRecentCuratedOnlyMatchesFirstArchivePageWithoutClaimingMissingDatabase(): void
+    {
+        $reader = new JournalReadService(new ProjectCatalog(ROOT . '/data'), false);
+        foreach ([1, 30, 60, 100] as $limit) {
+            $archive = $reader->page(new JournalQuery(size: $limit));
+            self::assertSame(
+                ['entries' => $archive->entries, 'incomplete' => false],
+                $reader->recent($limit),
+            );
+        }
+    }
+
     public function testDatabaseAndCuratedNotesShareStablePaginationAndLiteralSearch(): void
     {
         $db = ConnectionManager::get('default');
@@ -192,6 +205,15 @@ final class JournalArchiveTest extends TestCase
             self::assertNotEmpty($last->entries);
             $id = JournalFeed::entryId($last->entries[0]);
             self::assertSame([$last->entries[0]], $content->journalCandidates($id));
+
+            foreach ([1, 30, 60, 100] as $limit) {
+                $archive = $content->journalPage(new JournalQuery(size: $limit));
+                $recent = $content->recentJournalResult($limit);
+                self::assertSame($archive->entries, $recent['entries']);
+                self::assertSame($archive->incomplete, $recent['incomplete']);
+                self::assertSame($archive->entries, $content->recentJournal($limit));
+                self::assertTrue($db->inTransaction(), 'The caller still owns its transaction');
+            }
 
             foreach ([20, 100] as $pageSize) {
                 $all = $content->journalPage(new JournalQuery(size: $pageSize));

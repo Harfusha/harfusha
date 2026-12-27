@@ -245,7 +245,7 @@ final class PagesController extends AppController
     public function now(ContentRepository $content): Response
     {
         $snapshot = $content->githubSnapshot();
-        $recentJournal = $content->journalPage(new JournalQuery(size: 60));
+        $recentJournal = $content->recentJournalResult(60);
 
         return $this->show(
             'now',
@@ -256,8 +256,8 @@ final class PagesController extends AppController
             '/now',
             [
                 'recentRepos' => $snapshot->recentRepos,
-                'journalEntries' => $recentJournal->entries,
-                'journalIncomplete' => $recentJournal->incomplete,
+                'journalEntries' => $recentJournal['entries'],
+                'journalIncomplete' => $recentJournal['incomplete'],
                 'activity' => $snapshot->activity,
                 'provenance' => $snapshot->provenance->toArray(),
             ],
