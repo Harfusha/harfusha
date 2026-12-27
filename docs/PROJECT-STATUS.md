@@ -1,8 +1,22 @@
 # Aktuální plán Harfusha Lab
 
-Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktualizováno 25. 12. 2026. Lokální ověření není důkaz nasazení.
+Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktualizováno 27. 12. 2026, 10:45 SEČ. Lokální ověření není důkaz nasazení.
 
 ## Aktuální stav
+
+### Nejnovější ověřený vývoj (27. 12.)
+
+Publikovaný zdroj `18aef576` obsahuje generovanou mapu neměnných názvů CSS/JS souborů místo opakovaného hashování a omezení kurátorované části deníku na řádky, které skutečně mohou vstoupit do stránky. Produkční nasazení ani skutečná latence webu nejsou tímto potvrzené. V živém veřejném katalogu 27. 12. skutečný cloudový prohlížeč ověřil CS vyhledávání 10→1→0, reset 10 se zachováním fokusu a EN přepnutí na stejné stránce. Deník: rok2025 skutečně 2 zápisky, nulový dotaz správně 0, EN zachoval dotaz i rok. Při aktivním filtru však globální archivní počty zůstávaly u voleb a působily jako výsledky hledání. Připraven nový přesný 2-cestný/6-hunk kandidát skrývající globální počty pouze při aktivním filtru, defaultní počty a skutečný result count zůstávají, bez nového DB dotazu. Zdrojová kontrola pěti nezměněných ordinary fragmentů a 16 kombinací filtrů; PHP fixture pro CS/EN a partial/complete authored, native PHP neproveden. Živý web nebyl změněn.
+
+Připravený souvislý kandidát nad touto revizí má 20 cest a 55 změnových bloků, přesné dopředné i zpětné ověření proti publikovanému zdroji. Osm klientských sad jsem znovu spustil v cloudu: 101/101 prošlo. Kandidát zahrnuje zejména:
+
+- navigaci/fokus a kopírování bez duplicitních akcí, přímé odkazy na ukázky a mapu projektů;
+- přístupný statický Homelab i bez JavaScriptu a pravdivé uvedení aktuálního pokrytí;
+- správný rozsah edičních údajů pro detail projektu (26/26 syntetických SQL/SQLite kontrol, 1280 ekvivalentních případů);
+- omezení zbytečného zpracování deníku/sitemap a bezpečnostní opravu kopírování zdrojů při balení release.
+
+**Následuje:** porovnat přesnou pracovní kopii a její souběžné změny; zapracovat pouze dosud nepřítomné části. V reálném PHP 8.5/CakePHP a MySQL ověřit deník, detail projektu, sitemap a balení; následně praktický browser průchod CS/EN, mobilní i desktopová šířka, bez JS a klávesnicí. Změny na webu tvrdit až po ověření skutečného nasazení. Aktuálně jde o izolovaný zdrojový kandidát, nikoli nasazenou verzi. Historická ověření níže zůstávají zachována.
+
 
 - Type Safety (CS/EN): obě skutečné signatury zůstávají čitelné bez JavaScriptu; přepínače se zobrazí teprve po ověřeném spárování panelů a připojení obsluhy, jinak zůstane statický obsah dostupný. Cloud Node24.24: 2/9 před, 9/9 po opravě nad původní TypeSafety změnou; následné přesné přenesení pouze jejího JS bloku zachovalo úpravy Lifecycle/Concurrency. Offline PHP 8.5.6 po opravě překlepu pouze v testu: 1/1 test, 22 tvrzení, vlastní PHP exit 0; vnější monitor v závěru odmítl neověřenou identitu potomka, tedy jeho kvalifikace není plně zelená. Bez skutečného browseru, čtečky či nasazení.
 
