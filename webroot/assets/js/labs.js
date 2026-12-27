@@ -366,10 +366,17 @@ final class LoginLimiterTest extends TestCase
       },
     };
 
+    const interactive = $('[data-context-interactive]', root);
+    const fallback = $('[data-context-fallback]', root);
     const query = $('[data-context-query]', root);
     const result = $('[data-context-result]', root);
     const results = $('[data-context-results]', root);
-    if (!query || !result || !results) return;
+    const tabs = $$('[data-context-scenario]', root);
+    const ids = tabs.map(tab => tab.dataset.contextScenario);
+    const active = tabs.filter(tab => tab.classList.contains('active'));
+    if (!interactive || !fallback || !query || !result || !results || active.length !== 1
+      || ids.length !== Object.keys(scenarios).length || new Set(ids).size !== ids.length
+      || !ids.every(id => id && Object.hasOwn(scenarios, id))) return;
     /** @param {{query:string,result:string,files:Array<{path:string,code:string}>}} data */
     const render = data => {
       query.textContent = data.query;
@@ -398,7 +405,6 @@ final class LoginLimiterTest extends TestCase
         results.append(empty);
       }
     };
-    const tabs = $$('[data-context-scenario]', root);
     const selectScenario = (scenarioKey, updateHash = false) => {
       const target = tabs.find(tab => tab.dataset.contextScenario === scenarioKey);
       if (!target || !scenarioKey || !Object.hasOwn(scenarios, scenarioKey)) return;
@@ -413,13 +419,21 @@ final class LoginLimiterTest extends TestCase
       if (restoreFocus) target.focus();
       if (updateHash && target.id === 'context-lab-' + scenarioKey) rememberPanel(target);
     };
-    tabs.forEach(tab => tab.addEventListener('click', () => selectScenario(tab.dataset.contextScenario, true)));
-    const selectHash = () => {
-      const tab = panelFromHash(tabs);
-      if (tab && tab.id === 'context-lab-' + tab.dataset.contextScenario) selectScenario(tab.dataset.contextScenario);
-    };
-    selectHash();
-    watchPanelHash(selectHash);
+    try {
+      const initial = panelFromHash(tabs);
+      selectScenario(initial && initial.id === 'context-lab-' + initial.dataset.contextScenario
+        ? initial.dataset.contextScenario : active[0].dataset.contextScenario);
+      tabs.forEach(tab => tab.addEventListener('click', () => selectScenario(tab.dataset.contextScenario, true)));
+      watchPanelHash(() => {
+        const tab = panelFromHash(tabs);
+        if (tab && tab.id === 'context-lab-' + tab.dataset.contextScenario) selectScenario(tab.dataset.contextScenario);
+      });
+      interactive.hidden = false;
+      fallback.hidden = true;
+    } catch {
+      interactive.hidden = true;
+      fallback.hidden = false;
+    }
   }
   initContextLab();
 
@@ -451,8 +465,25 @@ final class LoginLimiterTest extends TestCase
       },
     };
 
+    const interactive = $('[data-cad-interactive]', root);
+    const fallback = $('[data-cad-fallback]', root);
     const tabs = $$('[data-cad-stage]', root);
     const layers = Array.from(root.querySelectorAll('[data-layer]'));
+    const ids = tabs.map(tab => tab.dataset.cadStage);
+    const layerIds = layers.map(layer => layer.getAttribute('data-layer'));
+    const active = tabs.filter(tab => tab.classList.contains('active'));
+    const visibleLayers = layers.filter(layer => !layer.classList.contains('hidden'));
+    const formatEl = $('[data-cad-format]', root);
+    const entitiesEl = $('[data-cad-entities]', root);
+    const accuracyEl = $('[data-cad-accuracy]', root);
+    const editabilityEl = $('[data-cad-editability]', root);
+    const descEl = $('[data-cad-desc]', root);
+    if (!interactive || !fallback || !formatEl || !entitiesEl || !accuracyEl || !editabilityEl || !descEl
+      || active.length !== 1 || visibleLayers.length !== 1
+      || visibleLayers[0].getAttribute('data-layer') !== active[0].dataset.cadStage
+      || ids.length !== Object.keys(stages).length || new Set(ids).size !== ids.length
+      || layerIds.length !== ids.length || new Set(layerIds).size !== layerIds.length
+      || !ids.every(id => id && Object.hasOwn(stages, id) && layerIds.includes(id))) return;
     const selectStage = (stageKey, updateHash = false) => {
       const target = tabs.find(tab => tab.dataset.cadStage === stageKey);
       if (!target || !stageKey || !Object.hasOwn(stages, stageKey)) return;
@@ -465,25 +496,28 @@ final class LoginLimiterTest extends TestCase
       layers.forEach(layer => {
         layer.classList.toggle('hidden', layer.getAttribute('data-layer') !== stageKey);
       });
-      const formatEl = $('[data-cad-format]', root);
-      const entitiesEl = $('[data-cad-entities]', root);
-      const accuracyEl = $('[data-cad-accuracy]', root);
-      const editabilityEl = $('[data-cad-editability]', root);
-      const descEl = $('[data-cad-desc]', root);
-      if (formatEl) formatEl.textContent = data.format;
-      if (entitiesEl) entitiesEl.textContent = data.entities;
-      if (accuracyEl) accuracyEl.textContent = data.accuracy;
-      if (editabilityEl) editabilityEl.textContent = data.editability;
-      if (descEl) descEl.textContent = data.desc;
+      formatEl.textContent = data.format;
+      entitiesEl.textContent = data.entities;
+      accuracyEl.textContent = data.accuracy;
+      editabilityEl.textContent = data.editability;
+      descEl.textContent = data.desc;
       if (updateHash && target.id === 'mesh2cad-stage-' + stageKey) rememberPanel(target);
     };
-    tabs.forEach(tab => tab.addEventListener('click', () => selectStage(tab.dataset.cadStage, true)));
-    const selectHash = () => {
-      const tab = panelFromHash(tabs);
-      if (tab && tab.id === 'mesh2cad-stage-' + tab.dataset.cadStage) selectStage(tab.dataset.cadStage);
-    };
-    selectHash();
-    watchPanelHash(selectHash);
+    try {
+      const initial = panelFromHash(tabs);
+      selectStage(initial && initial.id === 'mesh2cad-stage-' + initial.dataset.cadStage
+        ? initial.dataset.cadStage : active[0].dataset.cadStage);
+      tabs.forEach(tab => tab.addEventListener('click', () => selectStage(tab.dataset.cadStage, true)));
+      watchPanelHash(() => {
+        const tab = panelFromHash(tabs);
+        if (tab && tab.id === 'mesh2cad-stage-' + tab.dataset.cadStage) selectStage(tab.dataset.cadStage);
+      });
+      interactive.hidden = false;
+      fallback.hidden = true;
+    } catch {
+      interactive.hidden = true;
+      fallback.hidden = false;
+    }
   }
   initMesh2CadLab();
 })();

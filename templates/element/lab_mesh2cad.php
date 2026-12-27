@@ -18,7 +18,8 @@ use App\Support\Language;
         </div>
     </div>
 
-    <div class="mesh2cad-lab-shell requires-js" data-mesh2cad-lab>
+    <div class="mesh2cad-lab-shell" data-mesh2cad-lab>
+        <div data-cad-interactive hidden>
         <div class="lab-tabs lab-scenario-selector" role="group" aria-label="<?= $lang->value('Fáze rekonstrukce', 'Reconstruction stages') ?>">
             <button type="button" class="tab active" id="mesh2cad-stage-raw-scan" data-cad-stage="raw-scan" aria-pressed="true" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-warning">01</span>
@@ -100,11 +101,10 @@ use App\Support\Language;
         <div class="context-disclaimer">
             <?= $lang->value('Počty jsou modelové; výrobní přesnost ani parametrická editovatelnost nejsou ověřené.', 'Counts are illustrative; manufacturing accuracy and parametric editability are unverified.') ?>
         </div>
-    </div>
-
-    <noscript>
-        <div class="lab-fallback">
+        </div>
+        <div class="lab-fallback" data-cad-fallback>
             <h3><?= $lang->value('Přehled fází geometrické rekonstrukce', 'Geometric Reconstruction Pipeline Overview') ?></h3>
+            <div class="table-responsive" role="region" tabindex="0" aria-label="<?= $lang->value('Přehled fází rekonstrukce', 'Reconstruction stages overview') ?>">
             <table class="table-fallback">
                 <thead>
                     <tr>
@@ -135,6 +135,7 @@ use App\Support\Language;
                     </tr>
                 </tbody>
             </table>
+            </div>
         </div>
-    </noscript>
+    </div>
 </section>

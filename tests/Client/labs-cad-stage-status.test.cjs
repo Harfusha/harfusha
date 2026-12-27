@@ -42,8 +42,12 @@ const figures=[...template.matchAll(/<svg\b([^>]*\bcad-schematic-svg\b[^>]*)>/g)
 assert.equal(descriptions.length,1);
 assert.equal(figures.length,1);
 
-function fixture(language) {
+function fixture(language, { run = true, alter = () => {} } = {}) {
   const root=new Element();
+  const interactive=new Element(),fallback=new Element();
+  interactive.hidden=true;fallback.hidden=false;
+  root.one.set("[data-cad-interactive]",interactive);
+  root.one.set("[data-cad-fallback]",fallback);
   const tabs=ids.map((id,i)=>{const el=new Element({cadStage:id});el.attrs=attrs(markup[i][1]);return el;});
   tabs[0].classes.add("active");
   const layers=ids.map((id,i)=>{const el=new Element();el.setAttribute("data-layer",id);if(i)el.classes.add("hidden");return el;});
@@ -53,8 +57,10 @@ function fixture(language) {
   for(const [name,el] of Object.entries(fields))root.one.set("[data-cad-"+name+"]",el);
   const document={body:{dataset:{language}},activeElement:null,querySelector:key=>key==="[data-mesh2cad-lab]"?root:null};
   tabs.forEach(tab=>tab.ownerDocument=document);
-  vm.runInNewContext(source,{document,HTMLElement:Element});
-  return {root,tabs,layers,fields,document};
+  const f={root,interactive,fallback,tabs,layers,fields,document};
+  alter(f);
+  if(run)vm.runInNewContext(source,{document,HTMLElement:Element});
+  return f;
 }
 
 for (const language of ["cs","en"]) {
@@ -70,7 +76,10 @@ for (const language of ["cs","en"]) {
       assert.equal(f.root.querySelector("[data-cad-desc]"),f.fields.desc);
       if(i===2)assert.match(f.fields.desc.textContent,language==="cs"?/Skutečný STEP export ani jeho editovatelnost nejsou doloženy/:/No real STEP export or editability has been verified/);
     }
-    assert.ok(template.includes("<noscript>")&&template.includes("not a manufacturing output"));
+    assert.match(template, /<div[^>]*data-cad-interactive\s+hidden>/);
+    assert.match(template, /<div[^>]*data-cad-fallback>/);
+    assert.doesNotMatch(template, /<noscript\b|\brequires-js\b/);
+    assert.ok(template.includes("not a manufacturing output"));
   });
   test("CAD stage buttons target visible content and the same dynamic description is an atomic polite status ("+language+")",()=>{
     const f=fixture(language);
@@ -88,6 +97,48 @@ for (const language of ["cs","en"]) {
       assert.equal(f.root.querySelector("[data-cad-desc]"),desc);
       assert.equal(f.document.activeElement,f.tabs[i]);
       assert.ok(desc.textContent.length>0);
+    }
+  });
+}
+
+for (const language of ["cs", "en"]) {
+  test("CAD without its separate lab script retains an honest keyboard-readable static overview (" + language + ")", () => {
+    const f=fixture(language,{run:false});
+    assert.equal(f.interactive.hidden,true);
+    assert.equal(f.fallback.hidden,false);
+    assert.match(template, /<div[^>]*data-cad-interactive\s+hidden>/);
+    assert.match(template, /<div[^>]*data-cad-fallback>/);
+    const fallback=template.slice(template.indexOf("data-cad-fallback"));
+    assert.match(fallback, /role="region" tabindex="0"/);
+    for(const label of (language==="cs"
+      ? ["Surový sken","Segmentace","CAD těleso","Neměřeno","ne výrobní výstup"]
+      : ["Raw Scan","Segmentation","CAD Solid","Not measured","not a manufacturing output"])) {
+      assert.ok(fallback.includes(label),label);
+    }
+    assert.ok(f.tabs.every(tab=>!tab.listeners.has("click")));
+  });
+  test("CAD reveals only a complete matching tab, layer and status interface ("+language+")",()=>{
+    const valid=fixture(language);
+    assert.equal(valid.interactive.hidden,false);
+    assert.equal(valid.fallback.hidden,true);
+    assert.equal(valid.fields.accuracy.textContent,language==="cs"?"Neměřeno":"Not measured");
+    assert.ok(valid.tabs.every(tab=>tab.listeners.has("click")));
+    for(const alter of [
+      f=>f.root.one.delete("[data-cad-accuracy]"),
+      f=>f.root.one.delete("[data-cad-fallback]"),
+      f=>{f.tabs[1].dataset.cadStage=f.tabs[0].dataset.cadStage;},
+      f=>f.layers[1].setAttribute("data-layer",ids[0]),
+      f=>f.layers[1].setAttribute("data-layer","unknown"),
+      f=>f.layers[1].classes.delete("hidden"),
+      f=>{f.layers[0].classes.add("hidden");f.layers[1].classes.delete("hidden");},
+      f=>f.tabs[1].classes.add("active"),
+      f=>f.tabs[0].classes.delete("active"),
+      f=>{Object.defineProperty(f.fields.desc,"textContent",{set(){throw Error("synthetic render failure");}});},
+    ]){
+      const f=fixture(language,{alter});
+      assert.equal(f.interactive.hidden,true);
+      assert.equal(f.fallback.hidden,false);
+      assert.ok(f.tabs.every(tab=>!tab.listeners.has("click")));
     }
   });
 }

@@ -39,8 +39,12 @@ const attributes = new Map([...resultTags[0][1].matchAll(/([\w-]+)(?:="([^"]*)")
   .map(match => [match[1], match[2] ?? ""]));
 assert.ok(template.includes("1 přesná definice") && template.includes("1 exact definition"));
 
-function fixture(language) {
+function fixture(language, { run = true, alter = () => {} } = {}) {
   const root = new Element();
+  const interactive = new Element(), fallback = new Element();
+  interactive.hidden = true; fallback.hidden = false;
+  root.one.set("[data-context-interactive]", interactive);
+  root.one.set("[data-context-fallback]", fallback);
   const result = new Element(), query = new Element(), results = new Element();
   result.attrs = new Map(attributes);
   result.textContent = language === "cs" ? "1 přesná definice" : "1 exact definition";
@@ -56,8 +60,10 @@ function fixture(language) {
     querySelector: key => key === "[data-context-lab]" ? root : null,
     createElement: () => new Element() };
   tabs.forEach(tab => { tab.ownerDocument = document; });
-  vm.runInNewContext(source, { document, HTMLElement: Element });
-  return { root, result, query, results, tabs, document };
+  const f = { root, interactive, fallback, result, query, results, tabs, document };
+  alter(f);
+  if (run) vm.runInNewContext(source, { document, HTMLElement: Element });
+  return f;
 }
 
 for (const language of ["cs", "en"]) {
@@ -93,6 +99,50 @@ for (const language of ["cs", "en"]) {
       assert.equal(f.result.textContent, expected);
       assert.equal(f.result.attrs.get("role"), "status");
       assert.equal(f.document.activeElement, f.tabs[index]);
+    }
+  });
+}
+
+for (const language of ["cs", "en"]) {
+  test("context without its separate lab script retains a complete honest static overview (" + language + ")", () => {
+    const f = fixture(language, { run: false });
+    assert.equal(f.interactive.hidden, true);
+    assert.equal(f.fallback.hidden, false);
+    assert.match(template, /<div[^>]*data-context-interactive\s+hidden>/);
+    assert.match(template, /<div[^>]*data-context-fallback>/);
+    assert.doesNotMatch(template, /<noscript\b|\brequires-js\b/);
+    const fallback = template.slice(template.indexOf("data-context-fallback"));
+    for (const label of (language === "cs"
+      ? ["1 přesná definice", "3 související místa", "Žádná shoda", "nejde o běh Local AI Hub"]
+      : ["1 exact definition", "3 related locations", "No matches", "not a Local AI Hub or live model run"])) {
+      assert.ok(fallback.includes(label), label);
+    }
+    for (const file of ["Auth/LoginLimiter.php:6-12", "Http/RateLimitMiddleware.php:6-18", "Auth/LoginLimiterTest.php:6-15"]) {
+      assert.ok(fallback.includes(file), file);
+    }
+    assert.ok(f.tabs.every(tab => !tab.listeners.has("click")));
+  });
+
+  test("context reveals only a complete bound interface and keeps valid focus (" + language + ")", () => {
+    const valid = fixture(language);
+    assert.equal(valid.interactive.hidden, false);
+    assert.equal(valid.fallback.hidden, true);
+    assert.equal(valid.results.children.length, 1);
+    assert.equal(valid.result.textContent, language === "cs" ? "1 přesná definice" : "1 exact definition");
+    assert.ok(valid.tabs.every(tab => tab.listeners.has("click")));
+    for (const alter of [
+      f => f.root.one.delete("[data-context-results]"),
+      f => f.root.one.delete("[data-context-fallback]"),
+      f => { f.tabs[1].dataset.contextScenario = f.tabs[0].dataset.contextScenario; },
+      f => { f.tabs[1].dataset.contextScenario = "unknown"; },
+      f => f.tabs[1].classes.add("active"),
+      f => f.tabs[0].classes.delete("active"),
+      f => { f.document.createElement = () => { throw Error("synthetic render failure"); }; },
+    ]) {
+      const f = fixture(language, { alter });
+      assert.equal(f.interactive.hidden, true);
+      assert.equal(f.fallback.hidden, false);
+      assert.ok(f.tabs.every(tab => !tab.listeners.has("click")));
     }
   });
 }

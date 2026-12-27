@@ -18,7 +18,8 @@ use App\Support\Language;
         </div>
     </div>
 
-    <div class="context-lab-shell requires-js" data-context-lab>
+    <div class="context-lab-shell" data-context-lab>
+        <div data-context-interactive hidden>
         <div class="lab-tabs lab-scenario-selector" role="group" aria-label="<?= $lang->value('Scénáře vyhledávání v kódu', 'Code retrieval scenarios') ?>">
             <button type="button" class="tab active" id="context-lab-symbol-def" data-context-scenario="symbol-def" aria-pressed="true">
                 <span class="tab-badge badge-neutral">01</span>
@@ -54,9 +55,19 @@ use App\Support\Language;
         <div class="context-disclaimer">
             <?= $lang->value('Ukázka používá připravenou fixture, bez modelu a živého indexu.', 'Prepared fixture; no model or live index is used.') ?>
         </div>
+        </div>
+        <div class="lab-fallback" data-context-fallback>
+            <h3><?= $lang->value('Statický přehled vyhledávání v kódu', 'Text-only code retrieval overview') ?></h3>
+            <ol>
+                <li><strong><?= $lang->value('Najdi definici LoginLimiter', 'Find the LoginLimiter definition') ?></strong> — <?= $lang->value('1 přesná definice', '1 exact definition') ?>.
+                    <code>tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12</code></li>
+                <li><strong><?= $lang->value('Kde se LoginLimiter používá?', 'Where is LoginLimiter used?') ?></strong> — <?= $lang->value('3 související místa', '3 related locations') ?>.
+                    <code>tests/fixtures/context-demo/src/Auth/LoginLimiter.php:6-12</code>,
+                    <code>tests/fixtures/context-demo/src/Http/RateLimitMiddleware.php:6-18</code>,
+                    <code>tests/fixtures/context-demo/tests/Auth/LoginLimiterTest.php:6-15</code></li>
+                <li><strong><?= $lang->value('Najdi symbol RequestBudget', 'Find the RequestBudget symbol') ?></strong> — <?= $lang->value('Žádná shoda', 'No matches') ?>.</li>
+            </ol>
+            <p><?= $lang->value('Výsledek pochází z připraveného fixture repozitáře; nejde o běh Local AI Hub ani živého modelu.', 'Results come from a prepared fixture repository, not a Local AI Hub or live model run.') ?></p>
+        </div>
     </div>
-
-    <noscript>
-        <p><?= $lang->value('Tři připravené scénáře ukazují přesnou definici, související místa a nenalezený symbol. Výsledek pochází z malého fixture repozitáře; nejde o běh Local AI Hub.', 'Three prepared scenarios show an exact definition, related locations, and a missing symbol. Results come from a small fixture repository, not a live Local AI Hub run.') ?></p>
-    </noscript>
 </section>

@@ -67,6 +67,8 @@ function fixture(hash='',language='en',{historyDenied=false,invalid=false}={}){
   }
   list(c.root,'[data-concurrency-tab]',c.tabs);list(c.root,'[data-concurrency-panel]',c.panels);
   const contextLab={root:new Element(),ids:['symbol-def','multi-ref','ambiguous']};
+  contextLab.controls=register(contextLab.root,'[data-context-interactive]',new Element());contextLab.controls.hidden=true;
+  contextLab.fallback=register(contextLab.root,'[data-context-fallback]',new Element());
   contextLab.tabs=contextLab.ids.map((id,i)=>{const n=tab('contextScenario',id,i===0,'');n.id='context-lab-'+id;return n;});
   list(contextLab.root,'[data-context-scenario]',contextLab.tabs);
   contextLab.query=register(contextLab.root,'[data-context-query]',new Element());
@@ -74,6 +76,8 @@ function fixture(hash='',language='en',{historyDenied=false,invalid=false}={}){
   contextLab.results=register(contextLab.root,'[data-context-results]',new Element());
   contextLab.result.textContent=language==='en'?'1 exact definition':'1 přesná definice';
   const cad={root:new Element(),ids:['raw-scan','segmented','analytical-cad']};
+  cad.controls=register(cad.root,'[data-cad-interactive]',new Element());cad.controls.hidden=true;
+  cad.fallback=register(cad.root,'[data-cad-fallback]',new Element());
   cad.tabs=cad.ids.map((id,i)=>{const n=tab('cadStage',id,i===0,'mesh2cad-stage-visual');n.id='mesh2cad-stage-'+id;return n;});
   list(cad.root,'[data-cad-stage]',cad.tabs);
   cad.layers=cad.ids.map((id,i)=>{const n=new Element();n.setAttribute('data-layer',id);n.classList.toggle('hidden',i!==0);return n;});
