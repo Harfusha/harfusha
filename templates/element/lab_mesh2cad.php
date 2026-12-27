@@ -20,15 +20,15 @@ use App\Support\Language;
 
     <div class="mesh2cad-lab-shell requires-js" data-mesh2cad-lab>
         <div class="lab-tabs lab-scenario-selector" role="group" aria-label="<?= $lang->value('Fáze rekonstrukce', 'Reconstruction stages') ?>">
-            <button type="button" class="tab active" data-cad-stage="raw-scan" aria-pressed="true" aria-controls="mesh2cad-stage-visual">
+            <button type="button" class="tab active" id="mesh2cad-stage-raw-scan" data-cad-stage="raw-scan" aria-pressed="true" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-warning">01</span>
                 <span><?= $lang->value('Surový 3D sken (Mesh)', 'Raw 3D Scan (Mesh)') ?></span>
             </button>
-            <button type="button" class="tab" data-cad-stage="segmented" aria-pressed="false" aria-controls="mesh2cad-stage-visual">
+            <button type="button" class="tab" id="mesh2cad-stage-segmented" data-cad-stage="segmented" aria-pressed="false" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-neutral">02</span>
                 <span><?= $lang->value('Segmentace a filtrace šumu', 'Segmentation & Filtering') ?></span>
             </button>
-            <button type="button" class="tab" data-cad-stage="analytical-cad" aria-pressed="false" aria-controls="mesh2cad-stage-visual">
+            <button type="button" class="tab" id="mesh2cad-stage-analytical-cad" data-cad-stage="analytical-cad" aria-pressed="false" aria-controls="mesh2cad-stage-visual">
                 <span class="tab-badge badge-success">03</span>
                 <span><?= $lang->value('B-Rep CAD těleso (STEP)', 'B-Rep CAD Solid (STEP)') ?></span>
             </button>

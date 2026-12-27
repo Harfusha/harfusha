@@ -238,9 +238,13 @@
       selected = id;
       const hash = '#node-' + id;
       if (window.location.hash !== hash) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+        try {
+          window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + hash);
+          window.dispatchEvent(new Event('portfolio:locationchange'));
+        } catch {
+          // A denied history update must not prevent the chosen model from rendering.
+        }
       }
-      window.dispatchEvent(new Event('portfolio:locationchange'));
       render();
       if (focusNode) {
         /** @type {HTMLElement|null} */ (devices.querySelector(`[data-lab-node-id="${id}"]`))?.focus();

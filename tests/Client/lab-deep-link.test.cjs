@@ -18,6 +18,8 @@ function fixture(hash='',language='en',{historyDenied=false,invalid=false}={}){
     getAttribute(n){return this.attrs.get(n)??null;}
     setAttribute(n,v){this.attrs.set(n,String(v));}
     removeAttribute(n){this.attrs.delete(n);}
+    append(...nodes){this.children.push(...nodes);}
+    replaceChildren(...nodes){this.children=[...nodes];}
     addEventListener(n,f){this.events.set(n,f);}
     querySelector(s){return this.singles.get(s)??null;}
     querySelectorAll(s){return this.lists.get(s)??[];}
@@ -64,12 +66,26 @@ function fixture(hash='',language='en',{historyDenied=false,invalid=false}={}){
     panel.inner=new Element();panel.children.push(panel.inner);
   }
   list(c.root,'[data-concurrency-tab]',c.tabs);list(c.root,'[data-concurrency-panel]',c.panels);
+  const contextLab={root:new Element(),ids:['symbol-def','multi-ref','ambiguous']};
+  contextLab.tabs=contextLab.ids.map((id,i)=>{const n=tab('contextScenario',id,i===0,'');n.id='context-lab-'+id;return n;});
+  list(contextLab.root,'[data-context-scenario]',contextLab.tabs);
+  contextLab.query=register(contextLab.root,'[data-context-query]',new Element());
+  contextLab.result=register(contextLab.root,'[data-context-result]',new Element());
+  contextLab.results=register(contextLab.root,'[data-context-results]',new Element());
+  contextLab.result.textContent=language==='en'?'1 exact definition':'1 přesná definice';
+  const cad={root:new Element(),ids:['raw-scan','segmented','analytical-cad']};
+  cad.tabs=cad.ids.map((id,i)=>{const n=tab('cadStage',id,i===0,'mesh2cad-stage-visual');n.id='mesh2cad-stage-'+id;return n;});
+  list(cad.root,'[data-cad-stage]',cad.tabs);
+  cad.layers=cad.ids.map((id,i)=>{const n=new Element();n.setAttribute('data-layer',id);n.classList.toggle('hidden',i!==0);return n;});
+  list(cad.root,'[data-layer]',cad.layers);
+  for(const name of ['format','entities','accuracy','editability','desc'])cad[name]=register(cad.root,'[data-cad-'+name+']',new Element());
+  cad.format.textContent='STL / OBJ (Mesh)';
   const languageLink=new Element('language-link');languageLink.setAttribute('href',language==='en'?'/cs/projects/harfusha-lab':'/en/projects/harfusha-lab');
-  const rootSingles=new Map([['[data-lifecycle-lab]',lifecycle.root],['[data-type-safety-lab]',types.root],['[data-concurrency-lab]',c.root],['#concurrency-lab-data',stepData],['.lang-toggle',languageLink]]);
+  const rootSingles=new Map([['[data-lifecycle-lab]',lifecycle.root],['[data-type-safety-lab]',types.root],['[data-concurrency-lab]',c.root],['#concurrency-lab-data',stepData],['.lang-toggle',languageLink],['[data-context-lab]',contextLab.root],['[data-mesh2cad-lab]',cad.root]]);
   const body=new Element('body',{language}),outside=new Element('outside');
-  const allPanels=[...lifecycle.panels,...types.panels,...c.panels];
+  const allPanels=[...lifecycle.panels,...types.panels,...c.panels,...contextLab.tabs,...cad.tabs];
   document={body,documentElement:new Element(),activeElement:outside,querySelector:s=>rootSingles.get(s)??null,
-    querySelectorAll:s=>s==='.lang-toggle'?[languageLink]:[],getElementById:id=>allPanels.find(p=>p.id===id)||null};
+    querySelectorAll:s=>s==='.lang-toggle'?[languageLink]:[],getElementById:id=>allPanels.find(p=>p.id===id)||null,createElement:()=>new Element()};
   const events=new Map(),history=[],dispatched=[];
   const loc={hash,pathname:'/en/projects/harfusha-lab',search:'?from=fixture',origin:'https://example.test',href:'https://example.test/en/projects/harfusha-lab?from=fixture'+hash};
   const state={fixture:'preserve'};
@@ -80,7 +96,7 @@ function fixture(hash='',language='en',{historyDenied=false,invalid=false}={}){
     dispatchEvent(e){dispatched.push(e.type);for(const fn of events.get(e.type)||[])fn(e);}};
   const context={window,document,HTMLElement:Element,Node:Element,HTMLDetailsElement:class extends Element{},Event,URL};
   vm.createContext(context);vm.runInContext(app,context,{filename:'app.js'});vm.runInContext(labs,context,{filename:'labs.js'});
-  return {lifecycle,types,concurrency:c,languageLink,history,dispatched,window,document,outside,state,allPanels,
+  return {lifecycle,types,concurrency:c,contextLab,cad,languageLink,history,dispatched,window,document,outside,state,allPanels,
     hash(next){window.location.hash=next;window.dispatchEvent(new Event('hashchange'));}};
 }
 function active(lab,index){
@@ -133,4 +149,53 @@ test('invalid type-safety association preserves server fallback instead of inven
   const f=fixture('#type-safety-panel-after','en',{invalid:true});
   assert.equal(f.types.controls.hidden,true);assert.equal(f.types.panels[0].hidden,false);assert.equal(f.types.panels[1].hidden,false);
   assert.equal(f.history.length,0);
+});
+
+const chosen=(lab,index)=>lab.tabs.forEach((tab,i)=>assert.equal(tab.getAttribute('aria-pressed'),String(i===index)));
+test('context retrieval direct fragment restores exact scenario and existing locale link',()=>{
+  const f=fixture('#context-lab-multi-ref','en');
+  chosen(f.contextLab,1);assert.equal(f.contextLab.result.textContent,'3 related locations');
+  assert.match(f.languageLink.getAttribute('href'),/#context-lab-multi-ref$/);
+  assert.equal(f.history.length,0);
+});
+test('CAD direct fragment restores exact stage and honest concept metadata',()=>{
+  const f=fixture('#mesh2cad-stage-analytical-cad','en');
+  chosen(f.cad,2);assert.equal(f.cad.format.textContent,'STEP / IGES B-Rep (CAD Solid)');
+  assert.equal(f.cad.accuracy.textContent,'Not measured');
+  f.cad.layers.forEach((layer,i)=>assert.equal(layer.classList.contains('hidden'),i!==2));
+  assert.match(f.languageLink.getAttribute('href'),/#mesh2cad-stage-analytical-cad$/);
+  assert.equal(f.history.length,0);
+});
+for (const [lab,fragment] of [['contextLab','#context-lab-ambiguous'],['cad','#mesh2cad-stage-analytical-cad']]) {
+  test(lab+' click remembers exact stable link without adding duplicate history',()=>{
+    const f=fixture('#unrelated','cs');const item=f[lab];
+    item.tabs[2].click();chosen(item,2);
+    assert.deepEqual(f.history,[{nextState:f.state,url:'/en/projects/harfusha-lab?from=fixture'+fragment}]);
+    assert.match(f.languageLink.getAttribute('href'),new RegExp(fragment+'$'));
+    assert.equal(f.document.activeElement,item.tabs[2]);
+    item.tabs[2].click();assert.equal(f.history.length,1);
+    assert.equal(f.dispatched.filter(x=>x==='portfolio:locationchange').length,1);
+  });
+}
+test('cross-lab hash changes preserve other state, unknown fragment is harmless, replaced context focus is safe',()=>{
+    const f=fixture('#context-lab-multi-ref');chosen(f.contextLab,1);
+    f.contextLab.results.children[0].focus();
+    f.hash('#context-lab-ambiguous');chosen(f.contextLab,2);
+    assert.equal(f.document.activeElement,f.contextLab.tabs[2]);
+    f.outside.focus();f.hash('#mesh2cad-stage-segmented');chosen(f.cad,1);
+    chosen(f.contextLab,2);assert.equal(f.document.activeElement,f.outside);
+    f.hash('#unrelated');chosen(f.cad,1);chosen(f.contextLab,2);
+    assert.equal(f.history.length,0);
+});
+test('history denial preserves ordinary context and CAD interaction',()=>{
+    const f=fixture('#unrelated','en',{historyDenied:true});
+    f.contextLab.tabs[1].click();chosen(f.contextLab,1);assert.equal(f.contextLab.result.textContent,'3 related locations');
+    f.cad.tabs[2].click();chosen(f.cad,2);
+    assert.equal(f.window.location.hash,'#unrelated');assert.equal(f.history.length,0);
+});
+test('exact public view markup has every unique stable link target',()=>{
+    for(const [file,prefix,ids] of [['lab_context.php','context-lab-',['symbol-def','multi-ref','ambiguous']],['lab_mesh2cad.php','mesh2cad-stage-',['raw-scan','segmented','analytical-cad']]]){
+      const markup=fs.readFileSync(path.resolve(__dirname,'../../templates/element',file),'utf8');
+      for(const id of ids)assert.equal(markup.split('id="'+prefix+id+'"').length,2,prefix+id);
+    }
 });

@@ -10,6 +10,8 @@
   const initial = new Map(forms.map(form => [form, snapshot(form)]));
   /** @type {Set<HTMLFormElement>} */
   const pending = new Set();
+  /** @type {Set<HTMLFormElement>} */
+  const confirmed = new Set();
   let listening = false;
 
   /** @param {BeforeUnloadEvent} event */
@@ -17,11 +19,32 @@
     event.preventDefault();
     event.returnValue = '';
   };
-  const update = () => {
-    const dirty = forms.some(form => form.hasAttribute('data-dirty-guard') && snapshot(form) !== initial.get(form));
+  /** @type {HTMLFormElement|null} */
+  let dirtyWitness = null;
+  /** @param {HTMLFormElement} form */
+  const isDirty = form => form.hasAttribute('data-dirty-guard') && snapshot(form) !== initial.get(form);
+  /** @param {HTMLFormElement|null} [preferred] */
+  const hasDirty = (preferred = null) => {
+    const previous = dirtyWitness;
+    if (preferred && isDirty(preferred)) { dirtyWitness = preferred; return true; }
+    if (previous && previous !== preferred && isDirty(previous)) return true;
+    // When no currently checked form proves the page is dirty, check all
+    // other forms before removing the guard, including silent value changes.
+    dirtyWitness = null;
+    for (const form of forms) {
+      if (form === preferred || form === previous || !isDirty(form)) continue;
+      dirtyWitness = form;
+      return true;
+    }
+    return false;
+  };
+  /** @param {HTMLFormElement|null} [preferred] */
+  const update = (preferred = null) => {
+    const dirty = hasDirty(preferred);
     if (dirty && !listening) window.addEventListener('beforeunload', warn);
     if (!dirty && listening) window.removeEventListener('beforeunload', warn);
     listening = dirty;
+    return dirty;
   };
 
   /** @param {HTMLFormElement} form @param {string} message */
@@ -39,6 +62,45 @@
     if (notice instanceof HTMLElement) notice.focus();
   }
 
+  /** @param {HTMLFormElement} form */
+  const submitButtons = form => Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'))
+    .filter(button => button instanceof HTMLButtonElement || button instanceof HTMLInputElement);
+
+  /** @param {HTMLFormElement} form @param {FormData|URLSearchParams} values */
+  function revisionScope(form, values) {
+    const revision = values.get('revision_token');
+    if (typeof revision !== 'string' || !revision) return null;
+    const path = new URL(form.action, window.location.origin).pathname;
+    const entity = path === '/admin/project' ? values.get('slug')
+      : path === '/admin/journal/update' ? values.get('id') : null;
+    return typeof entity === 'string' && entity ? JSON.stringify([path, entity, revision]) : null;
+  }
+
+  /** @param {HTMLFormElement} form @param {string} message */
+  function showSaved(form, message) {
+    let notice = form.querySelector('[data-editor-saved]');
+    if (!notice) {
+      notice = document.createElement('p');
+      notice.className = 'notice';
+      notice.setAttribute('data-editor-saved', '');
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-atomic', 'true');
+      form.prepend(notice);
+    }
+    notice.textContent = message;
+  }
+
+  /** @param {HTMLFormElement} form @param {URLSearchParams} body */
+  function retireConfirmedForms(form, body) {
+    const scope = revisionScope(form, body);
+    for (const candidate of forms) {
+      if (candidate !== form && (!scope || revisionScope(candidate, new FormData(candidate)) !== scope)) continue;
+      confirmed.add(candidate);
+      submitButtons(candidate).forEach(button => { button.disabled = true; });
+      if (candidate !== form) showSaved(candidate, 'This entry was saved through another form. Copy any unsaved edits and reload its current version before saving again.');
+    }
+  }
+
   /** @param {number} status */
   function errorMessage(status) {
     switch (status) {
@@ -53,12 +115,17 @@
   }
 
   for (const form of forms) {
-    form.addEventListener('input', update);
-    form.addEventListener('change', update);
+    form.addEventListener('input', () => update(form));
+    form.addEventListener('change', () => update(form));
     form.addEventListener('submit', async event => {
+      if (confirmed.has(form)) {
+        event.preventDefault();
+        showSaved(form, 'Save confirmed. Copy any unsaved edits and reload the current version before saving again.');
+        return;
+      }
       if (typeof fetch !== 'function') {
         initial.set(form, snapshot(form));
-        update();
+        update(form);
         return;
       }
       event.preventDefault();
@@ -71,14 +138,12 @@
         }
         body.append(key, value);
       }
+      const submitted = JSON.stringify(Array.from(body.entries()));
       pending.add(form);
       form.setAttribute('aria-busy', 'true');
       form.querySelector('[data-editor-error]')?.remove();
-      const buttons = Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'))
-        .filter(button => button instanceof HTMLButtonElement || button instanceof HTMLInputElement);
-      const enabled = buttons.filter(button => !button.disabled);
+      const enabled = submitButtons(form).filter(button => !button.disabled);
       enabled.forEach(button => { button.disabled = true; });
-      const submitted = snapshot(form);
       try {
         const response = await fetch(form.action, {
           method: 'POST', credentials: 'same-origin', redirect: 'manual', body,
@@ -86,7 +151,15 @@
         });
         if (response.type === 'opaqueredirect' || response.status === 303) {
           initial.set(form, submitted);
-          update();
+          const dirty = update(form);
+          retireConfirmedForms(form, body);
+          if (dirty || pending.size > 1) {
+            showSaved(form, dirty
+              ? 'Save confirmed. Unsaved edits are still on this page. Copy them before reloading the current version.'
+              : 'Save confirmed. Another save is still in progress. This form needs the current version before saving again.');
+            return;
+          }
+          showSaved(form, 'Save confirmed. Loading the current version…');
           const target = new URL('/admin', window.location.origin);
           const current = new URLSearchParams(window.location.search);
           for (const key of ['project', 'journal_page', 'journal_search']) {
@@ -94,7 +167,8 @@
             if (value) target.searchParams.set(key, value);
           }
           target.searchParams.set('saved', '1');
-          window.location.assign(target.toString());
+          try { window.location.assign(target.toString()); }
+          catch (_) { showSaved(form, 'Save confirmed. Reload the current version before saving again.'); }
           return;
         }
         showError(form, errorMessage(response.status));
@@ -103,7 +177,7 @@
       } finally {
         pending.delete(form);
         form.removeAttribute('aria-busy');
-        enabled.forEach(button => { button.disabled = false; });
+        if (!confirmed.has(form)) enabled.forEach(button => { button.disabled = false; });
       }
     });
   }

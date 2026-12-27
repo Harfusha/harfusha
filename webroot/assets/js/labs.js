@@ -399,20 +399,27 @@ final class LoginLimiterTest extends TestCase
       }
     };
     const tabs = $$('[data-context-scenario]', root);
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const scenarioKey = tab.dataset.contextScenario || '';
-        const data = scenarios[scenarioKey];
-        if (!data) return;
-
-        tabs.forEach(t => {
-          const active = t.dataset.contextScenario === scenarioKey;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-pressed', String(active));
-        });
-        render(data);
+    const selectScenario = (scenarioKey, updateHash = false) => {
+      const target = tabs.find(tab => tab.dataset.contextScenario === scenarioKey);
+      if (!target || !scenarioKey || !Object.hasOwn(scenarios, scenarioKey)) return;
+      const data = scenarios[scenarioKey];
+      const restoreFocus = results.contains?.(document.activeElement);
+      tabs.forEach(t => {
+        const active = t === target;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-pressed', String(active));
       });
-    });
+      render(data);
+      if (restoreFocus) target.focus();
+      if (updateHash && target.id === 'context-lab-' + scenarioKey) rememberPanel(target);
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => selectScenario(tab.dataset.contextScenario, true)));
+    const selectHash = () => {
+      const tab = panelFromHash(tabs);
+      if (tab && tab.id === 'context-lab-' + tab.dataset.contextScenario) selectScenario(tab.dataset.contextScenario);
+    };
+    selectHash();
+    watchPanelHash(selectHash);
   }
   initContextLab();
 
@@ -446,35 +453,37 @@ final class LoginLimiterTest extends TestCase
 
     const tabs = $$('[data-cad-stage]', root);
     const layers = Array.from(root.querySelectorAll('[data-layer]'));
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const stageKey = tab.dataset.cadStage || '';
-        const data = stages[stageKey];
-        if (!data) return;
-
-        tabs.forEach(t => {
-          const active = t.dataset.cadStage === stageKey;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-pressed', String(active));
-        });
-
-        layers.forEach(layer => {
-          layer.classList.toggle('hidden', layer.getAttribute('data-layer') !== stageKey);
-        });
-
-        const formatEl = $('[data-cad-format]', root);
-        const entitiesEl = $('[data-cad-entities]', root);
-        const accuracyEl = $('[data-cad-accuracy]', root);
-        const editabilityEl = $('[data-cad-editability]', root);
-        const descEl = $('[data-cad-desc]', root);
-
-        if (formatEl) formatEl.textContent = data.format;
-        if (entitiesEl) entitiesEl.textContent = data.entities;
-        if (accuracyEl) accuracyEl.textContent = data.accuracy;
-        if (editabilityEl) editabilityEl.textContent = data.editability;
-        if (descEl) descEl.textContent = data.desc;
+    const selectStage = (stageKey, updateHash = false) => {
+      const target = tabs.find(tab => tab.dataset.cadStage === stageKey);
+      if (!target || !stageKey || !Object.hasOwn(stages, stageKey)) return;
+      const data = stages[stageKey];
+      tabs.forEach(t => {
+        const active = t === target;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-pressed', String(active));
       });
-    });
+      layers.forEach(layer => {
+        layer.classList.toggle('hidden', layer.getAttribute('data-layer') !== stageKey);
+      });
+      const formatEl = $('[data-cad-format]', root);
+      const entitiesEl = $('[data-cad-entities]', root);
+      const accuracyEl = $('[data-cad-accuracy]', root);
+      const editabilityEl = $('[data-cad-editability]', root);
+      const descEl = $('[data-cad-desc]', root);
+      if (formatEl) formatEl.textContent = data.format;
+      if (entitiesEl) entitiesEl.textContent = data.entities;
+      if (accuracyEl) accuracyEl.textContent = data.accuracy;
+      if (editabilityEl) editabilityEl.textContent = data.editability;
+      if (descEl) descEl.textContent = data.desc;
+      if (updateHash && target.id === 'mesh2cad-stage-' + stageKey) rememberPanel(target);
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => selectStage(tab.dataset.cadStage, true)));
+    const selectHash = () => {
+      const tab = panelFromHash(tabs);
+      if (tab && tab.id === 'mesh2cad-stage-' + tab.dataset.cadStage) selectStage(tab.dataset.cadStage);
+    };
+    selectHash();
+    watchPanelHash(selectHash);
   }
   initMesh2CadLab();
 })();

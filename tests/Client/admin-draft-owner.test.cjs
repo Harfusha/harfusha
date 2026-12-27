@@ -1,0 +1,146 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const test=require('node:test');
+const source=fs.readFileSync('webroot/assets/js/admin.js','utf8');
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
+function fixture({native=false,denyNav=false,extraCount=0}={}){
+    let document, formDataReads=0;
+    class HTMLElement{
+        constructor(){this.attrs=new Map();this.children=[];this.handlers=new Map();this.textContent='';this.disabled=false;}
+        setAttribute(k,v){this.attrs.set(k,String(v));}
+        getAttribute(k){return this.attrs.get(k)??null;}
+        hasAttribute(k){return this.attrs.has(k);}
+        removeAttribute(k){this.attrs.delete(k);}
+        addEventListener(k,f){this.handlers.set(k,f);}
+        focus(){document.activeElement=this;}
+        remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);}
+    }
+    class HTMLButtonElement extends HTMLElement{}
+    class HTMLInputElement extends HTMLElement{}
+    class HTMLFormElement extends HTMLElement{
+        constructor(path,values,dirty=true){super();this.action='https://portfolio.example'+path;this.values={...values};this.button=new HTMLButtonElement();
+            this.setAttribute(dirty?'data-dirty-guard':'data-editor-action','');this.field=new HTMLInputElement();}
+        querySelector(s){return this.children.find(c=>c.hasAttribute(s.slice(1,-1)))||null;}
+        querySelectorAll(){return [this.button];}
+        prepend(node){node.parent=this;this.children.unshift(node);}
+        edit(name,value){this.values[name]=value;this.field.focus();this.handlers.get('input')?.();}
+        submit(){const event={defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};return {event,promise:this.handlers.get('submit')(event)};}
+    }
+    class FormData{
+        constructor(form){formDataReads++;this.values=Object.entries(form.values);}
+        entries(){return this.values[Symbol.iterator]();}
+        [Symbol.iterator](){return this.entries();}
+        get(name){return this.values.find(([k])=>k===name)?.[1]??null;}
+    }
+    const project=new HTMLFormElement('/admin/project',{slug:'alpha',revision_token:'rev-p',summary_cs:'original'});
+    const reset=new HTMLFormElement('/admin/project',{slug:'alpha',revision_token:'rev-p',operation:'reset',confirm_reset:'yes'},false);
+    const journal=new HTMLFormElement('/admin/journal/update',{id:'17',revision_token:'rev-j',body_en:'original'});
+    const publish=new HTMLFormElement('/admin/journal/update',{id:'17',revision_token:'rev-j',operation:'publish'},false);
+    const sameTokenForeign=new HTMLFormElement('/admin/journal/update',{id:'18',revision_token:'rev-j',body_en:'foreign'});
+    const create=new HTMLFormElement('/admin/journal',{title_en:'',body_en:''});
+    const extras=Array.from({length:extraCount},(_,i)=>new HTMLFormElement('/admin/journal/update',{id:String(100+i),revision_token:'fixture-'+i,body_en:'original'}));
+    const late=extraCount?new HTMLFormElement('/admin/journal/update',{id:'999',revision_token:'late',body_en:'original'}):null;
+    const forms=[project,reset,journal,publish,sameTokenForeign,create,...extras,...(late?[late]:[])];
+    const outside=new HTMLElement();
+    document={activeElement:outside,querySelectorAll:()=>forms,createElement:()=>new HTMLElement()};
+    const events=new Map(),destinations=[],requests=[],gates=[];
+    const window={location:{origin:'https://portfolio.example',search:'?project=alpha&journal_page=2&journal_search=filter&extra=ignore',
+        assign(target){if(denyNav)throw Error('navigation denied');destinations.push(target);}},
+        addEventListener(k,f){events.set(k,f);},removeEventListener(k,f){if(events.get(k)===f)events.delete(k);}};
+    const fetch=async(url,options)=>{requests.push({url,body:Object.fromEntries(options.body)});const gate=deferred();gates.push(gate);return gate.promise;};
+    vm.runInNewContext(source,{document,window,HTMLElement,HTMLFormElement,HTMLButtonElement,HTMLInputElement,FormData,URL,URLSearchParams,...(!native&&{fetch})});
+    const notice=form=>form.children.map(x=>x.textContent).join(' ');
+    const ok=index=>gates[index].resolve({type:'opaqueredirect',status:0});
+    return {project,reset,journal,publish,sameTokenForeign,create,forms,outside,document,window,events,destinations,requests,gates,notice,ok,extras,late,reads:()=>formDataReads,resetReads:()=>{formDataReads=0;}};
+}
+test('ordinary clean acknowledged save keeps exact existing redirect and does not permit replay',async()=>{
+    const f=fixture();f.project.edit('summary_cs','submitted');assert.ok(f.events.has('beforeunload'));
+    const write=f.project.submit();assert.equal(f.requests.length,1);f.ok(0);await write.promise;
+    assert.deepEqual(f.destinations,['https://portfolio.example/admin?project=alpha&journal_page=2&journal_search=filter&saved=1']);
+    assert.equal(f.events.has('beforeunload'),false);
+    assert.ok(f.project.button.disabled);assert.ok(f.reset.button.disabled);
+    await f.project.submit().promise;await f.reset.submit().promise;assert.equal(f.requests.length,1);
+});
+test('newer edits in saved project remain on page, focused and guarded',async()=>{
+    const f=fixture();f.project.edit('summary_cs','submitted');
+    const write=f.project.submit();f.project.edit('summary_cs','newer edit');
+    f.ok(0);await write.promise;
+    assert.deepEqual(f.destinations,[]);assert.equal(f.requests[0].body.summary_cs,'submitted');
+    assert.equal(f.project.values.summary_cs,'newer edit');assert.equal(f.document.activeElement,f.project.field);
+    assert.ok(f.events.has('beforeunload'));assert.match(f.notice(f.project),/Save confirmed/);
+    const unload={prevented:false,preventDefault(){this.prevented=true;}};f.events.get('beforeunload')(unload);assert.equal(unload.prevented,true);
+    assert.ok(f.project.button.disabled&&f.reset.button.disabled);
+    await f.project.submit().promise;await f.reset.submit().promise;assert.equal(f.requests.length,1);
+});
+test('saving one form preserves another unsaved draft and does not disable a foreign entity',async()=>{
+    const f=fixture();f.journal.edit('body_en','submitted');const write=f.journal.submit();
+    f.sameTokenForeign.edit('body_en','other unsaved');f.ok(0);await write.promise;
+    assert.deepEqual(f.destinations,[]);assert.equal(f.document.activeElement,f.sameTokenForeign.field);
+    assert.equal(f.sameTokenForeign.values.body_en,'other unsaved');assert.ok(f.events.has('beforeunload'));
+    assert.ok(f.journal.button.disabled&&f.publish.button.disabled);assert.equal(f.sameTokenForeign.button.disabled,false);
+    const second=f.sameTokenForeign.submit();assert.equal(f.requests.length,2);
+    f.gates[1].resolve({type:'basic',status:409});await second.promise;
+    assert.equal(f.sameTokenForeign.button.disabled,false);
+});
+test('acknowledged save does not navigate away while a different form remains pending',async()=>{
+    const f=fixture();f.project.edit('summary_cs','submitted');f.journal.edit('body_en','other');
+    const project=f.project.submit(),journal=f.journal.submit();
+    f.ok(0);await project.promise;
+    assert.deepEqual(f.destinations,[]);assert.ok(f.project.button.disabled);assert.ok(f.journal.button.disabled);
+    f.gates[1].resolve({type:'basic',status:409});await journal.promise;
+    assert.deepEqual(f.destinations,[]);assert.equal(f.journal.values.body_en,'other');assert.match(f.notice(f.journal),/entry changed/);
+    assert.equal(f.journal.button.disabled,false);
+});
+test('acknowledged journal creation with a newer local edit cannot duplicate the submitted note',async()=>{
+    const f=fixture();f.create.edit('title_en','first note');f.create.edit('body_en','content');
+    const write=f.create.submit();f.create.edit('body_en','next version');
+    f.gates[0].resolve({type:'basic',status:303});await write.promise;
+    assert.deepEqual(f.destinations,[]);assert.equal(f.create.values.body_en,'next version');assert.ok(f.create.button.disabled);
+    await f.create.submit().promise;assert.equal(f.requests.length,1);
+});
+test('acknowledged reset keeps dirty sibling form whose exact revision is now terminal',async()=>{
+    const f=fixture();f.project.edit('summary_cs','unsaved project');
+    const write=f.reset.submit();f.ok(0);await write.promise;
+    assert.equal(f.project.values.summary_cs,'unsaved project');assert.deepEqual(f.destinations,[]);
+    assert.ok(f.project.button.disabled&&f.reset.button.disabled);assert.match(f.notice(f.project),/reload/i);
+    assert.equal(f.document.activeElement,f.project.field);
+    await f.project.submit().promise;assert.equal(f.requests.length,1);
+});
+test('actual rejection keeps edited values, dirty warning and retry usable',async()=>{
+    const f=fixture();f.project.edit('summary_cs','edited');const write=f.project.submit();
+    f.gates[0].resolve({type:'basic',status:422});await write.promise;
+    assert.deepEqual(f.destinations,[]);assert.equal(f.project.values.summary_cs,'edited');
+    assert.ok(f.events.has('beforeunload'));assert.equal(f.project.button.disabled,false);
+    assert.match(f.notice(f.project),/server rejected/);
+    const retry=f.project.submit();assert.equal(f.requests.length,2);f.gates[1].reject(Error('synthetic'));await retry.promise;
+});
+test('blocked navigation after confirmed save stays terminal and truthful',async()=>{
+    const f=fixture({denyNav:true});f.project.edit('summary_cs','submitted');const write=f.project.submit();f.ok(0);await write.promise;
+    assert.deepEqual(f.destinations,[]);assert.match(f.notice(f.project),/Save confirmed/);
+    assert.ok(f.project.button.disabled);await f.project.submit().promise;assert.equal(f.requests.length,1);
+});
+test('native no-fetch fallback and existing dirty navigation guard unchanged',async()=>{
+    const f=fixture({native:true});f.project.edit('summary_cs','edited');assert.ok(f.events.has('beforeunload'));
+    const submitted=f.project.submit();await submitted.promise;
+    assert.equal(submitted.event.defaultPrevented,false);assert.equal(f.events.has('beforeunload'),false);
+    assert.equal(f.requests.length,0);
+});
+
+test('typing in a late editorial form reads only one dirty witness, while silent changes/reversions remain exact',()=>{
+    const f=fixture({extraCount:60});f.resetReads();
+    for(let i=0;i<50;i++)f.late.edit('body_en','changed-'+i);
+    const reads=f.reads();assert.ok(f.events.has('beforeunload'));
+    assert.equal(f.late.values.body_en,'changed-49');
+    // Any other dirty form may have changed without dispatching an input event.
+    f.extras[0].values.body_en='silent change';f.late.edit('body_en','original');
+    assert.ok(f.events.has('beforeunload'),'silent dirty form still guards navigation');
+    f.extras[0].values.body_en='original';f.extras[1].values.body_en='second silent change';
+    f.late.edit('body_en','original');assert.ok(f.events.has('beforeunload'),'stale witness cannot hide a different dirty form');
+    f.extras[1].values.body_en='original';f.late.edit('body_en','original');
+    assert.equal(f.events.has('beforeunload'),false,'full clean recheck clears old silent witness');
+    assert.equal(f.requests.length,0);
+    console.log('Late editor FormData reads for 50 synthetic edits:', reads);
+    assert.equal(reads,50,'one exact snapshot per edited dirty form');
+});

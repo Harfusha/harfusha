@@ -100,16 +100,26 @@ function renderLab(language = 'en', options = {}) {
     traceFlow: (...args) => { calls.push(args); return core.traceFlow(...args); },
   };
   const windowListeners = new Map();
+  const historyCalls = [], locationEvents = [];
+  const historyState = { fixture: 'preserve' };
   const window = {
     HarfushaLabCore: options.missingCore ? undefined : options.partialCore ? { affectedNodes: countedCore.affectedNodes } : countedCore,
     location: { hash: options.initialHash || '', pathname: '/', search: '' },
-    history: { replaceState(_state, _title, url) { window.location.hash = new URL(url, 'https://synthetic.example.test').hash; } },
+    history: options.missingHistory ? undefined : {
+      state: historyState,
+      replaceState(state, _title, url) {
+        historyCalls.push({state, url});
+        if (options.deniedHistory) throw new DOMException('History unavailable', 'SecurityError');
+        window.location.hash = new URL(url, 'https://synthetic.example.test').hash;
+      },
+    },
     addEventListener(type, callback) { windowListeners.set(type, callback); },
-    dispatchEvent() {},
+    dispatchEvent(event) { locationEvents.push(event.type); },
   };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../webroot/assets/js/homelab.js'), 'utf8'), { document, window, HTMLElement: Element, Event });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../webroot/assets/js/homelab.js'), 'utf8'), { document, window, HTMLElement: Element, Event, DOMException });
   return { root, fallback, scenarioGroup, calls, modes, flowResult: rootSelectors.get('[data-flow-result]'), flowSelect,
-    devices: rootSelectors.get('[data-lab-devices]'), services: rootSelectors.get('[data-lab-services]'), scenario, document, window, windowListeners };
+    devices: rootSelectors.get('[data-lab-devices]'), services: rootSelectors.get('[data-lab-services]'), scenario, document, window, windowListeners,
+    historyCalls, historyState, locationEvents };
 }
 
 test('homelab skips route tracing outside flows and renders it when selected', () => {
@@ -168,6 +178,57 @@ for (const language of ['cs', 'en']) {
     assert.equal(document.focusLog.length, 1, 'no intermediate device focus');
     assert.ok(document.focusLog[0] === flowResult);
     assert.match(flowResult.textContent, /Router/);
+  });
+}
+
+for (const language of ['cs', 'en']) {
+  const node = (devices, id) => devices.querySelector(`[data-lab-node-id="${id}"]`);
+  for (const mode of ['deniedHistory', 'missingHistory']) {
+    test(`${language}: ${mode} cannot block device or dependency selection/focus`, () => {
+      const fixture = renderLab(language, {[mode]: true});
+      const { devices, document, window, modes, services, locationEvents } = fixture;
+      node(devices, 'router').listeners.get('click')();
+      assert.equal(node(devices, 'router').attributes.get('aria-pressed'), 'true');
+      assert.equal(document.activeElement, node(devices, 'router'));
+      assert.equal(window.location.hash, '');
+      modes[1].listeners.get('click')();
+      const dependency = services.children.flatMap(item => item.children).find(item => item.listeners.has('click'));
+      assert.ok(dependency);
+      dependency.listeners.get('click')();
+      assert.equal(node(devices, 'internet').attributes.get('aria-pressed'), 'true');
+      assert.equal(document.activeElement, node(devices, 'internet'));
+      assert.equal(locationEvents.length, 0, 'no claimed URL change');
+    });
+
+    test(`${language}: ${mode} still renders the chosen outage scenario and focuses result`, () => {
+      const { scenario, devices, flowResult, document, window, locationEvents } = renderLab(language, {[mode]: true});
+      scenario.focus(); document.focusLog.length = 0;
+      scenario.listeners.get('click')();
+      assert.equal(node(devices, 'router').attributes.get('aria-pressed'), 'true');
+      assert.equal(node(devices, 'router').attributes.get('class:is-down'), true);
+      assert.equal(node(devices, 'pi').attributes.get('class:is-down'), true);
+      assert.match(flowResult.textContent, /Router/);
+      assert.equal(document.activeElement, flowResult);
+      assert.deepEqual(document.focusLog, [flowResult]);
+      assert.equal(window.location.hash, '');
+      assert.equal(locationEvents.length, 0);
+    });
+  }
+
+  test(`${language}: successful node URLs preserve existing history state only on a real URL transition`, () => {
+    const { devices, window, historyCalls, historyState, locationEvents, windowListeners } = renderLab(language, {initialHash:'#node-pi'});
+    node(devices, 'router').listeners.get('click')();
+    assert.equal(window.location.hash, '#node-router');
+    assert.deepEqual(historyCalls, [{state: historyState, url: '/#node-router'}]);
+    assert.deepEqual(locationEvents, ['portfolio:locationchange']);
+    node(devices, 'router').listeners.get('click')();
+    assert.equal(historyCalls.length, 1);
+    assert.equal(locationEvents.length, 1);
+    window.location.hash = '#node-pi';
+    windowListeners.get('hashchange')();
+    assert.equal(node(devices, 'pi').attributes.get('aria-pressed'), 'true');
+    assert.equal(historyCalls.length, 1);
+    assert.equal(locationEvents.length, 1);
   });
 }
 

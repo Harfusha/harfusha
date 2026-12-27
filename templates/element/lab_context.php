@@ -20,15 +20,15 @@ use App\Support\Language;
 
     <div class="context-lab-shell requires-js" data-context-lab>
         <div class="lab-tabs lab-scenario-selector" role="group" aria-label="<?= $lang->value('Scénáře vyhledávání v kódu', 'Code retrieval scenarios') ?>">
-            <button type="button" class="tab active" data-context-scenario="symbol-def" aria-pressed="true">
+            <button type="button" class="tab active" id="context-lab-symbol-def" data-context-scenario="symbol-def" aria-pressed="true">
                 <span class="tab-badge badge-neutral">01</span>
                 <span><?= $lang->value('Definice třídy (LoginLimiter)', 'Class definition (LoginLimiter)') ?></span>
             </button>
-            <button type="button" class="tab" data-context-scenario="multi-ref" aria-pressed="false">
+            <button type="button" class="tab" id="context-lab-multi-ref" data-context-scenario="multi-ref" aria-pressed="false">
                 <span class="tab-badge badge-neutral">02</span>
                 <span><?= $lang->value('Hledání souvisejících míst', 'Find related locations') ?></span>
             </button>
-            <button type="button" class="tab" data-context-scenario="ambiguous" aria-pressed="false">
+            <button type="button" class="tab" id="context-lab-ambiguous" data-context-scenario="ambiguous" aria-pressed="false">
                 <span class="tab-badge badge-neutral">03</span>
                 <span><?= $lang->value('Najít neexistující RequestBudget', 'Search for missing RequestBudget') ?></span>
             </button>
