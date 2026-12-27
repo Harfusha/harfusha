@@ -142,4 +142,72 @@ final class GithubPaginationTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $pages->complete();
     }
+
+    public function testScopedSearchAdmitsExactInclusiveUtcWindow(): void
+    {
+        $start = (new \DateTimeImmutable('2026-11-12T12:00:00Z'))->getTimestamp();
+        $end = $start + 60;
+        $first = self::searchItem(1);
+        $first['created_at'] = '2026-11-12T12:01:00Z';
+        $last = self::searchItem(2);
+        $pages = new GithubSearchPageCollector($start, $end);
+        self::assertFalse($pages->append(self::page([$first, $last], 2), 1, 10));
+        self::assertSame([$first, $last], $pages->complete());
+    }
+
+    public function testScopedSearchRejectsEitherOutOfWindowBoundary(): void
+    {
+        $start = (new \DateTimeImmutable('2026-11-12T12:00:00Z'))->getTimestamp();
+        foreach (['2026-11-12T11:59:59Z', '2026-11-12T12:01:01Z'] as $date) {
+            $item = self::searchItem(1);
+            $item['created_at'] = $date;
+            $pages = new GithubSearchPageCollector($start, $start + 60);
+            try {
+                $pages->append(self::page([$item], 1), 1, 10);
+                self::fail('Out-of-window GitHub result was accepted');
+            } catch (InvalidArgumentException $error) {
+                self::assertStringContainsString('requested creation window', $error->getMessage());
+            }
+        }
+    }
+
+    public function testSplitWindowsKeepExactOrderAndRejectDuplicateOwnedIdentityAtStableTotal(): void
+    {
+        $newer = self::searchItem(1);
+        $newer['html_url'] = 'https://github.com/Harfusha/local-ai-hub/pull/42';
+        $older = self::searchItem(2);
+        $older['created_at'] = '2026-11-11T12:00:00Z';
+        self::assertSame([$newer, $older], GithubSearchPageCollector::mergeWindows([$newer], [$older], 2));
+        $older['html_url'] = 'https://github.com/harfusha/LOCAL-AI-HUB/pull/42';
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Duplicate GitHub result across split search windows');
+        GithubSearchPageCollector::mergeWindows([$newer], [$older], 2);
+    }
+
+    public function testSplitWindowsRejectChangedTotalBeforeReplacingSnapshot(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        GithubSearchPageCollector::mergeWindows([self::searchItem(1)], [self::searchItem(2)], 3);
+    }
+
+    public function testSearchRejectsCaseVariantDuplicateWithinPage(): void
+    {
+        $first = self::searchItem(1);
+        $second = $first;
+        $second['html_url'] = 'https://github.com/CakePHP/CAKEPHP/pull/1';
+        $this->expectException(InvalidArgumentException::class);
+        (new GithubSearchPageCollector())->append(self::page([$first, $second], 2), 1, 10);
+    }
+
+    public function testSearchRejectsIncompleteOrReversedWindow(): void
+    {
+        foreach ([[1, null], [null, 1], [2, 1]] as [$start, $end]) {
+            try {
+                new GithubSearchPageCollector($start, $end);
+                self::fail('Invalid GitHub Search window was accepted');
+            } catch (InvalidArgumentException $error) {
+                self::assertStringContainsString('Invalid GitHub Search window', $error->getMessage());
+            }
+        }
+    }
 }

@@ -150,7 +150,7 @@ final class GithubSyncService
             $scopedQuery .= ' created:' . gmdate('Y-m-d\\TH:i:s\\Z', $start)
                 . '..' . gmdate('Y-m-d\\TH:i:s\\Z', $end);
         }
-        $pages = new GithubSearchPageCollector();
+        $pages = new GithubSearchPageCollector($start, $end);
         for ($page = 1; $page <= 10; $page++) {
             $data = $this->get(
                 'https://api.github.com/search/issues?q=' . rawurlencode($scopedQuery)
@@ -166,12 +166,7 @@ final class GithubSyncService
                 $middle = $lower + intdiv($upper - $lower, 2);
                 $newer = $this->search($query, $middle + 1, $upper);
                 $older = $this->search($query, $lower, $middle);
-                $records = [...$newer, ...$older];
-                if (count($records) !== $total) {
-                    throw new RuntimeException('GitHub search changed while splitting windows');
-                }
-
-                return $records;
+                return GithubSearchPageCollector::mergeWindows($newer, $older, $total);
             }
             if (!$pages->append($data, $page, 10)) {
                 break;

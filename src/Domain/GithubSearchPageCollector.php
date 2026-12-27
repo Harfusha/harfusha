@@ -16,6 +16,17 @@ final class GithubSearchPageCollector
     private ?string $lastCreatedAt = null;
     private int $nextPage = 1;
     private bool $finished = false;
+    private readonly ?string $startAt;
+    private readonly ?string $endAt;
+
+    public function __construct(?int $start = null, ?int $end = null)
+    {
+        if (($start === null) !== ($end === null) || ($start !== null && $end !== null && $start > $end)) {
+            throw new InvalidArgumentException('Invalid GitHub Search window');
+        }
+        $this->startAt = $start === null ? null : gmdate('Y-m-d H:i:s', $start);
+        $this->endAt = $end === null ? null : gmdate('Y-m-d H:i:s', $end);
+    }
 
     /**
      * @var list<array<string,mixed>>
@@ -52,28 +63,23 @@ final class GithubSearchPageCollector
             if (!is_array($item) || array_is_list($item)) {
                 throw new InvalidArgumentException('Malformed GitHub Search item');
             }
-            $url = $item['html_url'] ?? null;
-            if (
-                !is_string($url)
-                || preg_match(
-                    '~^https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/(?:pull|issues)/[1-9][0-9]*$~D',
-                    $url,
-                ) !== 1
-            ) {
-                throw new InvalidArgumentException('Invalid GitHub Search result URL');
-            }
+            $identity = self::identityKey($item);
             // The import requests sort=created&order=desc. Without checking
             // chronology across page boundaries, a changing pagination window
             // can silently omit events even when total_count remains stable.
             $createdAt = GithubTimestamp::normalize($item['created_at'] ?? null);
+            if (($this->startAt !== null && strcmp($createdAt, $this->startAt) < 0)
+                || ($this->endAt !== null && strcmp($createdAt, $this->endAt) > 0)) {
+                throw new InvalidArgumentException('GitHub Search result is outside its requested creation window');
+            }
             if ($this->lastCreatedAt !== null && strcmp($createdAt, $this->lastCreatedAt) > 0) {
                 throw new InvalidArgumentException('GitHub Search chronological order changed');
             }
-            if (isset($this->seen[$url])) {
+            if (isset($this->seen[$identity])) {
                 throw new InvalidArgumentException('Duplicate GitHub result in paginated snapshot');
             }
             $this->lastCreatedAt = $createdAt;
-            $this->seen[$url] = true;
+            $this->seen[$identity] = true;
             /** @var array<string,mixed> $item */
             $this->records[] = $item;
         }
@@ -102,5 +108,52 @@ final class GithubSearchPageCollector
         }
 
         return $this->records;
+    }
+
+    /**
+     * Merge two independently completed, disjoint UTC search windows before
+     * returning a snapshot. Equal totals alone cannot prove unique results.
+     *
+     * @param list<array<string,mixed>> $newer
+     * @param list<array<string,mixed>> $older
+     * @return list<array<string,mixed>>
+     */
+    public static function mergeWindows(array $newer, array $older, int $expected): array
+    {
+        if (!array_is_list($newer) || !array_is_list($older) || count($newer) + count($older) !== $expected) {
+            throw new InvalidArgumentException('GitHub Search changed while splitting windows');
+        }
+        $seen = [];
+        foreach ([$newer, $older] as $records) {
+            foreach ($records as $item) {
+                if (!is_array($item) || array_is_list($item)) {
+                    throw new InvalidArgumentException('Malformed GitHub Search item');
+                }
+                $identity = self::identityKey($item);
+                if (isset($seen[$identity])) {
+                    throw new InvalidArgumentException('Duplicate GitHub result across split search windows');
+                }
+                $seen[$identity] = true;
+            }
+        }
+
+        return [...$newer, ...$older];
+    }
+
+    /** @param array<string,mixed> $item */
+    private static function identityKey(array $item): string
+    {
+        $url = $item['html_url'] ?? null;
+        if (
+            !is_string($url)
+            || preg_match(
+                '~^https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/(?:pull|issues)/[1-9][0-9]*$~D',
+                $url,
+            ) !== 1
+        ) {
+            throw new InvalidArgumentException('Invalid GitHub Search result URL');
+        }
+
+        return strtolower($url);
     }
 }
