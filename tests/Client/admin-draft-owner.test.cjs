@@ -49,15 +49,21 @@ function fixture({native=false,denyNav=false,extraCount=0}={}){
     const window={location:{origin:'https://portfolio.example',search:'?project=alpha&journal_page=2&journal_search=filter&extra=ignore',
         assign(target){if(denyNav)throw Error('navigation denied');destinations.push(target);}},
         addEventListener(k,f){events.set(k,f);},removeEventListener(k,f){if(events.get(k)===f)events.delete(k);}};
-    const fetch=async(url,options)=>{requests.push({url,body:Object.fromEntries(options.body)});const gate=deferred();gates.push(gate);return gate.promise;};
+    const fetch=async(url,options)=>{requests.push({url,body:Object.fromEntries(options.body),headers:options.headers,redirect:options.redirect});const gate=deferred();gates.push(gate);return gate.promise;};
     vm.runInNewContext(source,{document,window,HTMLElement,HTMLFormElement,HTMLButtonElement,HTMLInputElement,FormData,URL,URLSearchParams,...(!native&&{fetch})});
     const notice=form=>form.children.map(x=>x.textContent).join(' ');
-    const ok=index=>gates[index].resolve({type:'opaqueredirect',status:0});
-    return {project,reset,journal,publish,sameTokenForeign,create,forms,outside,document,window,events,destinations,requests,gates,notice,ok,extras,late,reads:()=>formDataReads,resetReads:()=>{formDataReads=0;}};
+    const reply=(index, status, overrides={})=>gates[index].resolve({
+        type:'basic',status,redirected:false,url:requests[index].url,headers:{get:()=>null},...overrides,
+    });
+    const ok=index=>reply(index,204,{headers:{get:key=>key==='X-Harfusha-Editorial-Receipt'?'save-v1':null}});
+    return {project,reset,journal,publish,sameTokenForeign,create,forms,outside,document,window,events,destinations,requests,gates,notice,ok,reply,extras,late,reads:()=>formDataReads,resetReads:()=>{formDataReads=0;}};
 }
 test('ordinary clean acknowledged save keeps exact existing redirect and does not permit replay',async()=>{
     const f=fixture();f.project.edit('summary_cs','submitted');assert.ok(f.events.has('beforeunload'));
-    const write=f.project.submit();assert.equal(f.requests.length,1);f.ok(0);await write.promise;
+    const write=f.project.submit();assert.equal(f.requests.length,1);
+    assert.equal(f.requests[0].headers['X-Harfusha-Editorial-Response'],'receipt-v1');
+    assert.equal(f.requests[0].redirect,'manual');
+    f.ok(0);await write.promise;
     assert.deepEqual(f.destinations,['https://portfolio.example/admin?project=alpha&journal_page=2&journal_search=filter&saved=1']);
     assert.equal(f.events.has('beforeunload'),false);
     assert.ok(f.project.button.disabled);assert.ok(f.reset.button.disabled);
@@ -81,7 +87,7 @@ test('saving one form preserves another unsaved draft and does not disable a for
     assert.equal(f.sameTokenForeign.values.body_en,'other unsaved');assert.ok(f.events.has('beforeunload'));
     assert.ok(f.journal.button.disabled&&f.publish.button.disabled);assert.equal(f.sameTokenForeign.button.disabled,false);
     const second=f.sameTokenForeign.submit();assert.equal(f.requests.length,2);
-    f.gates[1].resolve({type:'basic',status:409});await second.promise;
+    f.reply(1,409);await second.promise;
     assert.equal(f.sameTokenForeign.button.disabled,false);
 });
 test('acknowledged save does not navigate away while a different form remains pending',async()=>{
@@ -89,14 +95,14 @@ test('acknowledged save does not navigate away while a different form remains pe
     const project=f.project.submit(),journal=f.journal.submit();
     f.ok(0);await project.promise;
     assert.deepEqual(f.destinations,[]);assert.ok(f.project.button.disabled);assert.ok(f.journal.button.disabled);
-    f.gates[1].resolve({type:'basic',status:409});await journal.promise;
+    f.reply(1,409);await journal.promise;
     assert.deepEqual(f.destinations,[]);assert.equal(f.journal.values.body_en,'other');assert.match(f.notice(f.journal),/entry changed/);
     assert.equal(f.journal.button.disabled,false);
 });
 test('acknowledged journal creation with a newer local edit cannot duplicate the submitted note',async()=>{
     const f=fixture();f.create.edit('title_en','first note');f.create.edit('body_en','content');
     const write=f.create.submit();f.create.edit('body_en','next version');
-    f.gates[0].resolve({type:'basic',status:303});await write.promise;
+    f.ok(0);await write.promise;
     assert.deepEqual(f.destinations,[]);assert.equal(f.create.values.body_en,'next version');assert.ok(f.create.button.disabled);
     await f.create.submit().promise;assert.equal(f.requests.length,1);
 });
@@ -110,7 +116,7 @@ test('acknowledged reset keeps dirty sibling form whose exact revision is now te
 });
 test('actual rejection keeps edited values, dirty warning and retry usable',async()=>{
     const f=fixture();f.project.edit('summary_cs','edited');const write=f.project.submit();
-    f.gates[0].resolve({type:'basic',status:422});await write.promise;
+    f.reply(0,422);await write.promise;
     assert.deepEqual(f.destinations,[]);assert.equal(f.project.values.summary_cs,'edited');
     assert.ok(f.events.has('beforeunload'));assert.equal(f.project.button.disabled,false);
     assert.match(f.notice(f.project),/server rejected/);
@@ -143,4 +149,59 @@ test('typing in a late editorial form reads only one dirty witness, while silent
     assert.equal(f.requests.length,0);
     console.log('Late editor FormData reads for 50 synthetic edits:', reads);
     assert.equal(reads,50,'one exact snapshot per edited dirty form');
+});
+
+const unverifiedResponses=[
+    ['opaque redirect',f=>f.reply(0,0,{type:'opaqueredirect',url:''})],
+    ['bare 303',f=>f.reply(0,303)],
+    ['bare 204',f=>f.reply(0,204)],
+    ['incorrect receipt',f=>f.reply(0,204,{headers:{get:()=> 'wrong'}})],
+    ['redirected receipt',f=>f.reply(0,204,{redirected:true,headers:{get:()=> 'save-v1'}})],
+    ['foreign response URL',f=>f.reply(0,204,{url:'https://portfolio.example/admin/login',headers:{get:()=> 'save-v1'}})],
+    ['incorrect status',f=>f.reply(0,200,{headers:{get:()=> 'save-v1'}})],
+    ['server error',f=>f.reply(0,503)],
+    ['transport loss',f=>f.gates[0].reject(Error('response lost after possible commit'))],
+];
+for(const [kind,settle] of unverifiedResponses) test(kind+' cannot clear or repeat a journal creation',async()=>{
+    const f=fixture();f.create.edit('title_en','possible public note');f.create.edit('body_en','submitted');
+    const write=f.create.submit();f.create.edit('body_en','newer unsaved draft');
+    settle(f);await write.promise;
+    assert.deepEqual(f.destinations,[]);assert.ok(f.events.has('beforeunload'));
+    assert.equal(f.create.values.body_en,'newer unsaved draft');assert.equal(f.create.button.disabled,true);
+    assert.match(f.notice(f.create),/may have been applied/);assert.doesNotMatch(f.notice(f.create),/Save confirmed/);
+    assert.equal(f.project.button.disabled,false);await f.create.submit().promise;assert.equal(f.requests.length,1);
+});
+test('unknown exact revision disables only its two editor forms while foreign edits remain usable',async()=>{
+    const f=fixture();f.project.edit('summary_cs','pending');const write=f.project.submit();
+    f.gates[0].reject(Error('lost receipt'));await write.promise;
+    assert.ok(f.project.button.disabled&&f.reset.button.disabled);assert.equal(f.journal.button.disabled,false);
+    assert.match(f.notice(f.reset),/could not be confirmed/);
+    await f.reset.submit().promise;await f.project.submit().promise;assert.equal(f.requests.length,1);
+    const foreign=f.journal.submit();assert.equal(f.requests.length,2);f.reply(1,422);await foreign.promise;
+    assert.equal(f.journal.button.disabled,false);
+});
+test('same-revision sibling rejection after unknown outcome cannot unlock either form',async()=>{
+    const f=fixture();f.project.edit('summary_cs','pending');
+    const write=f.project.submit(),reset=f.reset.submit();assert.equal(f.requests.length,2);
+    f.reply(0,503);await write.promise;
+    f.reply(1,409);await reset.promise;
+    assert.ok(f.project.button.disabled&&f.reset.button.disabled);
+    await f.reset.submit().promise;assert.equal(f.requests.length,2);
+});
+test('authoritative success from same-revision sibling remains confirmed after other response loss',async()=>{
+    const f=fixture();f.project.edit('summary_cs','pending');
+    const write=f.project.submit(),reset=f.reset.submit();assert.equal(f.requests.length,2);
+    f.ok(1);await reset.promise;
+    f.gates[0].reject(Error('other lost'));await write.promise;
+    assert.ok(f.project.button.disabled&&f.reset.button.disabled);
+    assert.match(f.notice(f.project),/saved through another form/);assert.doesNotMatch(f.notice(f.project),/may have been applied/);
+    assert.equal(f.project.values.summary_cs,'pending');assert.ok(f.events.has('beforeunload'));
+});
+test('definitive current-scope rejections remain explicitly retryable',async()=>{
+    for(const status of [401,403,404,409,422,429]){
+        const f=fixture();f.create.edit('title_en','draft');
+        const write=f.create.submit();f.reply(0,status);await write.promise;
+        assert.equal(f.create.button.disabled,false);assert.equal(f.create.values.title_en,'draft');
+        const again=f.create.submit();assert.equal(f.requests.length,2);f.reply(1,422);await again.promise;
+    }
 });

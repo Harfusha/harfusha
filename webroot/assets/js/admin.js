@@ -10,8 +10,8 @@
   const initial = new Map(forms.map(form => [form, snapshot(form)]));
   /** @type {Set<HTMLFormElement>} */
   const pending = new Set();
-  /** @type {Set<HTMLFormElement>} */
-  const confirmed = new Set();
+  /** @type {Map<HTMLFormElement, 'confirmed'|'superseded'|'uncertain'>} */
+  const retired = new Map();
   let listening = false;
 
   /** @param {BeforeUnloadEvent} event */
@@ -90,15 +90,30 @@
     notice.textContent = message;
   }
 
-  /** @param {HTMLFormElement} form @param {URLSearchParams} body */
-  function retireConfirmedForms(form, body) {
-    const scope = revisionScope(form, body);
+  const siblingSavedMessage = 'This entry was saved through another form. Copy any unsaved edits and reload its current version before saving again.';
+
+  /** @param {HTMLFormElement} form @param {string|null} scope @param {'confirmed'|'uncertain'} outcome */
+  function retireForms(form, scope, outcome) {
     for (const candidate of forms) {
       if (candidate !== form && (!scope || revisionScope(candidate, new FormData(candidate)) !== scope)) continue;
-      confirmed.add(candidate);
+      const previous = retired.get(candidate);
+      if (outcome === 'uncertain' && (previous === 'confirmed' || previous === 'superseded')) continue;
+      if (candidate !== form && previous === 'confirmed') continue;
+      retired.set(candidate, outcome === 'confirmed' && candidate !== form ? 'superseded' : outcome);
       submitButtons(candidate).forEach(button => { button.disabled = true; });
-      if (candidate !== form) showSaved(candidate, 'This entry was saved through another form. Copy any unsaved edits and reload its current version before saving again.');
+      if (candidate !== form) showSaved(candidate, outcome === 'confirmed'
+        ? siblingSavedMessage
+        : 'A save through another form could not be confirmed. Copy any unsaved edits and check this entry before saving again.');
     }
+  }
+
+  const uncertainMessage = 'The save may have been applied. Your edits are still here. Copy them and check the current entry or journal before submitting again.';
+
+  /** @param {HTMLFormElement} form @param {string|null} scope */
+  function markUncertain(form, scope) {
+    if (retired.get(form) === 'confirmed' || retired.get(form) === 'superseded') return;
+    retireForms(form, scope, 'uncertain');
+    showError(form, uncertainMessage);
   }
 
   /** @param {number} status */
@@ -118,9 +133,11 @@
     form.addEventListener('input', () => update(form));
     form.addEventListener('change', () => update(form));
     form.addEventListener('submit', async event => {
-      if (confirmed.has(form)) {
+      if (retired.has(form)) {
         event.preventDefault();
-        showSaved(form, 'Save confirmed. Copy any unsaved edits and reload the current version before saving again.');
+        if (retired.get(form) === 'confirmed') showSaved(form, 'Save confirmed. Copy any unsaved edits and reload the current version before saving again.');
+        else if (retired.get(form) === 'superseded') showSaved(form, siblingSavedMessage);
+        else showError(form, uncertainMessage);
         return;
       }
       if (typeof fetch !== 'function') {
@@ -139,20 +156,26 @@
         body.append(key, value);
       }
       const submitted = JSON.stringify(Array.from(body.entries()));
+      const action = form.action;
+      const scope = revisionScope(form, body);
       pending.add(form);
       form.setAttribute('aria-busy', 'true');
       form.querySelector('[data-editor-error]')?.remove();
       const enabled = submitButtons(form).filter(button => !button.disabled);
       enabled.forEach(button => { button.disabled = true; });
       try {
-        const response = await fetch(form.action, {
+        const response = await fetch(action, {
           method: 'POST', credentials: 'same-origin', redirect: 'manual', body,
-          headers: {'Accept': 'text/html, text/plain'},
+          headers: {'Accept': 'text/html, text/plain', 'X-Harfusha-Editorial-Response': 'receipt-v1'},
         });
-        if (response.type === 'opaqueredirect' || response.status === 303) {
+        // A manual redirect is opaque: neither its status nor its destination
+        // proves this exact editorial transaction committed.
+        const sameResponse = response.type === 'basic' && response.redirected === false && response.url === action;
+        if (sameResponse && response.status === 204 &&
+            response.headers.get('X-Harfusha-Editorial-Receipt') === 'save-v1') {
           initial.set(form, submitted);
           const dirty = update(form);
-          retireConfirmedForms(form, body);
+          retireForms(form, scope, 'confirmed');
           if (dirty || pending.size > 1) {
             showSaved(form, dirty
               ? 'Save confirmed. Unsaved edits are still on this page. Copy them before reloading the current version.'
@@ -171,13 +194,19 @@
           catch (_) { showSaved(form, 'Save confirmed. Reload the current version before saving again.'); }
           return;
         }
-        showError(form, errorMessage(response.status));
+        if (sameResponse && [401, 403, 404, 409, 422, 429].includes(response.status)) {
+          // A sibling may have already retired this same revision while the
+          // response was in flight. Its authority must not be re-enabled.
+          if (!retired.has(form)) showError(form, errorMessage(response.status));
+        } else {
+          markUncertain(form, scope);
+        }
       } catch (_) {
-        showError(form, errorMessage(0));
+        markUncertain(form, scope);
       } finally {
         pending.delete(form);
         form.removeAttribute('aria-busy');
-        if (!confirmed.has(form)) enabled.forEach(button => { button.disabled = false; });
+        if (!retired.has(form)) enabled.forEach(button => { button.disabled = false; });
       }
     });
   }

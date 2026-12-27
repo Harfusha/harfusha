@@ -340,6 +340,82 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
         }
     }
 
+    public function testAjaxEditorialReceiptOnlyFollowsSuccessfulMutation(): void
+    {
+        $this->actingAsAdmin();
+        $this->enableCsrfToken();
+        $db = self::db();
+        $slug = 'local-ai-hub';
+        $title = 'AJAX receipt ' . bin2hex(random_bytes(6));
+        $id = 0;
+        $receiptRequest = ['headers' => ['X-Harfusha-Editorial-Response' => 'receipt-v1']];
+        try {
+            $projectToken = self::projectToken($slug);
+            $this->configRequest($receiptRequest);
+            $this->post('/admin/project', [
+                'slug' => $slug, 'revision_token' => $projectToken,
+                'operation' => 'reset', 'confirm_reset' => 'yes',
+            ]);
+            $this->assertResponseCode(204);
+            $this->assertHeaderContains('X-Harfusha-Editorial-Receipt', 'save-v1');
+            $this->assertHeaderContains('Cache-Control', 'no-store');
+            $this->configRequest($receiptRequest);
+            $this->post('/admin/project', [
+                'slug' => $slug, 'revision_token' => $projectToken,
+                'operation' => 'reset', 'confirm_reset' => 'yes',
+            ]);
+            $this->assertResponseCode(409);
+            $this->assertHeaderNotContains('X-Harfusha-Editorial-Receipt', 'save-v1');
+
+            $values = [
+                'category' => 'Integration', 'title_cs' => 'Test potvrzení', 'title_en' => $title,
+                'body_cs' => 'Testovací koncept', 'body_en' => 'Test draft', 'visibility' => 'draft',
+                'project_slug' => 'harfusha-lab', 'entry_type' => 'fix', 'source_url' => '/projects/harfusha-lab',
+            ];
+            $this->configRequest($receiptRequest);
+            $this->post('/admin/journal', $values);
+            $this->assertResponseCode(204);
+            $this->assertHeaderContains('X-Harfusha-Editorial-Receipt', 'save-v1');
+            $row = self::row($db, 'SELECT id, revision FROM journal_entries WHERE title_en = :title', ['title' => $title]);
+            $id = self::number($row['id'] ?? null);
+            self::assertSame(1, self::number($row['revision'] ?? null));
+            $journalToken = self::journalToken($id);
+            $this->configRequest($receiptRequest);
+            $this->post('/admin/journal/update', [
+                'id' => (string)$id, 'operation' => 'save', 'revision_token' => $journalToken,
+                ...array_replace($values, ['body_en' => 'Updated test draft']),
+            ]);
+            $this->assertResponseCode(204);
+            $this->assertHeaderContains('X-Harfusha-Editorial-Receipt', 'save-v1');
+            $row = self::row($db, 'SELECT body_en, revision FROM journal_entries WHERE id = :id', ['id' => $id]);
+            self::assertSame('Updated test draft', self::text($row['body_en'] ?? null));
+            self::assertSame(2, self::number($row['revision'] ?? null));
+            $this->configRequest($receiptRequest);
+            $this->post('/admin/journal/update', [
+                'id' => (string)$id, 'operation' => 'publish', 'revision_token' => $journalToken,
+            ]);
+            $this->assertResponseCode(409);
+            $this->assertHeaderNotContains('X-Harfusha-Editorial-Receipt', 'save-v1');
+        } finally {
+            $db->execute("DELETE FROM editorial_audit WHERE entity_type = 'project' AND entity_key = :slug", ['slug' => $slug]);
+            $db->execute('DELETE FROM project_overrides WHERE slug = :slug', ['slug' => $slug]);
+            // Recover the exact synthetic fixture even if an assertion fails
+            // after its create transaction but before its ID was recorded.
+            if ($id === 0) {
+                $record = $db->execute('SELECT id FROM journal_entries WHERE title_en = :title', ['title' => $title])->fetch('assoc');
+                if (is_array($record)) {
+                    $id = self::number($record['id'] ?? null);
+                }
+            }
+            if ($id !== 0) {
+                $db->execute('DELETE FROM editorial_audit WHERE entity_type = :type AND entity_key = :key', [
+                    'type' => 'journal', 'key' => (string)$id,
+                ]);
+                $db->execute('DELETE FROM journal_entries WHERE id = :id', ['id' => $id]);
+            }
+        }
+    }
+
     public function testDraftCanBePublishedAndUnpublishedWithoutLeakingHtml(): void
     {
         $this->actingAsAdmin();

@@ -338,9 +338,7 @@ final class AdminController extends AppController
             return $this->response->withStatus(503)->withStringBody('Database write failed');
         }
 
-        $this->request->getSession()->write('lab.saveConfirmed', true);
-
-        return $this->redirect('/admin?saved=1', 303) ?? $this->response;
+        return $this->editorialSaveConfirmed();
     }
 
     /**
@@ -411,9 +409,7 @@ final class AdminController extends AppController
             return $this->response->withStatus(503)->withStringBody('Database write failed');
         }
 
-        $this->request->getSession()->write('lab.saveConfirmed', true);
-
-        return $this->redirect('/admin?saved=1', 303) ?? $this->response;
+        return $this->editorialSaveConfirmed();
     }
 
     /**
@@ -518,7 +514,22 @@ final class AdminController extends AppController
             return $this->response->withStatus(503)->withStringBody('Database write failed');
         }
 
+        return $this->editorialSaveConfirmed();
+    }
+
+    /**
+     * Return a positive save receipt only after the authenticated editorial
+     * transaction and lock cleanup have completed. Normal form navigation
+     * retains its historical redirect and session flash.
+     */
+    private function editorialSaveConfirmed(): Response
+    {
         $this->request->getSession()->write('lab.saveConfirmed', true);
+        if ($this->request->getHeaderLine('X-Harfusha-Editorial-Response') === 'receipt-v1') {
+            return $this->response->withStatus(204)
+                ->withHeader('X-Harfusha-Editorial-Receipt', 'save-v1')
+                ->withHeader('Cache-Control', 'no-store');
+        }
 
         return $this->redirect('/admin?saved=1', 303) ?? $this->response;
     }
