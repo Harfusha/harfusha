@@ -148,6 +148,61 @@ foreach (
     }
 }
 
+$confirmedTestConfig = [
+    'className' => 'Cake\\Database\\Connection', 'driver' => 'Cake\\Database\\Driver\\Mysql',
+    'host' => '127.0.0.1', 'database' => 'harfusha_lab_ci', 'username' => 'lab_ci',
+    'port' => 3307, 'unix_socket' => null, 'persistent' => false,
+    'encoding' => 'utf8mb4', 'timezone' => 'UTC', 'flags' => [],
+];
+TestDatabaseGuard::assertEffectiveDatasource(
+    $confirmedTestConfig, 'testing', 'harfusha_lab_ci', '127.0.0.1', 'lab_ci', 'tcp', '3307', '',
+);
+verify(true, 'Matching effective disposable MySQL target accepted without opening a connection');
+foreach ([
+    ['host' => 'foreign.example.test'],
+    ['database' => 'foreign_schema'],
+    ['username' => 'administrator'],
+    ['port' => 3306],
+    ['unix_socket' => '/tmp/other.sock'],
+    ['url' => 'mysql://fixture.invalid/foreign_schema'],
+    ['write' => ['database' => 'foreign_schema']],
+    ['init' => ['USE foreign_schema']],
+    ['flags' => [99999 => 'fixture']],
+    ['encoding' => 'utf8mb4;dbname=foreign_schema'],
+] as $effectiveOverride) {
+    $rejected = false;
+    try {
+        TestDatabaseGuard::assertEffectiveDatasource(
+            array_replace($confirmedTestConfig, $effectiveOverride),
+            'testing', 'harfusha_lab_ci', '127.0.0.1', 'lab_ci', 'tcp', '3307', '',
+        );
+    } catch (RuntimeException) {
+        $rejected = true;
+    }
+    verify($rejected, 'An effective datasource override cannot inherit a disposable-target confirmation');
+}
+TestDatabaseGuard::assertSafe('testing', 'remote_disposable', 'db.example.test', 'lab_ci', '', 'db.example.test/remote_disposable');
+TestDatabaseGuard::assertEffectiveDatasource(
+    array_replace($confirmedTestConfig, ['host' => 'db.example.test', 'database' => 'remote_disposable']),
+    'testing', 'remote_disposable', 'db.example.test', 'lab_ci', 'tcp', '3307', '',
+);
+verify(true, 'Explicitly confirmed remote disposable target preserves its exact effective configuration');
+TestDatabaseGuard::assertEffectiveDatasource(
+    array_replace($confirmedTestConfig, ['host' => 'localhost', 'port' => null, 'unix_socket' => '/tmp/disposable-test.sock']),
+    'testing', 'harfusha_lab_ci', 'localhost', 'lab_ci', 'unix_socket', '3306', '/tmp/disposable-test.sock',
+);
+verify(true, 'Explicitly confirmed local socket preserves its exact effective configuration');
+$implicitSocketRejected = false;
+try {
+    TestDatabaseGuard::assertEffectiveDatasource(
+        array_replace($confirmedTestConfig, ['host' => 'localhost']),
+        'testing', 'harfusha_lab_ci', 'localhost', 'lab_ci', 'tcp', '3307', '',
+    );
+} catch (RuntimeException) {
+    $implicitSocketRejected = true;
+}
+verify($implicitSocketRejected, 'An implicit default socket cannot satisfy TCP confirmation');
+
 $nowOps = new DateTimeImmutable('2026-11-13T12:00:00Z');
 $freshOps = OperationsStatus::evaluate(true, true, true, new DateTimeImmutable('2026-11-13T11:00:00Z'), $nowOps);
 verify($freshOps['ready'] && $freshOps['github_age_hours'] === 1, 'Private operations readiness: fresh data');

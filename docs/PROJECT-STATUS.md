@@ -4,6 +4,10 @@ Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktual
 
 ## Aktuální stav
 
+### Příprava nativního ověření
+
+- Testovací bootstrap nově ověřuje skutečnou konfiguraci MySQL po načtení lokálních nastavení proti původně potvrzenému testovacímu cíli, před aliasy a migracemi. 2 560 syntetických kontrol odvozených ze zdroje, bez připojení k DB; připravený postup v [TESTING.md](TESTING.md). Nativní PHP/MySQL a browser zatím neprovedeny.
+
 ### Zdrojový checkpoint 27. 12., 23:33 SEČ (`d3f7eef4`)
 
 - `2f19ab80`: import GitHub rozdělené cache odmítá duplicitu identity napříč oddíly před výměnou dat; 100 platných syntetických porovnání zachovalo výsledek, 1 001 řádků s duplicitou bezpečně odmítnuto.
