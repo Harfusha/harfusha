@@ -1,8 +1,17 @@
 # Aktuální plán Harfusha Lab
 
-Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktualizováno 27. 12. 2026, 10:45 SEČ. Lokální ověření není důkaz nasazení.
+Jediný živý plán portfolia [adam-halfar.cz](https://adam-halfar.cz/). Aktualizováno 27. 12. 2026, 23:33 SEČ. Lokální ověření není důkaz nasazení.
 
 ## Aktuální stav
+
+### Zdrojový checkpoint 27. 12., 23:33 SEČ (`d3f7eef4`)
+
+- `2f19ab80`: import GitHub rozdělené cache odmítá duplicitu identity napříč oddíly před výměnou dat; 100 platných syntetických porovnání zachovalo výsledek, 1 001 řádků s duplicitou bezpečně odmítnuto.
+- `1247cf1c`: ukázky Context a CAD mají funkční statický obsah i při chybě načtení JS; přenosné kontroly 56/56.
+- `b99ac171`: RSS a /now nemusí počítat celý archiv; syntetický výsledek zůstal shodný, čtyři dotazy nahrazeny dvěma.
+- `d3f7eef4`: sitemap odvozuje existující projekty přímo z kurátorovaného katalogu; 40 CS/EN URL a pořadí zůstaly shodné, odpadly dva nepotřebné dotazy na ediční a release metadata. Připraven test nezávislosti na chybné ediční databázi.
+- Všechny uvedené zdrojové změny jsou publikované na `master`, nikoliv nasazené na web. AdamPC je odpojený; běžná synchronizace a nativní PHP/MySQL + browser kontrola podle otevřené práce zůstávají. Žádné skutečné údaje ani produkční konfigurace nebyly změněny.
+
 
 ### Zdrojový checkpoint 27. 12., večer (`f5878728`)
 
