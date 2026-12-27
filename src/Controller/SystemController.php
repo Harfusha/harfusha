@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Domain\JournalFeed;
+use App\Domain\ProjectCatalog;
 use App\Domain\PublicRouteRegistry;
 use App\Domain\PublicSitemap;
 use App\Service\ContentRepository;
@@ -46,11 +47,12 @@ final class SystemController extends AppController
     /**
      * Return the discoverable localized website URLs.
      */
-    public function sitemap(ContentRepository $content, PublicRouteRegistry $registry): Response
+    public function sitemap(ContentRepository $content, PublicRouteRegistry $registry, ProjectCatalog $catalog): Response
     {
         $origin = $this->origin();
-        $projects = $content->projects();
-        $pages = $registry->sitemapRoutes($projects);
+        // Only the reviewed catalogue defines which project routes exist.
+        // Editorial text/status and imported release metadata cannot change a slug.
+        $pages = $registry->sitemapRoutes($catalog->projects());
 
         $lastmods = [];
         $latestJournalDate = null;

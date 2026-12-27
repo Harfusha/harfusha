@@ -212,6 +212,20 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             // The aggregate still requires every curated editorial row to be valid.
             $this->get('/api/v1/projects?lang=en');
             $this->assertResponseCode(503);
+
+            // Sitemap route existence is curated-only; an unrelated corrupt
+            // editorial projection cannot hide known canonical project URLs,
+            // and an unreviewed editorial row cannot invent a new route.
+            $this->get('/sitemap.xml');
+            $this->assertResponseOk();
+            foreach ($catalog->projects() as $project) {
+                foreach (['cs', 'en'] as $locale) {
+                    $this->assertResponseContains('/' . $locale . '/projects/' . $project->slug . '</loc>');
+                }
+            }
+            $this->assertResponseNotContains('/projects/editorial-only-fixture');
+            $this->assertResponseNotContains('/projects/unknown-detail-fixture');
+            $this->assertResponseNotContains('Verified detail isolation fixture');
         } finally {
             $db->execute('DROP TEMPORARY TABLE IF EXISTS project_overrides');
         }
