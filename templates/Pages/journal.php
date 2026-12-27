@@ -29,7 +29,10 @@ $searchQuery = $searchQuery ?? '';
 $selectedType = $selectedType ?? 'all';
 $journalArchive = $journalArchive ?? null;
 $incompleteArchive = $journalArchive?->incomplete === true;
-$missingFacetCount = $incompleteArchive ? $lang->value('počet nedostupný', 'count unavailable') : '0';
+$hasActiveFilters = $selectedYear !== 'all' || $selectedProject !== 'all' || $selectedType !== 'all' || $searchQuery !== '';
+// Facets count the entire available archive, not the current query.
+// Avoid misleading counts on active filters without another database read.
+$showArchiveFacetCounts = !$hasActiveFilters;
 
 if ($journalArchive !== null) {
     $journalYears = $journalArchive->years;
@@ -82,12 +85,12 @@ if ($journalArchive !== null) {
                 <label>
                     <span><?= $lang->value('Projekt', 'Project') ?></span>
                     <select name="project" data-journal-project aria-label="<?= $lang->value('Filtrovat podle projektu', 'Filter by project') ?>">
-                    <option value="all"<?= $selectedProject === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny projekty', 'All projects') ?> (<?= $allCount ?>)</option>
+                    <option value="all"<?= $selectedProject === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny projekty', 'All projects') ?><?php if ($showArchiveFacetCounts): ?> (<?= $allCount ?>)<?php endif; ?></option>
                     <?php foreach ($journalProjects as $pSlug => $pCount): ?>
-                    <option value="<?= Html::escape($pSlug) ?>"<?= $selectedProject === $pSlug ? ' selected' : '' ?>><?= Html::escape(JournalFeed::projectLabel($pSlug, $projectNameBySlug, $lang)) ?> (<?= $pCount ?>)</option>
+                    <option value="<?= Html::escape($pSlug) ?>"<?= $selectedProject === $pSlug ? ' selected' : '' ?>><?= Html::escape(JournalFeed::projectLabel($pSlug, $projectNameBySlug, $lang)) ?><?php if ($showArchiveFacetCounts): ?> (<?= $pCount ?>)<?php endif; ?></option>
                     <?php endforeach; ?>
                     <?php if ($selectedProject !== 'all' && !array_key_exists($selectedProject, $journalProjects)): ?>
-                    <option value="<?= Html::escape($selectedProject) ?>" selected><?= Html::escape(JournalFeed::projectLabel($selectedProject, $projectNameBySlug, $lang)) ?> (<?= Html::escape($missingFacetCount) ?>)</option>
+                    <option value="<?= Html::escape($selectedProject) ?>" selected><?= Html::escape(JournalFeed::projectLabel($selectedProject, $projectNameBySlug, $lang)) ?></option>
                     <?php endif; ?>
                     </select>
                 </label>
@@ -98,7 +101,7 @@ if ($journalArchive !== null) {
                     <option value="all"<?= $selectedType === 'all' ? ' selected' : '' ?>><?= $lang->value('Všechny typy', 'All types') ?></option>
                     <?php foreach (JournalQuery::TYPES as $kind): ?>
                     <?php if (($journalTypes[$kind] ?? 0) === 0 && $selectedType !== $kind) { continue; } ?>
-                    <option value="<?= Html::escape($kind) ?>"<?= $selectedType === $kind ? ' selected' : '' ?>><?= Html::escape(JournalFeed::typeLabel($kind, $lang)) ?> (<?= Html::escape((string)($journalTypes[$kind] ?? $missingFacetCount)) ?>)</option>
+                    <option value="<?= Html::escape($kind) ?>"<?= $selectedType === $kind ? ' selected' : '' ?>><?= Html::escape(JournalFeed::typeLabel($kind, $lang)) ?><?php if ($showArchiveFacetCounts): ?> (<?= Html::escape((string)($journalTypes[$kind] ?? 0)) ?>)<?php endif; ?></option>
                     <?php endforeach; ?>
                 </select>
             </label>
@@ -106,7 +109,7 @@ if ($journalArchive !== null) {
             <input type="hidden" name="year" value="<?= Html::escape($selectedYear) ?>">
             <?php endif; ?>
             <button class="btn btn-ghost btn-sm" type="submit"><?= $lang->value('Použít filtry', 'Apply filters') ?></button>
-            <?php if ($selectedYear !== 'all' || $selectedProject !== 'all' || $searchQuery !== '' || $selectedType !== 'all'): ?>
+            <?php if ($hasActiveFilters): ?>
             <a class="journal-reset" href="<?= Html::escape(JournalFeed::filteredUrl($lang, 'all', 'all', '', 1, 'all')) ?>"><?= $lang->value('Zrušit všechny filtry', 'Clear all filters') ?></a>
             <?php endif; ?>
         </form>
@@ -116,12 +119,12 @@ if ($journalArchive !== null) {
         );
         ?>
         <div class="lab-tabs journal-year-filter" role="group" aria-label="<?= $lang->value('Filtrovat deník podle roku', 'Filter journal by year') ?>">
-            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?> <span><?= $allCount ?></span></a>
+            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?><?php if ($showArchiveFacetCounts): ?> <span><?= $allCount ?></span><?php endif; ?></a>
             <?php foreach ($journalYears as $year => $count): ?>
-            <a class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?> <span><?= $count ?></span></a>
+            <a class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?><?php if ($showArchiveFacetCounts): ?> <span><?= $count ?></span><?php endif; ?></a>
             <?php endforeach; ?>
             <?php if ($selectedYear !== 'all' && !array_key_exists($selectedYear, $journalYears)): ?>
-            <a class="tab active" href="<?= Html::escape($journalYearUrl($selectedYear)) ?>" data-journal-year="<?= Html::escape($selectedYear) ?>" aria-current="page"><?= Html::escape($selectedYear) ?> <span><?= Html::escape($missingFacetCount) ?></span></a>
+            <a class="tab active" href="<?= Html::escape($journalYearUrl($selectedYear)) ?>" data-journal-year="<?= Html::escape($selectedYear) ?>" aria-current="page"><?= Html::escape($selectedYear) ?></a>
             <?php endif; ?>
         </div>
         <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= Html::escape(JournalFeed::entryCountLabel($journalTotalCount, $lang)) ?></p>

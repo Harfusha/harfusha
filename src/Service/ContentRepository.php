@@ -21,6 +21,7 @@ use App\Support\Environment;
 use Cake\Core\Configure;
 use Cake\Database\Connection;
 use Cake\Datasource\ConnectionManager;
+use Cake\Datasource\EntityInterface;
 use Cake\Http\Exception\ServiceUnavailableException;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\TableRegistry;
@@ -79,29 +80,10 @@ final class ContentRepository
                 }
             }
 
-            $projects = array_map(static function (Project $project) use ($overrides): Project {
-                $override = $overrides[$project->slug] ?? null;
-                if ($override === null) {
-                    return $project;
-                }
-                $revision = self::requiredId($override->get('revision'));
-                $baseRevision = self::requiredString($override->get('base_revision'), 'base_revision');
-                if (!hash_equals($project->editorialContentRevision(), $baseRevision)) {
-                    // A curated change invalidates an older override; it can
-                    // only be re-applied explicitly against this source revision.
-                    return $project->withEditorialState($revision, true);
-                }
-
-                return $project->withEditorialState($revision, false, [
-                    'status' => self::requiredString($override->get('status'), 'status'),
-                    'summary_cs' => self::requiredString($override->get('summary_cs'), 'summary_cs'),
-                    'summary_en' => self::requiredString($override->get('summary_en'), 'summary_en'),
-                    'problem_cs' => self::requiredString($override->get('problem_cs'), 'problem_cs'),
-                    'problem_en' => self::requiredString($override->get('problem_en'), 'problem_en'),
-                    'solution_cs' => self::requiredString($override->get('solution_cs'), 'solution_cs'),
-                    'solution_en' => self::requiredString($override->get('solution_en'), 'solution_en'),
-                ]);
-            }, $base);
+            $projects = array_map(
+                static fn(Project $project): Project => self::withEditorialOverride($project, $overrides[$project->slug] ?? null),
+                $base,
+            );
 
             return $this->withImportedReleases($projects);
         } catch (Throwable $error) {
@@ -111,6 +93,31 @@ final class ContentRepository
             // older curated description after an editorial correction.
         }
         throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
+    }
+
+    /** Apply one authoritative override, retaining the reviewed source on revision mismatch. */
+    private static function withEditorialOverride(Project $project, ?EntityInterface $override): Project
+    {
+        if ($override === null) {
+            return $project;
+        }
+        $revision = self::requiredId($override->get('revision'));
+        $baseRevision = self::requiredString($override->get('base_revision'), 'base_revision');
+        if (!hash_equals($project->editorialContentRevision(), $baseRevision)) {
+            // A curated change invalidates an older override; it can
+            // only be re-applied explicitly against this source revision.
+            return $project->withEditorialState($revision, true);
+        }
+
+        return $project->withEditorialState($revision, false, [
+            'status' => self::requiredString($override->get('status'), 'status'),
+            'summary_cs' => self::requiredString($override->get('summary_cs'), 'summary_cs'),
+            'summary_en' => self::requiredString($override->get('summary_en'), 'summary_en'),
+            'problem_cs' => self::requiredString($override->get('problem_cs'), 'problem_cs'),
+            'problem_en' => self::requiredString($override->get('problem_en'), 'problem_en'),
+            'solution_cs' => self::requiredString($override->get('solution_cs'), 'solution_cs'),
+            'solution_en' => self::requiredString($override->get('solution_en'), 'solution_en'),
+        ]);
     }
 
     /**
@@ -229,13 +236,26 @@ final class ContentRepository
      */
     public function findProject(string $slug): ?Project
     {
-        foreach ($this->projects() as $project) {
-            if ($project->slug === $slug) {
-                return $project;
-            }
+        // Only the reviewed catalogue defines which project slugs exist.
+        $project = $this->catalog->find($slug);
+        if ($project === null || !$this->hasDatabase()) {
+            return $project;
         }
+        try {
+            $override = TableRegistry::getTableLocator()->get(ProjectOverridesTable::class)
+                ->find()->where(['slug' => $slug])->first();
+            // Database collation may match a noncanonical spelling. The full
+            // catalogue matches exact PHP keys, not database aliases.
+            if ($override !== null && $override->get('slug') !== $slug) {
+                $override = null;
+            }
+            $project = self::withEditorialOverride($project, $override);
 
-        return null;
+            return $this->withImportedReleases([$project])[0];
+        } catch (Throwable $error) {
+            error_log('Project detail ORM fallback: ' . get_class($error));
+        }
+        throw new ServiceUnavailableException('Editorial project catalogue temporarily unavailable');
     }
 
     /** @return list<\App\Domain\EngineeringDecision> */
@@ -284,6 +304,12 @@ final class ContentRepository
     public function journal(): array
     {
         return $this->journalReader()->all();
+    }
+
+    /** @return list<array{entry_id:string,published_at:string}> */
+    public function sitemapJournalEntries(): array
+    {
+        return $this->journalReader()->sitemapEntries();
     }
 
     /** Return one bounded page from the merged public journal. */

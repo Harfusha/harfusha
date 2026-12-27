@@ -14,8 +14,10 @@
   const core = /** @type {Window & {HarfushaLabCore?: {affectedNodes:(nodes:LabNode[],failedIds:string[])=>string[],traceFlow:(nodes:LabNode[],flow:LabFlow,failedIds:string[])=>FlowStatus}}} */ (window).HarfushaLabCore;
 
   function initHomelab() {
-    const root = $('[data-homelab]'), json = $('#topology-data'), flowsJson = $('#topology-flows');
-    if (!root || !json || !flowsJson || !core) return;
+    const root = $('[data-homelab]'), fallback = $('[data-homelab-fallback]');
+    const json = $('#topology-data'), flowsJson = $('#topology-flows');
+    if (!root || !json || !flowsJson || !core
+      || typeof core.affectedNodes !== 'function' || typeof core.traceFlow !== 'function') return;
     /** @type {LabNode[]} */
     let nodes;
     /** @type {LabFlow[]} */
@@ -27,7 +29,9 @@
     const flowToolbar = $('[data-flow-toolbar]', root), flowSelect = /** @type {HTMLSelectElement|null} */ ($('[data-flow-select]', root));
     const flowInspector = $('[data-flow-inspector]', root), flowTitle = $('[data-flow-title]', root);
     const flowDescription = $('[data-flow-description]', root), flowSteps = $('[data-flow-steps]', root), flowResult = $('[data-flow-result]', root);
-    if (!devices || !failureMode || !inspectorName || !description || !tech || !services || !note || !index || !flowToolbar || !flowSelect || !flowInspector || !flowTitle || !flowDescription || !flowSteps || !flowResult) return;
+    /** @param {string} id */
+    const hasView = id => modeButtons.some(button => button.dataset.labView === id);
+    if (!devices || !hasView('services') || !hasView('flows') || !failureMode || !inspectorName || !description || !tech || !services || !note || !index || !flowToolbar || !flowSelect || !flowInspector || !flowTitle || !flowDescription || !flowSteps || !flowResult) return;
     let currentFlow = flows[0];
     let selected = 'pi', view = 'services';
     const knockedOut = new Set();
@@ -37,13 +41,6 @@
       selected = initialLabHash;
     }
     if (!nodeMap.has(selected)) return;
-    window.addEventListener('hashchange', () => {
-      const h = window.location.hash.replace(/^#node-/, '').replace(/^#/, '');
-      if (h && nodeMap.has(h) && selected !== h) {
-        const active = document.activeElement;
-        selectNode(h, devices.contains(active) || services.contains(active));
-      }
-    });
     const edgeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     edgeSvg.classList.add('lab-topology-edges');
     edgeSvg.setAttribute('viewBox', '0 0 1000 600');
@@ -72,7 +69,7 @@
       /** @param {string} id */
       const up = id => !down.has(id);
       const selectedNode = nodeMap.get(selected);
-      if (!selectedNode) return;
+      if (!selectedNode) return false;
       edges.forEach(({line, parentId, nodeId}) => {
         const onFlow = view === 'flows' && currentFlow.path.includes(parentId) && currentFlow.path.includes(nodeId);
         const related = view === 'dependencies' && (selected === parentId || selected === nodeId);
@@ -132,7 +129,7 @@
         return button;
       }));
       const node = nodeMap.get(selected);
-      if (!node) return;
+      if (!node) return false;
       inspectorName.textContent = node.name;
       description.textContent = (language === 'en' ? node.description_en : node.description_cs) || '';
       index.textContent = String(nodes.indexOf(node)+1).padStart(2,'0');
@@ -233,6 +230,7 @@
         flowResult.classList.toggle('blocked', !flowStatus.available);
       }
       modeButtons.forEach(b=>{const active=b.dataset.labView===view;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+      return true;
     };
     /** @param {string} id @param {boolean} [focusNode] */
     const selectNode = (id, focusNode = true) => {
@@ -248,11 +246,12 @@
         /** @type {HTMLElement|null} */ (devices.querySelector(`[data-lab-node-id="${id}"]`))?.focus();
       }
     };
+    // Keep the text paths available until the initial interactive model can actually render.
+    if (!render()) return;
     modeButtons.forEach(btn=>btn.addEventListener('click',()=>{view=btn.dataset.labView || 'services';render();}));
     flowSelect.addEventListener('change', () => {currentFlow=flows.find(flow=>flow.id===flowSelect.value) || flows[0];render();});
     const scenarioGroup = $('[data-lab-scenarios]', root);
     if (scenarioGroup) {
-      scenarioGroup.hidden = false;
       $$('[data-lab-scenario]', scenarioGroup).forEach(button => button.addEventListener('click', () => {
         const flow = flows.find(item => item.id === button.dataset.labScenario);
         const failedNodesStr = button.dataset.failNodes || button.dataset.failNode || '';
@@ -274,7 +273,20 @@
       render();
     });
     failureMode.addEventListener('change',render);
-    render();
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace(/^#node-/, '').replace(/^#/, '');
+      if (h && nodeMap.has(h) && selected !== h) {
+        const active = document.activeElement;
+        selectNode(h, devices.contains(active) || services.contains(active));
+      }
+    });
+    if (scenarioGroup) scenarioGroup.hidden = false;
+    root.hidden = false;
+    if (fallback) fallback.hidden = true;
   }
-  initHomelab();
+  try {
+    initHomelab();
+  } catch {
+    // The server-rendered text paths remain visible if enhancement cannot initialize.
+  }
 })();

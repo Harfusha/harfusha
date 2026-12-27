@@ -164,6 +164,144 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
         }
     }
 
+    /** A disposable shadow of the editorial table, including its nonbinary slug collation. */
+    private static function shadowProjectOverrides(Connection $db): void
+    {
+        $db->execute('CREATE TEMPORARY TABLE project_overrides (
+            slug VARCHAR(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci PRIMARY KEY,
+            summary_cs TEXT NOT NULL, summary_en TEXT NOT NULL, status VARCHAR(20) NOT NULL,
+            problem_cs TEXT NULL, problem_en TEXT NULL, solution_cs TEXT NULL, solution_en TEXT NULL,
+            updated_at DATETIME NULL, base_revision VARCHAR(64) NOT NULL, revision INT UNSIGNED NOT NULL
+        )');
+    }
+
+    private static function insertDetailOverride(Connection $db, string $slug, string $baseRevision, int $revision): void
+    {
+        $db->execute("INSERT INTO project_overrides
+            (slug, summary_cs, summary_en, status, problem_cs, problem_en, solution_cs, solution_en, base_revision, revision)
+            VALUES (:slug, 'Ověřený test detailu', 'Verified detail isolation fixture', 'maintenance', '', '', '', '', :base, :revision)", [
+            'slug' => $slug, 'base' => $baseRevision, 'revision' => $revision,
+        ]);
+    }
+
+    public function testProjectDetailsIsolateUnrelatedCorruptEditorialRows(): void
+    {
+        $db = self::db();
+        $catalog = new ProjectCatalog(ROOT . '/data');
+        $valid = $catalog->find('local-ai-hub');
+        $corrupt = $catalog->find('mutaui');
+        self::assertNotNull($valid);
+        self::assertNotNull($corrupt);
+        self::shadowProjectOverrides($db);
+        try {
+            self::insertDetailOverride($db, $valid->slug, $valid->editorialContentRevision(), 2);
+            self::insertDetailOverride($db, $corrupt->slug, $corrupt->editorialContentRevision(), 0);
+            // An unreviewed database row cannot create another public project.
+            self::insertDetailOverride($db, 'editorial-only-fixture', str_repeat('0', 64), 1);
+            foreach (['/en/projects/', '/api/v1/projects/'] as $prefix) {
+                $this->get($prefix . 'local-ai-hub?lang=en');
+                $this->assertResponseOk();
+                $this->assertResponseContains('Verified detail isolation fixture');
+                $this->get($prefix . 'mutaui?lang=en');
+                $this->assertResponseCode(503);
+                $this->get($prefix . 'editorial-only-fixture?lang=en');
+                $this->assertResponseCode(404);
+                $this->get($prefix . 'unknown-detail-fixture?lang=en');
+                $this->assertResponseCode(404);
+            }
+            // The aggregate still requires every curated editorial row to be valid.
+            $this->get('/api/v1/projects?lang=en');
+            $this->assertResponseCode(503);
+        } finally {
+            $db->execute('DROP TEMPORARY TABLE IF EXISTS project_overrides');
+        }
+    }
+
+    public function testProjectDetailRetainsCanonicalSlugAndStaleEditorialRevision(): void
+    {
+        $db = self::db();
+        $source = (new ProjectCatalog(ROOT . '/data'))->find('local-ai-hub');
+        self::assertNotNull($source);
+        self::shadowProjectOverrides($db);
+        try {
+            self::insertDetailOverride($db, 'LOCAL-AI-HUB', $source->editorialContentRevision(), 3);
+            // Establish the SQL collation witness: the lower-case lookup matches the alias.
+            $row = self::row($db, 'SELECT slug FROM project_overrides WHERE slug = :slug', ['slug' => $source->slug]);
+            self::assertSame('LOCAL-AI-HUB', $row['slug']);
+            $repository = new ContentRepository();
+            self::assertNull($repository->findProject('LOCAL-AI-HUB'));
+            $detail = $repository->findProject($source->slug);
+            self::assertNotNull($detail);
+            self::assertSame($source->summaryEn, $detail->summaryEn);
+            self::assertSame(0, $detail->editorialRevision);
+
+            // A canonical, stale override retains curated prose and its actual revision receipt.
+            $db->execute('UPDATE project_overrides SET slug = :slug, base_revision = :base', [
+                'slug' => $source->slug, 'base' => str_repeat('0', 64),
+            ]);
+            $detail = $repository->findProject($source->slug);
+            self::assertNotNull($detail);
+            self::assertSame($source->summaryEn, $detail->summaryEn);
+            self::assertSame(3, $detail->editorialRevision);
+            self::assertTrue($detail->editorialStale);
+
+            // The next read observes a real correction; no stale request-level cache was added.
+            $db->execute('UPDATE project_overrides SET base_revision = :base', ['base' => $source->editorialContentRevision()]);
+            $detail = $repository->findProject($source->slug);
+            self::assertNotNull($detail);
+            self::assertSame('Verified detail isolation fixture', $detail->summaryEn);
+            self::assertSame(3, $detail->editorialRevision);
+            self::assertFalse($detail->editorialStale);
+        } finally {
+            $db->execute('DROP TEMPORARY TABLE IF EXISTS project_overrides');
+        }
+    }
+
+    public function testProjectDetailPreservesOptionalReleaseReceiptGate(): void
+    {
+        $db = self::db();
+        $source = (new ProjectCatalog(ROOT . '/data'))->find('local-ai-hub');
+        self::assertNotNull($source);
+        self::shadowProjectOverrides($db);
+        try {
+            self::insertDetailOverride($db, $source->slug, $source->editorialContentRevision(), 2);
+            $db->execute('CREATE TEMPORARY TABLE github_public_repos (
+                repo_url VARCHAR(255), release_tag VARCHAR(100), release_published_at DATETIME,
+                release_url VARCHAR(512), release_checked_at DATETIME
+            )');
+            try {
+                $db->execute('CREATE TEMPORARY TABLE sync_runs (source VARCHAR(40), completed_at DATETIME)');
+                try {
+                    $tag = 'fixture-detail-release';
+                    $checked = gmdate('Y-m-d H:i:s', time() - 30);
+                    $beforeCheck = gmdate('Y-m-d H:i:s', time() - 60);
+                    $db->execute('INSERT INTO github_public_repos VALUES (:repo, :tag, :published, :url, :checked)', [
+                        'repo' => $source->repo, 'tag' => $tag, 'published' => $beforeCheck,
+                        'url' => $source->repo . '/releases/tag/' . $tag, 'checked' => $checked,
+                    ]);
+                    $db->execute("INSERT INTO sync_runs VALUES ('github', :completed)", ['completed' => $beforeCheck]);
+                    $repository = new ContentRepository();
+                    $detail = $repository->findProject($source->slug);
+                    self::assertNotNull($detail);
+                    self::assertSame($source->latestPublicRelease, $detail->latestPublicRelease);
+                    self::assertSame('Verified detail isolation fixture', $detail->summaryEn);
+                    $db->execute("UPDATE sync_runs SET completed_at = :completed WHERE source = 'github'", ['completed' => $checked]);
+                    $detail = $repository->findProject($source->slug);
+                    self::assertNotNull($detail);
+                    self::assertSame($tag, $detail->latestPublicRelease);
+                    self::assertSame(2, $detail->editorialRevision);
+                    self::assertSame($checked, $detail->releaseCheckedAt);
+                } finally {
+                    $db->execute('DROP TEMPORARY TABLE IF EXISTS sync_runs');
+                }
+            } finally {
+                $db->execute('DROP TEMPORARY TABLE IF EXISTS github_public_repos');
+            }
+        } finally {
+            $db->execute('DROP TEMPORARY TABLE IF EXISTS project_overrides');
+        }
+    }
+
     public function testProjectResetPreservesAuditAndRejectsStaleToken(): void
     {
         $this->actingAsAdmin();

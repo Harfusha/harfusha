@@ -10,6 +10,7 @@ use App\Domain\JournalSearchTextV1;
 use App\Domain\ProjectCatalog;
 use App\Domain\PublicText;
 use Cake\Database\Connection;
+use Cake\Database\StatementInterface;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Exception\ServiceUnavailableException;
 use InvalidArgumentException;
@@ -177,7 +178,7 @@ final readonly class JournalReadService
         throw new ServiceUnavailableException('Editorial journal temporarily unavailable');
     }
 
-    /** All validated entries, used for sitemap generation and offline verification.
+    /** All validated note bodies, used by full catalogue and offline verification callers.
      *
      * @return list<array<string,mixed>>
      */
@@ -202,14 +203,101 @@ final readonly class JournalReadService
         return $result;
     }
 
+    /**
+     * Sitemap needs only public entry identities and dates, not retained note bodies.
+     * Keep the same publication validation and ordering as all().
+     *
+     * @return list<array{entry_id:string,published_at:string}>
+     */
+    public function sitemapEntries(): array
+    {
+        $result = array_map(self::sitemapMetadata(...), $this->catalog->journal());
+        if ($this->databaseEnabled) {
+            try {
+                $statement = self::connection()->execute('SELECT ' . self::COLUMNS . ' FROM journal_entries WHERE is_public = 1');
+                try {
+                    // Do not publish a partial database stream when reading fails.
+                    $database = $this->databaseSitemapMetadata(self::statementRows($statement));
+                } finally {
+                    $statement->closeCursor();
+                }
+                $result = array_merge($result, $database);
+            } catch (Throwable $error) {
+                error_log('Journal database unavailable: ' . get_class($error));
+            }
+        }
+        usort($result, static fn(array $a, array $b): int => ($b['timestamp'] <=> $a['timestamp'])
+            ?: strcmp($b['entry_id'], $a['entry_id']));
+
+        return array_map(static fn(array $row): array => [
+            'entry_id' => $row['entry_id'],
+            'published_at' => $row['published_at'],
+        ], $result);
+    }
+
+    /** @return \Generator<int,mixed,void,void> */
+    private static function statementRows(StatementInterface $statement): \Generator
+    {
+        while (($row = $statement->fetch('assoc')) !== false) {
+            yield $row;
+        }
+        if ($statement->errorCode() !== '00000') {
+            throw new UnexpectedValueException('Journal database stream did not complete');
+        }
+    }
+
+    /**
+     * @param iterable<mixed> $rows
+     * @return list<array{entry_id:string,published_at:string,timestamp:int}>
+     */
+    private function databaseSitemapMetadata(iterable $rows): array
+    {
+        $result = [];
+        foreach ($rows as $row) {
+            if (!is_array($row) || array_is_list($row)) {
+                throw new UnexpectedValueException('Invalid journal database row');
+            }
+            /** @var array<string,mixed> $row */
+            try {
+                $result[] = self::sitemapMetadata($this->publicRecord($row));
+            } catch (InvalidArgumentException | UnexpectedValueException $error) {
+                error_log('Invalid journal row omitted: ' . get_class($error));
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<string,mixed> $entry
+     * @return array{entry_id:string,published_at:string,timestamp:int}
+     */
+    private static function sitemapMetadata(array $entry): array
+    {
+        $publishedAt = JournalQuery::text($entry, 'published_at');
+
+        return [
+            'entry_id' => JournalFeed::entryId($entry),
+            'published_at' => $publishedAt,
+            'timestamp' => JournalFeed::parseUtcTimestamp($publishedAt),
+        ];
+    }
+
     /** @return array{string,array<string,int|string>} */
     private function filter(JournalQuery $query): array
     {
         $where = $this->visibleWhere('filter');
         $parameters = $this->visibleParameters('filter');
         if ($query->year !== 'all') {
-            $where .= ' AND YEAR(published_at) = :year';
-            $parameters['year'] = (int)$query->year;
+            // The archive excludes pre-1000 dates. Use the existing
+            // (is_public, published_at) index for valid calendar years.
+            if ((int)$query->year < 1000) {
+                $where .= ' AND 0 = 1';
+            } else {
+                $where .= ' AND published_at BETWEEN :year_start AND :year_end';
+                $parameters['year_start'] = $query->year . '-01-01 00:00:00';
+                $parameters['year_end'] = $query->year . '-12-31 23:59:59';
+            }
         }
         if ($query->project !== 'all') {
             $where .= ' AND CAST(project_slug AS BINARY) = CAST(:project AS BINARY)';
@@ -233,7 +321,7 @@ final readonly class JournalReadService
     {
         $projectParameters = array_map(static fn(int $index): string => 'CAST(:' . $prefix . '_project_' . $index . ' AS BINARY)', array_keys($this->catalog->projects()));
 
-        $where = sprintf(self::VISIBLE, implode(', ', $projectParameters));
+        $where = sprintf(self::VISIBLE, $projectParameters === [] ? 'NULL' : implode(', ', $projectParameters));
 
         return str_replace(
             [':source_pattern', ':invalid_text_pattern', ':non_trim_title_cs', ':non_trim_title_en', ':non_trim_body_cs', ':non_trim_body_en', ':non_trim_category'],

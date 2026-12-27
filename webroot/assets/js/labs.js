@@ -8,6 +8,30 @@
   /** @param {string} cs @param {string} en */
   const local = (cs, en) => language === 'en' ? en : cs;
 
+  /** Only existing, stable panel IDs participate in shared links.
+   * @param {HTMLElement[]} panels
+   */
+  const panelFromHash = panels => {
+    const hash = typeof window !== 'undefined' ? window.location?.hash : '';
+    return panels.find(panel => panel.id && hash === '#' + panel.id) || null;
+  };
+  /** @param {HTMLElement} panel */
+  const rememberPanel = panel => {
+    if (!panel.id || !/^[a-z0-9-]+$/.test(panel.id) || typeof window === 'undefined') return;
+    const hash = '#' + panel.id;
+    if (window.location.hash === hash) return;
+    try {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + hash);
+      window.dispatchEvent(new Event('portfolio:locationchange'));
+    } catch {
+      // The selected lab remains usable when history changes are unavailable.
+    }
+  };
+  /** @param {() => void} listener */
+  const watchPanelHash = listener => {
+    if (typeof window !== 'undefined') window.addEventListener?.('hashchange', listener);
+  };
+
   function initLifecycleLab() {
     const root = $('[data-lifecycle-lab]');
     if (!root) return;
@@ -22,21 +46,31 @@
     const active = tabs.filter(tab => tab.classList.contains('active'));
     if (active.length !== 1 || panels.filter(panel => !panel.hidden).length !== 1
       || !panels.some(panel => panel.dataset.lifecyclePanel === active[0].dataset.lifecycleTab && !panel.hidden)) return;
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const targetId = tab.dataset.lifecycleTab;
-        tabs.forEach(t => {
-          const active = t.dataset.lifecycleTab === targetId;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-pressed', String(active));
-        });
-        panels.forEach(p => {
-          const active = p.dataset.lifecyclePanel === targetId;
-          p.classList.toggle('active', active);
-          p.hidden = !active;
-        });
+    const selectScenario = (targetId, updateHash = false) => {
+      const targetPanel = panels.find(p => p.dataset.lifecyclePanel === targetId);
+      const targetTab = tabs.find(t => t.dataset.lifecycleTab === targetId);
+      if (!targetPanel || !targetTab) return;
+      const restoreFocus = panels.some(p => p !== targetPanel && p.contains?.(document.activeElement));
+      tabs.forEach(t => {
+        const active = t === targetTab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-pressed', String(active));
       });
-    });
+      panels.forEach(p => {
+        const active = p === targetPanel;
+        p.classList.toggle('active', active);
+        p.hidden = !active;
+      });
+      if (restoreFocus) targetTab.focus();
+      if (updateHash) rememberPanel(targetPanel);
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => selectScenario(tab.dataset.lifecycleTab, true)));
+    const selectHash = () => {
+      const panel = panelFromHash(panels);
+      if (panel) selectScenario(panel.dataset.lifecyclePanel);
+    };
+    selectHash();
+    watchPanelHash(selectHash);
     interactive.hidden = false;
     fallback.hidden = true;
   }
@@ -145,24 +179,29 @@
       }
     };
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        activeScenarioId = tab.dataset.concurrencyTab || '';
-        currentStepIdx = 0;
-        tabs.forEach(t => {
-          const active = t.dataset.concurrencyTab === activeScenarioId;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-pressed', String(active));
-        });
-        panels.forEach(p => {
-          const active = p.dataset.concurrencyPanel === activeScenarioId;
-          p.classList.toggle('active', active);
-          p.hidden = !active;
-          if (!active) $$('[data-step-jump]', p).forEach(marker => marker.removeAttribute('aria-current'));
-        });
-        renderStep();
+    const selectScenario = (targetId, updateHash = false, announce = true) => {
+      const targetPanel = panels.find(p => p.dataset.concurrencyPanel === targetId);
+      const targetTab = tabs.find(t => t.dataset.concurrencyTab === targetId);
+      if (!targetPanel || !targetTab || !targetId) return;
+      const restoreFocus = panels.some(p => p !== targetPanel && p.contains?.(document.activeElement));
+      activeScenarioId = targetId;
+      currentStepIdx = 0;
+      tabs.forEach(t => {
+        const active = t === targetTab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-pressed', String(active));
       });
-    });
+      panels.forEach(p => {
+        const active = p === targetPanel;
+        p.classList.toggle('active', active);
+        p.hidden = !active;
+        if (!active) $$('[data-step-jump]', p).forEach(marker => marker.removeAttribute('aria-current'));
+      });
+      renderStep(announce);
+      if (restoreFocus) targetTab.focus();
+      if (updateHash) rememberPanel(targetPanel);
+    };
+    tabs.forEach(tab => tab.addEventListener('click', () => selectScenario(tab.dataset.concurrencyTab, true)));
 
     panels.forEach(panel => {
       $$('[data-step-jump]', panel).forEach(btn => {
@@ -196,7 +235,13 @@
       renderStep();
     });
 
-    renderStep(false);
+    const initialPanel = panelFromHash(panels);
+    if (initialPanel) selectScenario(initialPanel.dataset.concurrencyPanel, false, false);
+    else renderStep(false);
+    watchPanelHash(() => {
+      const panel = panelFromHash(panels);
+      if (panel) selectScenario(panel.dataset.concurrencyPanel);
+    });
     interactive.hidden = false;
     fallback.hidden = true;
   }
@@ -216,21 +261,31 @@
       return matchTabs.length === 1 && matchPanels.length === 1 &&
         !!matchPanels[0].id && matchTabs[0].getAttribute('aria-controls') === matchPanels[0].id;
     })) return;
-    const selectMode = mode => {
+    const selectMode = (mode, updateHash = false) => {
+      const targetPanel = panels.find(p => p.dataset.tsPanel === mode);
+      const targetTab = tabs.find(t => t.dataset.tsTab === mode);
+      if (!targetPanel || !targetTab) return;
+      const restoreFocus = panels.some(p => p !== targetPanel && p.contains?.(document.activeElement));
       tabs.forEach(t => {
-        const active = t.dataset.tsTab === mode;
+        const active = t === targetTab;
         t.classList.toggle('active', active);
         t.setAttribute('aria-pressed', String(active));
       });
       panels.forEach(p => {
-        const active = p.dataset.tsPanel === mode;
+        const active = p === targetPanel;
         p.classList.toggle('active', active);
         p.hidden = !active;
       });
+      if (restoreFocus) targetTab.focus();
+      if (updateHash) rememberPanel(targetPanel);
     };
     try {
-      tabs.forEach(tab => tab.addEventListener('click', () => selectMode(tab.dataset.tsTab)));
-      selectMode('before');
+      tabs.forEach(tab => tab.addEventListener('click', () => selectMode(tab.dataset.tsTab, true)));
+      selectMode(panelFromHash(panels)?.dataset.tsPanel || 'before');
+      watchPanelHash(() => {
+        const panel = panelFromHash(panels);
+        if (panel) selectMode(panel.dataset.tsPanel);
+      });
       controls.hidden = false;
     } catch {
       // The server-rendered comparison remains readable if enhancement fails.

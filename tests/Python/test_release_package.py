@@ -105,6 +105,37 @@ class ReleasePackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleasePackagingError, 'Symlink'):
             collect(self.src, include_vendor=False)
 
+    def test_explicit_operations_file_parent_symlink_rejected(self) -> None:
+        outside = self.base / 'synthetic-docs'
+        outside.mkdir()
+        (outside / 'PROJECT-README.md').write_text('synthetic outside content')
+        try:
+            (self.src / 'docs').symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest('No symlink support')
+        with self.assertRaisesRegex(ReleasePackagingError, 'Symlink'):
+            collect(self.src, include_vendor=False)
+
+    def test_explicit_runtime_file_intermediate_symlink_rejected(self) -> None:
+        outside = self.base / 'synthetic-cache'
+        (outside / 'models').mkdir(parents=True)
+        (outside / 'models/.gitkeep').write_text('synthetic outside content')
+        (self.src / 'tmp').mkdir()
+        try:
+            (self.src / 'tmp/cache').symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest('No symlink support')
+        with self.assertRaisesRegex(ReleasePackagingError, 'Symlink'):
+            collect(self.src, include_vendor=False)
+
+    def test_dangling_allowlisted_directory_symlink_rejected(self) -> None:
+        try:
+            (self.src / 'plugins').symlink_to(self.base / 'not-created', target_is_directory=True)
+        except OSError:
+            self.skipTest('No symlink support')
+        with self.assertRaisesRegex(ReleasePackagingError, 'Symlink'):
+            collect(self.src, include_vendor=False)
+
     def test_build_area_inside_source_rejected(self) -> None:
         with self.assertRaises(ReleasePackagingError):
             stage_application(self.src, self.src / 'inside')

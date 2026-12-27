@@ -113,12 +113,15 @@
       if (empty) empty.hidden = visible !== 0;
       if (reset) reset.hidden = terms.length === 0 && (!theme || theme.value === 'all') && (!state || state.value === 'all');
     };
+    const clearFilters = () => {
+      if (search) search.value = '';
+      if (theme) theme.value = 'all';
+      if (state) state.value = 'all';
+      filter();
+    };
     if (reset) {
       reset.addEventListener('click', () => {
-        if (search) search.value = '';
-        if (theme) theme.value = 'all';
-        if (state) state.value = 'all';
-        filter();
+        clearFilters();
         (search || theme || state)?.focus();
       });
     }
@@ -127,8 +130,14 @@
     state?.addEventListener('change', filter);
     filter();
     $('[data-js-filter-controls]', root)?.removeAttribute('hidden');
+    /** @param {HTMLElement} target */
+    return target => {
+      if (!target.hidden || !cards.some(({card}) => card === target)) return false;
+      clearFilters();
+      return !target.hidden;
+    };
   }
-  initProjectMap();
+  const revealProjectMap = initProjectMap();
 
   function initJournalFilter() {
     const root = $('[data-journal-filter]');
@@ -231,6 +240,10 @@
   }
   /** @type {ReturnType<typeof setTimeout>|undefined} */
   let resetCopyStatusTimer;
+  /** @type {HTMLElement|null} */
+  let activeCopyButton = null;
+  let anotherCopyRequested = false;
+  let latestCopyAttempt = 0;
   copyButtons.forEach(button => {
     const originalTitle = button.getAttribute('title') || '';
     const icon = $('.anchor-icon', button);
@@ -242,32 +255,71 @@
     };
     /** @type {ReturnType<typeof setTimeout>|undefined} */
     let resetTimer;
+    let latestButtonAttempt = 0;
     button.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
       const targetId = button.dataset.copyAnchor;
       if (!targetId) return;
+      // Clipboard writes can settle in a different order than their clicks.
+      // Keep exactly one user-initiated operation active; never claim that a
+      // second link was copied while the first write is unresolved.
+      if (activeCopyButton) {
+        anotherCopyRequested ||= activeCopyButton !== button;
+        if (copyStatus) copyStatus.textContent = anotherCopyRequested
+          ? local('Kopíruje se jiný odkaz. Zkuste to znovu po dokončení.', 'Another link is being copied. Try again when it finishes.')
+          : local('Odkaz se kopíruje.', 'Copying the link.');
+        return;
+      }
+      activeCopyButton = button;
+      anotherCopyRequested = false;
+      const attempt = ++latestCopyAttempt;
+      latestButtonAttempt = attempt;
       clearTimeout(resetTimer);
       resetButton();
       clearTimeout(resetCopyStatusTimer);
-      if (copyStatus) copyStatus.textContent = '';
-      const url = new URL(button.dataset.copyUrl || window.location.href, window.location.origin);
-      if (!button.dataset.copyUrl) url.hash = targetId;
+      if (copyStatus) copyStatus.textContent = local('Odkaz se kopíruje.', 'Copying the link.');
+      const previousBusy = button.getAttribute('aria-busy');
+      button.setAttribute('aria-busy', 'true');
+      if (icon) icon.textContent = '…';
+      let copied = false;
       try {
-        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-        await navigator.clipboard.writeText(url.toString());
+        const url = new URL(button.dataset.copyUrl || window.location.href, window.location.origin);
+        if (!button.dataset.copyUrl) url.hash = targetId;
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(url.toString());
+          copied = true;
+        } catch (_) {
+          window.prompt(local('Zkopírujte odkaz:', 'Copy this link:'), url.toString());
+        }
       } catch (_) {
-        window.prompt(local('Zkopírujte odkaz:', 'Copy this link:'), url.toString());
-        return;
+        // An unavailable URL or denied dialog is not a successful copy.
+      } finally {
+        if (previousBusy === null) button.removeAttribute('aria-busy');
+        else button.setAttribute('aria-busy', previousBusy);
+        activeCopyButton = null;
       }
-      const copiedText = local('Zkopírováno!', 'Copied!');
-      button.classList.add('is-copied');
-      button.setAttribute('title', copiedText);
-      if (icon) icon.textContent = '✓';
-      if (copyStatus) copyStatus.textContent = copiedText;
-      resetTimer = setTimeout(resetButton, 1500);
+      if (!copied) {
+        resetButton();
+        if (copyStatus) copyStatus.textContent = local('Automatické kopírování se nezdařilo.', 'Automatic copy was unavailable.');
+      } else {
+        const copiedText = local('Zkopírováno!', 'Copied!');
+        button.classList.add('is-copied');
+        button.setAttribute('title', copiedText);
+        if (icon) icon.textContent = '✓';
+        if (copyStatus) copyStatus.textContent = anotherCopyRequested
+          ? local('První odkaz zkopírován. Druhý zkuste zkopírovat znovu.', 'The first link was copied. Try copying the other link again.')
+          : copiedText;
+        resetTimer = setTimeout(() => {
+          if (attempt === latestButtonAttempt) resetButton();
+        }, 1500);
+      }
+      anotherCopyRequested = false;
       clearTimeout(resetCopyStatusTimer);
-      resetCopyStatusTimer = setTimeout(() => { if (copyStatus) copyStatus.textContent = ''; }, 1500);
+      resetCopyStatusTimer = setTimeout(() => {
+        if (copyStatus && attempt === latestCopyAttempt) copyStatus.textContent = '';
+      }, 1500);
     });
     if (button.dataset.copyAnchor) button.hidden = false;
   });
@@ -295,13 +347,24 @@
         menu.removeAttribute('open');
       }
     });
-    window.matchMedia('(min-width: 861px)').addEventListener('change', event => {
+    // Use the same breakpoint as CSS. When a focused mobile control
+    // disappears, prefer its exact visible desktop counterpart.
+    window.matchMedia('(max-width: 860px)').addEventListener('change', event => {
       const active = document.activeElement;
-      if (event.matches) {
+      if (!event.matches) {
         const restoreFocus = menu.contains(active);
         menu.open = false;
         if (restoreFocus) {
-          ($('.desktop-nav a[aria-current="page"]') || $('.desktop-nav a'))?.focus();
+          /** @type {HTMLElement|null} */
+          let counterpart = null;
+          if (active instanceof HTMLElement && active.matches('[data-theme-toggle]')) {
+            counterpart = $('.header-actions [data-theme-toggle]');
+          } else if (active instanceof HTMLElement && active.matches('a[href]')) {
+            const href = active.getAttribute('href');
+            counterpart = $$('.desktop-nav a[href], .header-actions a[href]')
+              .find(link => link.getAttribute('href') === href) || null;
+          }
+          (counterpart || $('.desktop-nav a[aria-current="page"]') || $('.desktop-nav a'))?.focus();
         }
       } else if ($('.desktop-nav')?.contains(active) || $('.header-actions')?.contains(active)) {
         summary?.focus();
@@ -334,9 +397,9 @@
       if (!hash) return;
       const target = document.getElementById(hash);
       if (!target) return;
-      // A filtered-out shared decision link must reveal its real destination.
+      // A filtered-out shared decision or project-group link must reveal its real destination.
       // Do not clear filters merely because another anchor is visited.
-      const revealed = revealDecision?.(target);
+      const revealed = revealDecision?.(target) || revealProjectMap?.(target);
       if (target instanceof HTMLDetailsElement) {
         target.open = true;
       }

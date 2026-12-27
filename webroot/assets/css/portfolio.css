@@ -2590,7 +2590,7 @@ body[data-language] .about-hero > .eyebrow { color: var(--portfolio-accent); }
 }
 
 @media print {
-  .site-header, .site-footer, .filter-bar, .requires-js, .theme-toggle, .lang-toggle, .back-link, .btn, .lab-toolbar, .lab-flow-toolbar {
+  .site-header, .site-footer, .filter-bar, .requires-js, .theme-toggle, .lang-toggle, .back-link, .btn, .lab-toolbar, .lab-flow-toolbar, .lab-scenarios {
     display: none !important;
   }
   details {

@@ -54,10 +54,10 @@ final class SystemController extends AppController
 
         $lastmods = [];
         $latestJournalDate = null;
-        foreach ($content->journal() as $entry) {
-            $journalRoute = 'journal/' . JournalFeed::entryId($entry);
+        foreach ($content->sitemapJournalEntries() as $entry) {
+            $journalRoute = 'journal/' . $entry['entry_id'];
             $pages[] = $journalRoute;
-            $publishedAt = is_string($entry['published_at'] ?? null) ? $entry['published_at'] : '';
+            $publishedAt = $entry['published_at'];
             $date = substr($publishedAt, 0, 10);
             if (
                 preg_match('~^(\d{4})-(\d{2})-(\d{2})$~D', $date, $parts) === 1 &&

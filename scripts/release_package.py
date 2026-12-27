@@ -53,21 +53,32 @@ def _allowed(relative: Path) -> bool:
     return True
 
 
+def _reject_symlink_components(root: Path, relative: Path) -> None:
+    """Check every explicit allowlisted component before inspecting its child."""
+    current = root
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ReleasePackagingError(f'Symlink in release input: {relative}')
+
+
 def collect(root: Path, *, include_vendor: bool) -> list[Path]:
     """Allowlisted files only, never follow symlinks or include private env files."""
     root = root.resolve()
     result: list[Path] = []
     for name in (*ROOT_FILES, *OPERATIONS_FILES, *RUNTIME_FILES):
-        path = root / name
-        if path.is_symlink():
-            raise ReleasePackagingError(f'Symlink in release input: {name}')
+        relative = Path(name)
+        _reject_symlink_components(root, relative)
+        path = root / relative
         if path.is_file():
             result.append(path)
     for folder in (SHIPPING_DIRS if include_vendor else SOURCE_DIRS):
         directory = root / folder
+        if directory.is_symlink():
+            raise ReleasePackagingError(f'Symlink in release input: {folder}')
         if not directory.exists():
             continue
-        if directory.is_symlink() or not directory.is_dir():
+        if not directory.is_dir():
             raise ReleasePackagingError(f'Invalid release directory: {folder}')
         for path in directory.rglob('*'):
             rel = path.relative_to(root)

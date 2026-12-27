@@ -21,6 +21,7 @@ class Element {
   removeAttribute(name) { this.attributes.delete(name); }
   setAttribute(name, value) { this.attributes.set(name, value); }
   getAttribute(name) { return this.attributes.get(name) || null; }
+  matches() { return false; }
   focus() { this.focused = true; }
   closest(selector) {
     this.closestCalls++;
@@ -256,7 +257,7 @@ test('denied clipboard offers manual copy but never announces success', async ()
   await ui.click();
   assert.equal(ui.prompts[0][1], 'https://example.test/en/journal/entry-one');
   assert.equal(ui.icon.textContent, '#');
-  assert.equal(ui.status.textContent, '');
+  assert.equal(ui.status.textContent, 'Automatic copy was unavailable.');
   assert.equal(ui.button.attributes.has('is-copied'), false);
 });
 
@@ -319,14 +320,14 @@ function renderMobileMenu(language) {
   let breakpointChanged;
   const window = {location: {hash: '', pathname: '/', origin: 'https://example.test'}, addEventListener() {},
     matchMedia(query) {
-      assert.equal(query, '(min-width: 861px)');
+      assert.equal(query, '(max-width: 860px)');
       return {addEventListener(type, cb) { assert.equal(type, 'change'); breakpointChanged = cb; }};
     }};
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
     document, window, HTMLElement: Element, Node: Element, HTMLDetailsElement: Details, URL, localStorage: {}, navigator: {},
   });
   return {menu, summary, mobileLink, desktopLink, desktopAction, content, document,
-    resize(desktop) { breakpointChanged({matches: desktop}); }};
+    resize(desktop) { breakpointChanged({matches: !desktop}); }};
 }
 
 for (const language of ['cs', 'en']) {

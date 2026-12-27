@@ -544,6 +544,48 @@ $mergedPrCount = count(array_filter(
         && ($entry['state'] ?? null) === 'merged',
 ));
 $journalReader = new JournalReadService($catalog, false);
+$expectedSitemapEntries = array_map(static fn(array $entry): array => [
+    'entry_id' => JournalFeed::entryId($entry),
+    'published_at' => JournalQuery::text($entry, 'published_at'),
+], $journalReader->all());
+verify($journalReader->sitemapEntries() === $expectedSitemapEntries, 'sitemap metadata exactly matches sorted public full entries');
+
+$sitemapProjection = new ReflectionMethod(JournalReadService::class, 'databaseSitemapMetadata');
+$sitemapRow = [
+    'id' => 42, 'title_cs' => 'Ukázka', 'title_en' => 'Fixture',
+    'body_cs' => 'Obsah', 'body_en' => 'Body', 'category' => 'Development',
+    'source_url' => '', 'project_slug' => '', 'entry_type' => 'note',
+    'published_at' => '2026-01-02 03:04:05',
+];
+$sitemapRows = static function () use ($sitemapRow): Generator {
+    yield $sitemapRow;
+    yield array_replace($sitemapRow, ['id' => 43, 'body_en' => '']);
+};
+$sitemapMetadata = $sitemapProjection->invoke($journalReader, $sitemapRows());
+verify($sitemapMetadata === [[
+    'entry_id' => 'entry-db-42',
+    'published_at' => '2026-01-02 03:04:05',
+    'timestamp' => JournalFeed::parseUtcTimestamp('2026-01-02 03:04:05'),
+]], 'sitemap stream retains only valid public metadata, never note bodies');
+$failedSitemapRows = static function () use ($sitemapRow): Generator {
+    yield $sitemapRow;
+    throw new RuntimeException('fixture interrupted stream');
+};
+$streamFailed = false;
+try {
+    $sitemapProjection->invoke($journalReader, $failedSitemapRows());
+} catch (RuntimeException $error) {
+    $streamFailed = $error->getMessage() === 'fixture interrupted stream';
+}
+verify($streamFailed, 'interrupted sitemap stream never returns a partial metadata array');
+$sitemapShapeRejected = false;
+try {
+    $sitemapProjection->invoke($journalReader, [$sitemapRow, ['invalid positional row']]);
+} catch (UnexpectedValueException) {
+    $sitemapShapeRejected = true;
+}
+verify($sitemapShapeRejected, 'malformed sitemap result row rejects the database stream');
+
 $journalPageSize = JournalQuery::PUBLIC_PAGE_SIZE;
 $journalFirstPage = $journalReader->page(new JournalQuery(size: $journalPageSize));
 $journalSecondPage = $journalReader->page(new JournalQuery(page: 2, size: $journalPageSize));
@@ -642,6 +684,50 @@ $renderedNow = $renderer->render($root . '/templates/Pages/now.php', [
 ]);
 verify(str_contains($renderedNow, 'Dokončeno') && str_contains($renderedNow, 'Uzavřeno'), 'now template renders Dokončeno and Uzavřeno');
 verify(str_contains($renderedNow, '<option value="2025">2025 · 2</option>'), 'now template renders populated year filter options');
+foreach (['cs', 'en'] as $locale) {
+    $lang = new Language($locale);
+    $nowBase = [
+        'lang' => $lang,
+        'recentRepos' => [],
+        'journalEntries' => [],
+        'activity' => [],
+        'provenance' => ['source' => 'reviewed-snapshot', 'last_sync' => null],
+    ];
+    $knownEmpty = $renderer->render($root . '/templates/Pages/now.php', $nowBase);
+    verify(str_contains($knownEmpty, $lang->value('Zatím tu nejsou žádné zápisky.', 'There are no notes yet.')), 'now known empty notes (' . $locale . ')');
+    verify(str_contains($knownEmpty, $lang->value('Nejsou zaznamenané veřejné příspěvky.', 'No public contributions are recorded.')), 'now known empty history (' . $locale . ')');
+    verify(!str_contains($knownEmpty, 'data-js-filter-controls'), 'now empty history has no useless filters (' . $locale . ')');
+
+    $incomplete = $renderer->render($root . '/templates/Pages/now.php', $nowBase + ['journalIncomplete' => true]);
+    verify(str_contains($incomplete, $lang->value('Nové zápisky teď nelze ověřit.', 'Recent notes cannot be verified right now.')), 'now unavailable notes are not known empty (' . $locale . ')');
+    verify(!str_contains($incomplete, $lang->value('Zatím tu nejsou žádné zápisky.', 'There are no notes yet.')), 'now avoids false empty notes (' . $locale . ')');
+
+    $partial = $renderer->render($root . '/templates/Pages/now.php', array_replace($nowBase, [
+        'journalIncomplete' => true,
+        'journalEntries' => [[
+            'stable_id' => 'entry-fixture-note',
+            'published_at' => '2026-01-01',
+            'title_cs' => 'Ukázkový zápisek',
+            'title_en' => 'Fixture note',
+            'source_url' => '',
+        ]],
+    ]));
+    verify(str_contains($partial, $lang->value('Některé uložené zápisky teď nejsou dostupné.', 'Some stored notes are temporarily unavailable.')), 'now partial notes notice (' . $locale . ')');
+    verify(str_contains($partial, '/' . $locale . '/journal/entry-fixture-note'), 'now preserves available partial note link (' . $locale . ')');
+
+    $expired = $renderer->render($root . '/templates/Pages/now.php', array_replace($nowBase, [
+        'provenance' => ['source' => 'github-public-api', 'last_sync' => null, 'is_expired' => true, 'is_stale' => true],
+    ]));
+    verify(str_contains($expired, $lang->value('Historie je skrytá kvůli stáří importu.', 'History is hidden because the import expired.')), 'now expired history reason (' . $locale . ')');
+    verify(!str_contains($expired, 'data-js-filter-controls'), 'now expired history has no zero-count filters (' . $locale . ')');
+    verify(!str_contains($expired, $lang->value('Pro tento filtr tu nic není.', 'No records match this filter.')), 'now expired is not filter no-match (' . $locale . ')');
+
+    $unavailable = $renderer->render($root . '/templates/Pages/now.php', array_replace($nowBase, [
+        'provenance' => ['source' => 'unavailable', 'last_sync' => null],
+    ]));
+    verify(str_contains($unavailable, $lang->value('Historie je skrytá, protože její zdroj není dostupný.', 'History is hidden because its source is unavailable.')), 'now unavailable history reason (' . $locale . ')');
+}
+
 $renderedJournalPaged = $renderer->render($root . '/templates/Pages/journal.php', [
     'lang' => new Language('cs'),
     'journal' => $journalSecondPage->entries,
@@ -662,6 +748,32 @@ verify(
     && preg_match('/data-journal-year="2026" aria-current="page"/', $renderedJournalPaged) === 1,
     'journal public page preserves no-JS pagination and filter parameters',
 );
+
+// Archive facet totals are global; a filtered empty view must not imply that
+// the current query has 91 matching results or offer misleading counts.
+foreach (['cs', 'en'] as $locale) {
+    $lang = new Language($locale);
+    foreach ([false, true] as $partialArchive) {
+        $fixture = new \App\Domain\JournalPage([], 1, 1, 0, 91,
+            [2026 => 80, 2025 => 2, 2024 => 9], ['mutaui' => 14], ['note' => 73], $partialArchive);
+        $filtered = $renderer->render($root . '/templates/Pages/journal.php', [
+            'lang' => $lang, 'journal' => [], 'journalArchive' => $fixture,
+            'journalTotalCount' => 0, 'selectedYear' => '2025', 'searchQuery' => 'zz-test-neexistuje',
+        ]);
+        verify(
+            preg_match('/<option value="all"[^>]*>[^<]*\(91\)<\/option>/', $filtered) === 0
+            && preg_match('/<option value="mutaui"[^>]*>[^<]*\(14\)<\/option>/', $filtered) === 0
+            && preg_match('/<option value="note"[^>]*>[^<]*\(73\)<\/option>/', $filtered) === 0
+            && preg_match('/data-journal-year="2025" aria-current="page"[^>]*>2025<\/a>/', $filtered) === 1
+            && str_contains($filtered, JournalFeed::entryCountLabel(0, $lang))
+            && str_contains($filtered, 'href="' . $lang->path('/journal') . '?q=zz-test-neexistuje&amp;year=2026"')
+            && str_contains($filtered, $partialArchive
+                ? $lang->value('Žádný dostupný zápisek neodpovídá tomuto výběru.', 'No available entries match this selection.')
+                : $lang->value('Pro tenhle výběr nejsou žádné zápisky.', 'No entries match this selection.')),
+            'journal filtered facet counts are not global archive counts (' . $locale . ', partial=' . ($partialArchive ? 'yes' : 'no') . ')',
+        );
+    }
+}
 verify(
     Project::categoryLabel('Backend Architecture & Web', new Language('cs')) === 'Backendová architektura a webové aplikace',
     'HarfushaLab category has a shared Czech label',
