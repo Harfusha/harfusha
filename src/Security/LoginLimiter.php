@@ -261,6 +261,13 @@ final readonly class LoginLimiter
         ) {
             return null;
         }
+        // The shard schema contains exactly two JSON quote delimiters per
+        // identity key and no string values (only arrays of integers). An
+        // associative decode collapses duplicate object keys, including
+        // escaped equivalents; reject the discarded members before use.
+        if (substr_count($raw, '"') !== 2 * count($decoded)) {
+            return null;
+        }
         $clean = [];
         foreach ($decoded as $key => $timestamps) {
             if (

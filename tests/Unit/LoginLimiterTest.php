@@ -182,6 +182,56 @@ final class LoginLimiterTest extends TestCase
         self::assertSame('', file_get_contents($files[0]));
     }
 
+
+    public function testDuplicateShardIdentitiesFailClosedWithoutReset(): void
+    {
+        $dir = $this->directory();
+        $address = '192.0.2.43';
+        $now = 1700000000;
+        $limiter = new LoginLimiter($dir, static fn(): int => $now);
+        self::assertTrue($limiter->consume($address));
+        $files = glob($dir . '/*.json');
+        self::assertIsArray($files);
+        self::assertCount(1, $files);
+        $digest = hash('sha256', $address);
+        $escaped = '\\u' . sprintf('%04x', ord($digest[0])) . substr($digest, 1);
+        $attempts = json_encode(array_fill(0, 5, $now), JSON_THROW_ON_ERROR);
+        foreach ([
+            '{"' . $digest . '":' . $attempts . ',"' . $digest . '":[]}',
+            '{"' . $escaped . '":' . $attempts . ',"' . $digest . '":[]}',
+            '{"' . $digest . '":' . $attempts . ',"' . $escaped . '":[]}',
+            '{"' . $escaped . '":' . $attempts . ',"' . $escaped . '":[]}',
+        ] as $malformed) {
+            self::assertNotFalse(file_put_contents($files[0], $malformed));
+            self::assertFalse($limiter->consume($address));
+            self::assertFalse($limiter->clear($address));
+            self::assertSame($malformed, file_get_contents($files[0]));
+        }
+    }
+
+    public function testValidPrettyAndEscapedKeyShardsStillUseExistingCounters(): void
+    {
+        $dir = $this->directory();
+        $address = '192.0.2.44';
+        $now = 1700000000;
+        $limiter = new LoginLimiter($dir, static fn(): int => $now);
+        self::assertTrue($limiter->consume($address));
+        $files = glob($dir . '/*.json');
+        self::assertIsArray($files);
+        self::assertCount(1, $files);
+        $digest = hash('sha256', $address);
+        $escaped = '\\u' . sprintf('%04x', ord($digest[0])) . substr($digest, 1);
+        self::assertNotFalse(file_put_contents($files[0], "{\n \"" . $escaped . "\" : [" . $now . "]\n}"));
+        for ($count = 1; $count < 5; $count++) {
+            self::assertTrue($limiter->consume($address));
+        }
+        self::assertFalse($limiter->consume($address));
+        self::assertTrue($limiter->clear($address));
+        // Preserve the existing empty-list representation from older storage.
+        self::assertNotFalse(file_put_contents($files[0], '[]'));
+        self::assertTrue($limiter->consume($address));
+    }
+
     public function testOrphanedPartialTemporaryFileDoesNotResetLockout(): void
     {
         $dir = $this->directory();
