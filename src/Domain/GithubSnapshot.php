@@ -33,11 +33,14 @@ final class GithubSnapshot
         if (preg_match('/^[A-Za-z0-9-]{1,39}$/D', $author) !== 1) {
             throw new InvalidArgumentException('Invalid GitHub account');
         }
-        $mergedUrls = [];
+        $mergedRecords = [];
         foreach ($mergedPullRequests as $item) {
             self::assertAuthor($item, $author);
             $record = GithubRecord::fromGithub($item, 'pr', 'merged');
-            $mergedUrls[$record->url] = true;
+            if (($item['state'] ?? null) !== 'closed' || isset($mergedRecords[$record->url])) {
+                throw new InvalidArgumentException('Inconsistent GitHub merged search snapshot');
+            }
+            $mergedRecords[$record->url] = $record;
         }
         $records = [];
         $seenMerged = [];
@@ -51,19 +54,38 @@ final class GithubSnapshot
             if (!is_string($state) || !in_array($state, ['open', 'closed'], true)) {
                 throw new InvalidArgumentException('Unexpected pull request status');
             }
-            if (isset($mergedUrls[$url])) {
+            $mergedRecord = $mergedRecords[$url] ?? null;
+            if ($mergedRecord !== null) {
                 if ($state !== 'closed') {
                     throw new InvalidArgumentException('Inconsistent GitHub search snapshot');
                 }
                 $state = 'merged';
-                $seenMerged[$url] = true;
             }
             $record = GithubRecord::fromGithub($item, 'pr', $state);
+            if ($mergedRecord !== null) {
+                if ($record->createdAt !== $mergedRecord->createdAt || (
+                    $record->mergedAt !== null && $mergedRecord->mergedAt !== null &&
+                    $record->mergedAt !== $mergedRecord->mergedAt
+                )) {
+                    throw new InvalidArgumentException('Conflicting GitHub pull request timestamps');
+                }
+                // A missing optional timestamp is not contradictory. Retain the
+                // exact merged-search timestamp only after matching the same PR.
+                if ($record->mergedAt === null && $mergedRecord->mergedAt !== null) {
+                    $record = new GithubRecord(
+                        $record->url, $record->title, $record->repository, $record->kind,
+                        $record->state, $record->createdAt, $mergedRecord->mergedAt, $record->closedAt,
+                    );
+                }
+                $seenMerged[$url] = true;
+            } elseif ($record->mergedAt !== null) {
+                throw new InvalidArgumentException('GitHub merged pull request missing from merged search');
+            }
             self::includeExternal($records, $record, $author);
         }
         // Merged PRs are a strict subset of authored PRs. If the two search
         // endpoints disagree, retain the last known good database snapshot.
-        if (count($seenMerged) !== count($mergedUrls)) {
+        if (count($seenMerged) !== count($mergedRecords)) {
             throw new InvalidArgumentException('GitHub search snapshots disagree');
         }
         foreach ($issues as $item) {
