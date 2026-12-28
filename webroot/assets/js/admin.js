@@ -13,6 +13,7 @@
   /** @type {Map<HTMLFormElement, 'confirmed'|'superseded'|'uncertain'>} */
   const retired = new Map();
   let listening = false;
+  let dirtyState = false;
 
   /** @param {BeforeUnloadEvent} event */
   const warn = event => {
@@ -38,13 +39,19 @@
     }
     return false;
   };
+  const updateUnloadGuard = () => {
+    // Even an action-only form (publish/reset) can have an unconfirmed POST.
+    // Pending state is independent of dirty fields and needs no form rescan.
+    const needed = dirtyState || pending.size > 0;
+    if (needed && !listening) window.addEventListener('beforeunload', warn);
+    if (!needed && listening) window.removeEventListener('beforeunload', warn);
+    listening = needed;
+  };
   /** @param {HTMLFormElement|null} [preferred] */
   const update = (preferred = null) => {
-    const dirty = hasDirty(preferred);
-    if (dirty && !listening) window.addEventListener('beforeunload', warn);
-    if (!dirty && listening) window.removeEventListener('beforeunload', warn);
-    listening = dirty;
-    return dirty;
+    dirtyState = hasDirty(preferred);
+    updateUnloadGuard();
+    return dirtyState;
   };
 
   /** @param {HTMLFormElement} form @param {string} message */
@@ -159,6 +166,7 @@
       const action = form.action;
       const scope = revisionScope(form, body);
       pending.add(form);
+      updateUnloadGuard();
       form.setAttribute('aria-busy', 'true');
       form.querySelector('[data-editor-error]')?.remove();
       const enabled = submitButtons(form).filter(button => !button.disabled);
@@ -193,6 +201,10 @@
           if (new URL(action, window.location.origin).pathname === '/admin/journal/update') {
             target.hash = 'manage-notes';
           }
+          // This exact save is confirmed, no other write is pending, and the
+          // dirty witness is clean. Do not prompt on our own confirmed reload.
+          pending.delete(form);
+          updateUnloadGuard();
           try { window.location.assign(target.toString()); }
           catch (_) { showSaved(form, 'Save confirmed. Reload the current version before saving again.'); }
           return;
@@ -208,6 +220,7 @@
         markUncertain(form, scope);
       } finally {
         pending.delete(form);
+        updateUnloadGuard();
         form.removeAttribute('aria-busy');
         if (!retired.has(form)) enabled.forEach(button => { button.disabled = false; });
       }

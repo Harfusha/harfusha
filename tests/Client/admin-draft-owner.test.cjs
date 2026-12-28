@@ -45,9 +45,9 @@ function fixture({native=false,denyNav=false,extraCount=0}={}){
     const forms=[project,reset,journal,publish,sameTokenForeign,create,...extras,...(late?[late]:[])];
     const outside=new HTMLElement();
     document={activeElement:outside,querySelectorAll:()=>forms,createElement:()=>new HTMLElement()};
-    const events=new Map(),destinations=[],requests=[],gates=[];
+    const events=new Map(),destinations=[],navigationWarnings=[],requests=[],gates=[];
     const window={location:{origin:'https://portfolio.example',search:'?project=alpha&journal_page=2&journal_search=filter&extra=ignore',
-        assign(target){if(denyNav)throw Error('navigation denied');destinations.push(target);}},
+        assign(target){navigationWarnings.push(events.has('beforeunload'));if(denyNav)throw Error('navigation denied');destinations.push(target);}},
         addEventListener(k,f){events.set(k,f);},removeEventListener(k,f){if(events.get(k)===f)events.delete(k);}};
     const fetch=async(url,options)=>{requests.push({url,body:Object.fromEntries(options.body),headers:options.headers,redirect:options.redirect});const gate=deferred();gates.push(gate);return gate.promise;};
     vm.runInNewContext(source,{document,window,HTMLElement,HTMLFormElement,HTMLButtonElement,HTMLInputElement,FormData,URL,URLSearchParams,...(!native&&{fetch})});
@@ -56,7 +56,7 @@ function fixture({native=false,denyNav=false,extraCount=0}={}){
         type:'basic',status,redirected:false,url:requests[index].url,headers:{get:()=>null},...overrides,
     });
     const ok=index=>reply(index,204,{headers:{get:key=>key==='X-Harfusha-Editorial-Receipt'?'save-v1':null}});
-    return {project,reset,journal,publish,sameTokenForeign,create,forms,outside,document,window,events,destinations,requests,gates,notice,ok,reply,extras,late,reads:()=>formDataReads,resetReads:()=>{formDataReads=0;}};
+    return {project,reset,journal,publish,sameTokenForeign,create,forms,outside,document,window,events,destinations,navigationWarnings,requests,gates,notice,ok,reply,extras,late,reads:()=>formDataReads,resetReads:()=>{formDataReads=0;}};
 }
 test('ordinary clean acknowledged save keeps exact existing redirect and does not permit replay',async()=>{
     const f=fixture();f.project.edit('summary_cs','submitted');assert.ok(f.events.has('beforeunload'));
@@ -228,4 +228,59 @@ test('definitive current-scope rejections remain explicitly retryable',async()=>
         assert.equal(f.create.button.disabled,false);assert.equal(f.create.values.title_en,'draft');
         const again=f.create.submit();assert.equal(f.requests.length,2);f.reply(1,422);await again.promise;
     }
+});
+
+
+test('clean editorial POSTs guard navigation until exact receipt without guarding their own reload',async()=>{
+    for(const action of ['publish','reset','journal']){
+        const f=fixture();f.resetReads();
+        assert.equal(f.events.has('beforeunload'),false);
+        const write=f[action].submit();
+        assert.ok(f.events.has('beforeunload'),'pending clean write must guard navigation');
+        assert.equal(f.reads(),1,'pending guard needs only the already required submitted FormData');
+        const unload={prevented:false,preventDefault(){this.prevented=true;}};
+        f.events.get('beforeunload')(unload);assert.equal(unload.prevented,true);
+        f.ok(0);await write.promise;
+        assert.equal(f.events.has('beforeunload'),false);
+        assert.equal(f.destinations.length,1);
+        assert.deepEqual(f.navigationWarnings,[false],'confirmed clean reload cannot warn itself');
+    }
+});
+
+test('clean pending guard retires on a definitive rejection or uncertain result without enabling replay',async()=>{
+    for(const outcome of ['rejected','uncertain']){
+        const f=fixture();const write=f.publish.submit();
+        assert.ok(f.events.has('beforeunload'));
+        if(outcome==='rejected')f.reply(0,422);else f.gates[0].reject(Error('lost receipt'));
+        await write.promise;
+        assert.equal(f.events.has('beforeunload'),false);
+        assert.deepEqual(f.destinations,[]);
+        assert.equal(f.publish.button.disabled,outcome==='uncertain');
+        if(outcome==='uncertain')assert.match(f.notice(f.publish),/may have been applied/);
+    }
+});
+
+test('parallel clean writes retain guard until the last exact pending owner settles',async()=>{
+    const f=fixture();
+    const reset=f.reset.submit(),publish=f.publish.submit();
+    assert.ok(f.events.has('beforeunload'));
+    f.ok(0);await reset.promise;
+    assert.ok(f.events.has('beforeunload'),'other pending write still owns guard');
+    assert.deepEqual(f.destinations,[]);
+    f.reply(1,422);await publish.promise;
+    assert.equal(f.events.has('beforeunload'),false);
+    assert.deepEqual(f.destinations,[]);
+    assert.equal(f.publish.button.disabled,false);
+});
+
+test('reverting a dirty witness while another clean write is pending does not drop the warning',async()=>{
+    const f=fixture();
+    const write=f.publish.submit();
+    f.project.edit('summary_cs','temporary draft');assert.ok(f.events.has('beforeunload'));
+    f.project.edit('summary_cs','original');assert.ok(f.events.has('beforeunload'));
+    f.project.edit('summary_cs','retained draft');
+    f.reply(0,422);await write.promise;
+    assert.ok(f.events.has('beforeunload'),'dirty witness survives last pending completion');
+    f.project.edit('summary_cs','original');
+    assert.equal(f.events.has('beforeunload'),false);
 });
