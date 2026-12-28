@@ -312,7 +312,7 @@ final class ContentRepository
         return $this->journalReader()->all();
     }
 
-    /** @return list<array{entry_id:string,published_at:string}> */
+    /** @return array{entries:list<array{entry_id:string,published_at:string}>,incomplete:bool} */
     public function sitemapJournalEntries(): array
     {
         return $this->journalReader()->sitemapEntries();

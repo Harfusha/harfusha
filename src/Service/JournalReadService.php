@@ -266,11 +266,12 @@ final readonly class JournalReadService
      * Sitemap needs only public entry identities and dates, not retained note bodies.
      * Keep the same publication validation and ordering as all().
      *
-     * @return list<array{entry_id:string,published_at:string}>
+     * @return array{entries:list<array{entry_id:string,published_at:string}>,incomplete:bool}
      */
     public function sitemapEntries(): array
     {
         $result = array_map(self::sitemapMetadata(...), $this->catalog->journal());
+        $incomplete = false;
         if ($this->databaseEnabled) {
             try {
                 $statement = self::connection()->execute('SELECT ' . self::COLUMNS . ' FROM journal_entries WHERE is_public = 1');
@@ -283,15 +284,19 @@ final readonly class JournalReadService
                 $result = array_merge($result, $database);
             } catch (Throwable $error) {
                 error_log('Journal database unavailable: ' . get_class($error));
+                $incomplete = true;
             }
         }
         usort($result, static fn(array $a, array $b): int => ($b['timestamp'] <=> $a['timestamp'])
             ?: strcmp($b['entry_id'], $a['entry_id']));
 
-        return array_map(static fn(array $row): array => [
-            'entry_id' => $row['entry_id'],
-            'published_at' => $row['published_at'],
-        ], $result);
+        return [
+            'entries' => array_map(static fn(array $row): array => [
+                'entry_id' => $row['entry_id'],
+                'published_at' => $row['published_at'],
+            ], $result),
+            'incomplete' => $incomplete,
+        ];
     }
 
     /** @return \Generator<int,mixed,void,void> */

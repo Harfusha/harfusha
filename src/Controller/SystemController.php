@@ -53,10 +53,21 @@ final class SystemController extends AppController
         // Only the reviewed catalogue defines which project routes exist.
         // Editorial text/status and imported release metadata cannot change a slug.
         $pages = $registry->sitemapRoutes($catalog->projects());
+        $journal = $content->sitemapJournalEntries();
+        if ($journal['incomplete']) {
+            // A successful sitemap would present an unavailable editorial
+            // stream as a complete replacement for previously known URLs.
+            return $this->response
+                ->withStatus(503)
+                ->withHeader('Content-Type', 'text/plain; charset=UTF-8')
+                ->withHeader('Cache-Control', 'no-store')
+                ->withoutHeader('ETag')
+                ->withStringBody('Sitemap is temporarily unavailable.');
+        }
 
         $lastmods = [];
         $latestJournalDate = null;
-        foreach ($content->sitemapJournalEntries() as $entry) {
+        foreach ($journal['entries'] as $entry) {
             $journalRoute = 'journal/' . $entry['entry_id'];
             $pages[] = $journalRoute;
             $publishedAt = $entry['published_at'];

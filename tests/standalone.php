@@ -603,7 +603,7 @@ $expectedSitemapEntries = array_map(static fn(array $entry): array => [
     'entry_id' => JournalFeed::entryId($entry),
     'published_at' => JournalQuery::text($entry, 'published_at'),
 ], $journalReader->all());
-verify($journalReader->sitemapEntries() === $expectedSitemapEntries, 'sitemap metadata exactly matches sorted public full entries');
+verify($journalReader->sitemapEntries() === ['entries' => $expectedSitemapEntries, 'incomplete' => false], 'sitemap metadata exactly matches sorted public full entries');
 
 $sitemapProjection = new ReflectionMethod(JournalReadService::class, 'databaseSitemapMetadata');
 $sitemapRow = [
