@@ -190,6 +190,9 @@
             if (value) target.searchParams.set(key, value);
           }
           target.searchParams.set('saved', '1');
+          if (new URL(action, window.location.origin).pathname === '/admin/journal/update') {
+            target.hash = 'manage-notes';
+          }
           try { window.location.assign(target.toString()); }
           catch (_) { showSaved(form, 'Save confirmed. Reload the current version before saving again.'); }
           return;

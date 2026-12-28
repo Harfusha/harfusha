@@ -69,6 +69,30 @@ test('ordinary clean acknowledged save keeps exact existing redirect and does no
     assert.ok(f.project.button.disabled);assert.ok(f.reset.button.disabled);
     await f.project.submit().promise;await f.reset.submit().promise;assert.equal(f.requests.length,1);
 });
+test('clean existing journal save and visibility changes return to the management section',async()=>{
+    for(const operation of ['save','publish','unpublish']){
+        const f=fixture();
+        const form=operation==='save'?f.journal:f.publish;
+        if(operation==='save')form.edit('body_en','submitted');
+        else form.values.operation=operation;
+        const write=form.submit();assert.equal(f.requests.length,1);
+        assert.equal(f.requests[0].url,'https://portfolio.example/admin/journal/update');
+        f.ok(0);await write.promise;
+        assert.deepEqual(f.destinations,['https://portfolio.example/admin?project=alpha&journal_page=2&journal_search=filter&saved=1#manage-notes']);
+        assert.ok(f.journal.button.disabled&&f.publish.button.disabled);
+        assert.equal(f.events.has('beforeunload'),false);
+        await form.submit().promise;assert.equal(f.requests.length,1);
+    }
+});
+test('clean new journal note and project reset keep the existing redirect',async()=>{
+    for(const action of ['create','reset']){
+        const f=fixture();
+        if(action==='create'){f.create.edit('title_en','new note');f.create.edit('body_en','content');}
+        const write=f[action].submit();f.ok(0);await write.promise;
+        assert.deepEqual(f.destinations,['https://portfolio.example/admin?project=alpha&journal_page=2&journal_search=filter&saved=1']);
+        assert.ok(f[action].button.disabled);
+    }
+});
 test('newer edits in saved project remain on page, focused and guarded',async()=>{
     const f=fixture();f.project.edit('summary_cs','submitted');
     const write=f.project.submit();f.project.edit('summary_cs','newer edit');

@@ -514,15 +514,15 @@ final class AdminController extends AppController
             return $this->response->withStatus(503)->withStringBody('Database write failed');
         }
 
-        return $this->editorialSaveConfirmed();
+        return $this->editorialSaveConfirmed(manageNotes: true);
     }
 
     /**
      * Return a positive save receipt only after the authenticated editorial
      * transaction and lock cleanup have completed. Normal form navigation
-     * retains its historical redirect and session flash.
+     * returns to the relevant editor section and preserves the session flash.
      */
-    private function editorialSaveConfirmed(): Response
+    private function editorialSaveConfirmed(bool $manageNotes = false): Response
     {
         $this->request->getSession()->write('lab.saveConfirmed', true);
         if ($this->request->getHeaderLine('X-Harfusha-Editorial-Response') === 'receipt-v1') {
@@ -531,7 +531,9 @@ final class AdminController extends AppController
                 ->withHeader('Cache-Control', 'no-store');
         }
 
-        return $this->redirect('/admin?saved=1', 303) ?? $this->response;
+        $target = '/admin?saved=1' . ($manageNotes ? '#manage-notes' : '');
+
+        return $this->redirect($target, 303) ?? $this->response;
     }
 
     /** Reject unknown project links before any journal mutation. */

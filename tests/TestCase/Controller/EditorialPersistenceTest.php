@@ -473,12 +473,13 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
                 'revision_token' => self::journalToken($id),
                 ...$updatedValues,
             ]);
-            $this->assertRedirect('/admin?saved=1');
+            $this->assertRedirect('/admin?saved=1#manage-notes');
+            $this->assertSession(true, 'lab.saveConfirmed');
             $row = self::row($db, 'SELECT search_text FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame(JournalSearchTextV1::fromRecord($updatedValues), self::text($row['search_text'] ?? null));
 
             $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish', 'revision_token' => self::journalToken($id)]);
-            $this->assertRedirect('/admin?saved=1');
+            $this->assertRedirect('/admin?saved=1#manage-notes');
             $row = self::row($db, 'SELECT is_public,published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame(1, self::number($row['is_public'] ?? null));
             self::assertNotEmpty($row['published_at'] ?? null);
@@ -490,7 +491,7 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
                 'published' => $connectionDate, 'id' => $id,
             ]);
             $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish', 'revision_token' => self::journalToken($id)]);
-            $this->assertRedirect('/admin?saved=1');
+            $this->assertRedirect('/admin?saved=1#manage-notes');
             $row = self::row($db, 'SELECT published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame($connectionDate, self::text($row['published_at'] ?? null));
             // Keep this new post in the RSS feed's latest-30 window below.
@@ -508,16 +509,16 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
             $this->assertResponseContains('/cs/journal/entry-db-' . $id);
 
             $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'unpublish', 'revision_token' => self::journalToken($id)]);
-            $this->assertRedirect('/admin?saved=1');
+            $this->assertRedirect('/admin?saved=1#manage-notes');
             $row = self::row($db, 'SELECT is_public FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame(0, self::number($row['is_public'] ?? null));
             $publishedBefore = self::row($db, 'SELECT published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
             $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'publish', 'revision_token' => self::journalToken($id)]);
-            $this->assertRedirect('/admin?saved=1');
+            $this->assertRedirect('/admin?saved=1#manage-notes');
             $publishedAfter = self::row($db, 'SELECT published_at FROM journal_entries WHERE id = :id', ['id' => $id]);
             self::assertSame($publishedBefore, $publishedAfter);
             $this->post('/admin/journal/update', ['id' => (string)$id, 'operation' => 'unpublish', 'revision_token' => self::journalToken($id)]);
-            $this->assertRedirect('/admin?saved=1');
+            $this->assertRedirect('/admin?saved=1#manage-notes');
 
             // Unpublication must disappear immediately from both languages
             // and their RSS feeds, not just from the database flag.
