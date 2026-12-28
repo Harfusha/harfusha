@@ -37,7 +37,7 @@ final class HttpConditionalResponder
             ->withHeader('Cache-Control', $cacheControl)
             ->withHeader('Vary', 'Accept-Encoding');
 
-        $ifNoneMatch = trim($request->getHeaderLine('If-None-Match'));
+        $ifNoneMatch = trim($request->getHeaderLine('If-None-Match'), " \t");
         if ($ifNoneMatch !== '' && self::matches($ifNoneMatch, trim($etag, '"'))) {
             return $prepared->withStatus(304)->withStringBody('');
         }
@@ -50,27 +50,39 @@ final class HttpConditionalResponder
      */
     public static function matches(string $headerValue, string $rawEtag): bool
     {
-        foreach (explode(',', $headerValue) as $validator) {
-            $candidate = trim($validator);
-            if ($candidate === '') {
-                continue;
+        if (trim($headerValue, " \t") === '*') {
+            return true;
+        }
+
+        // A comma (or *) inside a quoted opaque tag is data, not a list
+        // separator (or wildcard). Walk complete entity-tags and validate the
+        // entire list before reusing a cached response.
+        $offset = 0;
+        $length = strlen($headerValue);
+        $matched = false;
+        while ($offset < $length) {
+            // HTTP recipients tolerate empty list elements and optional whitespace.
+            $offset += strspn($headerValue, " \t,", $offset);
+            if ($offset === $length) {
+                break;
             }
-            if ($candidate === '*') {
-                return true;
+            if (preg_match(
+                '~\G(?:W/)?"([\x21\x23-\x7E\x80-\xFF]*)"[ \t]*(?:,|\z)~',
+                $headerValue,
+                $parts,
+                0,
+                $offset,
+            ) !== 1) {
+                return false;
             }
-            $normalized = str_starts_with($candidate, 'W/') ? substr($candidate, 2) : $candidate;
-            if (!str_starts_with($normalized, '"') || !str_ends_with($normalized, '"') || strlen($normalized) < 2) {
-                continue;
-            }
-            $unquoted = substr($normalized, 1, -1);
+            $offset += strlen($parts[0]);
+            $unquoted = $parts[1];
             if (str_ends_with($unquoted, '-gzip')) {
                 $unquoted = substr($unquoted, 0, -5);
             }
-            if (hash_equals($rawEtag, $unquoted)) {
-                return true;
-            }
+            $matched = $matched || hash_equals($rawEtag, $unquoted);
         }
 
-        return false;
+        return $matched;
     }
 }
