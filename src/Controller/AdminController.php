@@ -170,11 +170,7 @@ final class AdminController extends AppController
         $session->delete('lab.saveConfirmed');
         $operations = $operationsService->report();
         $dbEnabled = $operations['database'] === 'ok';
-        $projects = $dbEnabled ? $content->projects() : $catalog->projects();
-        $projectTokens = [];
-        foreach ($projects as $project) {
-            $projectTokens[$project->slug] = self::projectRevisionToken($project);
-        }
+        $projects = $dbEnabled ? $content->projects(includeImportedReleases: false) : $catalog->projects();
         $selectedSlug = $this->request->getQuery('project');
         $selectedProject = $projects[0] ?? null;
         foreach ($projects as $project) {
@@ -183,6 +179,10 @@ final class AdminController extends AppController
                 break;
             }
         }
+        // Only the selected project's forms carry an optimistic revision token.
+        $projectTokens = $selectedProject === null ? [] : [
+            $selectedProject->slug => self::projectRevisionToken($selectedProject),
+        ];
         $requestedSearch = $this->request->getQuery('journal_search', '');
         $journalSearch = is_string($requestedSearch) ? mb_substr(trim($requestedSearch), 0, 100, 'UTF-8') : '';
         $totalNotes = $content->editorialJournalCount($journalSearch);
@@ -300,7 +300,7 @@ final class AdminController extends AppController
                 // All editorial updates use the same database-scoped lock. The
                 // read and revision check must happen after acquiring it, even
                 // for a project that has no override row yet.
-                $currentProject = $content->findProject($slug);
+                $currentProject = $content->findProject($slug, includeImportedReleases: false);
                 $sourceProject = $catalog->find($slug);
                 if ($currentProject === null || $sourceProject === null) {
                     return $this->response->withStatus(422)->withStringBody('Unknown project');

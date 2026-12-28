@@ -305,6 +305,21 @@ final class EditorialPersistenceTest extends HttpIntegrationTestCase
                     self::assertSame($tag, $detail->latestPublicRelease);
                     self::assertSame(2, $detail->editorialRevision);
                     self::assertSame($checked, $detail->releaseCheckedAt);
+                    $editorial = $repository->findProject($source->slug, includeImportedReleases: false);
+                    self::assertNotNull($editorial);
+                    self::assertSame($source->latestPublicRelease, $editorial->latestPublicRelease);
+                    self::assertSame($source->releaseCheckedAt, $editorial->releaseCheckedAt);
+                    self::assertSame(AdminController::projectRevisionToken($detail), AdminController::projectRevisionToken($editorial));
+
+                    $catalogue = [];
+                    foreach ($repository->projects(includeImportedReleases: false) as $entry) {
+                        $catalogue[$entry->slug] = $entry;
+                    }
+                    self::assertArrayHasKey($source->slug, $catalogue);
+                    self::assertSame($editorial->summaryEn, $catalogue[$source->slug]->summaryEn);
+                    self::assertSame(2, $catalogue[$source->slug]->editorialRevision);
+                    self::assertSame($source->latestPublicRelease, $catalogue[$source->slug]->latestPublicRelease);
+                    self::assertSame(AdminController::projectRevisionToken($detail), AdminController::projectRevisionToken($catalogue[$source->slug]));
                 } finally {
                     $db->execute('DROP TEMPORARY TABLE IF EXISTS sync_runs');
                 }

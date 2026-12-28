@@ -64,7 +64,7 @@ final class ContentRepository
     }
 
     /** @return list<\App\Domain\Project> */
-    public function projects(): array
+    public function projects(bool $includeImportedReleases = true): array
     {
         $base = $this->catalog->projects();
         if (!$this->hasDatabase()) {
@@ -85,7 +85,8 @@ final class ContentRepository
                 $base,
             );
 
-            return $this->withImportedReleases($projects);
+            // Editorial forms and revision tokens do not consume release metadata.
+            return $includeImportedReleases ? $this->withImportedReleases($projects) : $projects;
         } catch (Throwable $error) {
             error_log('Project catalogue ORM fallback: ' . get_class($error));
 
@@ -234,7 +235,7 @@ final class ContentRepository
     /**
      * Find a published project by its canonical slug.
      */
-    public function findProject(string $slug): ?Project
+    public function findProject(string $slug, bool $includeImportedReleases = true): ?Project
     {
         // Only the reviewed catalogue defines which project slugs exist.
         $project = $this->catalog->find($slug);
@@ -251,7 +252,7 @@ final class ContentRepository
             }
             $project = self::withEditorialOverride($project, $override);
 
-            return $this->withImportedReleases([$project])[0];
+            return $includeImportedReleases ? $this->withImportedReleases([$project])[0] : $project;
         } catch (Throwable $error) {
             error_log('Project detail ORM fallback: ' . get_class($error));
         }
