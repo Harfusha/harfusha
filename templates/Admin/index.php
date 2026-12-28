@@ -87,7 +87,7 @@ use App\Support\Html;
 <button class="btn btn-ghost" type="submit">Search</button>
 <?php if ($journalSearch !== ''): ?><a class="btn btn-ghost" href="<?= Html::escape('/admin?' . http_build_query(['project' => $selectedProject?->slug ?? '']) . '#manage-notes') ?>">Clear</a><?php endif; ?>
 </form>
-<?php if (!$dbEnabled): ?><p class="muted" role="status">Journal entries are unavailable until the database and migrations are ready.</p><?php elseif ($journalEntries === null): ?><p class="muted" role="status">Journal entries could not be loaded. Try again later.</p><?php elseif ($journalEntries === [] && $journalTotalCount !== null): ?><p class="muted"><?= $journalSearch === '' ? 'No database journal entries yet.' : 'No journal entries match this search.' ?></p><?php endif; ?>
+<?php if (!$dbEnabled && $journalEntries === null): ?><p class="muted" role="status">Journal entries are unavailable until the database and migrations are ready.</p><?php elseif (!$dbEnabled): ?><p class="muted" role="status">Journal editing is unavailable until the database and migrations are ready. Any readable notes remain read-only.</p><?php elseif ($journalEntries === null): ?><p class="muted" role="status">Journal entries could not be loaded. Try again later.</p><?php elseif ($journalEntries === [] && $journalTotalCount !== null): ?><p class="muted"><?= $journalSearch === '' ? 'No database journal entries yet.' : 'No journal entries match this search.' ?></p><?php endif; ?>
 <?php if ($dbEnabled && $journalTotalCount === null): ?><p class="muted" role="status">Journal count and pagination could not be loaded. Try again later.</p><?php endif; ?>
 <div class="editorial-history">
 <?php foreach ($journalEntries ?? [] as $entry): ?>

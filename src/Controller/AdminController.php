@@ -170,6 +170,9 @@ final class AdminController extends AppController
         $session->delete('lab.saveConfirmed');
         $operations = $operationsService->report();
         $dbEnabled = $operations['database'] === 'ok';
+        // Existing notes may still be read-only on a reachable, incomplete
+        // schema. A conclusively unreachable/unconfigured DB cannot supply them.
+        $journalReadAllowed = in_array($operations['database'], ['ok', 'schema-incomplete'], true);
         $projects = $dbEnabled ? $content->projects(includeImportedReleases: false) : $catalog->projects();
         $selectedSlug = $this->request->getQuery('project');
         $selectedProject = $projects[0] ?? null;
@@ -185,14 +188,14 @@ final class AdminController extends AppController
         ];
         $requestedSearch = $this->request->getQuery('journal_search', '');
         $journalSearch = is_string($requestedSearch) ? mb_substr(trim($requestedSearch), 0, 100, 'UTF-8') : '';
-        $totalNotes = $content->editorialJournalCount($journalSearch);
+        $totalNotes = $journalReadAllowed ? $content->editorialJournalCount($journalSearch) : null;
         $totalPages = $totalNotes === null ? null : max(1, (int)ceil($totalNotes / 30));
         $requestedPage = $this->request->getQuery('journal_page', '1');
         $requestedPage = is_string($requestedPage) && ctype_digit($requestedPage)
             ? max(1, (int)$requestedPage)
             : 1;
         $journalPage = $totalPages === null ? $requestedPage : min($totalPages, $requestedPage);
-        $journalEntries = $content->editorialJournal($journalPage, $journalSearch);
+        $journalEntries = $journalReadAllowed ? $content->editorialJournal($journalPage, $journalSearch) : null;
         $this->set('selectedProject', $selectedProject);
         $this->set('staleOverride', $selectedProject !== null && $selectedProject->editorialStale
             ? $content->editorialOverride($selectedProject->slug) : []);
@@ -209,7 +212,7 @@ final class AdminController extends AppController
         $this->set('dbEnabled', $dbEnabled);
         $this->set('journalEntries', $journalEntries);
         $this->set('journalTokens', $journalTokens);
-        $this->set('auditEntries', $content->editorialAudit());
+        $this->set('auditEntries', $dbEnabled ? $content->editorialAudit() : null);
         $this->set('operations', $operations);
 
         return $this->render('index');
