@@ -10,6 +10,8 @@
   const initial = new Map(forms.map(form => [form, snapshot(form)]));
   /** @type {Set<HTMLFormElement>} */
   const pending = new Set();
+  /** @type {Map<string, HTMLFormElement>} */
+  const pendingScopes = new Map();
   /** @type {Map<HTMLFormElement, 'confirmed'|'superseded'|'uncertain'>} */
   const retired = new Map();
   let listening = false;
@@ -165,12 +167,30 @@
       const submitted = JSON.stringify(Array.from(body.entries()));
       const action = form.action;
       const scope = revisionScope(form, body);
+      if (scope && pendingScopes.has(scope)) return;
+      // Save and reset/publish forms can share the same reviewed revision.
+      // Keep that resource single-flight, without blocking edits or writes
+      // belonging to another resource.
+      const affected = scope
+        ? forms.filter(candidate => candidate === form || revisionScope(candidate, new FormData(candidate)) === scope)
+        : [form];
       pending.add(form);
+      if (scope) pendingScopes.set(scope, form);
       updateUnloadGuard();
       form.setAttribute('aria-busy', 'true');
       form.querySelector('[data-editor-error]')?.remove();
-      const enabled = submitButtons(form).filter(button => !button.disabled);
-      enabled.forEach(button => { button.disabled = true; });
+      const enabled = affected.flatMap(candidate => submitButtons(candidate)
+        .filter(button => !button.disabled).map(button => ({candidate, button})));
+      enabled.forEach(({button}) => { button.disabled = true; });
+      const pendingNotices = affected.filter(candidate => candidate !== form && !retired.has(candidate)).map(candidate => {
+        const notice = document.createElement('p');
+        notice.className = 'notice';
+        notice.setAttribute('role', 'status');
+        notice.setAttribute('data-editor-pending-scope', '');
+        notice.textContent = 'Another save for this revision is in progress. Wait for its result before submitting.';
+        candidate.prepend(notice);
+        return notice;
+      });
       try {
         const response = await fetch(action, {
           method: 'POST', credentials: 'same-origin', redirect: 'manual', body,
@@ -229,9 +249,13 @@
         markUncertain(form, scope);
       } finally {
         pending.delete(form);
+        if (scope && pendingScopes.get(scope) === form) pendingScopes.delete(scope);
         updateUnloadGuard();
         form.removeAttribute('aria-busy');
-        if (!retired.has(form)) enabled.forEach(button => { button.disabled = false; });
+        pendingNotices.forEach(notice => notice.remove());
+        enabled.forEach(({candidate, button}) => {
+          if (!retired.has(candidate)) button.disabled = false;
+        });
       }
     });
   }
