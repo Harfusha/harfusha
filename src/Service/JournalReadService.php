@@ -84,9 +84,7 @@ final readonly class JournalReadService
             return self::result($entries, $page, $pages, $total, $databaseFacets, $incomplete);
         } catch (Throwable $error) {
             error_log('Journal archive unavailable: ' . get_class($error));
-            if ($started && $db instanceof Connection && $db->inTransaction()) {
-                $db->rollback();
-            }
+            self::rollbackOwnedReadTransaction($db, $started);
 
             return self::curatedPage($selected, $query, $facets, true);
         }
@@ -127,9 +125,7 @@ final readonly class JournalReadService
             return ['entries' => $entries, 'incomplete' => $incomplete];
         } catch (Throwable $error) {
             error_log('Journal recent entries unavailable: ' . get_class($error));
-            if ($started && $db instanceof Connection && $db->inTransaction()) {
-                $db->rollback();
-            }
+            self::rollbackOwnedReadTransaction($db, $started);
 
             return ['entries' => $fallback, 'incomplete' => true];
         }
@@ -493,6 +489,21 @@ final readonly class JournalReadService
         ksort($facets['types']);
 
         return new JournalPage($entries, $page, $pages, $total, $facets['all'], $facets['years'], $facets['projects'], $facets['types'], $incomplete);
+    }
+
+    /** A failed cleanup must not hide the curated fallback or touch a caller's transaction. */
+    private static function rollbackOwnedReadTransaction(?Connection $db, bool $started): void
+    {
+        if (!$started || !$db instanceof Connection) {
+            return;
+        }
+        try {
+            if ($db->inTransaction()) {
+                $db->rollback();
+            }
+        } catch (Throwable $cleanupError) {
+            error_log('Journal read transaction cleanup unavailable: ' . get_class($cleanupError));
+        }
     }
 
     /** Get the configured database connection. */
