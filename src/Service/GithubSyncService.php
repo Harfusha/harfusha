@@ -83,6 +83,7 @@ final class GithubSyncService
             $data = $this->get(
                 'https://api.github.com/users/' . rawurlencode($this->author)
                     . '/repos?type=owner&per_page=100&sort=pushed&page=' . $page,
+                repositoryListExpected: true,
             );
             if (!$repositoryPages->append($data, $page, 20)) {
                 break;
@@ -203,8 +204,11 @@ final class GithubSyncService
     }
 
     /** @return list<array<string,mixed>>|array<string,mixed> */
-    private function get(string $url, bool $missingReleaseAllowed = false): array
-    {
+    private function get(
+        string $url,
+        bool $missingReleaseAllowed = false,
+        bool $repositoryListExpected = false,
+    ): array {
         if (!str_starts_with($url, 'https://api.github.com/')) {
             throw new RuntimeException('API origin rejected');
         }
@@ -255,16 +259,24 @@ final class GithubSyncService
         }
         // CakePHP buffers HTTP responses. Bound JSON decoding memory even when
         // a malicious or unexpectedly oversized upstream body returns 200.
-        if (strlen($response->getStringBody()) > self::MAX_RESPONSE_BYTES) {
+        $body = $response->getStringBody();
+        if (strlen($body) > self::MAX_RESPONSE_BYTES) {
             throw new RuntimeException('GitHub API response exceeds the safe JSON size limit');
+        }
+        // CakePHP decodes JSON into associative arrays: {} becomes [] and
+        // {"0": {...}} can become a list. A repository snapshot must be an
+        // actual JSON array, not an object which merely looks like one.
+        $root = $body[strspn($body, " \t\r\n")] ?? '';
+        if ($root !== ($repositoryListExpected ? '[' : '{')) {
+            throw new RuntimeException('Unexpected GitHub API JSON root type');
         }
         $json = $response->getJson();
         if (!is_array($json)) {
             throw new RuntimeException('Invalid API response');
         }
         if (array_is_list($json)) {
-            if ($missingReleaseAllowed) {
-                throw new RuntimeException('Invalid release API response');
+            if (!$repositoryListExpected) {
+                throw new RuntimeException('Invalid GitHub API object response');
             }
             $records = [];
             foreach ($json as $record) {
@@ -276,6 +288,9 @@ final class GithubSyncService
             }
 
             return $records;
+        }
+        if ($repositoryListExpected) {
+            throw new RuntimeException('Invalid GitHub repository list response');
         }
         $object = [];
         foreach ($json as $key => $value) {

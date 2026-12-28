@@ -78,16 +78,20 @@ final class GithubSyncIntegrationTest extends TestCase
     }
 
     /** @param list<array<string,mixed>> $repos */
-    private function mockRepositories(array $repos): void
+    private function mockRepositories(array $repos, ?string $body = null): void
     {
         $this->mockClientGet(
             'https://api.github.com/users/Harfusha/repos?type=owner&per_page=100&sort=pushed&page=1',
-            $this->newClientResponse(200, ['Content-Type: application/json'], json_encode($repos, JSON_THROW_ON_ERROR)),
+            $this->newClientResponse(
+                200,
+                ['Content-Type: application/json'],
+                $body ?? json_encode($repos, JSON_THROW_ON_ERROR),
+            ),
         );
     }
 
     /** @param list<array<string,mixed>> $repos */
-    private function mockValidSearches(array $repos): void
+    private function mockValidSearches(array $repos, ?string $repositoryBody = null): void
     {
         $external = self::event('https://github.com/cakephp/cakephp/pull/99');
         $owned = self::event('https://github.com/Harfusha/local-ai-hub/pull/1');
@@ -95,7 +99,7 @@ final class GithubSyncIntegrationTest extends TestCase
         $this->mockSearch('is:pr author:Harfusha', [$external, $owned]);
         $this->mockSearch('is:pr is:merged author:Harfusha', [$external, $owned]);
         $this->mockSearch('is:issue author:Harfusha', [$issue]);
-        $this->mockRepositories($repos);
+        $this->mockRepositories($repos, $repositoryBody);
     }
 
     public function testCompleteMockedPublicImportAtomicallyReplacesBothCaches(): void
@@ -240,6 +244,73 @@ final class GithubSyncIntegrationTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('safe JSON size limit');
         (new GithubSyncService())->synchronize();
+    }
+
+
+    public function testMalformedRepositoryObjectPreservesLastGoodSnapshot(): void
+    {
+        $db = self::db();
+        $db->begin();
+        try {
+            $db->execute('DELETE FROM github_activity');
+            $db->execute('DELETE FROM github_public_repos');
+            $db->execute('DELETE FROM sync_runs WHERE source = :source', ['source' => 'github']);
+            $db->execute("INSERT INTO github_activity
+                (source_url,title,repository,kind,state,published_at)
+                VALUES ('https://github.com/cakephp/cakephp/pull/1',
+                    'Last known good', 'cakephp/cakephp', 'pr', 'closed', UTC_TIMESTAMP())");
+            $db->execute("INSERT INTO github_public_repos
+                (repository,description,repo_url,pushed_at)
+                VALUES ('Harfusha/stale', 'Last known good',
+                    'https://github.com/Harfusha/stale', UTC_TIMESTAMP())");
+            $db->execute("INSERT INTO sync_runs (source,item_count,completed_at)
+                VALUES ('github',1,UTC_TIMESTAMP())");
+            $this->mockValidSearches([], '{}');
+
+            try {
+                (new GithubSyncService())->synchronize();
+                self::fail('Unexpectedly accepted a repository object as an empty list');
+            } catch (RuntimeException $error) {
+                self::assertStringContainsString('JSON root type', $error->getMessage());
+            }
+            self::assertSame(
+                [['title' => 'Last known good']],
+                $db->execute('SELECT title FROM github_activity')->fetchAll('assoc'),
+            );
+            self::assertSame(
+                [['repository' => 'Harfusha/stale']],
+                $db->execute('SELECT repository FROM github_public_repos')->fetchAll('assoc'),
+            );
+            self::assertCount(1, $db->execute(
+                "SELECT id FROM sync_runs WHERE source = 'github'",
+            )->fetchAll('assoc'));
+        } finally {
+            $db->rollback();
+        }
+    }
+
+    public function testRepositoryJsonShapeCannotBeInferredFromAssociativeDecode(): void
+    {
+        $url = 'https://api.github.com/users/Harfusha/repos?type=owner&per_page=100&sort=pushed&page=1';
+        $service = new GithubSyncService();
+        (new ReflectionProperty(GithubSyncService::class, 'deadline'))->setValue($service, time() + 60);
+        (new ReflectionProperty(GithubSyncService::class, 'requests'))->setValue($service, 0);
+        $get = new ReflectionMethod(GithubSyncService::class, 'get');
+
+        $this->mockRepositories([], " \t\r\n[]");
+        self::assertSame([], $get->invoke($service, $url, false, true));
+    }
+
+    public function testNumericKeyRepositoryObjectIsNotAList(): void
+    {
+        $url = 'https://api.github.com/users/Harfusha/repos?type=owner&per_page=100&sort=pushed&page=1';
+        $service = new GithubSyncService();
+        (new ReflectionProperty(GithubSyncService::class, 'deadline'))->setValue($service, time() + 60);
+        (new ReflectionProperty(GithubSyncService::class, 'requests'))->setValue($service, 0);
+        $this->mockRepositories([], json_encode((object)[self::repo()], JSON_THROW_ON_ERROR));
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('JSON root type');
+        (new ReflectionMethod(GithubSyncService::class, 'get'))->invoke($service, $url, false, true);
     }
 
     public function testRetryAttemptsConsumeTheRequestBudget(): void
