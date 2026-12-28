@@ -55,6 +55,52 @@ final class GithubRecordTest extends TestCase
         }
     }
 
+    public function testRejectsKnownEventTimesBeforeCreation(): void
+    {
+        foreach ([
+            ['pr', 'merged', ['pull_request' => ['merged_at' => '2025-10-09T12:44:59Z']]],
+            ['pr', 'closed', ['closed_at' => '2025-10-09T12:44:59Z']],
+            ['issue', 'closed', ['closed_at' => '2025-10-08T23:59:59Z']],
+        ] as [$kind, $state, $extra]) {
+            try {
+                GithubRecord::fromGithub($extra + [
+                    'html_url' => $kind === 'pr'
+                        ? 'https://github.com/example/project/pull/42'
+                        : 'https://github.com/example/project/issues/42',
+                    'created_at' => '2025-10-09T12:45:00Z',
+                    'title' => 'Synthetic event chronology',
+                ], $kind, $state);
+                self::fail('An event before creation was accepted');
+            } catch (InvalidArgumentException $error) {
+                self::assertSame('GitHub event timestamp precedes creation', $error->getMessage());
+            }
+        }
+    }
+
+    public function testCreationBoundaryAndOptionalEventTimesRemainValid(): void
+    {
+        $base = [
+            'html_url' => 'https://github.com/example/project/pull/42',
+            'created_at' => '2025-10-09T12:45:00Z',
+            'title' => 'Synthetic event chronology',
+        ];
+        $same = GithubRecord::fromGithub($base + [
+            'closed_at' => '2025-10-09T12:45:00Z',
+            'pull_request' => ['merged_at' => '2025-10-09T12:45:00Z'],
+        ], 'pr', 'merged');
+        self::assertSame($same->createdAt, $same->closedAt);
+        self::assertSame($same->createdAt, $same->mergedAt);
+        $missing = GithubRecord::fromGithub($base, 'pr', 'merged');
+        self::assertNull($missing->closedAt);
+        self::assertNull($missing->mergedAt);
+        $distinct = GithubRecord::fromGithub($base + [
+            'closed_at' => '2025-10-10T12:45:00Z',
+            'pull_request' => ['merged_at' => '2025-10-11T12:45:00Z'],
+        ], 'pr', 'merged');
+        self::assertSame('2025-10-10 12:45:00', $distinct->closedAt);
+        self::assertSame('2025-10-11 12:45:00', $distinct->mergedAt);
+    }
+
     public function testRejectsZeroNumberAndControlCharacters(): void
     {
         foreach (

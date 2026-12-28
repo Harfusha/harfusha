@@ -62,6 +62,12 @@ final readonly class GithubRecord
             ? self::optionalTimestamp(is_array($pullRequest) ? ($pullRequest['merged_at'] ?? null) : null)
             : null;
         $closedAt = self::optionalTimestamp($item['closed_at'] ?? null);
+        // All three values are canonical UTC storage timestamps. An event
+        // cannot precede creation; missing optional times remain unknown.
+        if (($mergedAt !== null && strcmp($mergedAt, $created) < 0)
+            || ($closedAt !== null && strcmp($closedAt, $created) < 0)) {
+            throw new InvalidArgumentException('GitHub event timestamp precedes creation');
+        }
         $title = $item['title'] ?? null;
         if (!is_string($title) || trim($title) === '') {
             throw new InvalidArgumentException('Missing event title');
