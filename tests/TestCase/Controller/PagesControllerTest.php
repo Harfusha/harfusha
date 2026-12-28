@@ -7,10 +7,62 @@ use App\Domain\JournalFeed;
 use App\Domain\ProjectCatalog;
 use App\Support\Html;
 use App\Test\Support\HttpIntegrationTestCase;
+use Cake\Database\Connection;
+use Cake\Database\Driver;
+use Cake\Datasource\ConnectionManager;
+use Psr\Log\AbstractLogger;
+use ReflectionProperty;
+use Stringable;
 
 /** These integration tests require installed CakePHP vendor dependencies. */
 final class PagesControllerTest extends HttpIntegrationTestCase
 {
+    public function testPublicProjectListsSkipUnusedReleaseEnrichment(): void
+    {
+        $connection = ConnectionManager::get('default');
+        self::assertInstanceOf(Connection::class, $connection);
+        $driver = $connection->getWriteDriver();
+        $logger = new class extends AbstractLogger {
+            public int $releaseQueries = 0;
+
+            /** @param mixed[] $context */
+            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            {
+                if (str_contains((string)$message, 'FROM github_public_repos g')) {
+                    $this->releaseQueries++;
+                }
+            }
+        };
+        $loggerProperty = new ReflectionProperty(Driver::class, 'logger');
+        $loggingProperty = new ReflectionProperty(Driver::class, 'logQueries');
+        $previousLogger = $loggerProperty->getValue($driver);
+        $previousLogging = $loggingProperty->getValue($driver);
+        $driver->setLogger($logger);
+        $loggingProperty->setValue($driver, true);
+
+        try {
+            foreach (['cs', 'en'] as $locale) {
+                foreach (['/', '/projects', '/connections', '/decisions', '/maker'] as $route) {
+                    $logger->releaseQueries = 0;
+                    $this->get('/' . $locale . $route);
+                    $this->assertResponseOk();
+                    $this->assertResponseContains('Harfusha');
+                    self::assertSame(0, $logger->releaseQueries, $locale . $route);
+                }
+            }
+
+            // The detail template actually renders release evidence.
+            $logger->releaseQueries = 0;
+            $this->get('/en/projects/local-ai-hub');
+            $this->assertResponseOk();
+            $this->assertResponseContains('Local AI Hub');
+            self::assertSame(1, $logger->releaseQueries);
+        } finally {
+            $loggerProperty->setValue($driver, $previousLogger);
+            $loggingProperty->setValue($driver, $previousLogging);
+        }
+    }
+
     public function testPublicAndErrorPagesUseContentFingerprintAssets(): void
     {
         $css = Html::versionedAsset('assets/css/app.css');

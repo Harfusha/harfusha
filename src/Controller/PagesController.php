@@ -70,7 +70,7 @@ final class PagesController extends AppController
      */
     public function home(ContentRepository $content): Response
     {
-        $projects = $content->projects();
+        $projects = $content->projects(false);
         $featured = array_values(array_filter(
             $projects,
             static fn(Project $p): bool => $p->featured,
@@ -106,7 +106,7 @@ final class PagesController extends AppController
             'Case studies in developer tools, infrastructure and engineering prototypes.',
             '/projects',
             [
-                'projects' => $content->projects(),
+                'projects' => $content->projects(false),
                 'evidenceRegistry' => $content->evidence(),
             ],
         );
@@ -157,7 +157,7 @@ final class PagesController extends AppController
             'Tematický přehled projektů a jejich současné fáze.',
             'A thematic index of projects and their current stages.',
             '/connections',
-            ['projects' => $content->projects()],
+            ['projects' => $content->projects(false)],
         );
     }
 
@@ -202,7 +202,7 @@ final class PagesController extends AppController
             '/decisions',
             [
                 'decisions' => $content->decisions(),
-                'projects' => $content->projects(),
+                'projects' => $content->projects(false),
             ],
         );
     }
@@ -219,7 +219,7 @@ final class PagesController extends AppController
             'Dva samostatné projekty: rekonstrukce CAD modelu ze skenu a návrh služby pro poptávky 3D tisku.',
             'Two separate projects: CAD reconstruction from a scan and a proposed service for 3D-print requests.',
             '/maker',
-            ['projects' => $content->projects()],
+            ['projects' => $content->projects(false)],
         );
     }
 
