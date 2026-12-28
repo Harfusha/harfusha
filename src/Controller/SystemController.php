@@ -113,10 +113,23 @@ final class SystemController extends AppController
         if (!is_string($code) || !in_array($code, ['cs', 'en'], true)) {
             throw new NotFoundException();
         }
+        $result = $content->recentJournalResult(30);
+        if ($result['incomplete']) {
+            // An RSS client cannot distinguish an incomplete curated fallback
+            // from a complete new feed. Preserve its previous verified copy.
+            return $this->response
+                ->withStatus(503)
+                ->withHeader('Content-Type', 'text/plain; charset=UTF-8')
+                ->withHeader('Cache-Control', 'no-store')
+                ->withoutHeader('ETag')
+                ->withStringBody($code === 'cs'
+                    ? 'Vývojový deník je dočasně nedostupný.'
+                    : 'Journal feed is temporarily unavailable.');
+        }
         $xml = JournalFeed::render(
             $this->origin(),
             new Language($code),
-            $content->recentJournal(30),
+            $result['entries'],
         );
 
         return HttpConditionalResponder::respond(
