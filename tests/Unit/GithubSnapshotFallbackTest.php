@@ -7,6 +7,7 @@ use App\Model\Table\GithubActivityTable;
 use App\Model\Table\GithubPublicReposTable;
 use App\Model\Table\SyncRunsTable;
 use App\Service\ContentRepository;
+use App\Service\OperationsService;
 use Cake\Database\Connection;
 use Cake\Database\SchemaCache;
 use Cake\Datasource\ConnectionManager;
@@ -188,6 +189,87 @@ final class GithubSnapshotFallbackTest extends TestCase
             self::assertSame('unavailable', $content->githubProvenance()['source']);
             self::assertSame([], $content->activity());
             self::assertSame([], $content->publicRepoUpdates());
+        } finally {
+            $connection->rollback();
+        }
+    }
+
+    public function testLatestReceiptIdentityOwnsCacheEvenAfterClockCorrection(): void
+    {
+        $connection = ConnectionManager::get('default');
+        if (!$connection instanceof Connection) {
+            throw new RuntimeException('Expected disposable database');
+        }
+        $connection->begin();
+        try {
+            $connection->execute('DELETE FROM github_activity');
+            $connection->execute('DELETE FROM github_public_repos');
+            $connection->execute("DELETE FROM sync_runs WHERE source = 'github'");
+            $projects = (new ContentRepository())->projects(false);
+            $publicProjects = array_values(array_filter(
+                $projects,
+                static fn($project): bool => !$project->private && str_starts_with($project->repo, 'https://github.com/'),
+            ));
+            self::assertNotEmpty($publicProjects);
+            $project = $publicProjects[0];
+            $repoPath = parse_url($project->repo, PHP_URL_PATH);
+            self::assertIsString($repoPath);
+            $connection->execute("INSERT INTO github_public_repos
+                (repository,description,repo_url,pushed_at,release_checked_at)
+                VALUES (:repository,'Synthetic current cache',:url,UTC_TIMESTAMP(),
+                    UTC_TIMESTAMP() - INTERVAL 2 HOUR)", [
+                'repository' => ltrim($repoPath, '/'),
+                'url' => $project->repo,
+            ]);
+            $connection->execute("INSERT INTO sync_runs (source,item_count,completed_at) VALUES
+                ('github',0,UTC_TIMESTAMP() - INTERVAL 1 HOUR),
+                ('github',0,UTC_TIMESTAMP() - INTERVAL 10 DAY),
+                ('fixture-other-source',0,UTC_TIMESTAMP() + INTERVAL 1 DAY)");
+            $latestId = static function () use ($connection): int {
+                $row = $connection->execute("SELECT id FROM sync_runs WHERE source = 'github'
+                    ORDER BY id DESC LIMIT 1")->fetch('assoc');
+                self::assertIsArray($row);
+
+                return (int)$row['id'];
+            };
+            $releaseChecked = static function (ContentRepository $content) use ($project): ?string {
+                foreach ($content->projects() as $candidate) {
+                    if ($candidate->slug === $project->slug) {
+                        return $candidate->releaseCheckedAt;
+                    }
+                }
+                self::fail('Synthetic public project missing');
+            };
+
+            // A historical fresher clock must not authorize the newly stored cache.
+            $stale = new ContentRepository();
+            self::assertSame($latestId(), $stale->githubProvenance()['sync_run_id']);
+            self::assertTrue($stale->githubProvenance()['is_expired']);
+            self::assertSame([], $stale->publicRepoUpdates());
+            self::assertSame($project->releaseCheckedAt, $releaseChecked($stale));
+            self::assertSame('stale', (new OperationsService())->report()['github']);
+
+            // An older future clock cannot mask a later successfully corrected receipt.
+            $connection->execute("INSERT INTO sync_runs (source,item_count,completed_at) VALUES
+                ('github',0,UTC_TIMESTAMP() + INTERVAL 1 DAY),
+                ('github',0,UTC_TIMESTAMP() - INTERVAL 1 HOUR),
+                ('github',0,UTC_TIMESTAMP() - INTERVAL 1 HOUR)");
+            $fresh = new ContentRepository();
+            self::assertSame($latestId(), $fresh->githubProvenance()['sync_run_id']);
+            self::assertSame('github-public-api', $fresh->githubProvenance()['source']);
+            self::assertFalse($fresh->githubProvenance()['is_stale']);
+            self::assertNotSame([], $fresh->publicRepoUpdates());
+            self::assertNotNull($releaseChecked($fresh));
+            self::assertSame('ok', (new OperationsService())->report()['github']);
+
+            // The actually current future receipt still fails closed.
+            $connection->execute("INSERT INTO sync_runs (source,item_count,completed_at)
+                VALUES ('github',0,UTC_TIMESTAMP() + INTERVAL 1 DAY)");
+            $future = new ContentRepository();
+            self::assertSame('unavailable', $future->githubProvenance()['source']);
+            self::assertSame([], $future->publicRepoUpdates());
+            self::assertSame($project->releaseCheckedAt, $releaseChecked($future));
+            self::assertSame('invalid-timestamp', (new OperationsService())->report()['github']);
         } finally {
             $connection->rollback();
         }

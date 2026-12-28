@@ -138,7 +138,7 @@ final class ContentRepository
             $rows = $db->execute("SELECT g.repo_url, g.release_tag, g.release_published_at,
                 g.release_url, g.release_checked_at, receipt.completed_at
                 FROM github_public_repos g
-                CROSS JOIN (SELECT MAX(completed_at) AS completed_at FROM sync_runs WHERE source = 'github') receipt
+                CROSS JOIN (SELECT completed_at FROM sync_runs WHERE source = 'github' ORDER BY id DESC LIMIT 1) receipt
                 WHERE g.release_checked_at IS NOT NULL AND receipt.completed_at >= g.release_checked_at")->fetchAll('assoc');
             $approved = [];
             foreach ($projects as $project) {
@@ -397,7 +397,9 @@ final class ContentRepository
             $run = TableRegistry::getTableLocator()->get(SyncRunsTable::class)
                 ->find()
                 ->where(['source' => 'github'])
-                ->orderByDesc('completed_at')
+                // The importer atomically replaces the whole cache. Its advancing ID,
+                // not wall-clock order, identifies the receipt for these rows.
+                ->orderByDesc('id')
                 ->first();
 
             if ($run === null) {

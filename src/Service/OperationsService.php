@@ -74,7 +74,7 @@ final class OperationsService
                     && in_array($searchIndexRow['missing'] ?? null, [0, '0'], true);
                 $schemaReady = $required !== [] && array_diff($required, $applied) === [] && $searchIndexReady;
 
-                $row = $db->execute('SELECT MAX(completed_at) AS last_sync FROM sync_runs WHERE source = :source', [
+                $row = $db->execute('SELECT completed_at AS last_sync FROM sync_runs WHERE source = :source ORDER BY id DESC LIMIT 1', [
                     'source' => 'github',
                 ])->fetch('assoc');
                 if (is_array($row) && is_string($row['last_sync'] ?? null)) {
