@@ -51,7 +51,8 @@ final class JournalFilterTemplateTest extends TestCase
                 self::assertStringContainsString('<option value="retired-project" selected>', $html);
                 self::assertStringContainsString('data-journal-year="2024" aria-current="page"', $html);
                 self::assertStringContainsString('name="year" value="2024"', $html);
-                self::assertStringContainsString('project=retired-project&amp;year=2024&amp;type=research', $html);
+                self::assertStringContainsString('form="journal-filter-form" name="year" value="2024"', $html);
+                self::assertStringContainsString('action="/' . $locale . '/journal"', $html);
             }
             self::assertSame(3, substr_count($partial, $unknownCount));
             self::assertStringNotContainsString($unknownCount, $complete);
@@ -66,6 +67,52 @@ final class JournalFilterTemplateTest extends TestCase
             self::assertSame(1, substr_count($known, 'data-journal-year="2026" aria-current="page"'));
             self::assertStringContainsString('<option value="note" selected>', $known);
             self::assertStringNotContainsString('retired-project', $known);
+        }
+    }
+
+    public function testYearSubmittersUseTheSameLiveGetFormWithoutDuplicateYearAuthority(): void
+    {
+        foreach (['en', 'cs'] as $locale) {
+            foreach (['all', '2026', '2024'] as $year) {
+                $html = $this->render($locale, false, 'active-project', $year, 'note');
+                $dom = new \DOMDocument();
+                $previous = libxml_use_internal_errors(true);
+                try {
+                    self::assertTrue($dom->loadHTML('<?xml encoding="UTF-8">' . $html));
+                } finally {
+                    libxml_clear_errors();
+                    libxml_use_internal_errors($previous);
+                }
+                $xpath = new \DOMXPath($dom);
+                self::assertSame(1.0, $xpath->evaluate('count(//form[@id="journal-filter-form" and @method="get" and @action="/' . $locale . '/journal"])'));
+                foreach (['input[@name="q"]', 'select[@name="project"]', 'select[@name="type"]'] as $control) {
+                    self::assertSame(1.0, $xpath->evaluate('count(//form[@id="journal-filter-form"]//' . $control . ')'));
+                }
+                self::assertSame(0.0, $xpath->evaluate('count(//form[@id="journal-filter-form"]//input[@name="year" or @name="page"])'));
+                $apply = $xpath->query('//form[@id="journal-filter-form"]//button[@type="submit"]');
+                self::assertNotFalse($apply);
+                self::assertSame(1, $apply->length, 'Enter uses the first and only in-form submit button.');
+                $default = $apply->item(0);
+                self::assertInstanceOf(\DOMElement::class, $default);
+                self::assertSame($year === 'all' ? '' : 'year', $default->getAttribute('name'));
+                self::assertSame($year === 'all' ? '' : $year, $default->getAttribute('value'));
+
+                $tabs = $xpath->query('//button[@data-journal-year]');
+                self::assertNotFalse($tabs);
+                self::assertSame($year === '2024' ? 3 : 2, $tabs->length);
+                self::assertSame(1.0, $xpath->evaluate('count(//button[@data-journal-year="' . $year . '" and @aria-current="page"])'));
+                foreach ($tabs as $tab) {
+                    self::assertInstanceOf(\DOMElement::class, $tab);
+                    $target = $tab->getAttribute('data-journal-year');
+                    self::assertSame('journal-filter-form', $tab->getAttribute('form'));
+                    self::assertSame('submit', $tab->getAttribute('type'));
+                    self::assertFalse($tab->hasAttribute('formaction'));
+                    self::assertFalse($tab->hasAttribute('formmethod'));
+                    self::assertSame($target === 'all' ? '' : 'year', $tab->getAttribute('name'));
+                    self::assertSame($target === 'all' ? '' : $target, $tab->getAttribute('value'));
+                }
+                self::assertSame(1.0, $xpath->evaluate('count(//a[@class="journal-reset" and @href="/' . $locale . '/journal"])'));
+            }
         }
     }
 

@@ -75,7 +75,7 @@ if ($journalArchive !== null) {
         <?php if ($incompleteArchive): ?>
         <p class="notice" role="status"><?= $lang->value('Některé uložené zápisky teď nejsou dostupné. Zobrazené výsledky mohou být neúplné.', 'Some stored notes are temporarily unavailable. The displayed results may be incomplete.') ?></p>
         <?php endif; ?>
-        <form class="journal-server-filter" method="get" action="<?= $lang->path('/journal') ?>">
+        <form id="journal-filter-form" class="journal-server-filter" method="get" action="<?= $lang->path('/journal') ?>">
             <label class="journal-search" data-journal-search-control>
                 <span><?= $lang->value('Hledat v zápiscích', 'Search entries') ?></span>
                 <input type="search" name="q" value="<?= Html::escape($searchQuery) ?>" data-journal-search aria-describedby="journal-search-help" placeholder="<?= $lang->value('Projekt, změna nebo téma…', 'Project, change or topic…') ?>">
@@ -105,26 +105,19 @@ if ($journalArchive !== null) {
                     <?php endforeach; ?>
                 </select>
             </label>
-            <?php if ($selectedYear !== 'all'): ?>
-            <input type="hidden" name="year" value="<?= Html::escape($selectedYear) ?>">
-            <?php endif; ?>
-            <button class="btn btn-ghost btn-sm" type="submit"><?= $lang->value('Použít filtry', 'Apply filters') ?></button>
+            <button class="btn btn-ghost btn-sm" type="submit"<?= $selectedYear !== 'all' ? ' name="year" value="' . Html::escape($selectedYear) . '"' : '' ?>><?= $lang->value('Použít filtry', 'Apply filters') ?></button>
             <?php if ($hasActiveFilters): ?>
             <a class="journal-reset" href="<?= Html::escape(JournalFeed::filteredUrl($lang, 'all', 'all', '', 1, 'all')) ?>"><?= $lang->value('Zrušit všechny filtry', 'Clear all filters') ?></a>
             <?php endif; ?>
         </form>
-        <?php
-        $journalYearUrl = static fn(string $year): string => JournalFeed::filteredUrl(
-            $lang, $year, $selectedProject, $searchQuery, 1, $selectedType,
-        );
-        ?>
+        <!-- Year selection submits the same live controls, including edits not yet applied. -->
         <div class="lab-tabs journal-year-filter" role="group" aria-label="<?= $lang->value('Filtrovat deník podle roku', 'Filter journal by year') ?>">
-            <a class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl('all')) ?>" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?><?php if ($showArchiveFacetCounts): ?> <span><?= $allCount ?></span><?php endif; ?></a>
+            <button class="tab<?= $selectedYear === 'all' ? ' active' : '' ?>" type="submit" form="journal-filter-form" data-journal-year="all"<?= $selectedYear === 'all' ? ' aria-current="page"' : '' ?>><?= $lang->value('Všechny roky', 'All years') ?><?php if ($showArchiveFacetCounts): ?> <span><?= $allCount ?></span><?php endif; ?></button>
             <?php foreach ($journalYears as $year => $count): ?>
-            <a class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" href="<?= Html::escape($journalYearUrl((string)$year)) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?><?php if ($showArchiveFacetCounts): ?> <span><?= $count ?></span><?php endif; ?></a>
+            <button class="tab<?= $selectedYear === (string)$year ? ' active' : '' ?>" type="submit" form="journal-filter-form" name="year" value="<?= Html::escape($year) ?>" data-journal-year="<?= Html::escape($year) ?>"<?= $selectedYear === (string)$year ? ' aria-current="page"' : '' ?>><?= Html::escape($year) ?><?php if ($showArchiveFacetCounts): ?> <span><?= $count ?></span><?php endif; ?></button>
             <?php endforeach; ?>
             <?php if ($selectedYear !== 'all' && !array_key_exists($selectedYear, $journalYears)): ?>
-            <a class="tab active" href="<?= Html::escape($journalYearUrl($selectedYear)) ?>" data-journal-year="<?= Html::escape($selectedYear) ?>" aria-current="page"><?= Html::escape($selectedYear) ?></a>
+            <button class="tab active" type="submit" form="journal-filter-form" name="year" value="<?= Html::escape($selectedYear) ?>" data-journal-year="<?= Html::escape($selectedYear) ?>" aria-current="page"><?= Html::escape($selectedYear) ?></button>
             <?php endif; ?>
         </div>
         <p class="journal-filter-count" data-journal-count role="status" aria-live="polite" aria-atomic="true"><?= Html::escape(JournalFeed::entryCountLabel($journalTotalCount, $lang)) ?></p>
