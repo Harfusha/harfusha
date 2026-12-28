@@ -131,6 +131,17 @@ final class ContentRepository
     private function withImportedReleases(array $projects): array
     {
         try {
+            $approved = [];
+            foreach ($projects as $project) {
+                if (!$project->private && $project->repo !== '') {
+                    $approved[strtolower($project->repo)] = true;
+                }
+            }
+            // No release can enrich a collection without an approved public repository.
+            if ($approved === []) {
+                return $projects;
+            }
+
             $db = ConnectionManager::get('default');
             if (!$db instanceof Connection) {
                 return $projects;
@@ -140,12 +151,6 @@ final class ContentRepository
                 FROM github_public_repos g
                 CROSS JOIN (SELECT completed_at FROM sync_runs WHERE source = 'github' ORDER BY id DESC LIMIT 1) receipt
                 WHERE g.release_checked_at IS NOT NULL AND receipt.completed_at >= g.release_checked_at")->fetchAll('assoc');
-            $approved = [];
-            foreach ($projects as $project) {
-                if (!$project->private && $project->repo !== '') {
-                    $approved[strtolower($project->repo)] = true;
-                }
-            }
             $releases = [];
             $now = time();
             $ttl = $this->publicGithubTtlHours() * 3600;
