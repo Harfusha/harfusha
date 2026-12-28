@@ -38,3 +38,4 @@ __pycache__/
 # Generated local data and temporary workspaces
 /.local-ai-hub/knowledge/**/auto-*.json
 /.local-ai-hub/knowledge/auto-*.json
+/.vscode/sftp.json
