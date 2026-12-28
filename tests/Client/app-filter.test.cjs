@@ -38,7 +38,22 @@ class Details extends Element {
   scrollIntoView() { this.scrolled++; }
 }
 
-function render(language, {nested = false, noGroups = false} = {}) {
+// Emulate the browser's default locale in only this isolated VM.
+function runSearchApp(sandbox, defaultLocale) {
+  const context = vm.createContext(sandbox);
+  if (defaultLocale) {
+    vm.runInContext(`{
+      const original = String.prototype.toLocaleLowerCase;
+      String.prototype.toLocaleLowerCase = function (locales = ${JSON.stringify(defaultLocale)}) {
+        return original.call(this, locales);
+      };
+      if ('I'.toLocaleLowerCase() !== '\u0131') throw new Error('Expected Turkish default lowercase');
+    }`, context);
+  }
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), context);
+}
+
+function render(language, {nested = false, noGroups = false, defaultLocale} = {}) {
   const root = new Element();
   const input = new Element();
   input.value = '';
@@ -72,15 +87,15 @@ function render(language, {nested = false, noGroups = false} = {}) {
   const windowListeners = new Map();
   const window = {location: {hash: '', pathname: '/', origin: 'https://example.test'},
     addEventListener(type, callback) { windowListeners.set(type, callback); }};
-  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
+  runSearchApp({
     document, window, HTMLElement: Element, Node: class {}, HTMLDetailsElement: Details, URL, localStorage: {}, navigator: {},
-  });
+  }, defaultLocale);
   return {input, status, project, count, empty, reset, controls, groups, items, navigate(hash) {
     window.location.hash = hash; windowListeners.get('hashchange')?.();
   }};
 }
 
-function renderMap(language) {
+function renderMap(language, {defaultLocale} = {}) {
   const root = new Element();
   const search = new Element(), theme = new Element(), state = new Element();
   search.value = '';
@@ -107,10 +122,10 @@ function renderMap(language) {
     querySelector: selector => selector === '[data-project-map-filter]' ? root : null,
     querySelectorAll: () => [],
   };
-  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../webroot/assets/js/app.js'), 'utf8'), {
+  runSearchApp({
     document, window: {location: {hash: '', pathname: '/', origin: 'https://example.test'}, addEventListener() {}},
     HTMLElement: Element, Node: class {}, HTMLDetailsElement: class {}, URL, localStorage: {}, navigator: {},
-  });
+  }, defaultLocale);
   return {search, theme, state, reset, cards, groups, status, empty};
 }
 
@@ -360,5 +375,37 @@ for (const language of ['cs', 'en']) {
     ui.resize(true);
     assert.equal(ui.menu.open, false);
     assert.equal(ui.document.activeElement, ui.content);
+  });
+}
+
+for (const language of ['cs', 'en']) {
+  test(`decision search is independent of Turkish browser locale (${language})`, () => {
+    const ui = render(language, {defaultLocale: 'tr-TR'});
+    for (const [query, expected] of [['infrastructure', [true, false]], ['INFRASTRUCTURE', [true, false]], ['zlutoucky', [false, true]], ['ŽLUŤOUČKÝ', [false, true]]]) {
+      ui.input.value = query;
+      ui.input.fire('input');
+      assert.deepEqual(ui.items.map(item => item.attributes.get('hidden')), expected);
+      assert.deepEqual(ui.groups.map(group => group.hidden), expected);
+    }
+    ui.input.value = 'infrastructure';
+    ui.input.fire('input');
+    ui.project.value = 'alpha';
+    ui.project.fire('change');
+    assert.deepEqual(ui.groups.map(group => group.hidden), [true, true]);
+  });
+
+  test(`project map search is independent of Turkish browser locale (${language})`, () => {
+    const ui = renderMap(language, {defaultLocale: 'tr-TR'});
+    for (const [query, expected] of [['infrastructure', [true, false]], ['INFRASTRUCTURE', [true, false]], ['zlutoucky', [false, true]], ['ŽLUŤOUČKÝ', [false, true]]]) {
+      ui.search.value = query;
+      ui.search.fire('input');
+      assert.deepEqual(ui.cards.map(card => card.hidden), expected);
+      assert.deepEqual(ui.groups.map(group => group.hidden), expected);
+    }
+    ui.search.value = 'infrastructure';
+    ui.search.fire('input');
+    ui.theme.value = 'local';
+    ui.theme.fire('change');
+    assert.deepEqual(ui.cards.map(card => card.hidden), [true, true]);
   });
 }

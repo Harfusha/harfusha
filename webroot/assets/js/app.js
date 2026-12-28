@@ -10,7 +10,7 @@
   const local = (cs, en) => language === 'en' ? en : cs;
   // Match Czech and English text even when visitors omit accents.
   /** @param {string} value */
-  const normalizeSearch = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  const normalizeSearch = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   /** @param {HTMLElement|null} root @param {string} itemSelector @param {Array<[string, string]>} [extraFilters] */
   function initFilter(root, itemSelector, extraFilters = []) {
