@@ -190,6 +190,15 @@
               : 'Save confirmed. Another save is still in progress. This form needs the current version before saving again.');
             return;
           }
+          // An unrelated confirmed save does not resolve an earlier possible
+          // commit. Keep its exact retired forms and review notice on this page.
+          // Explicit navigation/reload remains available to the editor.
+          for (const outcome of retired.values()) {
+            if (outcome === 'uncertain') {
+              showSaved(form, 'Save confirmed. Another save is still unconfirmed. Check its current entry before reloading this page.');
+              return;
+            }
+          }
           showSaved(form, 'Save confirmed. Loading the current version…');
           const target = new URL('/admin', window.location.origin);
           const current = new URLSearchParams(window.location.search);

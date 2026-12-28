@@ -284,3 +284,58 @@ test('reverting a dirty witness while another clean write is pending does not dr
     f.project.edit('summary_cs','original');
     assert.equal(f.events.has('beforeunload'),false);
 });
+
+test('unrelated clean acknowledgement never reloads over an unresolved publish or reset',async()=>{
+    for(const [unknown,confirmed] of [['publish','reset'],['reset','publish'],['publish','sameTokenForeign']]){
+        const f=fixture();
+        const first=f[unknown].submit();f.gates[0].reject(Error('lost receipt'));await first.promise;
+        assert.equal(f.events.has('beforeunload'),false,'explicit navigation stays available');
+        assert.ok(f[unknown].button.disabled);assert.match(f.notice(f[unknown]),/may have been applied/);
+        const second=f[confirmed].submit();f.ok(1);await second.promise;
+        assert.deepEqual(f.destinations,[]);
+        assert.match(f.notice(f[confirmed]),/Save confirmed.*Another save is still unconfirmed/);
+        assert.match(f.notice(f[unknown]),/may have been applied/);
+        assert.ok(f[unknown].button.disabled&&f[confirmed].button.disabled);
+        assert.equal(f.events.has('beforeunload'),false);
+        await f[unknown].submit().promise;await f[confirmed].submit().promise;
+        assert.equal(f.requests.length,2);
+    }
+});
+
+test('unknown outcome observed while an unrelated clean save is pending blocks its later auto-reload',async()=>{
+    const f=fixture();const confirmed=f.reset.submit(),unknown=f.publish.submit();
+    f.reply(1,503);await unknown.promise;assert.ok(f.events.has('beforeunload'));
+    f.ok(0);await confirmed.promise;
+    assert.deepEqual(f.destinations,[]);assert.match(f.notice(f.reset),/Another save is still unconfirmed/);
+    assert.ok(f.publish.button.disabled&&f.reset.button.disabled);
+    assert.equal(f.events.has('beforeunload'),false);
+});
+
+test('confirmed exact same-revision sibling can supersede prior uncertainty when no other owner remains',async()=>{
+    const f=fixture();const first=f.publish.submit(),second=f.journal.submit();
+    f.gates[0].reject(Error('lost receipt'));await first.promise;
+    f.ok(1);await second.promise;
+    assert.deepEqual(f.destinations,['https://portfolio.example/admin?project=alpha&journal_page=2&journal_search=filter&saved=1#manage-notes']);
+    assert.ok(f.publish.button.disabled&&f.journal.button.disabled);
+    assert.match(f.notice(f.publish),/saved through another form/);
+    assert.equal(f.events.has('beforeunload'),false);
+});
+
+test('definitive unrelated rejection does not prevent later clean auto-reload',async()=>{
+    const f=fixture();const first=f.publish.submit();f.reply(0,422);await first.promise;
+    assert.equal(f.publish.button.disabled,false);
+    const second=f.reset.submit();f.ok(1);await second.promise;
+    assert.deepEqual(f.destinations,['https://portfolio.example/admin?project=alpha&journal_page=2&journal_search=filter&saved=1']);
+    assert.equal(f.events.has('beforeunload'),false);
+});
+
+test('unknown journal creation still protects its receipt after draft fields are reverted before response loss',async()=>{
+    const f=fixture();f.create.edit('title_en','possible note');f.create.edit('body_en','text');
+    const first=f.create.submit();f.create.edit('title_en','');f.create.edit('body_en','');
+    f.gates[0].reject(Error('lost receipt'));await first.promise;
+    assert.equal(f.events.has('beforeunload'),false);assert.ok(f.create.button.disabled);
+    const second=f.reset.submit();f.ok(1);await second.promise;
+    assert.deepEqual(f.destinations,[]);assert.match(f.notice(f.reset),/Another save is still unconfirmed/);
+    assert.match(f.notice(f.create),/may have been applied/);
+    await f.create.submit().promise;assert.equal(f.requests.length,2);
+});
